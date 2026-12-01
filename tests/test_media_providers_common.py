@@ -420,7 +420,7 @@ def test_the_default_route_order_and_the_users_preference(project, monkeypatch, 
     every_key(monkeypatch)
     code, result, _ = run_route(capsys, "resolve", "--kind", "image", "--references", "1")
     assert result["order"] == ["api:openai", "api:gemini", "api:xai", "api:byteplus", "api:fal", "local:codex-cli",
-                               "local:grok-cli"]
+                               "local:antigravity-cli", "local:grok-cli"]
     assert result["available"] == ["api:openai", "api:gemini", "api:xai", "api:byteplus", "api:fal"]
     code, result, _ = run_route(capsys, "resolve", "--kind", "video")
     assert result["order"] == ["api:xai", "api:byteplus", "api:fal", "local:grok-acp"] and result["pinsLastFrame"]
@@ -551,7 +551,7 @@ def test_the_doctor_lists_every_provider_and_the_resolved_order(project, tmp_pat
     doctor = route_media.forge_doctor
     (tmp_path / "empty-bin").mkdir()
     monkeypatch.setenv("PATH", str(tmp_path / "empty-bin"))
-    for name in ("FORGE_CODEX_EXE", "FORGE_GROK_EXE"):
+    for name in ("FORGE_CODEX_EXE", "FORGE_GROK_EXE", "FORGE_AGY_EXE"):
         monkeypatch.delenv(name, raising=False)
     every_key(monkeypatch, "ARK_API_KEY")
     monkeypatch.setenv("GOOGLE_API_KEY", KEYS["GOOGLE_API_KEY"])

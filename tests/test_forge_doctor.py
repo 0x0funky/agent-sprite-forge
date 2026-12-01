@@ -29,7 +29,7 @@ DOCTOR = script_path("generate2dmedia", "forge_doctor")
 FAKES = Path(__file__).parent / "fixtures" / "fake_cli"
 EXE = ".exe" if os.name == "nt" else ""
 CANARY = "canary-credential-0123456789abcdef"
-VERSIONS = {"codex": ("codex-cli 0.155.1", "0.155.1"), "grok": ("grok 1.0.40", "1.0.40")}
+VERSIONS = {"codex": ("codex-cli 0.155.1", "0.155.1"), "grok": ("grok 1.0.40", "1.0.40"), "agy": ("1.5.21", "1.5.21")}
 
 
 def fake_native(path: Path) -> Path:
@@ -72,7 +72,8 @@ def cold_env(tmp_path: Path) -> dict:
             "APPDATA": str(tmp_path / "home" / "AppData" / "Roaming"), "XDG_CONFIG_HOME": str(tmp_path / "home" / ".config"),
             "CODEX_HOME": "", "GROK_HOME": "", "OPENAI_API_KEY": "", "XAI_API_KEY": "", "GEMINI_API_KEY": "",
             "GOOGLE_API_KEY": "", "ARK_API_KEY": "", "FAL_KEY": "", "FORGE_CODEX_EXE": "",
-            "FORGE_GROK_EXE": "", "FORGE_SESSION_IMAGES": "", "FORGE_SESSION_VIDEOS": "", "FORGE_SESSION_HOURS": ""}
+            "FORGE_GROK_EXE": "", "FORGE_AGY_EXE": "", "FORGE_AGY_MODEL": "", "FORGE_SESSION_IMAGES": "",
+            "FORGE_SESSION_VIDEOS": "", "FORGE_SESSION_HOURS": ""}
 
 
 @pytest.fixture
@@ -131,6 +132,8 @@ def test_cold_machine_reports_video_none(tmp_path):
     assert check(report, "media.config")["status"] == "OK"
     assert check(report, "media.host-tools")["status"] == "AGENT"
     assert check(report, "ffmpeg")["status"] == "MISSING" and check(report, "cli.grok")["status"] == "MISSING"
+    agy = check(report, "cli.agy")
+    assert agy["status"] == "MISSING" and "open agy once in your own terminal to sign in" in agy["remedy"]
     assert check(report, "media.api.xai")["status"] == "MISSING" and report["cli"] == {}
     assert check(report, "skills.canonical")["status"] == "OK"  # this checkout's vendored copies are in sync
     assert result.stdout.isascii()
@@ -462,9 +465,11 @@ def test_verify_route_execute_records_a_proof_the_ladder_uses(tmp_path, cold, mo
 def fake_route_clis(monkeypatch, tmp_path):
     monkeypatch.setenv("CODEX_HOME", str(tmp_path / "codex-home"))
     monkeypatch.setenv("GROK_HOME", str(tmp_path / "grok-home"))
+    monkeypatch.setenv("FORGE_AGY_HOME", str(tmp_path / "agy-home"))
     monkeypatch.setenv("FAKE_CLI_LOG", str(tmp_path / "fake.log"))
     for name in ("FAKE_CLI_MODE", "FAKE_CODEX_VERSION", "FAKE_GROK_VERSION", "FAKE_THREAD_ID", "FAKE_SESSION_ID",
-                 "FAKE_GROK_DURATIONS", "FAKE_TOOL_ERROR"):
+                 "FAKE_GROK_DURATIONS", "FAKE_TOOL_ERROR", "FAKE_AGY_VERSION", "FAKE_AGY_CONVERSATION",
+                 "FAKE_AGY_SUBAGENT", "FAKE_AGY_STRANGER", "FAKE_AGY_OUTSIDE"):
         monkeypatch.delenv(name, raising=False)
 
     def fake(cli):
@@ -630,3 +635,92 @@ def test_ledger_check_reports_the_session_cap(cold, monkeypatch):
     monkeypatch.setenv("FORGE_SESSION_IMAGES", "lots")
     entry = check(forge_doctor.diagnose(project_dir=cold, run_versions=False, console_encoding="utf-8"), "media.ledger")
     assert entry["status"] == "WARN" and "FORGE_SESSION_IMAGES" in entry["detail"]
+
+
+# --------------------------------------------------------------------------- Antigravity (local CLI), agy
+
+def test_antigravity_is_found_on_path_and_ranked_between_codex_and_grok(tmp_path, cold, monkeypatch):
+    """agy --version finds the Antigravity (local CLI) route: the same ladder, between Codex and Grok for images and
+    edits (never video), the subscription quota, and how to sign in (open agy once). A configured agent model is
+    shown; a model setting that is not a model id is a warning."""
+    monkeypatch.setenv("FORGE_CODEX_EXE", str(fake_native(tmp_path / "bin" / ("codex" + EXE))))
+    monkeypatch.setenv("GROK_HOME", str(tmp_path / "grok-home"))
+    fake_native(tmp_path / "grok-home" / "bin" / ("grok" + EXE))
+    fake_native(tmp_path / "agy-bin" / ("agy" + EXE))
+    monkeypatch.setenv("PATH", str(tmp_path / "agy-bin"))
+    stub_versions(monkeypatch)
+    report = forge_doctor.diagnose(host_tools="none", project_dir=cold, console_encoding="utf-8")
+    assert_valid_contract(report, "media", "doctor_v1", skill="generate2dmedia")
+    assert check(report, "cli.agy")["status"] == "OK" and check(report, "cli.agy")["detail"].startswith("1.5.21 at ")
+    ladder = report["cli"]["antigravity-cli:image_gen"]
+    assert (ladder["level"], ladder["version"], ladder["recipe"]) == ("PRESENT", "1.5.21", "agy-stream-image/1")
+    steps = {step["step"]: step for step in ladder["steps"]}
+    assert "(PATH: " in steps["PRESENT"]["detail"] and "open agy once to sign in" in steps["AUTH_MODE"]["detail"]
+    assert "--verify-route antigravity-cli --execute" in steps["VERIFIED"]["remedy"]
+    for need in ("image", "image_edit"):
+        options = report["routes"][need]["options"]
+        assert [o["route"] for o in options] == ["local:codex-cli", "local:antigravity-cli", "local:grok-cli"], need
+        agy = options[1]
+        assert (agy["label"], agy["consent"], agy["status"], agy["verified"]) == (
+            "Antigravity (local CLI)", "quota", "ready", False)
+        assert "subscription quota, not API credit" in agy["detail"]
+        assert agy["detail"].endswith("to sign in, open agy once in your own terminal")
+    assert report["routeOrder"]["image"] == ["local:codex-cli", "local:antigravity-cli", "local:grok-cli", "codeart2d"]
+    assert [o["route"] for o in report["routes"]["video"]["options"]] == ["local:grok-acp"]
+    text = forge_doctor.render_text(report)
+    assert "antigravity-cli:image_gen" in text and "option: local:antigravity-cli (ready) Antigravity (local CLI)" in text
+    # Without Codex the Antigravity route leads; its configured agent model is shown, a broken one is a warning.
+    monkeypatch.setenv("FORGE_CODEX_EXE", "")
+    monkeypatch.setenv("FORGE_AGY_MODEL", "gemini-4-neon-low")
+    image = forge_doctor.diagnose(host_tools="none", project_dir=cold, console_encoding="utf-8")["routes"]["image"]
+    assert image["route"] == "local:antigravity-cli" and image["options"][0]["model"] == "gemini-4-neon-low"
+    assert image["detail"].startswith("Antigravity (local CLI) (agent model gemini-4-neon-low), at PRESENT")
+    monkeypatch.setenv("FORGE_AGY_MODEL", "--dangerously-skip-permissions")
+    report = forge_doctor.diagnose(host_tools="none", project_dir=cold, console_encoding="utf-8")
+    warning = check(report, "media.agy-model")
+    assert warning["status"] == "WARN" and "FORGE_AGY_MODEL must be a model id" in warning["detail"]
+    assert "model" not in report["routes"]["image"]["options"][0]
+    assert_valid_contract(report, "media", "doctor_v1", skill="generate2dmedia")
+
+
+def test_antigravity_sign_in_is_never_probed(tmp_path, cold, monkeypatch):
+    """--probe-auth runs nothing for agy: its only sign-in check (agy models) asks the server, and the doctor sends
+    no request. It says how to sign in instead. The version probe strips every API key from the agy child."""
+    fake_native(tmp_path / "agy-bin" / ("agy" + EXE))
+    monkeypatch.setenv("PATH", str(tmp_path / "agy-bin"))
+    with monkeypatch.context() as patch:
+        stub_versions(patch)
+        patch.setattr(forge_doctor, "run_quiet", lambda *a, **k: pytest.fail("nothing may run for agy's sign-in"))
+        report = forge_doctor.diagnose(project_dir=cold, probe_auth=True, console_encoding="utf-8")
+    auth = check(report, "cli.agy.auth")
+    assert auth["status"] == "UNKNOWN" and auth["remedy"] == "open agy once in your own terminal to sign in"
+    assert "agy models" in auth["detail"] and report["cli"]["antigravity-cli:image_gen"]["blocked"] is False
+    log = tmp_path / "fake.log"
+    monkeypatch.setenv("FAKE_CLI_LOG", str(log))
+    monkeypatch.setenv("GEMINI_API_KEY", CANARY)
+    monkeypatch.setenv("GOOGLE_API_KEY", CANARY)
+    assert forge_doctor.probe_version([sys.executable, str(FAKES / "fake_agy.py")], "agy") == ("1.5.21", "1.5.21")
+    entry = json.loads(log.read_text(encoding="utf-8").splitlines()[0])
+    assert entry["argv"] == ["--version"] and entry["credentialEnv"] == []
+
+
+def test_verify_route_antigravity_records_a_proof_the_ladder_uses(tmp_path, cold, monkeypatch, capsys):
+    fake_route_clis(monkeypatch, tmp_path)
+    assert forge_doctor.main(["--verify-route", "antigravity-cli", "--execute", "--project-dir", str(cold)]) == 0, \
+        capsys.readouterr().err
+    summary = json.loads(capsys.readouterr().out.splitlines()[-1])
+    assert (summary["status"], summary["route"]) == ("done", "antigravity-cli")
+    assert Path(summary["artifact"]).name == "generated.png" and summary["conversationId"]
+    proofs = json.loads((cold / ".forge" / "route-proofs.json").read_text(encoding="utf-8"))
+    assert_valid_contract(proofs, "media", "route_proofs_v1", skill="generate2dmedia")
+    assert [(p["route"], p["tool"], p["version"], p["level"]) for p in proofs["proofs"]] == [
+        ("antigravity-cli", "image_gen", "1.5.21", "VERIFIED")]
+    fake_native(tmp_path / "agy-bin" / ("agy" + EXE))
+    monkeypatch.setenv("PATH", str(tmp_path / "agy-bin"))
+    stub_versions(monkeypatch)
+    report = forge_doctor.diagnose(host_tools="none", project_dir=cold, console_encoding="utf-8")
+    assert report["cli"]["antigravity-cli:image_gen"]["level"] == "VERIFIED"
+    assert report["proofs"]["antigravity-cli:image_gen"]["matchesInstalled"] is True
+    image = report["routes"]["image"]
+    assert (image["route"], image["options"][0]["verified"]) == ("local:antigravity-cli", True)
+    assert "verified for 1.5.21" in image["detail"]

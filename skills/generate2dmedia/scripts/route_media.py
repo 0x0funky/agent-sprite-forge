@@ -15,15 +15,16 @@ user config file, see media_config.py):
        video   xAI (grok-imagine-video), BytePlus ModelArk (Seedance), fal.ai (Kling, Veo, Luma,
                MiniMax, Wan, Vidu, LTX)
   2. local: the user's own signed-in CLI through cli_media.py (subscription quota, never an API
-     key). Images: Codex (codex exec image_gen, references attached), then Grok one-shot
-     (image_gen, or image_edit of one reference). Video: Grok in ACP mode (image_to_video; it
-     renders 6 or 10 s and cannot pin a last frame). The first successful run of a CLI version
-     records its proof.
+     key). Images: Codex (codex exec image_gen, references attached), then Antigravity (agy and
+     its image generator, references named by path; the agent's model is FORGE_AGY_MODEL or
+     models.antigravity-cli in the user config file), then Grok one-shot (image_gen, or
+     image_edit of one reference). Video: Grok in ACP mode (image_to_video; it renders 6 or 10 s
+     and cannot pin a last frame). The first successful run of a CLI version records its proof.
   3. none: prints {"status":"no-route","fallback":"codeart2d"} and exits 3. Use codeart2d only
      then, or when the user asks for code-drawn art.
 
---route api or local keeps one group; openai, gemini, xai, byteplus, fal, codex-cli, grok-cli or
-grok-acp names one route; fal:<endpoint-id> names one fal.ai model. --model picks a model (auto then
+--route api or local keeps one group; openai, gemini, xai, byteplus, fal, codex-cli, antigravity-cli,
+grok-cli or grok-acp names one route; fal:<endpoint-id> names one fal.ai model. --model picks a model (auto then
 keeps the providers that list it), --tier draft|standard|hero picks each provider's model tier,
 --provider-option KEY=VALUE passes a request field (PROVIDER:KEY=VALUE for one provider only).
 
@@ -75,13 +76,14 @@ FAKE_ENV = "FORGE_ROUTE_MEDIA_FAKE"
 NO_ROUTE_EXIT = 3
 FALLBACK = "codeart2d"
 API_ORDER = {kind: tuple(f"api:{name}" for name in media_providers.providers_for(kind)) for kind in media_providers.KINDS}
-ORDER = {"image": (*API_ORDER["image"], "local:codex-cli", "local:grok-cli"),
+ORDER = {"image": (*API_ORDER["image"], "local:codex-cli", "local:antigravity-cli", "local:grok-cli"),
          "video": (*API_ORDER["video"], "local:grok-acp")}
 ROUTE_CHOICES = {kind: ("auto", "api", "local", *(name.split(":", 1)[1] for name in ORDER[kind]))
                  for kind in media_providers.KINDS}
-LOCAL_REFERENCES = {"local:codex-cli": cli_media.MAX_IMAGE_REFERENCES, "local:grok-cli": 1}
+LOCAL_REFERENCES = {"local:codex-cli": cli_media.MAX_IMAGE_REFERENCES,
+                    "local:antigravity-cli": cli_media.MAX_IMAGE_REFERENCES, "local:grok-cli": 1}
 MAX_IMAGE_REFERENCES = max(16, *LOCAL_REFERENCES.values())
-LOCAL_CLI = {"codex-cli": "codex", "grok-cli": "grok", "grok-acp": "grok"}
+LOCAL_CLI = {"codex-cli": "codex", "antigravity-cli": "agy", "grok-cli": "grok", "grok-acp": "grok"}
 VIDEO_RESOLUTIONS = ("480p", "720p", "1080p")
 TIERS = media_providers.TIERS
 XAI_RATIOS = {"1:1": 1.0, "16:9": 16 / 9, "9:16": 9 / 16, "4:3": 4 / 3, "3:4": 3 / 4, "3:2": 3 / 2, "2:3": 2 / 3}
@@ -368,6 +370,11 @@ def resolve(kind: str, route: str = "auto", *, references: int | None = None, re
                 continue
             candidate = Candidate(name, duration=wanted.duration)
             reason = unsupported_local(kind, candidate, wanted)
+            if not reason and target == "antigravity-cli":  # the agent model it would be given must be usable
+                try:
+                    media_config.agy_model(settings)
+                except ValueError as exc:
+                    reason = str(exc)
             if not reason and candidate.route == "local:grok-acp":  # 6 or 10 s; cli_media.py snaps the same way
                 candidate.duration = cli_media.video_duration(wanted.duration)
                 if candidate.duration != wanted.duration:
@@ -537,7 +544,8 @@ def run_local(candidate: Candidate, args: argparse.Namespace) -> dict:
                 "command": plan["command"], "notes": plan.get("notes", [])}
     result = cli_media.execute(request, cli, job_args)
     return {"artifact": result["artifact"], "sha256": result["sha256"], "estimateUsd": 0.0, "job": result["metadata"],
-            "verifiedBefore": result["verifiedBefore"], "notes": result.get("notes", [])}
+            "verifiedBefore": result["verifiedBefore"], "notes": result.get("notes", []),
+            **{k: result[k] for k in ("conversationId", "agentModel") if k in result}}
 
 
 def model_of(candidate: Candidate, args: argparse.Namespace) -> str:
@@ -599,8 +607,8 @@ def generate(args: argparse.Namespace, resolution: Resolution, transport=None) -
             result.update({k: outcome[k] for k in ("artifact", "sha256") if k in outcome})
             result["estimateUsd"] = outcome["estimateUsd"]
             result.update(kind=args.command, label=candidate.label, model=model_of(candidate, args))
-            result.update({k: outcome[k] for k in ("job", "verifiedBefore", "estimate", "command", "crop")
-                           if k in outcome})
+            result.update({k: outcome[k] for k in ("job", "verifiedBefore", "estimate", "command", "crop",
+                                                   "conversationId", "agentModel") if k in outcome})
             if args.command == "video":
                 result["lastFrameUsed"] = candidate.pin  # false for Grok (local CLI): it takes the first frame only
                 used = candidate.duration or args.duration
@@ -651,7 +659,7 @@ def build_parser() -> argparse.ArgumentParser:
             command.add_argument("--reference", action="append", default=[],
                                  help="reference image (PNG, JPEG or WebP), repeatable, in the order the prompt names "
                                       "them; OpenAI takes up to 16, Gemini and fal.ai Nano Banana 14, BytePlus 10, "
-                                      "Codex 8, xAI 5, Grok (local CLI) 1")
+                                      "Codex 8, Antigravity 8, xAI 5, Grok (local CLI) 1")
             command.add_argument("--size", default="1024x1024",
                                  help="WIDTHxHEIGHT or auto (default 1024x1024); the local CLIs take the size from the "
                                       "prompt, so state it there too")
@@ -732,6 +740,9 @@ def _known_model(kind: str, args: argparse.Namespace) -> None:
         return
     elif args.route in media_providers.ORDER:
         provider = args.route
+    elif args.route == "antigravity-cli":
+        raise RouteError(f"--model applies to the API routes; the Antigravity (local CLI) agent's model is "
+                         f"{media_config.AGY_MODEL_ENV} or models.{media_config.AGY_MODEL_SLOT} in the user config file")
     else:
         raise RouteError(f"--model applies to the API routes; {args.route} is a local CLI that chooses its own model")
     item = media_providers.adapter(provider)

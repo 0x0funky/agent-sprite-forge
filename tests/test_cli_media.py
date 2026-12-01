@@ -46,10 +46,12 @@ def env(tmp_path, monkeypatch):
     """Hermetic CLI homes, the fake CLIs in place of the native ones, a project folder as cwd."""
     for name in (*CANARIES, "FORGE_MAX_PAID_REQUESTS", "FAKE_CLI_MODE", "FAKE_THREAD_ID", "FAKE_SESSION_ID",
                  "FAKE_CODEX_LOGIN", "FAKE_CODEX_VERSION", "FAKE_GROK_VERSION", "FAKE_GROK_DURATIONS",
-                 "FAKE_TOOL_ERROR", *media_ledger.SESSION_ENV.values()):
+                 "FAKE_TOOL_ERROR", "FAKE_AGY_VERSION", "FAKE_AGY_CONVERSATION", "FAKE_AGY_SUBAGENT",
+                 "FAKE_AGY_STRANGER", "FAKE_AGY_OUTSIDE", "FORGE_AGY_MODEL", *media_ledger.SESSION_ENV.values()):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("CODEX_HOME", str(tmp_path / "codex-home"))
     monkeypatch.setenv("GROK_HOME", str(tmp_path / "grok-home"))
+    monkeypatch.setenv("FORGE_AGY_HOME", str(tmp_path / "agy-home"))
     monkeypatch.setenv("FORGE_GROK_ISOLATED_HOME", str(tmp_path / "isolated-home"))  # the empty home of grok children
     monkeypatch.setenv("APPDATA", str(tmp_path / "appdata"))  # no real user config file is ever read
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
@@ -540,8 +542,8 @@ def write_proofs(project: Path, *records: tuple[str, str, str]) -> None:
 
 
 def test_route_auto_takes_the_first_verified_local_route(env, capsys, monkeypatch):
-    """Owner decision 13 / D22: Codex (local CLI) first, then Grok (local CLI); only VERIFIED routes for the
-    installed version count, and the route used is always named."""
+    """Owner decision 13 / D22: Codex (local CLI) first, then Antigravity (local CLI), then Grok (local CLI); only
+    VERIFIED routes for the installed version count, and the route used is always named."""
     code, _, err = run(capsys, *image_args("out/none", "auto"))
     assert code == 1 and "NOT_VERIFIED" in err and "codex-cli" in err and "grok-cli" in err
     write_proofs(env.project, ("codex-cli", "image_gen", "0.150.0"), ("grok-cli", "image_gen", "1.0.40"))
@@ -551,12 +553,15 @@ def test_route_auto_takes_the_first_verified_local_route(env, capsys, monkeypatc
         code, plan, err = run(capsys, *image_args("out/a", "auto"))
     assert code == 0, err
     assert plan["route"] == "codex-cli" and plan["routeChoice"]["verifiedFor"] == "0.150.0"
-    assert plan["label"] == "Codex (local CLI)" and plan["routeChoice"]["order"] == ["codex-cli", "grok-cli"]
-    # Executed, the installed Codex is 0.155.1, whose proof is missing: Grok (local CLI) is used and named.
+    assert plan["label"] == "Codex (local CLI)"
+    assert plan["routeChoice"]["order"] == ["codex-cli", "antigravity-cli", "grok-cli"]
+    # Executed, the installed Codex is 0.155.1, whose proof is missing, and Antigravity has none: Grok (local CLI)
+    # is used and named.
     code, summary, err = run(capsys, *image_args("out/a", "auto"), "--execute")
     assert code == 0, err
     assert summary["route"] == "grok-cli" and summary["label"] == "Grok (local CLI, one-shot image mode)"
-    assert summary["routeChoice"]["skipped"] == ["codex-cli: no VERIFIED proof for 0.155.1"]
+    assert summary["routeChoice"]["skipped"] == ["codex-cli: no VERIFIED proof for 0.155.1",
+                                                 "antigravity-cli: no VERIFIED proof for 1.5.21"]
     job = json.loads(Path(summary["metadata"]).read_text(encoding="utf-8"))
     assert_media(job, "job_v2")
     assert job["route"] == "grok-cli" and job["routeChoice"]["route"] == "grok-cli"
@@ -576,15 +581,15 @@ def test_route_auto_takes_the_first_verified_local_route(env, capsys, monkeypatc
 
 def test_route_auto_skips_a_cli_that_is_not_installed(env, capsys, monkeypatch):
     def only_grok(cli):
-        if cli == "codex":
-            return cli_media.RouteCli([], forge_doctor.CliInfo("codex", problem="not found on PATH"))
+        if cli in ("codex", "agy"):
+            return cli_media.RouteCli([], forge_doctor.CliInfo(cli, problem="not found on PATH"))
         return env.fake(cli)
 
     monkeypatch.setattr(cli_media, "resolve_route_cli", only_grok)
     write_proofs(env.project, ("codex-cli", "image_gen", "0.155.1"), ("grok-cli", "image_gen", "1.0.40"))
     code, summary, err = run(capsys, *image_args("out/a", "auto"), "--execute")
     assert code == 0 and summary["route"] == "grok-cli", err
-    assert summary["routeChoice"]["skipped"] == ["codex-cli: not found on PATH"]
+    assert summary["routeChoice"]["skipped"] == ["codex-cli: not found on PATH", "antigravity-cli: not found on PATH"]
 
 
 def test_session_cap_is_opt_in_and_enforced_through_the_ledger(env, capsys, monkeypatch):
@@ -729,15 +734,15 @@ def test_cli_routes_doc_matches_the_tools():
             verb = command.split('cli_media.py" ', 1)[1].split()[0]
             options = set(re.findall(r"\s(--[a-z-]+)", command))
             assert options <= set(verbs[verb]._option_string_actions), command
-    for phrase in ("Codex (local CLI)", "Grok (local CLI)", "--route auto", "route_media.py",
-                   "no session cap by default", "12 hours"):
+    for phrase in ("Codex (local CLI)", "Antigravity (local CLI)", "Grok (local CLI)", "--route auto", "route_media.py",
+                   "no session cap by default", "12 hours", "FORGE_AGY_EXE", "FORGE_AGY_HOME", "FORGE_AGY_MODEL"):
         assert phrase in text, phrase
     for stale in ("8 images", "2 videos", "envelope", "consent for every request"):
         assert stale not in text, stale
     section = text[text.index("## Route order"):]
     order = [section.index(name) for name in ("**the paid API**", "**local**", "the host's own image tool",
-                                              "**Codex (local CLI)**", "**Grok (local CLI)** in one-shot mode",
-                                              "**codeart2d**")]
+                                              "**Codex (local CLI)**", "**Antigravity (local CLI)**",
+                                              "**Grok (local CLI)** in one-shot mode", "**codeart2d**")]
     assert order == sorted(order)
     readme = (references / "agent-profiles" / "README.md").read_text(encoding="utf-8")
     profiles = sorted(p.name for p in (references / "agent-profiles").glob("*.md") if p.name != "README.md")

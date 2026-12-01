@@ -12,7 +12,7 @@
         "schemaVersion": {"enum": [1, 2]},
         "provider": {"type": "string", "minLength": 1},
         "kind": {"type": "string", "minLength": 1},
-        "route": {"description": "How the request travels: generate_media.py writes rest, cli_media.py the local CLI routes (users see grok-cli and grok-acp as one Grok (local CLI) route, per D22).", "enum": ["rest", "codex-cli", "grok-cli", "grok-acp"]},
+        "route": {"description": "How the request travels: generate_media.py writes rest, cli_media.py the local CLI routes (users see grok-cli and grok-acp as one Grok (local CLI) route, per D22; antigravity-cli is Antigravity (local CLI)).", "enum": ["rest", "codex-cli", "antigravity-cli", "grok-cli", "grok-acp"]},
         "apiBase": {"type": "string", "pattern": "^https://"},
         "endpoint": {"type": "string"},
         "requestedModel": {"type": "string", "minLength": 1},
@@ -23,7 +23,7 @@
           "required": ["requested", "route", "label", "order", "skipped"],
           "properties": {
             "requested": {"const": "auto"},
-            "route": {"enum": ["codex-cli", "grok-cli", "grok-acp"]},
+            "route": {"enum": ["codex-cli", "antigravity-cli", "grok-cli", "grok-acp"]},
             "label": {"type": "string", "minLength": 1},
             "order": {"type": "array", "items": {"type": "string", "minLength": 1}},
             "skipped": {"type": "array", "items": {"type": "string"}},
@@ -50,7 +50,7 @@
             "calls": {"type": "integer", "minimum": 0},
             "estimateUsd": {"type": ["number", "null"], "minimum": 0},
             "apiHost": {"type": "string", "minLength": 1},
-            "route": {"enum": ["rest", "codex-cli", "grok-cli", "grok-acp"]},
+            "route": {"enum": ["rest", "codex-cli", "antigravity-cli", "grok-cli", "grok-acp"]},
             "quota": {"type": "boolean"},
             "account": {"type": "string"},
             "note": {"type": "string"}
@@ -150,7 +150,7 @@
         },
         "fingerprint": {"$ref": "common.schema.json#/$defs/sha256"},
         "cliRun": {
-          "description": "The local CLI run: cwd is the run folder's name (never an absolute path), version and versionText the CLI's, recipe the versioned invocation recipe, home and sourceRel where the CLI wrote its output (relative to CODEX_HOME or GROK_HOME), verifiedBefore whether the route was VERIFIED when the run started.",
+          "description": "The local CLI run: cwd names the run folder (<tmp>/<name>; for agy, which runs beside the output folder, its path relative to the project; never an absolute path), version and versionText the CLI's, recipe the versioned invocation recipe, home and sourceRel where the CLI wrote its output (relative to CODEX_HOME, GROK_HOME or AGY_HOME, the Antigravity CLI's own folder ~/.gemini/antigravity-cli), for an Antigravity run conversationId, conversations and agentModel (its conversation, its image-generator subagents' conversations and its agent's model), verifiedBefore whether the route was VERIFIED when the run started.",
           "type": "object",
           "required": ["tool", "runId", "cwd", "startedAt"],
           "properties": {
@@ -160,11 +160,14 @@
             "startedAt": {"$ref": "common.schema.json#/$defs/timestamp"},
             "threadId": {"type": "string"},
             "sessionId": {"type": "string"},
+            "conversationId": {"type": "string"},
+            "conversations": {"type": "array", "items": {"type": "string"}},
+            "agentModel": {"type": "string"},
             "version": {"type": ["string", "null"]},
             "versionText": {"type": ["string", "null"]},
             "recipe": {"type": "string", "pattern": "^[a-z0-9-]+/[0-9]+$"},
-            "home": {"enum": ["CODEX_HOME", "GROK_HOME"]},
-            "sourceRel": {"type": "string", "pattern": "^\\*/[0-9A-Za-z][0-9A-Za-z_-]{7,79}/(images|videos)/[0-9A-Za-z_.-]{1,120}$"},
+            "home": {"enum": ["CODEX_HOME", "AGY_HOME", "GROK_HOME"]},
+            "sourceRel": {"type": "string", "pattern": "^(\\*/[0-9A-Za-z][0-9A-Za-z_-]{7,79}/(images|videos)/[0-9A-Za-z_.-]{1,120}|brain/[0-9A-Za-z][0-9A-Za-z_-]{7,79}/[0-9A-Za-z_.-]{1,120})$"},
             "verifiedBefore": {"type": "boolean"}
           }
         },
@@ -172,18 +175,20 @@
         "outputDir": {"$ref": "common.schema.json#/$defs/relPath"},
         "adoptedAt": {"$ref": "common.schema.json#/$defs/timestamp"},
         "adoption": {
-          "description": "How the artifact was taken from the CLI's own output: method native-run-folder (a cli_media run or resume --adopt), codex-thread-folder or codex-thread-rollout (adopt --codex-thread). source is symbolic (CODEX_HOME/... or GROK_HOME/sessions/*/...), never an absolute path.",
+          "description": "How the artifact was taken from the CLI's own output: method native-run-folder (a cli_media run or resume --adopt), codex-thread-folder or codex-thread-rollout (adopt --codex-thread). source is symbolic (CODEX_HOME/..., GROK_HOME/sessions/*/..., AGY_HOME/brain/<conversation>/... or AGY_RUN/<file> in agy's work folder), never an absolute path. An Antigravity adoption adds locatedBy (answer: the file its answer named; run-conversation or brain: the newest image written after the run started) and, when the image agy saved was published as PNG, converted {from, to, sourceBytes, sourceSize}; sourceSha256 is then the hash of the file agy saved.",
           "type": "object",
           "required": ["method", "source", "sourceSha256"],
           "properties": {
             "method": {"type": "string", "minLength": 1},
-            "source": {"type": "string", "pattern": "^(CODEX_HOME|GROK_HOME)/"},
+            "source": {"type": "string", "pattern": "^(CODEX_HOME|GROK_HOME|AGY_HOME|AGY_RUN)/"},
             "sourceSha256": {"$ref": "common.schema.json#/$defs/sha256"},
             "sourceMtime": {"type": ["string", "null"]},
             "freshAfter": {"anyOf": [{"$ref": "common.schema.json#/$defs/timestamp"}, {"type": "null"}]},
             "threadId": {"type": "string"},
             "checks": {"type": "array", "items": {"type": "string"}},
-            "finalAnswerNamesFile": {"type": "boolean"}
+            "finalAnswerNamesFile": {"type": "boolean"},
+            "locatedBy": {"enum": ["answer", "run-conversation", "brain"]},
+            "converted": {"type": "object"}
           }
         }
       },
@@ -204,7 +209,7 @@
         "provider": {"type": "string", "minLength": 1},
         "model": {"type": "string", "minLength": 1},
         "kind": {"type": "string", "minLength": 1},
-        "route": {"enum": ["rest", "codex-cli", "grok-cli", "grok-acp"]},
+        "route": {"enum": ["rest", "codex-cli", "antigravity-cli", "grok-cli", "grok-acp"]},
         "reservedUsd": {"type": ["number", "null"], "minimum": 0},
         "actualUsd": {"type": ["number", "null"], "minimum": 0},
         "status": {"enum": ["reserved", "done", "failed", "unknown", "not_sent"]},
@@ -254,7 +259,7 @@
       ]
     },
     "doctor_v1": {
-      "description": "forge_doctor.py --json. Each check climbs the readiness ladder; FAIL and MISSING always carry a remedy. routes says which art routes are usable: keys image, image_edit, video, clip and code_art, each {route, status (ready, blocked, fallback, limited, unknown or none), detail, options?}, where route is api:openai, api:xai, host_image, host_image_edit, host_video, local:codex-cli, local:grok-cli, local:grok-acp, ffmpeg, png-frames, codeart2d or none. The order is the owner's (2026-10-06), the one route_media.py uses: the API when a key is configured (a configured key is the owner's consent), then local (the calling agent's own tool, then the user's signed-in Codex and Grok CLIs; an installed CLI is ready and its first successful run records the VERIFIED proof), then codeart2d, which is the explicit-only last resort (status fallback). options lists every candidate as {route, status, detail, consent? (paid, quota or host), level?, label?, model?, verified?}, where label is the user-facing route name (OpenAI API, xAI API, Codex (local CLI), Grok (local CLI) in one-shot image or ACP video mode). apiKeys says which API providers have a key configured (in the environment or the user config file): booleans only, never a key. routeOrder lists, per need (image, image_edit, video), the ready routes in order, ending with codeart2d. proofs holds the version-keyed verification records {level, version, recipe, verifiedAt, matchesInstalled} by <route>:<tool>. The report also has the tool, createdAt, the overall verdict, the declared host tools, the per-capability ladder of every CLI route in cli and elapsedMs; saved appears on stdout only.",
+      "description": "forge_doctor.py --json. Each check climbs the readiness ladder; FAIL and MISSING always carry a remedy. routes says which art routes are usable: keys image, image_edit, video, clip and code_art, each {route, status (ready, blocked, fallback, limited, unknown or none), detail, options?}, where route is api:openai, api:xai, host_image, host_image_edit, host_video, local:codex-cli, local:antigravity-cli, local:grok-cli, local:grok-acp, ffmpeg, png-frames, codeart2d or none. The order is the owner's (2026-10-06), the one route_media.py uses: the API when a key is configured (a configured key is the owner's consent), then local (the calling agent's own tool, then the user's signed-in Codex, Antigravity and Grok CLIs; an installed CLI is ready and its first successful run records the VERIFIED proof), then codeart2d, which is the explicit-only last resort (status fallback). options lists every candidate as {route, status, detail, consent? (paid, quota or host), level?, label?, model?, verified?}, where label is the user-facing route name (OpenAI API, xAI API, Codex (local CLI), Antigravity (local CLI), Grok (local CLI) in one-shot image or ACP video mode); a local route's model is its agent model where one is configured (Antigravity). apiKeys says which API providers have a key configured (in the environment or the user config file): booleans only, never a key. routeOrder lists, per need (image, image_edit, video), the ready routes in order, ending with codeart2d. proofs holds the version-keyed verification records {level, version, recipe, verifiedAt, matchesInstalled} by <route>:<tool>. The report also has the tool, createdAt, the overall verdict, the declared host tools, the per-capability ladder of every CLI route in cli and elapsedMs; saved appears on stdout only.",
       "type": "object",
       "required": ["schema", "checks", "routes"],
       "properties": {
@@ -329,7 +334,7 @@
             "type": "object",
             "required": ["route", "tool", "version", "recipe", "level", "verifiedAt"],
             "properties": {
-              "route": {"enum": ["codex-cli", "grok-cli", "grok-acp"]},
+              "route": {"enum": ["codex-cli", "antigravity-cli", "grok-cli", "grok-acp"]},
               "tool": {"enum": ["image_gen", "image_edit", "image_to_video"]},
               "version": {"type": "string", "minLength": 1},
               "versionText": {"type": "string", "minLength": 1},

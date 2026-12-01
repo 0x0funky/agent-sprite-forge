@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Antigravity (local CLI)**, a local image route (`antigravity-cli`) through Google's Antigravity CLI (`agy`) and its image generator, on the user's own sign-in: subscription quota, 0 USD in the ledger, never an API key (the `agy` child gets neither `GEMINI_API_KEY` nor `GOOGLE_API_KEY`). Images and reference edits try Codex (local CLI), then Antigravity, then Grok (local CLI); `--route antigravity-cli` names it, `resolve --kind image` reports it, and `providers.order` may put it first. It makes no video.
+- The run (`cli_media.py image --route antigravity-cli`, recipe `agy-stream-image/1`): `agy --input-format stream-json --output-format stream-json --mode accept-edits` in a fresh hidden folder beside the output folder (never the project root), with one stream-json message on stdin that asks for one call of the image generator with the art direction verbatim and names the reference copies (up to 8) by absolute path, in order. The agent may use its image generator once, read its folder and wait for the subagent; a command, a file edit, the web, MCP, another kind of subagent or a second image stops it (`UNEXPECTED_TOOL`, `TOOL_LIMIT`). The image is the file the answer names, else the newest image written after the run started in the run's own `brain/<conversation>/` folders, else in any of them; nothing else under `~/.gemini` is read. agy's JPEG is published as `generated.png` (the JPEG's hash and size are kept in `job.json` `adoption`), and the result names the conversation (`conversationId`) and the agent's model (`agentModel`). Sign-in, quota, timeout and missing-image failures have the usual codes; `resume --run <id> --adopt` takes the image of a run that timed out from its own conversation folders.
+- Settings: `FORGE_AGY_EXE` (the `agy` executable, else PATH), `FORGE_AGY_HOME` (agy's own folder, default `~/.gemini/antigravity-cli`) and `FORGE_AGY_MODEL` or `"models": {"antigravity-cli": "<id>"}` in the user config file (the agent's model, passed as `--model`; unset, agy's own default).
+- `forge_doctor.py` finds `agy` (`agy --version` only; it never runs `agy models`, which asks the server), shows `antigravity-cli:image_gen` in the CLI ladder and the route in ROUTES with its subscription note and how to sign in (open `agy` once in your own terminal); `--verify-route antigravity-cli --execute` records its proof ahead of time.
+- Contracts: `antigravity-cli` is a route of `job_v2`, `ledger_line_v1` and `route_proofs_v1`; a CLI run may record `conversationId`, `conversations` and `agentModel`, `home` `AGY_HOME` and an adoption source under `AGY_HOME/` or `AGY_RUN/` with `locatedBy` and `converted`.
+
 ## 0.6.0 — 2026-11-13 — pixel looks and the host API
 
 Plugin version `0.6.0`; QA envelopes record `tool.version` 0.6.0. Everything from 0.5.0 carries over. One behaviour changes for whoever reads exit codes: a tool that publishes a result whose QA failed now exits 4 instead of 1 (the host API, below).

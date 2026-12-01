@@ -1,6 +1,6 @@
 # Generation prompts
 
-A prompt is a request, not a guarantee: save what you asked for and inspect the pixels that came back. Every kind of art uses the same route order. The API comes first when a key is configured, then the local daemon (the host's own image tool, Codex or Grok CLI), and codeart2d only when no route exists or the user asks for code-drawn art. The rules below are the recipe that shipped game-opus55's sprites. `master_still.py` writes the master prompts for you ([master-still.md](master-still.md)). Ready-made phase lists and grids for sheets are in [action-recipes.md](action-recipes.md).
+A prompt is a request, not a guarantee: save what you asked for and inspect the pixels that came back. Every kind of art uses the same route order. The API comes first when a key is configured, then the local daemon (the host's own image tool, Codex, Antigravity or Grok CLI), and codeart2d only when no route exists or the user asks for code-drawn art. The rules below are the recipe that shipped game-opus55's sprites. `master_still.py` writes the master prompts for you ([master-still.md](master-still.md)). Ready-made phase lists and grids for sheets are in [action-recipes.md](action-recipes.md).
 
 ## Characters: one master still, then one clip per action
 

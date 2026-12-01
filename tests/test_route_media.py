@@ -1,6 +1,6 @@
 """route_media.py: the one entry point for generated images and clips (owner decision 2026-10-06).
 
-Offline: API calls go to fake transports, local routes to the fake Codex and Grok CLIs of
+Offline: API calls go to fake transports, local routes to the fake Codex, Antigravity and Grok CLIs of
 tests/fixtures/fake_cli, and the user config folder (APPDATA / XDG_CONFIG_HOME) and the CLI homes
 point at temporary folders, so no real key, config file, credential or CLI is ever read or run.
 """
@@ -76,12 +76,15 @@ def env(tmp_path, monkeypatch):
     """A project as cwd, an empty user config folder, no keys, no caps, no real CLI."""
     for name in (*media_config.KEY_VARIABLES, "CODEX_API_KEY", media_ledger.MAX_PAID_ENV, route_media.FAKE_ENV,
                  "FAKE_CLI_MODE", "FAKE_THREAD_ID", "FAKE_SESSION_ID", "FAKE_CODEX_VERSION", "FAKE_GROK_VERSION",
-                 "FAKE_GROK_DURATIONS", "FAKE_TOOL_ERROR", *media_ledger.SESSION_ENV.values()):
+                 "FAKE_GROK_DURATIONS", "FAKE_TOOL_ERROR", "FAKE_AGY_VERSION", "FAKE_AGY_CONVERSATION",
+                 "FAKE_AGY_SUBAGENT", "FAKE_AGY_STRANGER", "FAKE_AGY_OUTSIDE", media_config.AGY_MODEL_ENV,
+                 *media_ledger.SESSION_ENV.values()):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("APPDATA", str(tmp_path / "appdata"))
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
     monkeypatch.setenv("CODEX_HOME", str(tmp_path / "codex-home"))
     monkeypatch.setenv("GROK_HOME", str(tmp_path / "grok-home"))
+    monkeypatch.setenv("FORGE_AGY_HOME", str(tmp_path / "agy-home"))
     monkeypatch.setenv("FORGE_GROK_ISOLATED_HOME", str(tmp_path / "isolated-home"))
     log = tmp_path / "fake.log"
     monkeypatch.setenv("FAKE_CLI_LOG", str(log))
@@ -91,7 +94,7 @@ def env(tmp_path, monkeypatch):
     (project / "prompt.txt").write_text("One square 1024x1024 image of a fox knight on flat #FF00FF.", encoding="utf-8")
     (project / "first.png").write_bytes(png())
     (project / "peer.png").write_bytes(png(colour=(10, 200, 10)))
-    installed = {"codex": False, "grok": False}
+    installed = {"codex": False, "agy": False, "grok": False}
 
     def fake(cli):
         if not installed[cli]:
@@ -177,12 +180,12 @@ def test_keys_environment_first_then_config_and_models(env, monkeypatch):
 def test_resolve_follows_the_owner_order(env, capsys, monkeypatch):
     code, result, _ = run(capsys, "resolve", "--kind", "image")
     assert code == route_media.NO_ROUTE_EXIT == 3
-    assert result["status"] == "no-route" and result["fallback"] == "codeart2d" and len(result["skipped"]) == 7
+    assert result["status"] == "no-route" and result["fallback"] == "codeart2d" and len(result["skipped"]) == 8
     env.installed.update(codex=True, grok=True)
     code, result, _ = run(capsys, "resolve", "--kind", "image")
     assert code == 0 and result["route"] == "local:codex-cli" and result["label"] == "Codex (local CLI)"
     assert result["order"] == ["api:openai", "api:gemini", "api:xai", "api:byteplus", "api:fal", "local:codex-cli",
-                               "local:grok-cli"]
+                               "local:antigravity-cli", "local:grok-cli"]
     configure(XAI_API_KEY=XAI_KEY)
     code, result, _ = run(capsys, "resolve", "--kind", "image")
     assert (result["route"], result["model"]) == ("api:xai", "grok-imagine-image-2.0")

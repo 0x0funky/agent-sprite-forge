@@ -24,8 +24,9 @@ ROUTES follows the owner's order (2026-10-06), the order route_media.py uses:
      (FAL_KEY, reference edits); video xAI, BytePlus, fal.ai. A configured key is
      the owner's consent; providers.order in the user config file goes first.
   2. local: the calling agent's own media tool, then the user's signed-in
-     CLIs: Codex (local CLI) image_gen, then Grok (local CLI) one-shot image or
-     edit; video Grok (local CLI) in ACP mode.
+     CLIs: Codex (local CLI) image_gen, then Antigravity (local CLI, agy and its
+     image generator; open agy once to sign in), then Grok (local CLI) one-shot
+     image or edit; video Grok (local CLI) in ACP mode.
   3. codeart2d, only when the user asks for code-drawn art or no route exists.
 
 Local CLI routes climb a readiness ladder: PRESENT (native executable found,
@@ -106,7 +107,7 @@ STRIPPED_ENV = ("OPENAI_API_KEY", "CODEX_API_KEY", "XAI_API_KEY", "GEMINI_API_KE
                 "FAL_KEY")
 # Also removed: anything that looks like a credential, and the calling agent's own session
 # variables (a nested CLI must not inherit the host's identity, sandbox or lifecycle
-# settings). The CLIs keep their own sign-in in CODEX_HOME / GROK_HOME.
+# settings). The CLIs keep their own sign-in in CODEX_HOME / GROK_HOME (agy: ~/.gemini, read by agy only).
 CREDENTIAL_ENV = re.compile(r"(?i)(?:^|_)(?:api_?key|token|secret|password|passwd|credentials?|private_?key|"
                             r"access_?key|auth)(?:_|$)|_key$")
 PARENT_AGENT_ENV = re.compile(r"(?i)^(?:claude_?code|claudecode$|codex_(?!home$)|grok_(?!home$))")
@@ -121,7 +122,12 @@ GROK_ISOLATION = {
 # grok child. Every grok child therefore runs with HOME and USERPROFILE on an empty folder the Forge owns, GROK_HOME
 # on the real ~/.grok (its sign-in, sessions and skills) and git's global config kept (GIT_CONFIG_GLOBAL).
 ISOLATED_HOME_ENV = "FORGE_GROK_ISOLATED_HOME"   # override of the isolated home folder (tests, hosts)
-OVERRIDE_ENV = {"codex": "FORGE_CODEX_EXE", "grok": "FORGE_GROK_EXE"}
+OVERRIDE_ENV = {"codex": "FORGE_CODEX_EXE", "grok": "FORGE_GROK_EXE", "agy": "FORGE_AGY_EXE"}
+# The Antigravity CLI keeps its sign-in and settings in ~/.gemini; the Forge reads nothing there but the
+# image files in <agy home>/brain/<conversation>/ (cli_media.py), and this doctor reads nothing there at all.
+AGY_HOME_ENV = "FORGE_AGY_HOME"   # override of the agy home folder (tests, hosts)
+CLI_NAMES = {"codex": "Codex CLI", "agy": "Antigravity CLI", "grok": "Grok Build CLI"}
+SIGN_IN = {"codex": "sign in", "agy": "open agy once in your own terminal to sign in", "grok": "sign in"}
 NATIVE_MAGIC = (b"MZ", b"\x7fELF", b"\xfe\xed\xfa\xce", b"\xfe\xed\xfa\xcf", b"\xce\xfa\xed\xfe",
                 b"\xcf\xfa\xed\xfe", b"\xca\xfe\xba\xbe")
 NPM_TARGETS = {
@@ -140,9 +146,11 @@ SKIP_DIRS = frozenset({"__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cac
 SKIP_FILES = frozenset({"Thumbs.db", "desktop.ini"})
 SKIP_SUFFIXES = frozenset({".pyc", ".pyo"})
 # User-facing route names (D22): one "Grok (local CLI)" route, one-shot mode for images and ACP mode for
-# video; the internal ids stay codex-cli, grok-cli and grok-acp.
-ROUTE_LABEL = {"codex-cli": "Codex (local CLI)", "grok-cli": "Grok (local CLI, one-shot image mode)",
-               "grok-acp": "Grok (local CLI, ACP video mode)"}
+# video; the internal ids stay codex-cli, antigravity-cli, grok-cli and grok-acp.
+ROUTE_LABEL = {"codex-cli": "Codex (local CLI)", "antigravity-cli": "Antigravity (local CLI)",
+               "grok-cli": "Grok (local CLI, one-shot image mode)", "grok-acp": "Grok (local CLI, ACP video mode)"}
+# How the user signs a local route in, where it is not its CLI's login command (shown in ROUTES).
+ROUTE_SIGN_IN = {"antigravity-cli": "to sign in, open agy once in your own terminal"}
 API_LABEL = {"openai": "OpenAI API", "gemini": "Google Gemini API", "xai": "xAI API", "byteplus": "BytePlus ModelArk API",
              "fal": "fal.ai API"}
 API_KINDS = {"openai": ("image",), "gemini": ("image",), "xai": ("image", "video"), "byteplus": ("image", "video"),
@@ -151,12 +159,14 @@ API_ROLE = {"openai": "an image route (GPT Image)", "gemini": "an image route (G
             "xai": "an image and video route (Grok Imagine)", "byteplus": "an image and video route (Seedream, Seedance)",
             "fal": "a reference-edit and video route (Kling, Veo, Luma, MiniMax, Wan, Vidu, LTX)"}
 # The owner's route order (2026-10-06), as route_media.py runs it: per need, the host tool, the API providers
-# in order, the local CLI capabilities in order (codex-cli attaches reference images, so it also edits) and the
-# model slot of each provider (media_config.MODEL_DEFAULTS). fal.ai's image models are reference edits only.
+# in order, the local CLI capabilities in order (codex-cli and antigravity-cli take reference images, so they
+# also edit) and the model slot of each provider (media_config.MODEL_DEFAULTS). fal.ai's image models are
+# reference edits only.
 ROUTE_NEEDS = (
-    ("image", "image_gen", ("openai", "gemini", "xai", "byteplus"), ("codex-cli:image_gen", "grok-cli:image_gen")),
+    ("image", "image_gen", ("openai", "gemini", "xai", "byteplus"),
+     ("codex-cli:image_gen", "antigravity-cli:image_gen", "grok-cli:image_gen")),
     ("image_edit", "image_edit", ("openai", "gemini", "xai", "byteplus", "fal"),
-     ("codex-cli:image_gen", "grok-cli:image_edit")),
+     ("codex-cli:image_gen", "antigravity-cli:image_gen", "grok-cli:image_edit")),
     ("video", "image_to_video", ("xai", "byteplus", "fal"), ("grok-acp:image_to_video",)),
 )
 MODEL_SLOT = {(need, provider): f"{provider}-{'video' if need == 'video' else 'image'}"
@@ -186,6 +196,7 @@ class Capability:
 # id whenever its flags, prompts or verification rules change.
 CAPABILITIES = (
     Capability("codex-cli", "codex", "image_gen", "image", "codex-exec-imagegen/1"),
+    Capability("antigravity-cli", "agy", "image_gen", "image", "agy-stream-image/1"),
     Capability("grok-cli", "grok", "image_gen", "image", "grok-headless-image/1"),
     Capability("grok-cli", "grok", "image_edit", "image_edit", "grok-headless-image/1"),
     Capability("grok-acp", "grok", "image_to_video", "video", "grok-acp-video/1"),
@@ -304,6 +315,13 @@ def grok_home() -> Path:
     return Path(configured).expanduser() if configured else Path.home() / ".grok"
 
 
+def agy_home() -> Path:
+    """The Antigravity CLI's own folder: $FORGE_AGY_HOME, else ~/.gemini/antigravity-cli. Its brain/<conversation>/
+    folders hold the images agy generates; only cli_media.py looks there, and only at image files."""
+    configured = os.environ.get(AGY_HOME_ENV, "").strip()
+    return Path(configured).expanduser() if configured else Path.home() / ".gemini" / "antigravity-cli"
+
+
 def grok_isolated_home() -> Path:
     """The empty home folder every grok child gets: $FORGE_GROK_ISOLATED_HOME, else
     %LOCALAPPDATA%/agent-sprite-forge/grok-home on Windows and
@@ -408,11 +426,11 @@ def _npm_codex_native(shim: Path) -> Path | None:
 
 
 def resolve_cli(cli: str) -> CliInfo:
-    """Find the native executable of ``codex`` or ``grok`` without running anything.
+    """Find the native executable of ``codex``, ``agy`` or ``grok`` without running anything.
 
-    Order: the FORGE_CODEX_EXE / FORGE_GROK_EXE override, Grok's own install folder
-    ($GROK_HOME/bin), then PATH. An npm launcher on PATH is resolved to the native
-    binary it would start (codex), since a .cmd/.ps1 launcher must never be run
+    Order: the FORGE_CODEX_EXE / FORGE_AGY_EXE / FORGE_GROK_EXE override, Grok's own
+    install folder ($GROK_HOME/bin), then PATH. An npm launcher on PATH is resolved to the
+    native binary it would start (codex), since a .cmd/.ps1 launcher must never be run
     with untrusted arguments; a launcher without its binary is reported, not run.
     """
     override = os.environ.get(OVERRIDE_ENV[cli], "").strip()
@@ -814,6 +832,10 @@ def api_key_state() -> tuple[dict, dict, Check, dict]:
         sources = {provider: media_config.key_source(provider, settings) for provider in media_config.PROVIDERS}
         variables = {provider: media_config.key_variable(provider, settings) for provider in media_config.PROVIDERS}
         models = {slot: media_config.model_for(slot, settings) for slot in media_config.MODEL_DEFAULTS}
+        try:  # the Antigravity (local CLI) agent's model: FORGE_AGY_MODEL or models.antigravity-cli
+            models["antigravity-cli"], agy_problem = media_config.agy_model(settings)[0], None
+        except ValueError as exc:
+            agy_problem = str(exc)
         preference = {kind: media_config.provider_order(kind, settings) for kind in ("image", "video")}
         loose = media_config.loose_permissions(path)
     except Exception as exc:  # noqa: BLE001  (a diagnostic must not crash on a damaged sibling)
@@ -825,7 +847,8 @@ def api_key_state() -> tuple[dict, dict, Check, dict]:
                                   "reinstall all five skills from one checkout"), {"variables": variables,
                                                                                     "preference": {}}
     extra = {"variables": variables, "preference": {kind: names for kind, (names, _) in preference.items() if names},
-             "problems": sorted({p for _, problems in preference.values() for p in problems})}
+             "problems": sorted({p for _, problems in preference.values() for p in problems}),
+             "agyModelProblem": agy_problem}
     where = display_path(path)
     if problem:
         check = Check("media.config", "WARN", f"{where}: {problem}; keys in it are ignored",
@@ -837,8 +860,8 @@ def api_key_state() -> tuple[dict, dict, Check, dict]:
         check = Check("media.config", "WARN", f"{where} can be read by other users", f"chmod 600 {where}")
     elif extra["problems"]:
         check = Check("media.config", "WARN", f"{where}: " + "; ".join(extra["problems"]),
-                      "use provider names (openai, gemini, xai, byteplus, fal) or local routes (codex-cli, grok-cli, "
-                      "grok-acp) in providers.order")
+                      "use provider names (openai, gemini, xai, byteplus, fal) or local routes (codex-cli, "
+                      "antigravity-cli, grok-cli, grok-acp) in providers.order")
     else:
         check = Check("media.config", "OK", f"user config file {where} (key values are never shown)")
     return sources, models, check, extra
@@ -879,11 +902,12 @@ def evaluate_ladder(capability: Capability, info: CliInfo, auth: str | None, pro
                       else f"reinstall the {info.cli} CLI so its native binary is present"})
     present = info.path is not None
     implied = best is not None
+    unchecked = {"codex": " (--probe-auth reads it)", "grok": "; Grok has no read-only status command",
+                 "agy": "; the Antigravity CLI has no local status command (open agy once to sign in)"}
     if auth in (None, "unknown"):
         steps.append({"step": "AUTH_MODE", "status": "OK" if implied else "UNKNOWN",
                       "detail": f"implied by the {best['level']} record of {best['verifiedAt'][:10]}" if implied
-                      else "sign-in mode not checked" + (" (--probe-auth reads it)" if capability.cli == "codex"
-                                                         else "; Grok has no read-only status command")})
+                      else "sign-in mode not checked" + unchecked.get(capability.cli, "")})
     elif auth == "chatgpt":
         steps.append({"step": "AUTH_MODE", "status": "OK", "detail": "signed in with ChatGPT (subscription quota)"})
     elif auth == "none":
@@ -937,8 +961,8 @@ def plan_routes(host: list[str], declared: bool, keys: dict, ladders: dict, ffmp
                 skills_root: Path, models: dict | None = None, preference: dict | None = None) -> tuple[dict, dict]:
     """(routes, routeOrder) in the owner's order (2026-10-06), the order route_media.py uses: the API when a
     key is configured (the key is the owner's consent), then local: the calling agent's own media tool, then
-    the user's signed-in Codex and Grok CLIs (installed natively; the first successful run records the
-    VERIFIED proof), then codeart2d, only when the user asks for code-drawn art or no route exists.
+    the user's signed-in Codex, Antigravity and Grok CLIs (installed natively; the first successful run records
+    the VERIFIED proof), then codeart2d, only when the user asks for code-drawn art or no route exists.
     ``route`` is the first ready option; routeOrder lists every ready option per need, ending with codeart2d.
     ``preference`` ({"image": [...], "video": [...]}, providers.order of the user config file) moves the named
     providers and local routes to the front, as route_media.py does."""
@@ -975,9 +999,13 @@ def plan_routes(host: list[str], declared: bool, keys: dict, ladders: dict, ffmp
             verified = ladder["level"] == "VERIFIED"
             state = (f"verified for {ladder['version']}" if verified else
                      f"at {ladder['level']}: its first successful run records the VERIFIED proof")
-            options.append(_option(f"local:{route}", "ready", f"{label}, {state}; route_media.py runs it on the "
-                                   "user's own sign-in (subscription quota, not API credit)", consent="quota",
-                                   level=ladder["level"], label=label, verified=verified))
+            extra = {"model": models[route]} if models.get(route) else {}
+            detail = (f"{label}" + (f" (agent model {models[route]})" if extra else "") + f", {state}; "
+                      "route_media.py runs it on the user's own sign-in (subscription quota, not API credit)")
+            if route in ROUTE_SIGN_IN:
+                detail += f"; {ROUTE_SIGN_IN[route]}"
+            options.append(_option(f"local:{route}", "ready", detail, consent="quota", level=ladder["level"],
+                                   label=label, verified=verified, **extra))
         wanted = preference.get("video" if need == "video" else "image") or []
         first = [o for name in wanted for o in options if o["route"].split(":", 1)[-1] == name]
         options = first + [o for o in options if o not in first]
@@ -1023,8 +1051,8 @@ def diagnose(*, host_tools: str | None = None, project_dir: str | os.PathLike = 
     project = Path(project_dir)
     root = (skills_root or Path(__file__).resolve().parents[2]).resolve()
     declared, host, unrecognised = parse_host_tools(host_tools)
-    infos = {cli: resolve_cli(cli) for cli in ("codex", "grok")}
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    infos = {cli: resolve_cli(cli) for cli in ("codex", "agy", "grok")}
+    with ThreadPoolExecutor(max_workers=5) as pool:
         ffmpeg_future = pool.submit(ffmpeg_probe) if run_versions else None
         version_futures = {cli: pool.submit(probe_version, [str(info.path)], cli)
                            for cli, info in infos.items() if run_versions and info.path is not None}
@@ -1062,6 +1090,10 @@ def diagnose(*, host_tools: str | None = None, project_dir: str | os.PathLike = 
                             "use image_gen, image_edit, image_to_video or none"))
     sources, models, config_check, key_extra = api_key_state()
     checks.append(config_check)
+    if key_extra.get("agyModelProblem"):
+        checks.append(Check("media.agy-model", "WARN", key_extra["agyModelProblem"],
+                            "set FORGE_AGY_MODEL (or models.antigravity-cli in the user config file) to a model id "
+                            "from agy models, or remove it to use agy's own default"))
     keys, providers = {}, {}
     for variable, provider in API_KEYS:
         source = sources.get(provider)
@@ -1081,9 +1113,9 @@ def diagnose(*, host_tools: str | None = None, project_dir: str | os.PathLike = 
         checks.append(ledger)
     if proof_problem:
         checks.append(Check("media.proofs", "WARN", proof_problem, f"delete or repair {PROOFS_FILE.as_posix()}"))
-    auth = {"codex": login, "grok": None}
+    auth = {"codex": login, "agy": None, "grok": None}
     for cli, info in infos.items():
-        name = {"codex": "Codex CLI", "grok": "Grok Build CLI"}[cli]
+        name = CLI_NAMES[cli]
         if info.path is not None:
             detail = f"{info.version_text or 'version not read'} at {display_path(info.path)}"
             if info.shim is not None:
@@ -1094,10 +1126,14 @@ def diagnose(*, host_tools: str | None = None, project_dir: str | os.PathLike = 
                                 f"reinstall the {name} so its native binary is present"))
         else:
             checks.append(Check(f"cli.{cli}", "MISSING", f"{name} {info.problem}",
-                                f"optional: install the {name} and sign in, then verify a route"))
+                                f"optional: install the {name} and {SIGN_IN[cli]}, then verify a route"))
         if probe_auth and info.path is not None:
             if cli == "grok":
                 checks.append(Check("cli.grok.auth", "UNKNOWN", "Grok Build has no read-only sign-in status command"))
+            elif cli == "agy":  # agy models needs the sign-in, but it asks the server: the doctor sends no request
+                checks.append(Check("cli.agy.auth", "UNKNOWN", "the Antigravity CLI has no local sign-in status "
+                                    "command (agy models lists the models only when signed in, from the server)",
+                                    "open agy once in your own terminal to sign in"))
             else:
                 status = {"chatgpt": "OK", "none": "MISSING", "unknown": "UNKNOWN"}.get(login or "unknown", "WARN")
                 checks.append(Check("cli.codex.auth", status, f"sign-in mode: {login}",

@@ -19,13 +19,14 @@ Google's own SDK); xAI XAI_API_KEY; BytePlus ModelArk ARK_API_KEY; fal.ai FAL_KE
 never falls back to another provider's key. The environment wins over the file.
 
 Every field is optional; unknown fields are ignored. "models" slots are <provider>-<kind> (the
-standard tier) and <provider>-<kind>-draft / -hero. "providers.order" lists the providers (and,
-optionally, the local routes codex-cli, grok-cli, grok-acp) to try first with --route auto; it is
-a list for both kinds or {"image": [...], "video": [...]}. A configured key is the owner's
-standing consent to spend on that provider through route_media.py; the ledger still records
-every call and its estimate. Keys are read in-process only: never printed, logged, written,
-passed on a command line or put into a child process's environment. A Codex or Grok CLI
-sign-in is never a key. Stdlib only.
+standard tier) and <provider>-<kind>-draft / -hero; the slot "antigravity-cli" names the model of
+the Antigravity (local CLI) agent (FORGE_AGY_MODEL wins over it; unset, agy uses its own default).
+"providers.order" lists the providers (and, optionally, the local routes codex-cli,
+antigravity-cli, grok-cli, grok-acp) to try first with --route auto; it is a list for both kinds
+or {"image": [...], "video": [...]}. A configured key is the owner's standing consent to spend on
+that provider through route_media.py; the ledger still records every call and its estimate. Keys
+are read in-process only: never printed, logged, written, passed on a command line or put into a
+child process's environment. A Codex, Antigravity or Grok CLI sign-in is never a key. Stdlib only.
 """
 from __future__ import annotations
 
@@ -61,8 +62,13 @@ MODEL_DEFAULTS = {
     "fal-image": "fal-ai/nano-banana-2/edit",
     "fal-video": "fal-ai/kling-video/v3/pro/image-to-video",
 }
-LOCAL_ROUTES = ("codex-cli", "grok-cli", "grok-acp")
+LOCAL_ROUTES = ("codex-cli", "antigravity-cli", "grok-cli", "grok-acp")
 MODEL_ID = re.compile(r"[A-Za-z0-9_.:/-]{1,160}")
+# The Antigravity (local CLI) agent's model, passed to agy as --model: an id from `agy models`, such as
+# gemini-4-neon-low. It must start with a letter or digit, so it can never be read as another option.
+AGY_MODEL_ENV = "FORGE_AGY_MODEL"
+AGY_MODEL_SLOT = "antigravity-cli"
+CLI_MODEL_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:/-]{0,159}")
 
 
 def config_path(environ: dict | None = None) -> Path:
@@ -154,10 +160,28 @@ def model_for(slot: str, config: dict | None = None, default: str | None = None)
     return default if default is not None else MODEL_DEFAULTS.get(slot)
 
 
+def agy_model(config: dict | None = None) -> tuple[str | None, str | None]:
+    """(model, where) of the Antigravity (local CLI) agent: FORGE_AGY_MODEL ("environment"), else
+    "models": {"antigravity-cli": ...} in the user config file ("config"), else (None, None): agy then
+    uses its own default. Raises ValueError, naming the setting, when the value is not a model id."""
+    value = _text(os.environ.get(AGY_MODEL_ENV))
+    where = "environment"
+    if not value:
+        models = _settings(config).get("models")
+        value = _text(models.get(AGY_MODEL_SLOT)) if isinstance(models, dict) else None
+        where = "config"
+    if not value:
+        return None, None
+    if not CLI_MODEL_ID.fullmatch(value):
+        name = AGY_MODEL_ENV if where == "environment" else f"models.{AGY_MODEL_SLOT} in the user config file"
+        raise ValueError(f"{name} must be a model id listed by agy models, such as gemini-4-neon-low")
+    return value, where
+
+
 def provider_order(kind: str, config: dict | None = None) -> tuple[list, list]:
     """(preferred names, problems) from "providers": {"order": [...]} (both kinds) or
     {"order": {"image": [...], "video": [...]}}. Names are providers (openai, gemini, ...) or local
-    routes (codex-cli, grok-cli, grok-acp); unknown names are reported and ignored."""
+    routes (codex-cli, antigravity-cli, grok-cli, grok-acp); unknown names are reported and ignored."""
     section = _settings(config).get("providers")
     if section is None:
         return [], []
