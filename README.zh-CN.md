@@ -30,6 +30,10 @@
   <em>一张原画（本机 Codex CLI 生成）→ 每个动作一段 Grok 图生视频 → 六个动作。每一帧都来自 2026-10-06 的实机运行。</em>
 </p>
 
+## 新功能：Antigravity CLI 也能作为生图路径
+
+Google 的 Antigravity CLI（`agy`）和 Codex CLI 一样内置生图模型，现在它是一条本机生图路径 `antigravity-cli`：使用你自己的登录和订阅额度，从不使用 API key。它能生图，也能用参考图改图，不生成视频。没有 API key 时，生图依次尝试 Codex、Antigravity、Grok；`--route antigravity-cli` 可以直接指定。安装 `agy` 后在你自己的终端里打开一次 `agy` 完成登录，`forge_doctor.py` 就会列出这条路径。详见 [cli-routes.md](./skills/generate2dmedia/references/cli-routes.md#antigravity-local-cli)。
+
 ## 新功能：pixel looks，照着一张参考图做出 1x 像素小人
 
 <p align="center">
@@ -89,7 +93,7 @@
 | 颜色锁定：每对相邻帧的色相翻转（跑步循环） | 352 | **170** |
 | QC：被误判淘汰的好 take | 24 段中 18 段 | **24 段中 0 段** |
 
-- **生图优先：** 所有图片和视频都经过 `route_media.py`：已配置的 API key（OpenAI、Google Gemini、xAI、BytePlus、fal.ai）→ 你已登录的本机 Codex / Grok CLI → 最后才是代码绘制（codeart2d）。
+- **生图优先：** 所有图片和视频都经过 `route_media.py`：已配置的 API key（OpenAI、Google Gemini、xAI、BytePlus、fal.ai）→ 你已登录的本机 Codex / Antigravity / Grok CLI → 最后才是代码绘制（codeart2d）。
 - **一张原画：** `master_still.py` 生成候选、用编辑修正、核准为 `master.json`。
 - **整套动作：** `sprite_set.py` 为每个动作生成一段视频，自动 QC 与重拍、soft matte 抠图（无紫边）、对位、自动挑循环、单次动作自动重新计时、HD 颜色锁定，默认 HD 后期，可选清晰的像素后期，并导出引擎文件。
 - **引擎导出：** animation.json 3.0、PNG atlas、WebM alpha、packed MP4；Godot SpriteFrames / Sprite3D；Aseprite JSON；地图导出 Tiled、Godot、LDtk。
@@ -115,7 +119,7 @@
 | 顺序 | 路径 | 何时使用 |
 |---|---|---|
 | 1 | API：已配置的 key（OpenAI、Gemini、xAI、BytePlus、fal.ai：Kling v3、Veo 3.1、Luma、MiniMax、Wan、Vidu、LTX） | 配置了 key 即视为同意，不再逐次询问 |
-| 2 | 本机 CLI：你已登录的 Codex（`image_gen`）或 Grok（图片、ACP 模式视频） | 没有 key 或 API 因账号原因拒绝时；使用订阅额度 |
+| 2 | 本机 CLI：你已登录的 Codex（`image_gen`）、Antigravity（图片、参考图改图）或 Grok（图片、ACP 模式视频） | 没有 key 或 API 因账号原因拒绝时；使用订阅额度 |
 | 3 | 代码绘制（codeart2d） | 最后手段：没有任何路径或你明确要求时 |
 
 Key 放在环境变量（`OPENAI_API_KEY`、`GEMINI_API_KEY`、`XAI_API_KEY`、`ARK_API_KEY`、`FAL_KEY`）或用户配置文件（Windows：`%APPDATA%\agent-sprite-forge\config.json`；macOS／Linux：`~/.config/agent-sprite-forge/config.json`）。详见 [Routes and providers](./README.md#routes-and-providers)。

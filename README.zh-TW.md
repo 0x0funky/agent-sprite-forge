@@ -63,6 +63,10 @@
   <a href="#工具">工具</a>
 </p>
 
+## 新功能：Antigravity CLI 也能當生圖路徑
+
+Google 的 Antigravity CLI（`agy`）跟 Codex CLI 一樣內建生圖模型，現在它是一條本機生圖路徑 `antigravity-cli`：用你自己的登入與訂閱額度，從不用 API key。它能生圖，也能吃參考圖改圖（原畫、用改圖修掉小問題），不做影片。沒有 API key 時，生圖依序試 Codex、Antigravity、Grok；用 `--route antigravity-cli` 可以直接指定。安裝 `agy` 後在你自己的終端機開一次 `agy` 登入，`forge_doctor.py` 就會列出這條路徑。細節見 [cli-routes.md](./skills/generate2dmedia/references/cli-routes.md#antigravity-local-cli)。
+
 ## 新功能：pixel looks，照著一張參考圖做出 1x 像素小人
 
 <p align="center">
@@ -306,7 +310,7 @@ python tools/install_skills.py --apply --host codex
 
 `--apply` 會先備份已安裝的版本，再寫入 sha256 manifest；之後用 `python tools/install_skills.py --check --host codex` 檢查 drift。影片功能需要 `PATH` 上有 ffmpeg 5.1+。安裝後開一個新的 agent session，skills 才會載入。
 
-可選：設定一把 API key（見 [設定 API key](#設定-api-key)）。沒有 key 時，agent 會用你已登入的 Codex 或 Grok CLI。
+可選：設定一把 API key（見 [設定 API key](#設定-api-key)）。沒有 key 時，agent 會用你已登入的 Codex、Antigravity 或 Grok CLI。
 
 ### 2. 做出原畫（master still）
 
@@ -345,7 +349,7 @@ python "<skill-dir>/scripts/sprite_set.py" report --plan art/aria-set/set_plan.j
 | 順序 | 路徑 | 圖片 | 影片 | 何時使用 |
 |---|---|---|---|---|
 | 1 | **API**：你設定的 key | OpenAI、Google Gemini、xAI、BytePlus Seedream、fal.ai（參考圖編輯） | xAI、BytePlus Seedance、fal.ai（Kling v3、Veo 3.1、Luma、MiniMax、Wan、Vidu、LTX） | 只要設定了 key 就用。設定 key 就代表你同意，所以不會每次再問 |
-| 2 | **本機 CLI**：你自己已登入的 Codex 或 Grok | Codex `image_gen`（最多 8 張參考圖）；Grok 單次生圖或改圖 | Grok ACP 模式的圖生影片（6 或 10 秒） | 沒有 key，或每個 API 路徑都因帳號原因拒絕（沒有 key、認證、額度、速率限制）。用的是你的訂閱額度，從不用 API key |
+| 2 | **本機 CLI**：你自己已登入的 Codex、Antigravity 或 Grok | 依序是 Codex `image_gen`（最多 8 張參考圖）、Antigravity 的生圖模型（參考圖以檔案傳入；它的 JPEG 會轉成 PNG 發佈）、Grok 單次生圖或改圖 | Grok ACP 模式的圖生影片（6 或 10 秒） | 沒有 key，或每個 API 路徑都因帳號原因拒絕（沒有 key、認證、額度、速率限制）。用的是你的訂閱額度，從不用 API key |
 | 3 | **程式繪圖**（`codeart2d`） | 程式繪製的像素 sprite、向量圖、特效、tiles | 骨架動畫 | 最後手段：只有完全沒有路徑（`no-route`，exit 3）或你明確要求程式繪圖時才用，並一律標明是程式繪製 |
 
 `python "<generate2dmedia>/scripts/route_media.py" resolve --kind image` 會印出這次會走的路徑；`forge_doctor.py` 列出哪些 key 已設定（只顯示有或沒有，絕不顯示 key）與實際的順序。被內容審核拒絕、或可能已經花了錢的結果，絕不會換一條路徑重試。
@@ -684,7 +688,7 @@ approve             gates, retakes, soft     --auto-oneshot          pixel, colo
 | [`generate2dsprite`](./skills/generate2dsprite) | 原畫、角色、生物、道具、圖示與特效；特效、圖示與道具的 sheet；把任何來源的幀打包 | `master.json`、對位好的幀、含 tick 與事件的 clip、調色盤、QA、Aseprite/Godot 匯出 |
 | [`video2dsprite`](./skills/video2dsprite) | 從一張原畫做出整套 sprite（`sprite_set.py`），或處理一支現成影片 | 經過把關、soft matte 去背、對位、挑循環或重新計時、後製好的幀；animation.json 3.0、WebM alpha、packed MP4、PNG 備援 |
 | [`generate2dmap`](./skills/generate2dmap) | 俯視與橫向捲軸地圖、tiles、道具組、視差、HD-2D 背景 | map_bundle.v2、碰撞與導航檢查、Tiled/Godot/LDtk 匯出、HTML 預覽、場景循環 |
-| [`generate2dmedia`](./skills/generate2dmedia) | 所有生成圖片與影片的路徑（`route_media.py`）、五家 API 供應商、本機 Codex/Grok CLI 路徑、能力檢查 | 附收據的媒體、ledger 紀錄、路徑驗證紀錄 |
+| [`generate2dmedia`](./skills/generate2dmedia) | 所有生成圖片與影片的路徑（`route_media.py`）、五家 API 供應商、本機 Codex/Antigravity/Grok CLI 路徑、能力檢查 | 附收據的媒體、ledger 紀錄、路徑驗證紀錄 |
 | [`codeart2d`](./skills/codeart2d) | 程式繪製的像素 sprite、扁平向量圖、特效、autotiles、layout、視差：最後手段，或你要求時才用 | 調色盤精確的幀、clip、fx.v1 runtime、seam 證明過的 tileset、可玩 bundle、`codeart-meta.json` |
 
 在 Codex 裡，`codeart2d` 與 `generate2dmedia` 只能被明確呼叫：由 sprite、video 與 map skills 轉過去。
@@ -727,7 +731,7 @@ approve             gates, retakes, soft     --auto-oneshot          pixel, colo
 | generate2dmedia | `route_media.py` | `image`、`video`、`resolve`：先 API key，再本機 CLI，最後 `no-route` |
 | | `media_providers.py` | 五家 API adapter（OpenAI、Gemini、xAI、BytePlus、fal.ai）共用一個介面；`list` 列出模型 |
 | | `forge_doctor.py` | 能力檢查、已設定的 key（有／沒有）與路徑順序；`--verify-route` |
-| | `cli_media.py` | 本機 Codex/Grok CLI 的生圖、改圖與影片路徑；`resume`、`adopt --codex-thread`、`batch` |
+| | `cli_media.py` | 本機 Codex、Antigravity 與 Grok CLI 的生圖與改圖路徑，以及 Grok 影片；`resume`、`adopt --codex-thread`、`batch` |
 | | `generate_media.py`、`media_ledger.py` | 單次付費 API 呼叫，含 dry run、上限與收據；ledger 總計與結算 |
 | codeart2d | `render_pixelspec.py`、`pixel_qa.py` | PixelSpec 轉成調色盤精確的幀與 clip；像素圖 QA |
 | | `svg_render.py`、`rig_animate.py` | 可攜 SVG 的 `render`、`lint` 與渲染器 `doctor`；含 FK、雙骨 IK 與地面約束的 SVG 骨架 |
@@ -741,7 +745,7 @@ approve             gates, retakes, soft     --auto-oneshot          pixel, colo
 | --- | --- |
 | 所有 skills | Python 3.10+，`python -m pip install -r requirements.txt`（numpy>=1.26、Pillow>=10.1、scipy>=1.11；scipy 只是加速，有完全一致的 numpy 備援） |
 | 影片、整套 sprite、打包與場景循環 | `PATH` 上的 ffmpeg 5.1+，需含 libvpx-vp9 與 libx264 |
-| 生圖與生影片（擇一） | OpenAI、Gemini、xAI、BytePlus 或 fal.ai 的 API key（見 [設定 API key](#設定-api-key)），或你自己已登入的 Codex CLI 或 Grok CLI |
+| 生圖與生影片（擇一） | OpenAI、Gemini、xAI、BytePlus 或 fal.ai 的 API key（見 [設定 API key](#設定-api-key)），或你自己已登入的 Codex CLI、Antigravity CLI（只生圖）或 Grok CLI |
 | codeart2d 的 SVG 圖 | `python -m pip install -r requirements-codeart.txt`（resvg-py>=0.5,<0.6），或 resvg-js CLI，或 Chrome/Edge。PixelSpec sprite 不需要額外安裝 |
 | JS runtime、`fx_verify.mjs`、場景預覽檢查 | node 22（選用）；`build_scene_preview.py --verify` 有 playwright 時也會用到 |
 | hibit 特效 A 路徑（選用、推薦） | node 18+ 與你自己 clone 的 [pixelfx](https://github.com/patch-gg/pixelfx)（`git clone https://github.com/patch-gg/pixelfx`，再用 `--pixelfx <dir>` 或 `PIXELFX_DIR`）；沒有的話 hibit 特效走生圖路徑 |

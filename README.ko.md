@@ -30,6 +30,10 @@
   <em>원화 한 장(로컬 Codex CLI로 생성) → 액션마다 Grok image-to-video → 여섯 액션. 모든 프레임은 2026-10-06 실제 실행의 출력입니다.</em>
 </p>
 
+## 새 기능: Antigravity CLI를 이미지 생성 경로로
+
+Google의 Antigravity CLI(`agy`)는 Codex CLI처럼 이미지 생성 모델을 내장하고 있습니다. 이제 이것이 로컬 이미지 생성 경로 `antigravity-cli`가 되었습니다. 본인의 로그인과 구독 할당량으로 동작하며 API 키는 쓰지 않습니다. 이미지 생성과 참고 그림을 이용한 편집을 하고, 영상은 만들지 않습니다. API 키가 없으면 이미지는 Codex, Antigravity, Grok 순서로 시도합니다. `--route antigravity-cli`로 직접 지정할 수도 있습니다. `agy`를 설치하고 본인 터미널에서 `agy`를 한 번 열어 로그인하면 `forge_doctor.py`에 이 경로가 표시됩니다. 자세한 내용은 [cli-routes.md](./skills/generate2dmedia/references/cli-routes.md#antigravity-local-cli).
+
 ## 새 기능: pixel looks, 참고 그림을 따르는 1x 픽셀 스프라이트
 
 <p align="center">
@@ -89,7 +93,7 @@
 | 컬러 락: 인접 프레임 사이 색상 반전(달리기 루프) | 352 | **170** |
 | QC: 잘못 탈락한 좋은 테이크 | 24개 중 18개 | **24개 중 0개** |
 
-- **이미지 생성 우선:** 모든 이미지와 영상은 `route_media.py`를 거칩니다. 설정된 API 키(OpenAI, Google Gemini, xAI, BytePlus, fal.ai) → 로그인된 로컬 Codex / Grok CLI → 마지막 수단으로 코드 아트(codeart2d).
+- **이미지 생성 우선:** 모든 이미지와 영상은 `route_media.py`를 거칩니다. 설정된 API 키(OpenAI, Google Gemini, xAI, BytePlus, fal.ai) → 로그인된 로컬 Codex / Antigravity / Grok CLI → 마지막 수단으로 코드 아트(codeart2d).
 - **원화 한 장:** `master_still.py`가 후보를 생성하고 편집으로 고친 뒤 `master.json`으로 승인합니다.
 - **액션 한 세트:** `sprite_set.py`가 액션마다 영상을 생성하고 자동 QC와 리테이크, 소프트 매트(보라색 테두리 없음), 정렬, 루프 자동 선택, 원샷 자동 리타임, HD 컬러 락, 기본 HD 마무리(요청 시 선명한 픽셀 마무리), 엔진 내보내기까지 처리합니다.
 - **엔진 내보내기:** animation.json 3.0, PNG 아틀라스, WebM alpha, packed MP4, Godot SpriteFrames / Sprite3D, Aseprite JSON. 맵은 Tiled, Godot, LDtk.
@@ -115,7 +119,7 @@
 | 순서 | 경로 | 사용 시점 |
 |---|---|---|
 | 1 | API: 설정된 키(OpenAI, Gemini, xAI, BytePlus, fal.ai: Kling v3, Veo 3.1, Luma, MiniMax, Wan, Vidu, LTX) | 키 설정이 곧 동의이므로 매번 묻지 않습니다 |
-| 2 | 로컬 CLI: 로그인된 Codex(`image_gen`) 또는 Grok(이미지, ACP 모드 영상) | 키가 없거나 계정 사유로 API가 거부했을 때. 구독 할당량 사용 |
+| 2 | 로컬 CLI: 로그인된 Codex(`image_gen`), Antigravity(이미지, 참고 그림 편집) 또는 Grok(이미지, ACP 모드 영상) | 키가 없거나 계정 사유로 API가 거부했을 때. 구독 할당량 사용 |
 | 3 | 코드 아트(codeart2d) | 마지막 수단: 경로가 전혀 없거나 명시적으로 요청했을 때 |
 
 키는 환경 변수(`OPENAI_API_KEY`, `GEMINI_API_KEY`, `XAI_API_KEY`, `ARK_API_KEY`, `FAL_KEY`) 또는 사용자 설정 파일(Windows: `%APPDATA%\agent-sprite-forge\config.json`, macOS／Linux: `~/.config/agent-sprite-forge/config.json`)에 둡니다. 자세한 내용은 [Routes and providers](./README.md#routes-and-providers).
