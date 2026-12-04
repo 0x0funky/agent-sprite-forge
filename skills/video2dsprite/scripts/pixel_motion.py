@@ -804,7 +804,17 @@ def cmd_finish(o: argparse.Namespace) -> dict:
         reports.append(report)
     raw = [drift_of(frames[i], sprite, at) for i in indices]              # as the clip drew them
     drifts = [drift_of(frame, sprite, at) for frame in picked]            # as they ship: after the locks, before
-    ax, ay = (float(v) for v in record["anchor"])                         # the flip and the trim
+    breathed = None                                                       # the breath, the flip and the trim
+    if o.breathe == "on" and how["mode"] != "cycle":
+        raise MotionError("--breathe on is for a loop (an idle): it lowers the upper part in the loop's second half")
+    if o.breathe == "on" or (o.breathe == "auto" and how["mode"] == "cycle" and is_idle(record["job"].get("action"))):
+        row = breath_drawing(sprite)[1]["rowTakenOut"]
+        breathed = [n >= (len(picked) + 1) // 2 for n in range(len(picked))]
+        for frame, lower in zip(picked, breathed):
+            if lower:
+                breathe_drawing(frame, sprite, at, row)
+        how["breath"] = {"rowTakenOut": int(row), "lowered": [n for n, lower in enumerate(breathed) if lower]}
+    ax, ay = (float(v) for v in record["anchor"])
     cols, rows = record["canvas"]
     if o.flip:
         picked = [np.ascontiguousarray(frame[:, ::-1]) for frame in picked]
@@ -854,7 +864,7 @@ def cmd_finish(o: argparse.Namespace) -> dict:
             "headLocked": [bool(lock["locked"]) for lock in locks] if locks else None,
             "bodyLocked": [bool(lock["locked"]) for lock in bodies] if bodies else None, "keyResidue": residue,
             "drift": {"mean": round(float(np.mean(drifts)), 4), "worst": max(drifts),
-                      "clipMean": round(float(np.mean(raw)), 4)}, "warnings": warnings,
+                      "clipMean": round(float(np.mean(raw)), 4)}, "breathed": breathed, "warnings": warnings,
             "review": str(out / "review.png"), "package": str(out / "package") if package else None}
 
 
@@ -1199,25 +1209,15 @@ def breath_drawing(sprite: np.ndarray, rows: Sequence[int] | None = None) -> tup
     and {"rowTakenOut", "cost", "cellsThatChange"}."""
     sprite = np.asarray(sprite, np.uint8)
     opaque = sprite[..., 3] > 0
-    height = sprite.shape[0]
     runs, base = pg.feet_runs(sprite)
     lo, hi = rows if rows else (int(round(LOWER_LEGS[0] * (base + 1))), int(round(LOWER_LEGS[1] * (base + 1))))
     lo, hi = max(1, lo), min(base, hi)
     if lo >= hi:
         raise MotionError(f"there is no row to take out between rows {lo} and {hi}: the sprite is too small for a "
                           "breath of one cell, or --rows names no row above the feet")
-    feet = np.zeros_like(opaque)
-    for x0, x1 in runs:
-        feet[max(0, base - 1):base + 1, x0:x1 + 1] = opaque[max(0, base - 1):base + 1, x0:x1 + 1]
     best = None
     for row in range(lo, hi):
-        below = opaque.copy()
-        below[:row] = False
-        stands = np.zeros_like(opaque)
-        for group in pg.components(below):
-            cells = np.asarray(group)
-            if feet[cells[:, 0], cells[:, 1]].any():
-                stands[cells[:, 0], cells[:, 1]] = True
+        stands = _standing(opaque, row, base, runs)
         if not stands[row].any():
             continue
         cost = int((stands[row] & (sprite[row] != sprite[row + 1]).any(axis=1)).sum())
@@ -1226,16 +1226,52 @@ def breath_drawing(sprite: np.ndarray, rows: Sequence[int] | None = None) -> tup
     if best is None:
         raise MotionError("no row of the lower legs stands on the feet: name the rows with --rows")
     cost, row, stands = best
-    down = np.zeros_like(sprite)
+    down = _lower(sprite, row, stands)
+    return down, {"rowTakenOut": int(row), "cost": cost, "cellsThatChange": int((down != sprite).any(axis=2).sum())}
+
+
+def _standing(opaque: np.ndarray, row: int, base: int, runs: Sequence[Sequence[int]]) -> np.ndarray:
+    """The cells from ``row`` down that stand on the feet: the groups below the row that touch the feet's runs on the
+    ground rows (``base`` and the row over it)."""
+    feet = np.zeros_like(opaque)
+    for x0, x1 in runs:
+        feet[max(0, base - 1):base + 1, x0:x1 + 1] = opaque[max(0, base - 1):base + 1, x0:x1 + 1]
+    below = opaque.copy()
+    below[:row] = False
+    stands = np.zeros_like(opaque)
+    for group in pg.components(below):
+        cells = np.asarray(group)
+        if feet[cells[:, 0], cells[:, 1]].any():
+            stands[cells[:, 0], cells[:, 1]] = True
+    return stands
+
+
+def _lower(image: np.ndarray, row: int, stands: np.ndarray) -> np.ndarray:
+    """``image`` with ``row`` taken out of what stands on the feet: everything above it, and every part below it that
+    does not stand on the feet, one cell lower; nothing goes under the last row."""
+    opaque = image[..., 3] > 0
+    down = np.zeros_like(image)
     stays = stands.copy()
     stays[:row + 1] = False
-    down[stays] = sprite[stays]
+    down[stays] = image[stays]
     moves = opaque & ~stands
     moves[:row] = opaque[:row]
-    moves[height - 1] = False                      # nothing goes under the sprite's last row
+    moves[image.shape[0] - 1] = False
     ys, xs = np.where(moves)
-    down[ys + 1, xs] = sprite[ys, xs]
-    return down, {"rowTakenOut": int(row), "cost": cost, "cellsThatChange": int((down != sprite).any(axis=2).sum())}
+    down[ys + 1, xs] = image[ys, xs]
+    return down
+
+
+def breathe_drawing(frame: np.ndarray, sprite: np.ndarray, at: Sequence[int], row: int) -> np.ndarray:
+    """A drawing of a clip with the sprite's breath (in place): the row ``row`` of the sprite's lower legs (sprite rows,
+    breath_drawing's choice) taken out where the sprite stands at ``at`` in the drawing, so the upper part, with the
+    clip's swaying hair, tail or cloth, is one cell lower and the feet stay."""
+    runs, base = pg.feet_runs(sprite)
+    x, y = (int(v) for v in at)
+    canvas_runs = [(x0 + x, x1 + x) for x0, x1 in runs]
+    stands = _standing(frame[..., 3] > 0, row + y, base + y, canvas_runs)
+    frame[...] = _lower(frame, row + y, stands)
+    return frame
 
 
 def cmd_breath(o: argparse.Namespace) -> dict:
@@ -1362,6 +1398,10 @@ def build_parser() -> argparse.ArgumentParser:
                                                  "back where at least 45 percent of it is already there (walks, idles)")
     e.add_argument("--head-box", help="X0,Y0,X1,Y1 (sprite pixels, half-open): the head as a box, when a weapon or a "
                                       "wing stands beside it in the same rows; instead of --head-rows")
+    e.add_argument("--breathe", default="auto", choices=("auto", "on", "off"),
+                   help="the sprite's breath on a loop's drawings: in the loop's second half the upper part, with the "
+                        "clip's swaying hair, tail or cloth, is one cell lower and the feet stay (auto, the default: an "
+                        "idle cycle; on: any loop; off)")
     e.add_argument("--body-box", help="X0,Y0,X1,Y1 (sprite pixels, half-open): the body as a box: where a drawing and the "
                                       "sprite are both opaque inside it, the drawing takes the sprite's colour (no shimmer)")
     e.add_argument("--body-lock", default="auto", choices=("auto", "off"),

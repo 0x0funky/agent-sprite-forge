@@ -486,10 +486,18 @@ def test_finish_gives_an_idle_one_second_at_least_and_a_still_body(tmp_path):
     info = json.loads((tmp_path / "idle" / "motion.json").read_text(encoding="utf-8"))
     assert info["bodyLock"]["from"] == "auto" and info["bodyLock"]["cells"] > 0
     x0, y0 = info["trimmedTo"][:2]
-    for n in range(6):                                                 # the shimmer is gone from the body
+    assert done["breathed"] == [False] * 3 + [True] * 3 and done["picked"]["breath"]["lowered"] == [3, 4, 5]
+    for n in range(6):                         # the shimmer is gone from the body; the loop's second half breathes out
         drawn = rgba(tmp_path / "idle" / "clean" / f"frame_{n:03d}.png")
-        assert (drawn[at[1] - y0 + 10:at[1] - y0 + 16, at[0] - x0 + 4:at[0] - x0 + 11] == sprite[10:16, 4:11]).all()
+        down = 1 if n >= 3 else 0
+        body = drawn[at[1] - y0 + 10 + down:at[1] - y0 + 16 + down, at[0] - x0 + 4:at[0] - x0 + 11]
+        assert (body == sprite[10:16, 4:11]).all(), n
     assert done["warnings"] == [] and done["drift"]["worst"] < motion.IDLE_DRIFT          # a shimmer is no redraw
+    still = ok("finish", "--frames-dir", folder, "--name", "toy_idle", "--count", 6, "--breathe", "off", "--no-package",
+               "--output-dir", tmp_path / "still")
+    assert still["breathed"] is None and "breath" not in still["picked"]
+    assert "--breathe on is for a loop" in fails("finish", "--frames-dir", folder, "--name", "x", "--pick", "0,1,2",
+                                                 "--breathe", "on", "--output-dir", tmp_path / "f2")
     off = ok("finish", "--frames-dir", folder, "--name", "toy_idle", "--count", 6, "--body-lock", "off", "--no-package",
              "--output-dir", tmp_path / "off")
     assert off["bodyLocked"] is None
@@ -552,3 +560,14 @@ def test_prepare_asks_a_pixel_idle_for_the_figure_as_it_is(tmp_path):
     assert "The figure stays exactly as in the first frame" in words and "the clothes keep their shape" in words
     assert "two slow sways of the loose ends" in words and "breathing is clearly visible" not in words
     assert done["room"] is None                                       # an idle does not reach out
+
+
+def test_breathe_drawing_gives_a_clips_drawing_the_sprites_breath():
+    sprite = toy_sprite()
+    size, at = (30, 30), (4, 3)
+    down, info = motion.breath_drawing(sprite)
+    drawing = with_arm(on_canvas(sprite, size, at), (at[0] + 17, at[1] + 10))       # a swaying end beside the sprite
+    motion.breathe_drawing(drawing, sprite, at, info["rowTakenOut"])
+    assert (drawing[at[1]:at[1] + 24, at[0]:at[0] + 16] == down).all()               # the sprite's own breath ...
+    arm = with_arm(np.zeros((30, 30, 4), np.uint8), (at[0] + 17, at[1] + 10))       # ... and what sways comes down too
+    assert (drawing[at[1] + 11:at[1] + 15, at[0] + 17:at[0] + 21] == arm[at[1] + 10:at[1] + 14, at[0] + 17:at[0] + 21]).all()
