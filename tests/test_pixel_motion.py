@@ -489,6 +489,7 @@ def test_finish_gives_an_idle_one_second_at_least_and_a_still_body(tmp_path):
     for n in range(6):                                                 # the shimmer is gone from the body
         drawn = rgba(tmp_path / "idle" / "clean" / f"frame_{n:03d}.png")
         assert (drawn[at[1] - y0 + 10:at[1] - y0 + 16, at[0] - x0 + 4:at[0] - x0 + 11] == sprite[10:16, 4:11]).all()
+    assert done["warnings"] == [] and done["drift"]["worst"] < motion.IDLE_DRIFT          # a shimmer is no redraw
     off = ok("finish", "--frames-dir", folder, "--name", "toy_idle", "--count", 6, "--body-lock", "off", "--no-package",
              "--output-dir", tmp_path / "off")
     assert off["bodyLocked"] is None
@@ -497,3 +498,57 @@ def test_finish_gives_an_idle_one_second_at_least_and_a_still_body(tmp_path):
     assert boxed["bodyLocked"] == [True] * 3
     assert "--body-box" in fails("finish", "--frames-dir", folder, "--name", "x", "--body-box", "0,0,17,9", "--output-dir",
                                  tmp_path / "f1")
+
+
+def test_drift_of_counts_what_a_model_redrew_and_not_a_bob():
+    sprite = toy_sprite()
+    size, at = (24, 30), (4, 3)
+    rest = on_canvas(sprite, size, at)
+    assert motion.drift_of(rest, sprite, at) == 0.0
+    assert motion.drift_of(np.roll(rest, -1, axis=0), sprite, at) == 0.0                 # the figure one cell up
+    redrawn = rest.copy()
+    body = redrawn[at[1] + 8:at[1] + 18, at[0] + 2:at[0] + 14]
+    body[(body[..., 3] > 0) & ~(body[..., :3] == np.asarray(LINE)).all(axis=2), :3] = (60, 200, 220)   # a new colour
+    cells = int((sprite[..., 3] > 0).sum())
+    changed = int(((sprite[8:18, 2:14, 3] > 0) & ~(sprite[8:18, 2:14, :3] == np.asarray(LINE)).all(axis=2)).sum())
+    assert motion.drift_of(redrawn, sprite, at) == round(changed / cells, 4) > motion.IDLE_DRIFT
+    lost = rest.copy()
+    lost[at[1] + 20:at[1] + 24, at[0]:at[0] + 16] = 0                                    # the feet are gone
+    assert 0 < motion.drift_of(lost, sprite, at) < motion.IDLE_DRIFT
+
+
+def test_finish_says_when_an_idle_clip_redrew_the_figure(tmp_path):
+    sprite = toy_sprite()
+    size, at = (30, 30), (10, 3)
+    frames = []
+    for i in range(48):
+        frame = on_canvas(sprite, size, at)
+        if i % 12:                                   # between two rests the model swings the cloth out: shapes the lock
+            frame[at[1] + 8:at[1] + 22, at[0] - 6:at[0], :3] = COLOURS[i % len(COLOURS)]       # cannot give back
+            frame[at[1] + 8:at[1] + 22, at[0] - 6:at[0], 3] = 255
+        frames.append(frame)
+    folder = frames_folder(tmp_path / "frames", frames, sprite, at)
+    record = json.loads((folder / "frames.json").read_text(encoding="utf-8"))
+    record["job"] = {"action": "idle", "actionKind": "loop"}
+    (folder / "frames.json").write_text(json.dumps(record), encoding="utf-8")
+    done = ok("finish", "--frames-dir", folder, "--name", "toy_idle", "--count", 6, "--no-package", "--output-dir",
+              tmp_path / "idle")
+    assert done["drift"]["mean"] > motion.IDLE_DRIFT and "the clip redrew the figure" in done["warnings"][0]
+    info = json.loads((tmp_path / "idle" / "motion.json").read_text(encoding="utf-8"))
+    assert info["warnings"] == done["warnings"] and len(info["drift"]) == len(info["clipDrift"]) == 6
+    shimmer = shimmering_idle(sprite, size, at, 48, every=6)            # colours only: the lock gives them back
+    calm = frames_folder(tmp_path / "calm", shimmer, sprite, at)
+    (calm / "frames.json").write_text(json.dumps({**record, "job": record["job"]}), encoding="utf-8")
+    quiet = ok("finish", "--frames-dir", calm, "--name", "toy_idle", "--count", 6, "--no-package", "--output-dir",
+               tmp_path / "quiet")
+    assert quiet["warnings"] == [] and quiet["drift"]["mean"] < quiet["drift"]["clipMean"]
+
+
+def test_prepare_asks_a_pixel_idle_for_the_figure_as_it_is(tmp_path):
+    Image.fromarray(toy_sprite(), "RGBA").save(tmp_path / "hero.png")
+    done = ok("prepare", "--sprite", tmp_path / "hero.png", "--action", "idle", "--canvas", "%d,%d" % CANVAS, "--output-dir",
+              tmp_path / "job")
+    words = Path(done["prompt"]).read_text(encoding="utf-8")
+    assert "The figure stays exactly as in the first frame" in words and "the clothes keep their shape" in words
+    assert "two slow sways of the loose ends" in words and "breathing is clearly visible" not in words
+    assert done["room"] is None                                       # an idle does not reach out

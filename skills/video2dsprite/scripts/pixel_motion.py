@@ -85,6 +85,10 @@ ROOM_SIDE = 0.5           # of the sprite's width: room on each side for a thrus
 PICK_NEAR = 2             # video frames either side of an action's picked frame among which a better one is looked for
 SHARPER = 0.02            # a frame is taken instead when this share fewer of its cells are blurred (not flat)
 LOCK_REACH = 2            # cells: an idle's body lock keeps this far off where an outline moves (hair, a tail, a cape)
+VISIBLE_COLOUR = 0.1      # OKLab distance: a cell whose colour differs from the sprite's by more shows (palette
+                          # neighbours that compression swaps are nearer)
+IDLE_DRIFT = 0.15         # an idle drawing that differs from the sprite on more than this share of its cells (lost,
+                          # added or visibly recoloured) was redrawn by the model (idle clips measured 35-57 percent)
 
 PIXEL_PARAGRAPH = ("This is low-resolution pixel art shown enlarged: in every frame keep the big square pixels, the flat "
                    "colours, the dark outline and the hard edges exactly as in the first frame; no smoothing, no blur, no "
@@ -410,7 +414,8 @@ def cmd_frames(o: argparse.Namespace) -> dict:
             Image.fromarray(frame, "RGBA").save(out / "frames" / f"frame_{index:03d}.png")
             frames.append(frame)
             records.append({"index": index, "shift": [int(shift[0]), int(shift[1])], "cells": cells["cells"],
-                            "notFlat": cells["notFlat"], "keyMixed": cells["keyMixed"], "touchesEdge": touches})
+                            "notFlat": cells["notFlat"], "keyMixed": cells["keyMixed"], "touchesEdge": touches,
+                            "drift": drift_of(frame, sprite, (left, top))})
     except (forge_av.ForgeAVError, OSError, ValueError) as error:
         raise MotionError(f"cannot decode {clip.name}: {error}") from None
     if len(frames) < 2:
@@ -430,6 +435,13 @@ def cmd_frames(o: argparse.Namespace) -> dict:
     if touching:
         warnings.append(f"the figure touches the edge of the room in {len(touching)} frame(s) (first: {touching[0]}); "
                         "give more --room if those frames are wanted, or prepare at a smaller --scale")
+    drifts = [r["drift"] for r in records]
+    drift = {"start": drifts[0], "mean": round(float(np.mean(drifts)), 4), "worst": max(drifts),
+             "worstFrame": int(np.argmax(drifts))}
+    if is_idle(job.get("action")) and drift["mean"] > IDLE_DRIFT:
+        warnings.append(f"the clip redraws the figure: its frames differ from the sprite on {round(100 * drift['mean'])} "
+                        f"percent of its cells on average (lost, added or visibly recoloured; worst frame "
+                        f"{drift['worstFrame']}); breath keeps every cell, or make a new take")
     record = {"schema": FRAMES_SCHEMA, "tool": {"name": TOOL_NAME, "version": TOOL_VERSION},
               "clip": {"path": str(clip), "sha256": forge_core.sha256_file(clip), "size": list(size), "fps": fps,
                        "frames": len(frames)},
@@ -441,7 +453,7 @@ def cmd_frames(o: argparse.Namespace) -> dict:
               "key": [int(round(float(v))) for v in key], "keyColor": job.get("keyColor"),
               "lattice": "fitted per frame" if o.refit else "the first frame's for every frame",
               "keyMixedEdgeCells": "kept" if o.raw_edges else "dropped",
-              "firstFrameDiffers": differs, "movingSpan": [int(span[0]), int(span[1])], "cycle": cycle,
+              "firstFrameDiffers": differs, "movingSpan": [int(span[0]), int(span[1])], "cycle": cycle, "drift": drift,
               "notFlatShare": {"mean": round(float(np.mean(not_flat)), 4), "worst": round(float(max(not_flat)), 4),
                                "worstFrame": int(np.argmax(not_flat))},
               "framesTouchingEdge": touching, "warnings": warnings, "frames": records}
@@ -453,7 +465,7 @@ def cmd_frames(o: argparse.Namespace) -> dict:
     return {"status": "ok", "output": str(out), "metadata": str(out / FRAMES_FILE), "frames": len(frames), "fps": fps,
             "canvas": [cols, rows], "spriteAt": [left, top], "scale": scale, "firstFrameDiffers": differs,
             "cycle": {key_: cycle[key_] for key_ in ("period", "start", "closure")}, "movingSpan": record["movingSpan"],
-            "sheet": str(out / "frames-sheet.png"), "warnings": warnings}
+            "drift": drift, "sheet": str(out / "frames-sheet.png"), "warnings": warnings}
 
 
 # --------------------------------------------------------------------------- finish
@@ -592,6 +604,27 @@ def lock_body(frame: np.ndarray, sprite: np.ndarray, at: Sequence[int], body: np
     changed = both & (view != sprite).any(axis=2)
     view[both] = sprite[both]
     return {"locked": True, "cellsChanged": int(changed.sum()), "offset": [int(offset[0]), int(offset[1])]}
+
+
+def drift_of(frame: np.ndarray, sprite: np.ndarray, at: Sequence[int]) -> float:
+    """How far a drawing is from the sprite: where its figure stands (figure_offset), the sprite's cells it lost, every
+    cell of the drawing outside the sprite's outline (anywhere in it: a hem swung out past the sprite's box counts)
+    and the cells both have whose colour differs visibly (VISIBLE_COLOUR), as a share of the sprite's cells. 0 for the
+    sprite itself; a model that redraws the figure gives a large share."""
+    opaque = sprite[..., 3] > 0
+    offset = figure_offset(frame, sprite, at)
+    view = _view(frame, sprite, at, offset)
+    if view is None or not opaque.any():
+        return 1.0
+    x, y = int(at[0]) + int(offset[0]), int(at[1]) + int(offset[1])
+    placed = np.zeros(frame.shape[:2], dtype=bool)
+    placed[y:y + opaque.shape[0], x:x + opaque.shape[1]] = opaque
+    drawn = view[..., 3] > 0
+    both = opaque & drawn
+    near = np.sqrt(((pg.to_oklab(sprite[..., :3][both]) - pg.to_oklab(view[..., :3][both])) ** 2).sum(axis=1))
+    differ = (int((opaque & ~drawn).sum()) + int(((frame[..., 3] > 0) & ~placed).sum())
+              + int((near > VISIBLE_COLOUR).sum()))
+    return round(differ / float(opaque.sum()), 4)
 
 
 def own_colours_only(drawings: Sequence[np.ndarray], sprite: np.ndarray, line: Sequence[int] | None, key: str) -> dict:
@@ -769,7 +802,9 @@ def cmd_finish(o: argparse.Namespace) -> dict:
             indices[n] = candidate
         picked.append(frame)
         reports.append(report)
-    ax, ay = (float(v) for v in record["anchor"])
+    raw = [drift_of(frames[i], sprite, at) for i in indices]              # as the clip drew them
+    drifts = [drift_of(frame, sprite, at) for frame in picked]            # as they ship: after the locks, before
+    ax, ay = (float(v) for v in record["anchor"])                         # the flip and the trim
     cols, rows = record["canvas"]
     if o.flip:
         picked = [np.ascontiguousarray(frame[:, ::-1]) for frame in picked]
@@ -792,6 +827,12 @@ def cmd_finish(o: argparse.Namespace) -> dict:
         rest = np.ascontiguousarray(rest[y0:y1, x0:x1])
         ax, ay, cols, rows = ax - x0, ay - y0, x1 - x0, y1 - y0
         trimmed = [x0, y0, x1, y1]
+    warnings = []
+    if is_idle(record["job"].get("action")) and float(np.mean(drifts)) > IDLE_DRIFT:
+        warnings.append(f"the drawings differ from the sprite on {round(100 * float(np.mean(drifts)))} percent of its "
+                        f"cells on average, after the locks (lost, added or visibly recoloured; up to "
+                        f"{round(100 * max(drifts))}): the clip redrew the figure; breath keeps every cell, or make a "
+                        "new take")
     out = _new_dir(o.output_dir)
     locks = [r["head"] for r in reports if "head" in r]
     bodies = [r["body"] for r in reports if "body" in r]
@@ -801,7 +842,7 @@ def cmd_finish(o: argparse.Namespace) -> dict:
               "headRows": o.head_rows or None, "headBox": o.head_box or None, "line": _hex(line) if line is not None else None,
               "closedOutline": bool(o.closed_outline or o.line),
               "bodyLock": {"from": body_from, "cells": int(body.sum())} if body is not None else None,
-              "keyResidue": residue, "clean": reports}
+              "keyResidue": residue, "drift": drifts, "clipDrift": raw, "warnings": warnings, "clean": reports}
     package = write_set(out, o.name, picked, durations, loop, events, (ax, ay), rest=rest,
                         labels=[f"{i}: {d} ms" for i, d in zip(indices, durations)],
                         method=f"pixel_motion {how['mode']}: video frames {','.join(str(i) for i in indices)}",
@@ -812,6 +853,8 @@ def cmd_finish(o: argparse.Namespace) -> dict:
             "frameSize": [int(cols), int(rows)], "anchor": [ax, ay], "picked": how,
             "headLocked": [bool(lock["locked"]) for lock in locks] if locks else None,
             "bodyLocked": [bool(lock["locked"]) for lock in bodies] if bodies else None, "keyResidue": residue,
+            "drift": {"mean": round(float(np.mean(drifts)), 4), "worst": max(drifts),
+                      "clipMean": round(float(np.mean(raw)), 4)}, "warnings": warnings,
             "review": str(out / "review.png"), "package": str(out / "package") if package else None}
 
 

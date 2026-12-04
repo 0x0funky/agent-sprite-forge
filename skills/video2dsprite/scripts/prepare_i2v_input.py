@@ -25,7 +25,7 @@ import math
 import re
 import shutil
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -176,6 +176,23 @@ ACTIONS: dict[str, ActionTemplate] = {template.name: template for template in (
          (4.0, 6.0, "only the empty flat background remains")),
         "no starbursts or cross flares, text or rune letters, rectangular haze, global flash or pulsing"),
 )}
+
+# Pixel art (--pixel-art): a video model redraws whatever moves, so a pixel idle asks for the figure as it is and
+# only loose ends swaying. With the idle's own words (breathing clearly visible, cloth and hair following) clips of
+# pixel sprites differed from the sprite on 35-57 percent of its cells in their moving part; with "stays exactly as in
+# the first frame, only loose ends sway by one big pixel" a creature's fell to 10-13 (seen on runs, 2026-12).
+PIXEL_IDLE_MOTION = (
+    "A very subtle standing idle in place. The figure stays exactly as in the first frame for the whole clip: the "
+    "same design, clothes, patterns, colours, outline, size and position; nothing is redrawn, nothing grows or "
+    "shrinks. Only loose ends (hair, a tail, a scarf or ribbon end) sway by one big pixel and come back, slowly; the "
+    "clothes keep their shape. The body, the face, the hands and anything held stay still. The feet stay planted on "
+    "the same ground line.")
+PIXEL_ACTIONS: dict[str, ActionTemplate] = {
+    "idle": replace(ACTIONS["idle"], motion=PIXEL_IDLE_MOTION, timeline=(
+        _REST,
+        (0.4, 5.6, "two slow sways of the loose ends, about one every 2.6 seconds"),
+        (5.6, 6.0, "settle back into exactly the starting pose, position and scale"))),
+}
 
 _FACING_WORDS = {"left": "screen left", "right": "screen right", "front": "the viewer", "back": "away from the viewer"}
 
@@ -585,7 +602,7 @@ def _ascii(text: Any) -> str:
 
 def cmd_prepare(args: argparse.Namespace) -> dict[str, Any]:
     """Build the job in a stage, run its placement QC, then publish the folder."""
-    template = ACTIONS[args.action]
+    template = (PIXEL_ACTIONS.get(args.action) if args.pixel_art else None) or ACTIONS[args.action]
     master_path = Path(args.master)
     master_image, info = forge_core.load_rgba(master_path)
     sheet = np.asarray(master_image)
