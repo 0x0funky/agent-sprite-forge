@@ -533,6 +533,12 @@ SAME_HEIGHT = ("It is exactly as tall as the first figure: the top of its head a
 EYES = ("The face reads at this size, as pixel artists draw it: each eye is one or two whole pixels of the grid, a dark "
         "pixel with a light pixel where it shines, a little larger than in the SECOND image where the size needs it, "
         "never a dot or a line smaller than one pixel.")
+# A face of whole flat pixels, only on the smallest cells (a figure wider than tall): there a model painted a detailed
+# face (wrinkles, brows, a beard) finer than one cell of 7 px and the reading made it noise; the owner chose the take
+# with this sentence. On larger cells the prompt stays as it was (the faces kept to the grid there). Keep the words.
+FACE = ("The face too is drawn only with whole pixels of the grid in a few flat colours: no line finer than one pixel (a "
+        "wrinkle, a single hair, a strand of beard) and no soft shading.")
+FACE_CELL = RULER_MIN_CELL           # px: cells this small or smaller ask for FACE as well
 
 
 def cast_prompt(subject: str, pose: str | None, size: str | None, cell: int, key: str, outline: str = "rule") -> str:
@@ -553,7 +559,7 @@ def cast_prompt(subject: str, pose: str | None, size: str | None, cell: int, key
         "stands on the same ground line: the soles of its feet are on the same horizontal line as the first figure's. "
         + _sentence(size or SAME_HEIGHT) + " It has the same kind of body build and head size as the first figure, "
         f"{KIND_OF_EDGE[outline]}, the same kind of shading and the same colour mood. It is not more detailed than "
-        "the first figure. " + EYES,
+        "the first figure. " + EYES + (" " + FACE if cell <= FACE_CELL else ""),
         "Pose: " + _sentence(pose or "the same view and the same stance as the first figure"),
         f"The two figures stand well apart and do not touch. The background stays the same flat pure {name} "
         f"everywhere, there is no {avoid} on the second figure, and there is no shadow, no floor, no glow, no text and "

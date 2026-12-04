@@ -86,6 +86,7 @@ def test_ask_redraw_makes_the_ruler_at_the_planned_height_and_asks_for_the_same_
     # eyes of whole pixels, right after "not more detailed", in the words that were tested
     assert text.count(look.EYES) == 1 and "It is not more detailed than the first figure. The face reads at this size" in text
     assert "each eye is one or two whole pixels of the grid" in text and "never a dot or a line smaller than one pixel." in text
+    assert look.FACE not in text                                # cells over 7 px keep the prompt as it was
     assert "pixel_look.py redraw" in request["next"] and "--reference design.png" in request["next"]
 
 
@@ -113,6 +114,8 @@ def test_ask_redraw_lowers_a_ruler_too_wide_for_the_picture_and_says_so(tmp_path
     assert result["lowered"] is True and request["ruler"]["lowered"] and request["ruler"]["heightMade"] == h < 60
     assert request["cell"] == look.RULER_MIN_CELL and look._room_beside(w, h, request["cell"])
     assert request["ruler"]["lowered"][0]["from"] == 60 and request["ruler"]["lowered"][-1]["to"] >= h - 1
+    text = (out / "prompt.txt").read_text(encoding="utf-8")    # the smallest cells ask for a face of whole flat pixels
+    assert text.count(look.FACE) == 1 and look.EYES + " " + look.FACE in text
 
 
 def test_ask_redraw_reads_master_stills_folder_and_its_identity_recap(tmp_path):
@@ -160,9 +163,11 @@ def test_ask_cast_stands_a_wide_master_on_cells_of_7_px(tmp_path):
     Image.fromarray(toy_sprite(100, 60), "RGBA").save(wide)
     asked = ok("ask-cast", "--master", wide, "--who", who, "--subject", "x", "--output-dir", tmp_path / "ask-wide")
     assert asked["cell"] == 7 and look._room_beside(100, 60, 7) and not look._room_beside(100, 60, 8)
+    assert look.FACE in (tmp_path / "ask-wide" / "prompt.txt").read_text(encoding="utf-8")
     narrow = tmp_path / "narrow.png"
     Image.fromarray(toy_sprite(66, 52), "RGBA").save(narrow)          # one that fits at 8 px keeps 8 px
     assert ok("ask-cast", "--master", narrow, "--who", who, "--subject", "x", "--output-dir", tmp_path / "ask-narrow")["cell"] == 8
+    assert look.FACE not in (tmp_path / "ask-narrow" / "prompt.txt").read_text(encoding="utf-8")
     assert "the least is 7" in fails("ask-cast", "--master", wide, "--who", who, "--subject", "x", "--cell", 6, "--output-dir",
                                      tmp_path / "c1")
     assert not (tmp_path / "c1").exists()
