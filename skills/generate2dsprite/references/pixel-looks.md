@@ -1,16 +1,28 @@
-# Pixel looks: characters as real, small pixel sprites that follow a reference
+# Pixel looks: characters as real pixel sprites, at a planned size or after a reference
 
-An opt-in route for a game whose characters are classic pixel art. Use it only when the user asks for that kind of
-sprite. It is not a default and it changes nothing else: the HD, pixel and hibit finishes work exactly as before.
+The route for a game whose characters are pixel art (pixel or hi-bit), when the user asks for that kind of sprite.
+HD stays the default. The plain pixel and hibit finishes keep serving props, icons, FX and maps, and a character too
+large for a pixel look; for a pixel character they make the ruler of section A.
 
-**The look is never described in words. It comes from a picture.** One sprite the user likes is the reference of
-the whole cast: its manner, the size of its pixels, its build. The words of every prompt fix only the format (one
-figure an image, large blocks, a flat key colour). Words about a style (counts of pixels, "flat", a number of
-tones) are not obeyed and take the look away; a reference is followed.
+**The look is never described in words.** It comes from a picture: the ruler a finish makes from the approved still
+(by size), or a sprite the user likes (by reference). The words of every prompt fix only the format (one figure, a
+grid, a flat key colour). Words about a style (counts of pixels, "flat", a number of tones) are not obeyed and take
+the look away; a picture is followed.
 
-Three things are the user's to accept, in this order, each before the next is made: **the manner** (the style
-picture and the first sprite drawn after it), **the master** (the 1x sprite), **the first motion set** (idle, move,
-attack). Show the generated picture beside what was made from it, every time.
+## Two ways in
+
+- **By size (the default), section A:** the user has an approved design (a master still) and the game wants each
+  character at a planned height. A finish brings the still down to that height (the ruler, no generation) and an
+  image model redraws the ruler cleanly beside it. The look is the hi-bit look (`--ruler hibit`) or bolder pixel
+  art (`--ruler pixel`). The user accepts, in order: **the design** (the still), **the sizes** (the rulers on one
+  ground line), **the master** (the redraw), **the first motion set**.
+- **By reference, sections 0 and 1:** the user gives a sprite or a style picture whose manner is to be followed. The
+  figure is drawn again in that manner and read on its own grid; its size is what the picture had. The user accepts,
+  in order: **the manner** (the style picture and the first sprite drawn after it), **the master**, **the first
+  motion set**.
+
+Either way, everything after the master is the same (sections 2 to 6). Show the generated picture beside what was
+made from it, every time.
 
 ## Why this is its own route
 
@@ -23,7 +35,29 @@ Everything else of the character is made **from that master on the master's own 
 change from one pose to the next. A video model moves the figure off any grid; the motion step reads every frame
 back on the sprite's lattice and palette.
 
-## 0. The style picture (the manner)
+## A. By size: the master at a planned height (`ask-redraw`, `redraw`)
+
+A finish alone loses a small figure's face and fine lines (an eye becomes skin, a whisker breaks). A free picture
+keeps them but sets its own size (asked for 80 rows, pictures came back at 107, 150 and 210). Beside a ruler both are
+kept: the ruler fixes the size and the build, the redraw gives the face and the details back.
+
+1. **The design:** a master still made with `master_still.py --finish hibit` (flat, lineless: the cleanest source of
+   a ruler) and approved by the user.
+2. **The height:** the game's display height times the share of the screen the character takes (a hero a third of a
+   270 px screen: 80 rows; a boss larger). Plan every character of the cast this way.
+3. `python "<skill-dir>/scripts/pixel_look.py" ask-redraw --design <approved master folder> --height 80 [--ruler hibit|pixel] [--line #rrggbb] --output-dir <ask>` makes the ruler with video2dsprite's `finish_frames.py` (no generation) and writes `master.png` (the ruler), `reference.png` (the ruler at the left of a 1536 x 1024 picture, the right half empty), `design.png` (the approved still), `prompt.txt` (the cast's prompt: "THE ONLY CHANGE: in the empty area to the right, add a SECOND figure: the character of the SECOND image", in exactly the pose of the first figure, on the same grid, exactly as tall, each eye one or two whole pixels: the face and the details come from the design), `request.json` and `ruler/` (the finish's record and palette). Do not reword it as "the same character once more": a model then copies the ruler cell for cell, an eye the finish lost included (seen on a run). Keep its eye sentence too: without it a model draws a small eye smaller than one pixel of the grid and the reading drops it (an archer kept a dot, a fox squinted; seen on runs). The cell is the cast's (below); a ruler too wide for cells of 7 px is made lower and `heightMade` and `lowered` say so. `--subject` defaults to the still's identity recap. `--line` gives every character of a cast one outline colour.
+4. **Before anything is generated**, put the rulers of the cast on one ground line: `pixel_look.py lineup --master <ask hero>/master.png --item <ask mage>/master.png --item ... --output-dir <new>`. The sizes are the user's to accept here, at no cost.
+5. Generate: `route_media.py image --prompt-file <ask>/prompt.txt --reference <ask>/reference.png --reference <ask>/design.png --size 1536x1024 --out-dir <take>` (the references in that order).
+6. `pixel_look.py redraw --image <take>/generated.png --request <ask> --name hero --output-dir <sprite dir>`: the first figure must come back as the ruler and gives the cell size; the second is read with that cell size on its own lattice, its outline closed in the ruler's line colour, its colours brought down to `--colors` (48). It writes the same files as `master`; `heightRows` beside `masterHeightRows` (the ruler's) with a warning says when the redraw is not as tall.
+7. **Look at `hero-review.png`** (the picture above the ruler and the redraw on one ground line) and at the edge on every ground. A take that misses is generated again.
+
+Measured on runs: the ruler came back cell for cell (97 to 100 percent of its cells), the redraw kept the planned
+height (55 rows for 55, 80 for 80, 96 for 96) and gave back what the finish lost (eyes, fangs, whiskers, the crest on
+a breastplate). On a flat still, a ruler of the hibit finish and one of the pixel finish gave redraws of the same
+quality. Further characters get their own ruler at their own planned height the same way (a size said in words to
+`ask-cast` comes back off: "one and a quarter times as tall" came back one and a half times).
+
+## 0. By reference: the style picture (the manner)
 
 The reference is a picture of **one figure in the manner the user wants**:
 
@@ -38,7 +72,7 @@ game is that game's art, good for studying a manner in private and not for shipp
 user keeps it (the commands record its path and copy nothing). The prompts these commands write name no title, and
 a look is never named after one.
 
-## 1. The master (`pixel_look.py ask-master`, `master`)
+## 1. By reference: the master (`pixel_look.py ask-master`, `master`)
 
 1. `python "<skill-dir>/scripts/pixel_look.py" ask-master --how <the liked figure> --subject "<who, one sentence>" --output-dir <new>` writes `prompt.txt` and `request.json`: the figure drawn again, once, large and centred, on a flat key colour the figure does not have (`--key auto` picks it; `magenta`, `green`, `blue`).
 2. Generate: `python "<skill-dir>/../generate2dmedia/scripts/route_media.py" image --prompt-file <new>/prompt.txt --reference <the liked figure> --size 1024x1024 --out-dir <take>`.
@@ -77,11 +111,11 @@ Say so when showing it.
 
 A character drawn alone "in the manner of the first" keeps the manner and loses the size: its pixels come back smaller, so the figure is a tenth to a quarter taller than the first master (62 rows beside 50 in one take). A cast stands together only when every character is drawn **beside the first master in one picture**:
 
-1. `pixel_look.py ask-cast --master <sprite dir>/hero.png --who <a picture of the new character> --subject "<who, one sentence>" [--pose "<the view and the stance>"] [--size "<how tall beside the master, in words>"] --output-dir <ask>` writes `reference.png` (the master at the left of a 1536 x 1024 picture, on a ground line near the bottom, the rest empty), `prompt.txt` ("THE ONLY CHANGE: in the empty area to the right, add a SECOND figure: the character of the SECOND image", on the same pixel grid, as tall as the first figure) and `request.json`. The key colour is one that neither figure has.
+1. `pixel_look.py ask-cast --master <sprite dir>/hero.png --who <a picture of the new character> --subject "<who, one sentence>" [--pose "<the view and the stance>"] [--size "<how tall beside the master, in words>"] --output-dir <ask>` writes `reference.png` (the master at the left of a 1536 x 1024 picture, on a ground line near the bottom, the rest empty), `prompt.txt` ("THE ONLY CHANGE: in the empty area to the right, add a SECOND figure: the character of the SECOND image", on the same pixel grid, as tall as the first figure, each eye one or two whole pixels) and `request.json`. The key colour is one that neither figure has.
 2. Generate with `--reference <ask>/reference.png --reference <the picture of the new character> --size 1536x1024` (the references in that order).
 3. `pixel_look.py cast --image <take>/generated.png --request <ask> --name mage --output-dir <sprite dir 2>`: the first figure must come back as the master and gives the cell size; the new figure is read with that cell size on its own lattice, keeps its own colours (`--colors`), and its outline is closed in the first master's line colour. Every part of some size is taken (a staff held apart from the body), specks are not. It writes the same files as `master`; `mage-review.png` shows the generated picture above the two figures on one ground line, and `heightRows` beside `masterHeightRows` with a warning says when a figure asked to be as tall is not.
 
-The body's height is measured in a narrow column over the feet, so a staff, a blade or a helmet's horns beside the head do not count. A monster that should be larger gets `--size` ("about one and a half times as tall as the first figure") and, for a wide or tall figure, a smaller `--cell` (more room).
+The body's height is measured in a narrow column over the feet, so a staff, a blade or a helmet's horns beside the head do not count. A monster that should be larger gets `--size` ("about one and a half times as tall as the first figure") and, for a wide or tall figure, a smaller `--cell` (more room). A master too wide or too tall for cells of 8 px stands with cells of 7 px on its own: beside a ruler the lattice is known, so the smaller cell still reads (rulers of 85 to 104 columns were read this way). For an exact size, prefer section A: a size said in words comes back off.
 
 **A reference that already is a clean 1x sprite** (the user's own sprite, or one from a sheet they have the right to use) needs no `ask-master`: give it as the `--master` of `ask-cast`, and the user's character is drawn beside it at its pixel size. The reference is then only the ruler; nothing of it is in the new sprite's files but its line colour.
 
@@ -137,10 +171,12 @@ Every set's `anchor` is the middle of the feet on the ground line, in the set's 
 
 ## Limits
 
-- A master is a little simpler than its picture (above). A clean-up redraw from the master is not tried yet.
+- A master read from a free picture (by reference) is a little simpler than its picture (above). By size, the redraw beside its ruler gives the face and small details back. A detail smaller than one pixel of the sprite is lost in the reading: the prompts ask for eyes of whole pixels, so very small eyes come out a little larger than in the design.
+- One 1536 x 1024 picture holds a ruler and its redraw (or a master and a cast figure): about 110 to 140 rows for a usual build, about 100 for a figure as wide as it is tall, less for a wider one. A larger character takes the hibit finish as it is.
+- Every master by size costs one generation (as every cast figure, pose and view does).
 - `measure` reads the feet in the ground rows around the sprite's own feet. A pole on the ground is left out and a dragging blade is worked around, but `strideCells` still counts what drags behind, and thin bare legs can be taken for poles. It cannot see which leg is in front: that is what `legs.png` is for.
 - `breath` moves whole cells: wings, tails and cloth do not flutter. Use a clip where they must.
-- A picture with cells under 8 px is refused as a master; a clip whose sprite pixels are under 5 video px blurs (`prepare` warns).
+- A picture with cells under 8 px is refused as a master; beside a ruler (`cast`, `redraw`) cells of 7 px are read. A clip whose sprite pixels are under 5 video px blurs (`prepare` warns).
 - A clip whose first frame is not the sprite (`firstFrameDiffers` is large) was resized or restyled by the provider: generate again. (A picture that only lies a few px beside the job's place, to either side, is found: the first frame decides on which cells the sprite lies.)
 - A large sprite (about 80 x 110 and more) with the room of a wide swing fits a 720p clip only at 4 px a sprite pixel. It still reads on the grid, but the shades of a dark figure flip between near colours (about an eighth of the first frame's cells against a fifteenth at 5 px), and in the fastest frames of a swing a thin dark blade takes the key colour: look at the frames sheet and leave those frames out of the picks.
 - Finish a sprite before a clip is made from it. A clip is read against the sprite it started from; read against a sprite that was made again afterwards (even with a palette a few steps apart), about a tenth of the first frame's cells differ: generate the clip again from the final sprite.

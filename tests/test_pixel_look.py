@@ -230,6 +230,7 @@ def test_ask_cast_and_cast_draw_another_character_beside_the_master_at_its_pixel
     assert "Two images are attached." in text and "The SECOND image is a picture of another character of the same game: a mage in a teal robe." in text
     assert "THE ONLY CHANGE: in the empty area to the right, add a SECOND figure: the character of the SECOND image" in text
     assert "It is exactly as tall as the first figure" in text and "Pose: turned to the viewer's right, a staff in the far hand." in text
+    assert text.count(look.EYES) == 1                           # a cast figure's eyes are whole pixels too
 
     other = other_character()
     cells = on_canvas(sprite, (109, 73), tuple(at))

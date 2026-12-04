@@ -23,10 +23,25 @@ image model drew freely, or from your own art), or a sprite this tool made befor
               the prompt says "THE ONLY CHANGE: in the empty area to the right, add a SECOND figure: the character
               of the SECOND image" (--who, a picture of the new character), on the same pixel grid, as tall as the
               first figure (or as --size says). A character drawn alone in the first one's manner comes back a
-              tenth to a quarter taller, with smaller pixels; drawn beside the master it keeps the pixel size.
+              tenth to a quarter taller, with smaller pixels; drawn beside the master it keeps the pixel size. A
+              master too wide or too tall for cells of 8 px stands with cells of 7 px: beside a ruler the lattice
+              is known, so the smaller cell still reads.
   cast        The picture that came back -> the new character's master: the first figure is the ruler (it gives the
               cell size), the second is read with that cell size on its own lattice, with its own colours, and
               its outline is closed in the first master's line colour. Writes the same files as master.
+  ask-redraw  The first master at a planned size, from an approved design instead of a style picture: --design is
+              master_still's output folder (or its master.json, or a cut-out PNG). A ruler --height rows tall is
+              made from the design by a finish (video2dsprite finish_frames.py: hibit by default, or pixel); it
+              stands at the left of a wide reference picture with the design as the second reference, and the
+              prompt is the cast's: "add a SECOND figure: the character of the SECOND image", in exactly the pose
+              of the first figure, on the same grid and exactly as tall, so the face and the details come from
+              the design (asked for "the same character once more", a model copies the ruler, a lost eye
+              included). The ruler costs no generation, so its size can
+              be looked at (lineup) before anything is generated. A ruler too wide for cells of 7 px is made
+              lower: the height made is reported. --line gives one outline colour to a whole cast.
+  redraw      The picture that came back -> the master: the second figure read beside its ruler as in cast, its
+              outline closed in the ruler's line colour. Writes the same files as master; poses, views, further
+              characters and motion are made from it as from any master.
   ask-pose    A pose, a weapon, an expression: the master on an exact grid is the only reference and the prompt
               says "reproduce the attached image; THE ONLY CHANGE: ...". Writes reference.png, prompt.txt and
               request.json.
@@ -57,7 +72,10 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -77,7 +95,11 @@ LINEUP_SCHEMA = "generate2dsprite.pixel_lineup.v1"
 PICTURE = 1024                     # a square picture
 WIDE = (1536, 1024)                # the picture of two figures
 MIN_CELL = 8                       # px: a picture with smaller cells is no source of pixels
+RULER_MIN_CELL = 7                 # px: beside a ruler the lattice is known, so a cell may be one px smaller
 POSE_CELL, VIEW_CELL = 16, 14      # px a sprite pixel in a reference picture, at most
+RULERS = {"hibit": "auto", "pixel": "dark"}   # the finishes that make the ruler of a redraw, and their outline mode
+FINISH = HERE.parent.parent / "video2dsprite" / "scripts" / "finish_frames.py"
+MASTER_SCHEMA = "generate2dsprite.master.v1"
 SHOWS_MASTER = 0.6                 # the share of the master's cells a picture must give back to count as "the master again"
 GREY = (90, 90, 102)
 GROUNDS = (("near white", (236, 232, 224)), ("mid grey", (128, 128, 128)), ("near black", (20, 18, 22)))
@@ -505,6 +527,12 @@ def cmd_ask_view(o: argparse.Namespace) -> dict:
 SAME_HEIGHT = ("It is exactly as tall as the first figure: the top of its head and the soles of its feet are on the same "
                "two horizontal lines as the first figure's head and feet. Only what it holds or wears on its head (a "
                "staff, a blade, horns, a hat) may rise above that line.")
+# Eyes of whole pixels. A finish loses a small eye at 80 px and, without this, a model draws the eye of the second
+# figure smaller than one pixel, which the reader then drops (an archer kept a dot, a fox squinted); with it the eye
+# comes back as a dark and a light pixel and nothing else changes (seen on runs). Keep the words: they were tested.
+EYES = ("The face reads at this size, as pixel artists draw it: each eye is one or two whole pixels of the grid, a dark "
+        "pixel with a light pixel where it shines, a little larger than in the SECOND image where the size needs it, "
+        "never a dot or a line smaller than one pixel.")
 
 
 def cast_prompt(subject: str, pose: str | None, size: str | None, cell: int, key: str, outline: str = "rule") -> str:
@@ -525,12 +553,38 @@ def cast_prompt(subject: str, pose: str | None, size: str | None, cell: int, key
         "stands on the same ground line: the soles of its feet are on the same horizontal line as the first figure's. "
         + _sentence(size or SAME_HEIGHT) + " It has the same kind of body build and head size as the first figure, "
         f"{KIND_OF_EDGE[outline]}, the same kind of shading and the same colour mood. It is not more detailed than "
-        "the first figure.",
+        "the first figure. " + EYES,
         "Pose: " + _sentence(pose or "the same view and the same stance as the first figure"),
         f"The two figures stand well apart and do not touch. The background stays the same flat pure {name} "
         f"everywhere, there is no {avoid} on the second figure, and there is no shadow, no floor, no glow, no text and "
         "nothing else in the picture.",
     ]) + "\n"
+
+
+def _room_beside(w: int, h: int, cell: int) -> bool:
+    """Whether a w x h ruler at the left of the wide picture, with cells of ``cell`` px, leaves the right half free."""
+    cols, rows = WIDE[0] // cell, WIDE[1] // cell
+    return w + 4 <= cols // 2 and h + 6 <= rows
+
+
+def beside_cell(w: int, h: int, cell: int | None = None) -> int:
+    """The cell of a wide picture with a w x h ruler at its left and room for a second figure. The cast's own rule
+    first: the largest cell up to VIEW_CELL that keeps the ruler in the left third, at least MIN_CELL. When that
+    leaves no room (a wide or a tall ruler), cells of RULER_MIN_CELL px: beside a ruler the lattice is known, so the
+    smaller cell still reads. A given ``cell`` is taken as it is (at least RULER_MIN_CELL). Raises LookError when
+    no cell leaves room."""
+    if cell:
+        if cell < RULER_MIN_CELL:
+            raise LookError(f"--cell {cell}: the least is {RULER_MIN_CELL} px")
+        tries = [cell]
+    else:
+        first = min(VIEW_CELL, max(MIN_CELL, (WIDE[0] // 3) // (w + 4)), (WIDE[1] - 120) // h)
+        tries = [c for c in (first, RULER_MIN_CELL) if c >= RULER_MIN_CELL]
+    for c in tries:
+        if _room_beside(w, h, c):
+            return c
+    raise LookError(f"cells of {tries[-1] if tries else RULER_MIN_CELL} px leave no room beside the {w}x{h} sprite in a "
+                    f"{WIDE[0]}x{WIDE[1]} picture: it is too large to be the ruler of a cast")
 
 
 def cmd_ask_cast(o: argparse.Namespace) -> dict:
@@ -539,15 +593,8 @@ def cmd_ask_cast(o: argparse.Namespace) -> dict:
     if not who.is_file():
         raise LookError(f"reference {who} does not exist")
     h, w = master.shape[:2]
-    # the master in the left third where it fits; a wide master keeps cells of MIN_CELL and takes up to half the picture
-    cell = o.cell or min(VIEW_CELL, max(MIN_CELL, (WIDE[0] // 3) // (w + 4)), (WIDE[1] - 120) // h)
-    if cell < MIN_CELL:
-        raise LookError(f"a {w}x{h} sprite needs cells of {cell} px to stand at the left of a {WIDE[0]}x{WIDE[1]} picture; "
-                        f"the least is {MIN_CELL}")
-    cols, rows = WIDE[0] // cell, WIDE[1] // cell
-    if w + 4 > cols // 2 or h + 6 > rows:
-        raise LookError(f"cells of {cell} px leave no room beside the {w}x{h} sprite in a {WIDE[0]}x{WIDE[1]} picture: it is "
-                        "too large to be the ruler of a cast")
+    cell = beside_cell(w, h, o.cell)
+    rows = WIDE[1] // cell
     at = (2, rows - h - 4)                                   # at the left, on a ground line near the bottom: room above
     colours = np.concatenate([master[master[..., 3] > 0][:, :3].astype(np.float32), _picture_colours(who)])
     key = o.key if o.key != "auto" else far_key(colours)
@@ -558,6 +605,145 @@ def cmd_ask_cast(o: argparse.Namespace) -> dict:
                         "next": f"route_media.py image --prompt-file prompt.txt --reference reference.png --reference {who} "
                                 f"--size {size} --out-dir <take>; then pixel_look.py cast --image <take>/generated.png "
                                 "--request <this folder>"})
+
+
+# --------------------------------------------------------------------------- redraw: the first master at a planned size
+
+REDRAW_POSE = ("exactly the pose of the first figure: the same stance, the same arms and hands, what it holds in the same "
+               "place, and the same facing")
+
+
+def redraw_prompt(subject: str, pose: str | None, cell: int, key: str, outline: str = "rule") -> str:
+    """The prompt of a redraw: the cast's prompt word for word, with the approved design as the SECOND image and the
+    first figure's pose. Its second figure is "the character of the SECOND image", so the face and the details are
+    drawn from the design at the ruler's size, grid and pose. Asked instead for "the same character once more" (with
+    the same colours), an image model copied the first figure cell for cell, an eye the ruler had lost included."""
+    return cast_prompt(subject, pose or REDRAW_POSE, None, cell, key, outline)
+
+
+def _design(path: str | Path) -> tuple[Path, Path, dict | None]:
+    """The approved design: master_still's output folder, its master.json, or a cut-out PNG (one figure with
+    transparency around it). Returns the cut-out the ruler is made from, the picture shown as WHO (master_still's
+    opaque master on its flat key, the still the user accepted; else the cut-out) and master.json (or None)."""
+    p = Path(path)
+    if p.is_dir():
+        p = p / "master.json"
+    if not p.is_file():
+        raise LookError(f"design {p} does not exist")
+    if p.suffix.lower() == ".json":
+        try:
+            record = json.loads(p.read_text(encoding="utf-8"))
+        except ValueError:
+            record = None
+        files = record.get("files") if isinstance(record, dict) else None
+        if not isinstance(files, dict) or record.get("schema") != MASTER_SCHEMA or not {"cutout", "master"} <= set(files):
+            raise LookError(f"{p.name} is not master_still's master.json")
+        cutout, shown = p.parent / files["cutout"]["path"], p.parent / files["master"]["path"]
+        for f in (cutout, shown):
+            if not f.is_file():
+                raise LookError(f"the design's {f.name} is missing")
+        return cutout, shown, record
+    alpha = np.asarray(Image.open(p).convert("RGBA"))[..., 3]
+    if not (alpha < 128).any() or not (alpha >= 128).any():
+        raise LookError(f"design {p.name} must be a cut-out, one figure with transparency around it (or give master_still's "
+                        "output folder)")
+    return p, p, None
+
+
+def make_ruler(cutout: Path, height: int, finish: str, colors: int, line: Sequence[int] | None) -> tuple[np.ndarray, dict, Path]:
+    """The ruler: the design brought down to ``height`` rows by video2dsprite's finish_frames.py (hibit or pixel), in a
+    temporary folder. With ``line``, the ruler's outline colour becomes that colour (one line colour for a cast).
+    Returns the 1x ruler (cropped), what was made, and the temporary folder (its finish/ holds finish.json, the
+    palette and the frame); the caller removes the folder."""
+    if not FINISH.is_file():
+        raise LookError(f"{FINISH} is missing: the ruler is made by video2dsprite's finish_frames.py (the skills are "
+                        "installed side by side)")
+    work = Path(tempfile.mkdtemp(prefix="pixel-look-ruler-"))
+    try:
+        source = work / "source"
+        source.mkdir()
+        shutil.copyfile(cutout, source / "0000.png")
+        outline = _hex(line) if line is not None and finish == "hibit" else RULERS[finish]
+        command = [sys.executable, str(FINISH), finish, "--frames", str(source), "--output-dir", str(work / "finish"),
+                   "--target-height", str(height), "--anchor", "feet", "--colors", str(colors), "--outline", outline,
+                   "--loop-policy", "oneshot", "--clip", "ruler", "--character", "ruler"]
+        run = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if run.returncode != 0:
+            last = (run.stderr.strip().splitlines() or ["no message"])[-1]
+            raise LookError(f"finish_frames.py {finish} could not make the ruler: {last}")
+        ruler = _sprite(work / "finish" / "frames" / "0000.png", "ruler")
+        if line is not None:
+            old = pg.outline_colour(ruler)
+            if old is not None and tuple(old) != tuple(line):
+                cells = (ruler[..., 3] > 0) & (ruler[..., :3] == np.asarray(old, np.uint8)).all(axis=2)
+                ruler[cells, :3] = np.asarray(line, np.uint8)
+    except Exception:
+        shutil.rmtree(work, ignore_errors=True)
+        raise
+    opaque = ruler[..., 3] > 0
+    made = {"finish": finish, "colors": int(colors), "size": [int(ruler.shape[1]), int(ruler.shape[0])],
+            "colours": int(len(np.unique(ruler[opaque][:, :3], axis=0))), "targetHeight": int(height)}
+    return ruler, made, work
+
+
+def cmd_ask_redraw(o: argparse.Namespace) -> dict:
+    cutout, shown, master_record = _design(o.design)
+    subject = o.subject or (master_record or {}).get("identity_recap")
+    if not subject:
+        raise LookError("give --subject: who the character is, in one sentence (the design has no identity recap)")
+    if o.height < 8:
+        raise LookError("--height must be at least 8 rows")
+    if o.colors < 2:
+        raise LookError("--colors must be at least 2")
+    line = _rgb(o.line) if o.line else None
+    height, lowered, work = o.height, [], None
+    try:
+        for attempt in range(4):
+            ruler, made, work = make_ruler(cutout, height, o.ruler, o.colors, line)
+            h, w = ruler.shape[:2]
+            try:
+                cell = beside_cell(w, h, o.cell)
+                break
+            except LookError:
+                shutil.rmtree(work, ignore_errors=True)
+                work = None
+                if o.cell or attempt == 3:
+                    raise
+                # the most that fits with cells of RULER_MIN_CELL, at this ruler's shape; a row less on every retry
+                cols, rows = WIDE[0] // RULER_MIN_CELL, WIDE[1] // RULER_MIN_CELL
+                lower = min(height - 1, int(height * min((cols // 2 - 4) / float(w), (rows - 6) / float(h))) - attempt)
+                if lower < 8:
+                    raise
+                lowered.append({"from": int(height), "to": int(lower), "rulerSize": [int(w), int(h)]})
+                height = lower
+        at = (2, WIDE[1] // cell - h - 4)
+        colours = np.concatenate([ruler[ruler[..., 3] > 0][:, :3].astype(np.float32), _picture_colours(shown)])
+        key = o.key if o.key != "auto" else far_key(colours)
+        text = redraw_prompt(subject, o.pose, cell, key, o.outline)
+        size = f"{WIDE[0]}x{WIDE[1]}"
+        line_colour = pg.outline_colour(ruler)
+        made.update({"heightAsked": int(o.height), "heightMade": int(h), "lowered": lowered})
+        result = _ask_common(o, "redraw", WIDE, cell, at, text, ruler, key,
+                             {"subject": subject, "sameHeight": True, "references": ["reference.png", "design.png"],
+                              "ruler": made, "line": _hex(line_colour) if line_colour else None,
+                              "design": {"path": str(Path(o.design)), "sha256": _sha256(cutout)},
+                              "next": f"route_media.py image --prompt-file prompt.txt --reference reference.png --reference "
+                                      f"design.png --size {size} --out-dir <take>; then pixel_look.py redraw --image "
+                                      "<take>/generated.png --request <this folder>"})
+        out = Path(o.output_dir)
+        shutil.copytree(work / "finish", out / "ruler")
+        if shown == cutout:                                   # a cut-out: shown on grey, so no key colour meets the figure
+            figure = Image.open(cutout).convert("RGBA")
+            page = Image.new("RGBA", figure.size, (*GREY, 255))
+            page.alpha_composite(figure)
+            page.convert("RGB").save(out / "design.png")
+        else:
+            shutil.copyfile(shown, out / "design.png")
+    finally:
+        if work is not None:
+            shutil.rmtree(work, ignore_errors=True)
+    result.update({"rulerSize": made["size"], "heightAsked": int(o.height), "heightMade": int(h), "lowered": bool(lowered)})
+    return result
 
 
 def _fit(picture: np.ndarray, request: dict, master: np.ndarray) -> tuple[dict, int, int]:
@@ -774,40 +960,61 @@ def cmd_view(o: argparse.Namespace) -> dict:
 
 # --------------------------------------------------------------------------- cast
 
-def cmd_cast(o: argparse.Namespace) -> dict:
-    request, master, _ = _request(o.request, "cast")
+def _read_beside(o: argparse.Namespace, request: dict, master: np.ndarray, line: Sequence[int] | None, method: str,
+                 note: str, not_as_tall: str, extra: dict | None = None) -> dict:
+    """The second figure of a picture drawn beside a ruler (cast, redraw) -> a master: read on its own lattice with
+    the ruler's cell size, its outline closed in ``line``, its colours brought down, its height checked against the
+    ruler's. Writes the same files as master."""
     source = Path(o.image)
     if not source.is_file():
         raise LookError(f"{source} does not exist")
     picture = np.asarray(Image.open(source).convert("RGB"))
     cropped, read = second_figure(picture, request, master)
-    sprite, outline = close_outline(cropped, pg.outline_colour(master), request.get("outline", "rule"))
+    sprite, outline = close_outline(cropped, line, request.get("outline", "rule"))
     finish_colours(sprite, o.colors, outline["line"])
     tall, ruler_tall = _heights(sprite, master)
     soles = read["top"] - outline["offset"][1] + pg.boots(sprite)[1] - pg.boots(master)[1]
     warnings = []
     if request.get("sameHeight") and abs(tall - ruler_tall) > 2:
-        warnings.append(f"the new character's body is {tall} rows tall, the first master's {ruler_tall}: it was asked to be "
-                        "as tall; generate again, or accept another height knowingly")
+        warnings.append(not_as_tall.format(tall=tall, ruler=ruler_tall))
     out_dir = _new_dir(o.output_dir)
     name = o.name
     key_name = named_key(read["key"])
     files = _write_beside(out_dir, name, sprite, master, source, key_name, o.ground)
     record = _sprite_record(sprite, name, "master")
     record.update({"key": key_name, "howZoom": files.pop("howZoom"),
-                   "read": {"method": "beside the first master", "cellPx": [read["lattice"]["cell"]] * 2, "lattice": read["lattice"],
+                   "read": {"method": method, "cellPx": [read["lattice"]["cell"]] * 2, "lattice": read["lattice"],
                             "ownLattice": read["ownLattice"], "key": read["key"], "edge": read["edge"], "outline": outline},
                    "rulerEqualShare": read["lattice"]["share"], "heightRows": tall, "masterHeightRows": ruler_tall,
                    "solesBelowMasters": round(float(soles), 2), "warnings": warnings,
-                   "source": {"image": str(source), "sha256": _sha256(source)}, "files": files,
-                   "note": "Drawn beside the first master, so one pixel of this sprite is one pixel of that one. Look at the "
-                           "review picture and at the sprite's edge on every ground before anything is made from it."})
+                   "source": {"image": str(source), "sha256": _sha256(source)}, "files": files, "note": note})
+    record.update(extra or {})
     _write_json(out_dir / f"{name}.json", record)
     return {"status": "ok", "sprite": str(out_dir / f"{name}.png"), "size": record["size"], "colours": record["colours"],
             "cellPx": read["lattice"]["cell"], "rulerEqualShare": read["lattice"]["share"], "heightRows": tall,
             "masterHeightRows": ruler_tall, "outlineClosed": outline["closed"], "warnings": warnings,
             "how": str(out_dir / f"{name}-how.png"), "review": str(out_dir / f"{name}-review.png"),
             "grounds": str(out_dir / f"{name}-grounds.png"), "record": str(out_dir / f"{name}.json")}
+
+
+def cmd_cast(o: argparse.Namespace) -> dict:
+    request, master, _ = _request(o.request, "cast")
+    return _read_beside(o, request, master, pg.outline_colour(master), "beside the first master",
+                        "Drawn beside the first master, so one pixel of this sprite is one pixel of that one. Look at the "
+                        "review picture and at the sprite's edge on every ground before anything is made from it.",
+                        "the new character's body is {tall} rows tall, the first master's {ruler}: it was asked to be as "
+                        "tall; generate again, or accept another height knowingly")
+
+
+def cmd_redraw(o: argparse.Namespace) -> dict:
+    request, ruler, _ = _request(o.request, "redraw")
+    line = _rgb(request["line"]) if request.get("line") else pg.outline_colour(ruler)
+    return _read_beside(o, request, ruler, line, "redrawn beside its ruler",
+                        "Redrawn beside its ruler, which was made from the approved design at the planned height: one pixel "
+                        "of this sprite is one pixel of the game. Look at the review picture and at the sprite's edge on "
+                        "every ground before anything is made from it.",
+                        "the redrawn body is {tall} rows tall, its ruler's {ruler}: it was asked to be exactly as tall; "
+                        "generate again", {"ruler": request.get("ruler")})
 
 
 # --------------------------------------------------------------------------- lineup
@@ -975,6 +1182,30 @@ def build_parser() -> argparse.ArgumentParser:
     d.add_argument("--colors", type=int, default=48, help="the most colours the sprite keeps (default 48; 0 keeps all)")
     d.add_argument("--ground", help="#rrggbb: the game's ground colour, as a fourth ground of *-grounds.png")
     d.add_argument("--output-dir", "--out-dir", required=True, help="new folder for the sprite and its files")
+    r = sub.add_parser("ask-redraw", help="a ruler at the planned height from the approved design, and the prompt of 'the "
+                                          "same character once more, beside its ruler'")
+    r.add_argument("--design", required=True, help="the approved design: master_still's output folder or its master.json, "
+                                                   "or a cut-out PNG (one figure with transparency around it)")
+    r.add_argument("--height", type=int, required=True, help="how many rows tall the sprite is to be (the planned height)")
+    r.add_argument("--ruler", default="hibit", choices=sorted(RULERS),
+                   help="the finish that makes the ruler: hibit (default: the hi-bit look) or pixel (bolder pixel art)")
+    r.add_argument("--colors", type=int, default=16, help="the ruler's colours (default 16); the redrawn master keeps up to 48")
+    r.add_argument("--line", help="#rrggbb: one outline colour, the same for every character of a cast (default: the ruler's own)")
+    r.add_argument("--subject", help="who the character is, in one sentence (default: the identity recap of master.json)")
+    r.add_argument("--pose", help="the pose in words (default: exactly the pose of the first figure)")
+    r.add_argument("--cell", type=int, help=f"px a sprite pixel in the reference (default: as ask-cast chooses it, cells of "
+                                            f"{RULER_MIN_CELL} px when the ruler is wide)")
+    r.add_argument("--key", default="auto", choices=keys)
+    r.add_argument("--outline", default="rule", choices=OUTLINES, help=edge_help)
+    r.add_argument("--output-dir", "--out-dir", required=True,
+                   help="new folder for reference.png, design.png, prompt.txt, request.json and the ruler")
+    x = sub.add_parser("redraw", help="the picture -> the master, read beside its ruler")
+    x.add_argument("--image", required=True, help="the picture the image model drew from the request's references")
+    x.add_argument("--request", required=True, help="the folder of ask-redraw (or its request.json)")
+    x.add_argument("--name", default="master", help="file stem (default master)")
+    x.add_argument("--colors", type=int, default=48, help="the most colours the sprite keeps (default 48; 0 keeps all)")
+    x.add_argument("--ground", help="#rrggbb: the game's ground colour, as a fourth ground of *-grounds.png")
+    x.add_argument("--output-dir", "--out-dir", required=True, help="new folder for the sprite and its files")
     p = sub.add_parser("ask-pose", help="the reference and the prompt of 'the master with one change'")
     p.add_argument("--master", required=True, help="the master sprite (1x PNG)")
     p.add_argument("--change", required=True, help="THE ONLY CHANGE, in plain words: what is different and where")
@@ -1025,6 +1256,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if value and not (len(value) == 7 and value.startswith("#")):
             parser.error(f"--{flag} must be #rrggbb")
     handlers = {"ask-master": cmd_ask_master, "master": cmd_master, "ask-cast": cmd_ask_cast, "cast": cmd_cast,
+                "ask-redraw": cmd_ask_redraw, "redraw": cmd_redraw,
                 "ask-pose": cmd_ask_pose, "pose": cmd_pose, "ask-view": cmd_ask_view, "view": cmd_view, "lineup": cmd_lineup}
     try:
         result = _staged(handlers[options.command], options)
