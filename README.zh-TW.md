@@ -63,6 +63,99 @@
   <a href="#工具">工具</a>
 </p>
 
+## 新功能：照你規劃的大小做像素角色
+
+<p align="center">
+  <img src="./src/pixel-v07/cast.gif" alt="神社護衛劍士、流浪女劍士、拿著槌子的 Forge Bot 和戴斗笠的狸貓妖站在夕陽下的戰場上待機：身體上下起伏一個像素，頭髮、緞帶、天線和尾巴輕輕飄動" width="800" />
+  <br />
+  <em>四個照大小做出來的角色，以 1x 渲染、2 倍顯示：每個約 80 px 高、48 色。待機時身體用 sprite 自己的像素呼吸，頭髮、緞帶、天線和尾巴的飄動來自圖生影片。背景是一張生成的圖，縮成 480x270、64 色。</em>
+</p>
+
+pixel looks 現在從你已經核准的角色開始。ASF 先把它照你規劃的高度做成一把**尺規**（用 hibit 後製，不用生成），再請圖像模型**在尺規旁邊、照它的格子**把同一個角色重畫一次，最後把這張圖照格子讀回成 1x 母圖。母圖就是你規劃的高度，臉和細節來自你的設計圖，不是尺規。之後的姿勢、側面和動作，都跟以前一樣從母圖做出來。
+
+<table>
+  <tr>
+    <td align="center" width="25%">
+      <img src="./src/pixel-v07/steps-design.png" alt="神社護衛劍士的設計圖：一張平滑的插畫" width="200" />
+      <br />
+      <strong>1. 你核准的設計圖</strong>
+      <br />
+      和其他角色一樣的 master still。
+    </td>
+    <td align="center" width="25%">
+      <img src="./src/pixel-v07/steps-ruler.png" alt="同一張設計圖做成 66x80 的像素尺規，3 倍顯示：大小對，細節糊" width="198" />
+      <br />
+      <strong>2. 尺規</strong>
+      <br />
+      設計圖用 hibit 後製做成 80 px，3 倍顯示。不用生成。
+    </td>
+    <td align="center" width="25%">
+      <img src="./src/pixel-v07/steps-redraw.png" alt="圖像模型在尺規旁邊畫的護衛劍士：清楚的像素畫，臉很清楚" width="196" />
+      <br />
+      <strong>3. 照格子重畫</strong>
+      <br />
+      圖像模型在尺規旁邊畫的圖，縮小成 3/8。
+    </td>
+    <td align="center" width="25%">
+      <img src="./src/pixel-v07/steps-master.png" alt="從這張圖讀回的 1x 母圖，3 倍顯示：66x81，臉清楚，外框完整" width="198" />
+      <br />
+      <strong>4. 讀回：母圖</strong>
+      <br />
+      66x81、48 色，3 倍顯示。
+    </td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="./src/pixel-v07/eyes-ruler.png" alt="80 px 尺規上弓箭手的臉，10 倍：沒有眼睛" width="200" />
+      <br />
+      <strong>80 px 的尺規</strong>
+      <br />
+      後製把小小的眼睛弄丟了。
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/pixel-v07/eyes-before.png" alt="以前重畫的臉：眼睛只剩一個深色的點" width="200" />
+      <br />
+      <strong>重畫（以前）</strong>
+      <br />
+      模型把眼睛畫得比一個像素還小，讀回只剩一個深色的點。
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/pixel-v07/eyes-now.png" alt="現在重畫的臉：一格白、一格綠組成眼睛" width="200" />
+      <br />
+      <strong>重畫（現在）</strong>
+      <br />
+      眼睛要求用整格的像素畫：一格白、兩格綠。
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="./src/pixel-v07/motion.gif" alt="女劍士待機、走路、受傷；護衛劍士揮刀攻擊；Forge Bot 舉起槌子停在勝利姿勢" width="790" />
+  <br />
+  <em>動作來自圖生影片，讀回每個 sprite 自己的格子和調色盤，2 倍顯示：女劍士的待機、走路（張數和時間由她的腳步量出來）和受傷，護衛劍士的攻擊，Forge Bot 的勝利（停在勝利姿勢）。</em>
+</p>
+
+| 實測（2026-12-04、05） | 以前 | 現在 |
+|---|---:|---:|
+| 80 px 弓箭手讀回的眼睛 | 1 個深色像素 | 一格白、兩格綠 |
+| 待機影片做出的成品和原圖的差異（兩個角色） | 28%、29% 的格子 | 10%、12% |
+| 待機時身體在兩張之間變動的格子（盤著的龍） | 12.9% | 4.6% |
+| 攻擊時頭上的空間（60x57 的 sprite） | 11 格：刀跑出畫面 | 37 格 |
+| 挑到的攻擊格裡刀被切到的 | 6 張中 3 張 | 6 張中 0 張 |
+| 自由畫的「像素圖」找對格子的 | 4 張中 2 張 | 4 張中 4 張 |
+
+新的地方：
+
+- **`pixel_look.py ask-redraw` 和 `redraw`**（generate2dsprite）：核准的設計圖做成規劃高度的尺規（`--ruler hibit|pixel`，`--line #rrggbb` 讓一整組角色同一個描邊色），再在旁邊重畫。7 px 的格子都放不下的寬角色會自動降低高度並說明。眼睛要求用整格的像素；格子最小時（比高還寬的角色）整張臉都是。
+- **先定大小。** 每個角色的高度用「畫面高度 × 角色佔畫面的比例」規劃，生成前先用 `lineup` 把尺規排在一起看。照大小做一個像素角色要兩張圖：設計圖和重畫。
+- **找格子更準。** 自由畫的圖（`master`，照參考圖）改用 FFT 加梳子找格子：大部分形狀兩格寬的圖，不會再被讀成一半大小。
+- **`pixel_motion.py`**（video2dsprite）：動作自動留足空間（頭上留角色一半的高度、腳放低、工作範圍和畫面一樣寬）；挑格會避開被切到或糊掉的格，動作的結尾停在最接近架式的那張（勝利停在勝利姿勢）；待機至少循環 1 秒，請影片保持角色原樣，身體鎖回 sprite、用 sprite 自己的像素呼吸，末端照影片飄；每一格都量和 sprite 差多少，影片把待機畫走樣時會提醒；打包時如果唯一的「去背殘留」其實是角色自己的顏色，會記錄例外後照常打包。
+- **Forge Bot 也重做了。** 吉祥物用新做法照大小重畫，再用新的預設做了待機、攻擊和勝利。
+- 完整流程、每一步要確認什麼：[references/pixel-looks.md](./skills/generate2dsprite/references/pixel-looks.md)。
+
 ## 新功能：Antigravity CLI 也能當生圖路徑
 
 Google 的 Antigravity CLI（`agy`）跟 Codex CLI 一樣內建生圖模型，現在它是一條本機生圖路徑 `antigravity-cli`：用你自己的登入與訂閱額度，從不用 API key。它能生圖，也能吃參考圖改圖（原畫、用改圖修掉小問題），不做影片。沒有 API key 時，生圖依序試 Codex、Antigravity、Grok；用 `--route antigravity-cli` 可以直接指定。安裝 `agy` 後在你自己的終端機開一次 `agy` 登入，`forge_doctor.py` 就會列出這條路徑。細節見 [cli-routes.md](./skills/generate2dmedia/references/cli-routes.md#antigravity-local-cli)。

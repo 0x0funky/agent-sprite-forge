@@ -30,6 +30,30 @@
   <em>一张原画（本机 Codex CLI 生成）→ 每个动作一段 Grok 图生视频 → 六个动作。每一帧都来自 2026-10-06 的实机运行。</em>
 </p>
 
+## 新功能：按你规划的大小做像素角色
+
+<p align="center">
+  <img src="./src/pixel-v07/cast.gif" alt="神社护卫剑士、流浪女剑士、拿着锤子的 Forge Bot 和戴斗笠的狸猫妖站在夕阳下的战场上待机" width="800" />
+  <br />
+  <em>四个按大小做出来的角色，以 1x 渲染、2 倍显示：每个约 80 px 高、48 色。待机时身体用 sprite 自己的像素呼吸，头发、缎带、天线和尾巴的飘动来自图生视频。背景是一张生成的图，缩成 480x270、64 色。</em>
+</p>
+
+pixel looks 现在从你已经确认的角色开始：ASF 先把它按你规划的高度做成一把**尺规**（hibit 后期，不用生成），再请图像模型**在尺规旁边、按它的网格**把同一个角色重画一次，读回成 1x 母图。母图就是规划的高度，脸和细节来自你的设计图。
+
+<p align="center">
+  <img src="./src/pixel-v07/steps-design.png" alt="设计图" width="200" />
+  <img src="./src/pixel-v07/steps-ruler.png" alt="80 px 的尺规，3 倍显示" width="198" />
+  <img src="./src/pixel-v07/steps-redraw.png" alt="图像模型在尺规旁边重画的图，缩小成 3/8" width="196" />
+  <img src="./src/pixel-v07/steps-master.png" alt="读回的 1x 母图，3 倍显示" width="198" />
+  <br />
+  <em>左起：你确认的设计图 → 尺规（hibit 后期做成 80 px，不用生成）→ 按网格重画 → 读回的母图（66x81、48 色）。</em>
+</p>
+
+- **`pixel_look.py ask-redraw` / `redraw`**（generate2dsprite）：设计图做成规划高度的尺规，再在旁边重画；7 px 网格都放不下的宽角色会自动降低高度。眼睛要求用整格像素（80 px 弓箭手读回的眼睛：以前 1 个深色像素，现在一格白、两格绿）；网格最小时整张脸都是。
+- **先定大小**：用 `lineup` 在生成前把尺规排在一起看。按大小做一个像素角色要两张图：设计图和重画。自由画的图改用 FFT 加梳子找网格（测试图找对：4 张中 2 张 → 4 张）。
+- **`pixel_motion.py`**（video2dsprite）：动作自动留足空间（60x57 的攻击：头上 11 格 → 37 格），挑帧避开被切到或糊掉的帧（刀被切到：6 张中 3 张 → 0 张）；待机至少 1 秒、身体锁回 sprite、用自己的像素呼吸（待机成品和原图的差异：28%、29% → 10%、12%）。Forge Bot 也用新做法重做了。
+- 详见 [English README](./README.md#new-pixel-characters-at-the-size-you-plan) 与 [references/pixel-looks.md](./skills/generate2dsprite/references/pixel-looks.md)。
+
 ## 新功能：Antigravity CLI 也能作为生图路径
 
 Google 的 Antigravity CLI（`agy`）和 Codex CLI 一样内置生图模型，现在它是一条本机生图路径 `antigravity-cli`：使用你自己的登录和订阅额度，从不使用 API key。它能生图，也能用参考图改图，不生成视频。没有 API key 时，生图依次尝试 Codex、Antigravity、Grok；`--route antigravity-cli` 可以直接指定。安装 `agy` 后在你自己的终端里打开一次 `agy` 完成登录，`forge_doctor.py` 就会列出这条路径。详见 [cli-routes.md](./skills/generate2dmedia/references/cli-routes.md#antigravity-local-cli)。

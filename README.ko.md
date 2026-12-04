@@ -30,6 +30,30 @@
   <em>원화 한 장(로컬 Codex CLI로 생성) → 액션마다 Grok image-to-video → 여섯 액션. 모든 프레임은 2026-10-06 실제 실행의 출력입니다.</em>
 </p>
 
+## 새 기능: 계획한 크기로 픽셀 캐릭터 만들기
+
+<p align="center">
+  <img src="./src/pixel-v07/cast.gif" alt="신사 호위 검사, 떠돌이 여검사, 망치를 든 Forge Bot, 삿갓을 쓴 너구리 요괴가 노을 진 전장에서 대기 중" width="800" />
+  <br />
+  <em>크기부터 만든 네 캐릭터를 1x로 렌더링해 2배로 표시: 각각 약 80 px, 48색. 대기 동작에서 몸은 스프라이트 자신의 픽셀로 숨 쉬고, 머리카락·리본·안테나·꼬리의 흔들림은 이미지-투-비디오 클립에서 옵니다. 배경은 생성한 그림을 480x270, 64색으로 줄인 것입니다.</em>
+</p>
+
+이제 pixel looks는 이미 승인한 캐릭터에서 시작합니다. ASF가 먼저 그것을 계획한 높이의 **자**로 만들고(hibit 마무리, 생성 없음), 이미지 모델에게 **자 옆에서, 그 격자에 맞춰** 같은 캐릭터를 다시 그리게 한 뒤 1x 마스터로 읽어 들입니다. 마스터는 계획한 높이 그대로이고, 얼굴과 디테일은 디자인에서 옵니다.
+
+<p align="center">
+  <img src="./src/pixel-v07/steps-design.png" alt="디자인" width="200" />
+  <img src="./src/pixel-v07/steps-ruler.png" alt="80 px 자(3배 표시)" width="198" />
+  <img src="./src/pixel-v07/steps-redraw.png" alt="자 옆에서 다시 그린 그림(3/8로 축소)" width="196" />
+  <img src="./src/pixel-v07/steps-master.png" alt="읽어 들인 1x 마스터(3배 표시)" width="198" />
+  <br />
+  <em>왼쪽부터: 승인한 디자인 → 자(hibit으로 80 px, 생성 없음) → 격자에 맞춘 다시 그리기 → 읽어 들인 마스터(66x81, 48색).</em>
+</p>
+
+- **`pixel_look.py ask-redraw` / `redraw`**(generate2dsprite): 디자인을 계획한 높이의 자로 만들고 그 옆에서 다시 그립니다. 7 px 셀에도 들어가지 않는 넓은 캐릭터는 높이를 자동으로 낮춥니다. 눈은 온전한 픽셀로 그리게 합니다(80 px 궁수의 눈: 전에는 어두운 1픽셀, 지금은 흰색 1·초록 2). 가장 작은 셀에서는 얼굴 전체도 그렇습니다.
+- **크기 먼저**: 생성하기 전에 `lineup`으로 자들을 나란히 확인합니다. 크기부터 만드는 픽셀 캐릭터 하나에 그림 두 장(디자인과 다시 그리기)이 듭니다. 자유롭게 그린 그림의 격자는 FFT와 빗으로 찾습니다(테스트 그림에서 정답: 4장 중 2장 → 4장).
+- **`pixel_motion.py`**(video2dsprite): 동작에 필요한 여유 공간을 자동으로 확보하고(60x57 공격: 머리 위 11칸 → 37칸), 잘리거나 흐린 프레임을 피해 고릅니다(칼이 잘린 프레임: 6장 중 3장 → 0장). 대기는 1초 이상, 몸을 스프라이트에 고정하고 자신의 픽셀로 숨 쉽니다(대기 결과물과 원본의 차이: 28%·29% → 10%·12%). Forge Bot도 새 방법으로 다시 만들었습니다.
+- 자세한 내용은 [English README](./README.md#new-pixel-characters-at-the-size-you-plan)와 [references/pixel-looks.md](./skills/generate2dsprite/references/pixel-looks.md).
+
 ## 새 기능: Antigravity CLI를 이미지 생성 경로로
 
 Google의 Antigravity CLI(`agy`)는 Codex CLI처럼 이미지 생성 모델을 내장하고 있습니다. 이제 이것이 로컬 이미지 생성 경로 `antigravity-cli`가 되었습니다. 본인의 로그인과 구독 할당량으로 동작하며 API 키는 쓰지 않습니다. 이미지 생성과 참고 그림을 이용한 편집을 하고, 영상은 만들지 않습니다. API 키가 없으면 이미지는 Codex, Antigravity, Grok 순서로 시도합니다. `--route antigravity-cli`로 직접 지정할 수도 있습니다. `agy`를 설치하고 본인 터미널에서 `agy`를 한 번 열어 로그인하면 `forge_doctor.py`에 이 경로가 표시됩니다. 자세한 내용은 [cli-routes.md](./skills/generate2dmedia/references/cli-routes.md#antigravity-local-cli).

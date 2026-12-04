@@ -30,6 +30,30 @@
   <em>原画一枚（ローカル Codex CLI で生成）→ アクションごとに Grok の image-to-video → 6 アクション。すべてのフレームは 2026-10-06 の実機実行の出力です。</em>
 </p>
 
+## 新機能：決めたサイズでピクセルキャラクターを作る
+
+<p align="center">
+  <img src="./src/pixel-v07/cast.gif" alt="神社の護衛剣士、旅の女剣士、ハンマーを持つ Forge Bot、笠をかぶった狸の妖怪が夕暮れの戦場で待機している" width="800" />
+  <br />
+  <em>サイズから作った 4 体を 1x で描画し 2 倍で表示：それぞれ約 80 px、48 色。待機では体はスプライト自身のピクセルで呼吸し、髪・リボン・アンテナ・しっぽの揺れは画像から動画への生成クリップから。背景は生成画像を 480x270・64 色に落としたもの。</em>
+</p>
+
+pixel looks は、承認済みのキャラクターから始まるようになりました。ASF はまずそれを計画した高さの**定規**にし（hibit 仕上げ、生成なし）、画像モデルに**定規の隣で、そのグリッドに沿って**同じキャラクターを描き直させ、1x のマスターとして読み戻します。マスターは計画どおりの高さで、顔や細部はデザインから来ます。
+
+<p align="center">
+  <img src="./src/pixel-v07/steps-design.png" alt="デザイン" width="200" />
+  <img src="./src/pixel-v07/steps-ruler.png" alt="80 px の定規（3 倍表示）" width="198" />
+  <img src="./src/pixel-v07/steps-redraw.png" alt="定規の隣で描き直した画像（3/8 に縮小）" width="196" />
+  <img src="./src/pixel-v07/steps-master.png" alt="読み戻した 1x マスター（3 倍表示）" width="198" />
+  <br />
+  <em>左から：承認したデザイン → 定規（hibit で 80 px、生成なし）→ グリッドに沿った描き直し → 読み戻したマスター（66x81、48 色）。</em>
+</p>
+
+- **`pixel_look.py ask-redraw` / `redraw`**（generate2dsprite）：デザインを計画した高さの定規にし、その隣で描き直します。7 px のセルにも収まらない横長のキャラクターは高さを自動で下げます。目は整数ピクセルで描くよう求めます（80 px の弓使いの目：以前は暗い 1 ピクセル、今は白 1・緑 2）。最小のセルでは顔全体も同様です。
+- **まずサイズ**：生成前に `lineup` で定規を並べて確認できます。サイズから作るキャラクター 1 体に画像は 2 枚（デザインと描き直し）。自由に描かれた画像のグリッドは FFT とコームで探します（テスト画像で正解：4 枚中 2 枚 → 4 枚）。
+- **`pixel_motion.py`**（video2dsprite）：アクションに必要な余白を自動で確保（60x57 の攻撃：頭上 11 セル → 37 セル）、切れたりぼやけたフレームを避けて選びます（刀が切れたフレーム：6 枚中 3 枚 → 0 枚）。待機は 1 秒以上、体をスプライトに固定して自分のピクセルで呼吸します（待機の仕上がりと元画像の差：28%・29% → 10%・12%）。Forge Bot も新しい方法で作り直しました。
+- 詳しくは [English README](./README.md#new-pixel-characters-at-the-size-you-plan) と [references/pixel-looks.md](./skills/generate2dsprite/references/pixel-looks.md)。
+
 ## 新機能：Antigravity CLI を画像生成の経路に
 
 Google の Antigravity CLI（`agy`）は Codex CLI と同じく画像生成モデルを内蔵しています。これがローカルの画像生成経路 `antigravity-cli` になりました。ご自身のサインインとサブスクリプションの枠で動き、API キーは使いません。画像の生成と参考画像による編集ができ、動画は作りません。API キーがない場合、画像は Codex、Antigravity、Grok の順に試します。`--route antigravity-cli` で直接指定することもできます。`agy` をインストールし、ご自身のターミナルで一度 `agy` を開いてサインインすると、`forge_doctor.py` にこの経路が表示されます。詳細は [cli-routes.md](./skills/generate2dmedia/references/cli-routes.md#antigravity-local-cli)。

@@ -63,6 +63,99 @@ Languages: [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体�
   <a href="#tools">Tools</a>
 </p>
 
+## New: pixel characters at the size you plan
+
+<p align="center">
+  <img src="./src/pixel-v07/cast.gif" alt="A shrine guardian with a katana, a wandering swordswoman, Forge Bot with its hammer and a tanuki spirit with a straw hat stand on a battle field at sunset and idle: their bodies rise and settle by one pixel while hair, ribbons, an antenna and a tail sway" width="800" />
+  <br />
+  <em>Four characters made by size, rendered at 1x and shown at 2x: about 80 px tall, 48 colours each. In their idles the body breathes with the sprite's own pixels and the hair, ribbons, antenna and tail sway from an image-to-video clip. The stage is a generated painting brought down to 480x270 and 64 colours.</em>
+</p>
+
+Pixel looks now start from the character you already approved. ASF makes it once more as a **ruler** at the height you plan (the hibit finish: no generation), asks an image model to draw the same character again **beside the ruler, on its grid**, and reads that drawing back as the 1x master. The master is as tall as planned, and its face and details come from your design, not from the ruler. Poses, views and motion follow from it as before.
+
+<table>
+  <tr>
+    <td align="center" width="25%">
+      <img src="./src/pixel-v07/steps-design.png" alt="The approved design of a shrine guardian: a smooth painting on a dark ground" width="200" />
+      <br />
+      <strong>1. The design you approved</strong>
+      <br />
+      A master still, as for any character.
+    </td>
+    <td align="center" width="25%">
+      <img src="./src/pixel-v07/steps-ruler.png" alt="The same design as a 66x80 pixel ruler shown at 3x: right size, blurred details" width="198" />
+      <br />
+      <strong>2. The ruler</strong>
+      <br />
+      The design at 80 px with the hibit finish, shown at 3x. No generation.
+    </td>
+    <td align="center" width="25%">
+      <img src="./src/pixel-v07/steps-redraw.png" alt="The image model's drawing of the guardian beside the ruler: crisp pixel art with a clear face" width="196" />
+      <br />
+      <strong>3. Drawn again on its grid</strong>
+      <br />
+      The image model's drawing beside the ruler, reduced 3/8.
+    </td>
+    <td align="center" width="25%">
+      <img src="./src/pixel-v07/steps-master.png" alt="The 1x master read from that drawing, shown at 3x: 66x81, a clear face, a closed outline" width="198" />
+      <br />
+      <strong>4. Read back: the master</strong>
+      <br />
+      66x81, 48 colours, shown at 3x.
+    </td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="./src/pixel-v07/eyes-ruler.png" alt="An archer's face on the 80 px ruler at 10x: no eye" width="200" />
+      <br />
+      <strong>The ruler at 80 px</strong>
+      <br />
+      The finish lost the small eye.
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/pixel-v07/eyes-before.png" alt="The face redrawn before: the eye is one dark dot" width="200" />
+      <br />
+      <strong>Redrawn, before</strong>
+      <br />
+      The model drew the eye smaller than one pixel; one dark dot was left.
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/pixel-v07/eyes-now.png" alt="The face redrawn now: a white and a green pixel make the eye" width="200" />
+      <br />
+      <strong>Redrawn, now</strong>
+      <br />
+      Eyes are asked for as whole pixels: a white and two green ones.
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="./src/pixel-v07/motion.gif" alt="The swordswoman idles, walks and flinches; the guardian strikes with his katana; Forge Bot raises its hammer and holds the pose" width="790" />
+  <br />
+  <em>Motion from image-to-video clips, read back on each sprite's grid and palette, shown at 2x: the swordswoman's idle, walk (the drawings and timing measured from her steps) and hurt, the guardian's attack, Forge Bot's victory, which ends on its pose.</em>
+</p>
+
+| Measured on the runs (2026-12-04 and 05) | before | now |
+|---|---:|---:|
+| The read-back eye of an 80 px archer | 1 dark pixel | a white and two green pixels |
+| An idle clip's finished drawings against the sprite (two characters) | 28 and 29% of the cells | 10 and 12% |
+| An idle's body cells changing between drawings (a coiled dragon) | 12.9% | 4.6% |
+| Room above the head for an attack (a 60x57 sprite) | 11 cells: the blade left the picture | 37 cells |
+| Picked attack frames with the blade cut off | 3 of 6 | 0 of 6 |
+| Free "pixel art" pictures whose grid was found right | 2 of 4 | 4 of 4 |
+
+What's new:
+
+- **`pixel_look.py ask-redraw` and `redraw`** (generate2dsprite): the approved design becomes a ruler at the planned height (`--ruler hibit|pixel`, `--line #rrggbb` for one outline colour across a cast) and is drawn again beside it. A figure too wide for cells of 7 px is made lower and says so. Eyes are asked for as whole pixels; on the smallest cells (a figure wider than tall) the whole face is.
+- **Size first.** Plan each character's height (the display height times its share of the screen) and see the rulers side by side with `lineup` before anything is generated. A pixel character by size takes two pictures: the design and the redraw.
+- **A sharper grid finder.** The grid of a free picture (`master`, by reference) is found with an FFT and a comb: a picture made mostly of shapes two cells wide is no longer read at half size.
+- **`pixel_motion.py`** (video2dsprite): an action gets the room it needs (half the sprite's height above the head, the feet low, the work region as wide as the canvas); picked frames move off frames that are cut off or blurred, and an action ends on the frame nearest the stance (a victory keeps its pose); an idle loops for one second at least, asks the clip for the figure as it is, locks the body to the sprite and breathes with the sprite's own pixels while loose ends sway; every frame's drift from the sprite is measured, and an idle the clip redrew gets a warning; a package whose only "key residue" is a colour of the sprite itself is made with the gate's recorded override.
+- **Forge Bot, again.** The mascot was redrawn by size and animated with the new defaults.
+- The whole route, with what you accept and when: [references/pixel-looks.md](./skills/generate2dsprite/references/pixel-looks.md).
+
 ## New: Antigravity CLI as an image route
 
 Google's Antigravity CLI (`agy`) has an image generator built in, as the Codex CLI has. It is now a local image route, `antigravity-cli`: it runs on your own sign-in and your subscription quota, never on an API key. It makes images and reference edits (a master still, a fix by edit), not video. With no API key, images try Codex, then Antigravity, then Grok; `--route antigravity-cli` picks it by name. Install `agy` and open it once in your own terminal to sign in; `forge_doctor.py` then lists the route. Details: [cli-routes.md](./skills/generate2dmedia/references/cli-routes.md#antigravity-local-cli).
