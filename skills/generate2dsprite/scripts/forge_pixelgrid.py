@@ -3,8 +3,10 @@
 An image model paints pixel art as big squares that are not all the same size and do not sit on an integer
 lattice; a video model then moves the figure off whatever grid it had. This module makes real pixels of both:
 
-1. ``snap_picture``: the picture's own grid is found (edge profiles, the finest strong autocorrelation period
-   of each axis, an elastic walk along the profile's peaks) and every cell gives one colour: the median of its
+1. ``snap_picture``: the picture's own grid is found (edge profiles; each axis's cell from their FFT, a harmonic
+   doubled back and a whole multiple of the other axis divided, then a comb to a few thousandths of a px; the
+   finest strong autocorrelation period when the FFT finds no clear peak; an elastic walk along the profile's
+   peaks or a regular lattice that bends) and every cell gives one colour: the median of its
    inner part; a cell that is mostly key colour is transparent. ``merge_palette`` then merges the cell colours
    in OKLab, closest pair first, so a rare colour (an eye) keeps its own place.
 2. ``lock_palette`` / ``close_outline`` / ``drop_key_mixed`` / ``remove_islands`` / ``fill_single_holes``: the
@@ -42,6 +44,11 @@ VIDEO_KEY_DISTANCE = 110.0  # ... in a video frame (compression pulls the key to
 PERIOD_MIN, PERIOD_MAX = 3, 80
 WALK_MIN = 8              # cells under this many px are snapped on the bent lattice, not by the walk
 STRONG_PEAK = 0.5         # an autocorrelation peak this strong against the strongest is a period, not noise
+FFT_DETREND = 64          # px: the moving average an edge profile loses before its FFT
+HARMONIC = 0.6            # an FFT peak whose half frequency is this strong against it is a harmonic: the cell is twice
+FFT_SURE = 3.0            # an FFT peak this strong against its band's median is a grid; a weaker one falls back
+COMB_SPAN = 0.1           # the comb looks for the cell within this share of the FFT's
+COMB_STEP = 0.002         # px between the cells the comb tries
 MERGE_GAP = 0.035         # OKLab distance under which two cell colours always merge
 PURE = 48.0               # RGB distance to a cell's colour that still counts as that colour (the purity of a snap)
 TILE = 12                 # cells of one tile of the bent lattice
@@ -185,6 +192,14 @@ def edge_profile(a: np.ndarray, axis: int, lo: int, hi: int) -> np.ndarray:
     return _smooth(d.sum(axis=0 if axis == 1 else 1))
 
 
+def change_profile(a: np.ndarray, axis: int, lo: int, hi: int) -> np.ndarray:
+    """Like ``edge_profile`` but raw: every channel's change summed, nothing dropped and nothing smoothed. The FFT
+    and the comb read this one: smoothing weakens a rhythm of 5 or 6 px against its double, which then wins."""
+    if axis == 1:
+        return np.abs(a[lo:hi, 1:] - a[lo:hi, :-1]).sum(axis=2).sum(axis=0)
+    return np.abs(a[1:, lo:hi] - a[:-1, lo:hi]).sum(axis=2).sum(axis=1)
+
+
 def _autocorrelation(p: np.ndarray, top: int) -> np.ndarray:
     q = p - p.mean()
     top = min(top, len(q) - 2)
@@ -232,6 +247,74 @@ def find_period_coarse(profile: np.ndarray, lo: int = WALK_MIN, hi: int = PERIOD
             if ac[j] >= 0.3 * ac[first]:
                 period = j / k
     return period
+
+
+def _detrend(p: np.ndarray, width: int = FFT_DETREND) -> np.ndarray:
+    """``p`` less its moving average over ``width`` px (mirrored at the ends): what stays is the grid's spikes."""
+    p = np.asarray(p, np.float64)
+    w = max(3, min(width, len(p) // 2) | 1)
+    padded = np.pad(p, w // 2, mode="reflect")
+    return p - np.convolve(padded, np.ones(w) / w, mode="valid")[:len(p)]
+
+
+def fft_cell(profile: np.ndarray, lo: float = PERIOD_MIN, hi: float = PERIOD_MAX) -> tuple[float, float]:
+    """The cell of an edge profile in px from its FFT: the strongest frequency among cells of ``lo`` .. ``hi`` px,
+    refined with a parabola (a cell of 5.6 px stays 5.6), doubled back when that peak was a harmonic (its half
+    frequency nearly as strong). Returns (cell, strength: the peak against the median of the band); (0.0, 0.0)
+    when the profile is too short or flat."""
+    p = np.asarray(profile, np.float64)
+    n = len(p)
+    if n < 4 * lo:
+        return 0.0, 0.0
+    spec = np.abs(np.fft.rfft(_detrend(p) * np.hanning(n)))
+    k_lo, k_hi = max(1, int(math.ceil(n / hi))), min(len(spec) - 2, int(math.floor(n / lo)))
+    if k_hi <= k_lo or spec[k_lo:k_hi + 1].max() <= 1e-9:
+        return 0.0, 0.0
+    band = spec[k_lo:k_hi + 1]
+    k = k_lo + int(np.argmax(band))
+    a, b, c = spec[k - 1], spec[k], spec[k + 1]
+    kf = float(k) + (0.5 * (a - c) / (a - 2 * b + c) if (a - 2 * b + c) != 0 else 0.0)
+    half = int(round(kf / 2))
+    if half >= k_lo and spec[half] > HARMONIC * spec[k]:
+        kf /= 2
+    return n / kf, float(spec[k] / (np.median(band) + 1e-9))
+
+
+def comb_cell(profile: np.ndarray, cell: float, span: float = COMB_SPAN, step: float = COMB_STEP) -> float:
+    """The cell near ``cell`` (within +-``span`` of it) to a few thousandths of a px: a comb with a tooth every P px
+    slides over the profile at every phase, and the P whose teeth sit on the most change wins. Over 80 cells an error
+    of 0.1 px a cell is 8 px at the far end, so the fit is sharp; staying near the FFT's cell keeps the comb of twice
+    the cell (every tooth of it also lands on an edge) out."""
+    q = np.clip(_smooth(_detrend(profile)), 0.0, None)
+    n = len(q)
+    xs = np.arange(n, dtype=np.float64)
+    best, best_score = float(cell), -1.0
+    for per in np.arange(cell * (1.0 - span), cell * (1.0 + span), step):
+        count = int((n - 1) / per)
+        if count < 2:
+            continue
+        at = np.arange(0.0, per, 0.25)[:, None] + np.arange(count)[None, :] * per
+        inside = at < n - 1
+        score = (np.interp(at, xs, q) * inside).sum(axis=1) / np.maximum(inside.sum(axis=1), 1)
+        j = int(score.argmax())
+        if score[j] > best_score:
+            best, best_score = float(per), float(score[j])
+    return best
+
+
+def find_cells(profile_x: np.ndarray, profile_y: np.ndarray, lo: float = PERIOD_MIN, hi: float = PERIOD_MAX) -> dict:
+    """The cell of each axis of a picture from its edge profiles: the FFT's, then the comb's. An image model's blocks
+    are square, so an axis whose FFT cell is a whole multiple (2, 3 ...) of the other's (it saw runs of equal blocks)
+    is divided back. Returns {"cell": [x, y] (0.0 where none was found), "fft": [x, y], "strength": [x, y]}."""
+    (cx, sx), (cy, sy) = fft_cell(profile_x, lo, hi), fft_cell(profile_y, lo, hi)
+    fft = [round(cx, 3), round(cy, 3)]
+    if min(cx, cy) > 0:
+        big, small = max(cx, cy), min(cx, cy)
+        times = round(big / small)
+        if times >= 2 and abs(big / small - times) < 0.15 * times:
+            cx, cy = (cx / times, cy) if cx > cy else (cx, cy / times)
+        cx, cy = comb_cell(profile_x, cx), comb_cell(profile_y, cy)
+    return {"cell": [round(cx, 3), round(cy, 3)], "fft": fft, "strength": [round(sx, 2), round(sy, 2)]}
 
 
 def grid_lines(profile: np.ndarray, period: float, lo: int, hi: int) -> tuple[list[float], int]:
@@ -434,10 +517,14 @@ def snap_picture(rgb: np.ndarray, *, colors: int = 32, gap: float = MERGE_GAP, k
     else the walk. (Purity, the share of a cell's pixels that have the cell's colour, is reported but is not
     the judge: a grid with too many lines is purer.)
 
+    The cell the search starts from is ``find_cells``' (the FFT of the figure's edge profiles, then the comb), or,
+    when its peak is weak (under FFT_SURE), the finest strong autocorrelation period as before.
+
     Returns {"sprite": RGBA uint8 cropped to the figure, "method", "period": [px, py] (what the search for the
     grid started from), "cell": [px, py] (the mean size of the grid's cells over the figure, as measured: an image
-    model's blocks are often not square), "purity": {method: mean}, "snapped", "key": [r, g, b], "palette":
-    uint8 (n, 3)}. Raises ValueError when the picture has no figure or no grid."""
+    model's blocks are often not square), "purity": {method: mean}, "snapped", "finder": "fft", "autocorrelation"
+    or "given", "fft": find_cells' answer (None with ``period``), "key": [r, g, b], "palette": uint8 (n, 3)}.
+    Raises ValueError when the picture has no figure or no grid."""
     if method not in ("auto", "walk", "lattice"):
         raise ValueError("method must be auto, walk or lattice")
     a = np.asarray(rgb, np.float32)[..., :3]
@@ -450,11 +537,21 @@ def snap_picture(rgb: np.ndarray, *, colors: int = 32, gap: float = MERGE_GAP, k
     x0, x1, y0, y1 = box
     profile_x, profile_y = edge_profile(a, 1, y0, y1), edge_profile(a, 0, x0, x1)
     span_x, span_y = profile_x[max(0, x0 - 2):x1 + 2], profile_y[max(0, y0 - 2):y1 + 2]
+    found = None
     if period:
         fine_x = fine_y = coarse_x = coarse_y = float(period)
+        finder = "given"
     else:
-        fine_x, fine_y = find_period(span_x)[0], find_period(span_y)[0]
-        coarse_x, coarse_y = find_period_coarse(span_x), find_period_coarse(span_y)
+        found = find_cells(change_profile(a, 1, y0, y1)[max(0, x0 - 2):x1 + 2],
+                           change_profile(a, 0, x0, x1)[max(0, y0 - 2):y1 + 2])
+        if min(found["cell"]) > 0 and min(found["strength"]) >= FFT_SURE:
+            fine_x, fine_y = found["cell"]
+            coarse_x, coarse_y = fine_x, fine_y
+            finder = "fft"
+        else:
+            fine_x, fine_y = find_period(span_x)[0], find_period(span_y)[0]
+            coarse_x, coarse_y = find_period_coarse(span_x), find_period_coarse(span_y)
+            finder = "autocorrelation"
     if min(fine_x, fine_y) <= 0:
         raise ValueError("no pixel grid was found in the picture")
     if method == "auto":
@@ -476,7 +573,7 @@ def snap_picture(rgb: np.ndarray, *, colors: int = 32, gap: float = MERGE_GAP, k
     return {"sprite": sprite, "method": chosen, "period": [round(float(v), 3) for v in grid["period"]],
             "cell": [round(float(v), 3) for v in grid["cell"]],
             "purity": {name: round(v, 4) for name, v in purity.items()}, "snapped": grid["snapped"],
-            "key": [int(round(v)) for v in key], "palette": palette_of(sprite)}
+            "finder": finder, "fft": found, "key": [int(round(v)) for v in key], "palette": palette_of(sprite)}
 
 
 # --------------------------------------------------------------------------- small fixes of a sprite or frame

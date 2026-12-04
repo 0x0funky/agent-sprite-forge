@@ -13,6 +13,10 @@
 - `forge_doctor.py` finds `agy` (`agy --version` only; it never runs `agy models`, which asks the server), shows `antigravity-cli:image_gen` in the CLI ladder and the route in ROUTES with its subscription note and how to sign in (open `agy` once in your own terminal); `--verify-route antigravity-cli --execute` records its proof ahead of time.
 - Contracts: `antigravity-cli` is a route of `job_v2`, `ledger_line_v1` and `route_proofs_v1`; a CLI run may record `conversationId`, `conversations` and `agentModel`, `home` `AGY_HOME` and an adoption source under `AGY_HOME/` or `AGY_RUN/` with `locatedBy` and `converted`.
 
+### Fixed
+
+- The grid of a free "pixel art" picture (`forge_pixelgrid.snap_picture`, used by `pixel_look.py master`) is found with an FFT of the picture's raw edge profiles and a comb: the strongest rhythm between 3 and 80 px, a harmonic doubled back, an axis that came out a whole multiple of the other divided (an image model's blocks are square), then fitted to a few thousandths of a px. The finest strong autocorrelation period, used before, read a redraw on cells of 8 px at half size and a free drawing of about 5.6 px squashed; on the four test pictures of 2026-12 (cells of 5.7, 5.6, 8 and 7 px) the new finder is right on all four, the old one on two. It stays as the fallback when the FFT finds no clear peak; the result says `finder` (`fft`, `autocorrelation` or `given`) and `master` records it.
+
 ## 0.6.0 — 2026-11-13 — pixel looks and the host API
 
 Plugin version `0.6.0`; QA envelopes record `tool.version` 0.6.0. Everything from 0.5.0 carries over. One behaviour changes for whoever reads exit codes: a tool that publishes a result whose QA failed now exits 4 instead of 1 (the host API, below).

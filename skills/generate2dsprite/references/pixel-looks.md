@@ -79,7 +79,11 @@ a look is never named after one.
 3. `python "<skill-dir>/scripts/pixel_look.py" master --image <take>/generated.png --name hero --output-dir <sprite dir>` writes `hero.png` (the 1x sprite), `hero-how.png` (the sprite on one exact grid on its key colour), `hero-review.png` (the picture beside the sprite), `hero-grounds.png` (the sprite on a pale, a grey and a dark ground; `--ground #rrggbb` adds the game's) and `hero.json`.
 4. **Look at `hero-review.png` and at the edge on every ground in `hero-grounds.png`.** A take that misses is generated again; nothing is repaired by hand.
 
-What `master` does: every cell of the picture's own grid gives one colour (no merging of near colours: closest-pair
+What `master` does: the picture's cell is found from the picture itself: the FFT of its edge profiles gives each
+axis's cell (a harmonic is doubled back, and an axis that came out a whole multiple of the other is divided, as an
+image model's blocks are square), and a comb fits it to a few thousandths of a px; `hero.json` says `finder`
+(`fft`, or `autocorrelation` when the FFT finds no clear peak). A picture whose shapes are mostly two cells wide is
+no longer read at half size. Then every cell of the picture's own grid gives one colour (no merging of near colours: closest-pair
 merging runs navy, brown and black together); what is left of the key colour goes (edge cells mixed with it, an
 outline cell that the ground half covers is an outline cell again, a gap of a cell or two inside the figure that
 is still key is opened; one such cell left in would be a colour of the palette, and every edge cell of a video

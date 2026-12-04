@@ -313,8 +313,8 @@ def master_from(picture: np.ndarray, *, colors: int = 48, line: Sequence[int] | 
     sprite, closed = close_outline(sprite, line, outline)
     finish_colours(sprite, colors, closed["line"])
     sprite, shape = keep_proportions(sprite, snap["cell"], proportions, closed["line"])     # on the finished colours
-    info = {"method": snap["method"], "cellPx": snap["period"], "purity": snap["purity"], "key": snap["key"], "edge": edge,
-            "outline": closed, "proportions": shape}
+    info = {"method": snap["method"], "finder": snap["finder"], "cellPx": snap["period"], "purity": snap["purity"],
+            "key": snap["key"], "edge": edge, "outline": closed, "proportions": shape}
     return sprite, info
 
 

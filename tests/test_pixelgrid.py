@@ -43,6 +43,46 @@ def test_snap_picture_measures_blocks_that_are_not_square(base, tall, spread):
     assert lattice["method"] == "lattice" and lattice["cell"] == lattice["period"]
 
 
+def fractional_picture(sprite: np.ndarray, cell: float, margin: int = 40) -> np.ndarray:
+    """``sprite`` painted on a lattice of ``cell`` px (5.7: blocks of 5 and 6 px), soft cell edges, on the key."""
+    xs = np.round(margin + np.arange(sprite.shape[1] + 1) * cell).astype(int)
+    ys = np.round(margin + np.arange(sprite.shape[0] + 1) * cell).astype(int)
+    picture = np.empty((ys[-1] + margin, xs[-1] + margin, 3), dtype=np.float64)
+    picture[...] = KEY
+    for row in range(sprite.shape[0]):
+        for col in range(sprite.shape[1]):
+            if sprite[row, col, 3]:
+                picture[ys[row]:ys[row + 1], xs[col]:xs[col + 1]] = sprite[row, col, :3]
+    padded = np.pad(picture, ((1, 1), (1, 1), (0, 0)), mode="edge")
+    picture = sum(padded[dy:dy + picture.shape[0], dx:dx + picture.shape[1]] for dy in range(3) for dx in range(3)) / 9.0
+    return np.clip(picture + 0.5, 0, 255).astype(np.uint8)
+
+
+@pytest.mark.parametrize("cell", [5.7, 7.0, 8.0])
+def test_snap_picture_finds_a_fractional_cell_with_the_fft_and_the_comb(cell):
+    sprite = toy_sprite(40, 60)
+    snap = pg.snap_picture(fractional_picture(sprite, cell), colors=16)
+    assert snap["finder"] == "fft" and all(abs(v - cell) < 0.03 for v in snap["fft"]["cell"])
+    assert same(snap["sprite"], sprite)
+
+
+def test_find_cells_keeps_the_cell_where_every_second_edge_is_stronger():
+    profile = np.zeros(800)
+    profile[8::16], profile[16::16] = 100.0, 20.0             # features two cells wide: every second edge is weak
+    assert pg.find_period(pg._smooth(profile))[0] == 16.0      # the autocorrelation took twice the cell (half size)
+    found = pg.find_cells(profile, profile)
+    assert all(abs(v - 8.0) < 0.05 for v in found["cell"]) and min(found["strength"]) >= pg.FFT_SURE
+
+
+def test_snap_picture_falls_back_to_the_autocorrelation_and_takes_a_given_period(monkeypatch):
+    sprite = toy_sprite()
+    picture = fake_picture(sprite, 12, 1)
+    assert pg.snap_picture(picture, colors=16, period=12)["finder"] == "given"
+    monkeypatch.setattr(pg, "FFT_SURE", float("inf"))           # no FFT peak counts as sure
+    snap = pg.snap_picture(picture, colors=16)
+    assert snap["finder"] == "autocorrelation" and same(snap["sprite"], sprite)
+
+
 def test_snap_picture_merges_down_to_the_asked_colours():
     sprite = toy_sprite()
     snap = pg.snap_picture(fake_picture(sprite), colors=4)
