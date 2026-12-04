@@ -13,7 +13,8 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from forge_pixel_fixtures import HEAD_ROWS, LINE, on_canvas, toy_sprite, video_frame, walk_frames, with_arm, with_blade
+from forge_pixel_fixtures import (COLOURS, HEAD_ROWS, LINE, on_canvas, toy_sprite, video_frame, walk_frames, with_arm,
+                                  with_blade)
 from forge_testutils import assert_cli_help, load_script, require_ffmpeg, run_cli, script_path
 
 TOOL = script_path("video2dsprite", "pixel_motion")
@@ -59,6 +60,82 @@ def test_fitting_scale_takes_the_largest_scale_whose_room_fits():
            "referenceRoot": [640.0, 620.0], "padding": [5, 9, 5, 3], "referenceScale": 10}
     assert motion.fitting_scale(job) == 9          # the 52 + 9 cells above the root must fit its 600 px
     assert motion.fitting_scale({**job, "padding": [0, 0, 0, 0]}) == 10
+
+
+def test_action_room_leaves_half_the_height_above_with_the_feet_low():
+    job = {"referenceCanvas": [1280, 720], "margin": 20.0, "sourceSize": [60, 57], "sourceAnchor": [27.5, 57.0],
+           "referenceRoot": [640.5, 620.0], "padding": [13, 10, 13, 3], "referenceScale": 9}
+    room = motion.action_room(job)                   # at 9 a raised blade left the picture: 11 cells were free above
+    assert room["scale"] == 7 and room["above"] >= 0.5 * 57 and room["root"][1] > 620       # the feet go down
+    assert room["padding"][3] == 3 and min(room["padding"][0], room["padding"][2]) >= 30      # all the canvas holds
+    big = {**job, "sourceSize": [111, 108], "sourceAnchor": [55.5, 108.0], "padding": [24, 19, 24, 6], "referenceScale": 5}
+    tall = motion.action_room(big)                   # half its height would need cells of 4 px: 5 px, with what fits
+    assert tall["scale"] == motion.SMALL_CELL and 0.18 * 108 <= tall["above"] < 0.5 * 108
+    assert motion.action_room({**job, "sourceSize": [600, 340], "sourceAnchor": [300.0, 340.0]}) is None
+
+
+def test_loop_lengths_give_an_idle_one_second_at_least():
+    assert motion.loop_lengths("idle", 24.0) == (24, 48) and motion.loop_lengths("idle_breathe", 30.0) == (30, 60)
+    assert motion.loop_lengths("walk", 24.0) == (10, 46) and motion.loop_lengths(None, 24.0) == (10, 46)
+    assert motion.loop_lengths("idle", 24.0, 12, None) == (12, 46) and motion.loop_lengths("idle", 24.0, None, 30) == (24, 30)
+
+
+def test_steer_picks_leaves_cut_and_blurred_frames_and_ends_nearest_the_stance():
+    sprite = toy_sprite()
+    size, at = (24, 30), (4, 3)
+    rest = on_canvas(sprite, size, at)
+    held = with_arm(rest, (at[0] + 12, at[1] + 11))                       # the clip stops on the strike for a while
+    frames = [rest] * 8 + [with_arm(rest, (at[0] + 12, at[1] + 6 + i % 6)) for i in range(14)] + [held] * 4 + [rest] * 4
+    faults = {12: (True, 5), 13: (True, 5), 17: (False, 30), 18: (False, 2)}           # 12, 13 cut off; 17 blurred
+    record = {"frames": [{"cells": 100, "notFlat": faults.get(i, (False, 5))[1], "touchesEdge": faults.get(i, (False, 5))[0]}
+                         for i in range(len(frames))]}
+    picks, moved = motion.steer_picks([7, 12, 17, 22], record, frames, keep_last=False)
+    assert picks == [7, 11, 18, 26] and [m["why"] for m in moved] == ["cut off", "sharper", "nearer the stance"]
+    assert motion.steer_picks([7, 12, 17, 22], record, frames, keep_last=True)[0] == [7, 11, 18, 22]   # a named end stays
+
+
+def shimmering_idle(sprite: np.ndarray, size, at, count: int, every: int = 1) -> list[np.ndarray]:
+    """An idle's drawings: an arm beside the body that swings, and a body whose colours shimmer from drawing to drawing."""
+    drawings = []
+    for n in range(count):
+        drawing = with_arm(on_canvas(sprite, size, at), (at[0] + 14, at[1] + 10 + (n // every) % 2))
+        inside = drawing[at[1] + 10:at[1] + 16, at[0] + 4:at[0] + 11]
+        inside[(np.indices(inside.shape[:2]).sum(axis=0) + n) % 3 == 0, :3] = COLOURS[n % len(COLOURS)]
+        drawings.append(drawing)
+    return drawings
+
+
+def test_body_lock_stills_an_idles_body_and_leaves_what_moves():
+    sprite = toy_sprite()
+    size, at = (24, 30), (4, 3)
+    head = np.zeros(sprite.shape[:2], dtype=bool)
+    head[:HEAD_ROWS] = sprite[:HEAD_ROWS, :, 3] > 0
+    drawings = shimmering_idle(sprite, size, at, 8)
+    body = motion.still_body(drawings, sprite, at, head)
+    assert not body[:HEAD_ROWS].any() and body[10:16, 4:11].all() and not body[9:16, 12:14].any()   # not near the arm
+    for drawing in drawings:
+        arm = drawing[at[1] + 10:at[1] + 15, at[0] + 14:at[0] + 16].copy()
+        assert motion.lock_body(drawing, sprite, at, body)["locked"]
+        view = drawing[at[1]:at[1] + 24, at[0]:at[0] + 16]
+        assert (view[body] == sprite[body]).all()                                  # the body stands still
+        assert (drawing[at[1] + 10:at[1] + 15, at[0] + 14:at[0] + 16] == arm).all()  # the arm is as it was drawn
+    bob = np.roll(shimmering_idle(sprite, size, at, 1)[0], -1, axis=0)             # the whole figure one cell up: a bob
+    assert motion.figure_offset(bob, sprite, at) == (0, -1)
+    assert motion.lock_body(bob, sprite, at, body)["offset"] == [0, -1]            # the lock goes up with it
+    view = bob[at[1] - 1:at[1] + 23, at[0]:at[0] + 16]
+    assert (view[body] == sprite[body]).all() and not bob[at[1] + 23, at[0]:at[0] + 16, 3].any()     # still one cell up
+    assert motion.figure_offset(drawings[0], sprite, at) == (0, 0)                 # an arm that swings is no bob
+
+
+def test_own_colours_only_says_when_the_residue_gate_counts_the_sprites_own_colours():
+    purplish = toy_sprite()
+    purplish[(purplish[..., :3] == np.asarray(LINE)).all(axis=2) & (purplish[..., 3] > 0), :3] = (123, 96, 118)
+    drawing = on_canvas(purplish, (24, 30), (4, 3))
+    mine = motion.own_colours_only([drawing], purplish, None, "magenta")
+    assert mine == {"ownColoursOnly": True, "leaningColours": 1, "gateOverridden": False}
+    stray = drawing.copy()
+    stray[8, 9] = (250, 0, 250, 255)                                                # key left on the figure
+    assert motion.own_colours_only([stray], purplish, None, "magenta")["ownColoursOnly"] is False
 
 
 def test_default_room_is_the_actions_room_or_a_share_of_the_sprite_inside_the_canvas():
@@ -390,3 +467,33 @@ def test_breath_brings_a_hanging_blade_down_whole_and_takes_its_options(tmp_path
                                          "--output-dir", tmp_path / "b3")
     assert "does not exist" in fails("breath", "--sprite", tmp_path / "none.png", "--name", "x", "--output-dir", tmp_path / "b4")
     assert not any((tmp_path / name).exists() for name in ("b1", "b2", "b3", "b4"))
+
+
+# --------------------------------------------------------------------------- finish: an idle
+
+def test_finish_gives_an_idle_one_second_at_least_and_a_still_body(tmp_path):
+    sprite = toy_sprite()
+    size, at = (24, 30), (4, 3)
+    frames = shimmering_idle(sprite, size, at, 72, every=6)            # 3 s at 24 fps: the arm swings every quarter second
+    folder = frames_folder(tmp_path / "frames", frames, sprite, at)
+    record = json.loads((folder / "frames.json").read_text(encoding="utf-8"))
+    record["job"] = {"action": "idle", "actionKind": "loop"}
+    (folder / "frames.json").write_text(json.dumps(record), encoding="utf-8")
+    done = ok("finish", "--frames-dir", folder, "--name", "toy_idle", "--count", 6, "--head-rows", HEAD_ROWS, "--no-package",
+              "--output-dir", tmp_path / "idle")
+    assert done["picked"]["mode"] == "cycle" and done["picked"]["shortest"] == 24 and done["picked"]["period"] >= 24
+    assert done["bodyLocked"] == [True] * 6 and done["headLocked"] == [True] * 6
+    info = json.loads((tmp_path / "idle" / "motion.json").read_text(encoding="utf-8"))
+    assert info["bodyLock"]["from"] == "auto" and info["bodyLock"]["cells"] > 0
+    x0, y0 = info["trimmedTo"][:2]
+    for n in range(6):                                                 # the shimmer is gone from the body
+        drawn = rgba(tmp_path / "idle" / "clean" / f"frame_{n:03d}.png")
+        assert (drawn[at[1] - y0 + 10:at[1] - y0 + 16, at[0] - x0 + 4:at[0] - x0 + 11] == sprite[10:16, 4:11]).all()
+    off = ok("finish", "--frames-dir", folder, "--name", "toy_idle", "--count", 6, "--body-lock", "off", "--no-package",
+             "--output-dir", tmp_path / "off")
+    assert off["bodyLocked"] is None
+    boxed = ok("finish", "--frames-dir", folder, "--name", "toy_idle", "--pick", "0,1,2", "--body-box", "4,10,11,16",
+               "--no-package", "--output-dir", tmp_path / "boxed")
+    assert boxed["bodyLocked"] == [True] * 3
+    assert "--body-box" in fails("finish", "--frames-dir", folder, "--name", "x", "--body-box", "0,0,17,9", "--output-dir",
+                                 tmp_path / "f1")

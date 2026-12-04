@@ -75,6 +75,16 @@ ONESHOT_MS = 80           # a drawing of an action when no duration is given
 SHEET_COLUMNS = 12        # frames a row of frames-sheet.png
 REVIEW_COLUMNS = 6        # pictures a row of review.png (the sprite first)
 LOOPS = ("cycle", "oneshot", "pingpong")
+IDLE_LOOP_S = 1.0         # s: an idle's loop lasts at least this long (a clip offered one of 0.42 s: it looks like a shiver)
+SHORTEST, LONGEST = 10, 46  # video frames: the loops tried for any other action (two steps of a walk take about 0.5 s)
+ROOM_ABOVE = 0.5          # of the sprite's height: room above the head for an action (a raised blade left the picture
+                          # with 0.19 of it at a scale of 9; with 0.52, at 7, two cells touched the edge)
+ROOM_ABOVE_LEAST = 0.2    # ... and the least kept when half the height would bring the scale under SMALL_CELL (a
+                          # figure 108 cells tall gets 22 cells at a scale of 5 with its feet low, twice what it had)
+ROOM_SIDE = 0.5           # of the sprite's width: room on each side for a thrust or a swing
+PICK_NEAR = 2             # video frames either side of an action's picked frame among which a better one is looked for
+SHARPER = 0.02            # a frame is taken instead when this share fewer of its cells are blurred (not flat)
+LOCK_REACH = 2            # cells: an idle's body lock keeps this far off where an outline moves (hair, a tail, a cape)
 
 PIXEL_PARAGRAPH = ("This is low-resolution pixel art shown enlarged: in every frame keep the big square pixels, the flat "
                    "colours, the dark outline and the hard edges exactly as in the first frame; no smoothing, no blur, no "
@@ -166,6 +176,37 @@ def fitting_scale(job: dict) -> int:
     return 1
 
 
+def action_room(job: dict) -> dict | None:
+    """Room for an action that reaches out (one whose template pads the figure: attack, cast, guard, hurt ...): the
+    largest whole scale, at most the job's, at which the figure with ROOM_ABOVE of its height above it and ROOM_SIDE
+    of its width on each side fits the canvas inside the margin, the feet as low as the template's room below them
+    allows. When that scale is under SMALL_CELL and SMALL_CELL fits with ROOM_ABOVE_LEAST above, SMALL_CELL (video
+    models blur smaller cells). The room is then all the canvas holds at that scale: the prompt's work region.
+    Returns {"scale", "root": [x, y], "padding": [l, t, r, b] (cells), "above": t} or None when nothing fits."""
+    width, height = (float(v) for v in job["referenceCanvas"])
+    margin = float(job["margin"])
+    w, h = (int(v) for v in job["sourceSize"])
+    ax, ay = (float(v) for v in job["sourceAnchor"])
+    rx, ry = (float(v) for v in job["referenceRoot"])
+    left, top, right, bottom = (int(v) for v in job["padding"])
+    side = max(left, right, math.ceil(ROOM_SIDE * w))
+
+    def fit(scale: int, above: int) -> dict | None:
+        root_y = max(ry, float(math.floor(height - margin - scale * (h - ay + bottom))))
+        if (rx - scale * (ax + side) < margin or rx + scale * (w - ax + side) > width - margin
+                or root_y - scale * (ay + above) < margin or root_y + scale * (h - ay + bottom) > height - margin):
+            return None
+        pad = [math.floor((rx - margin - 1) / scale - ax), math.floor((root_y - margin - 1) / scale - ay),
+               math.floor((width - margin - 1 - rx) / scale - (w - ax)), bottom]
+        return {"scale": scale, "root": [rx, root_y], "padding": pad, "above": pad[1]}
+
+    most = int(job["referenceScale"])
+    found = next((r for r in (fit(s, max(top, math.ceil(ROOM_ABOVE * h))) for s in range(most, 1, -1)) if r), None)
+    if (found is None or found["scale"] < SMALL_CELL) and most >= SMALL_CELL:
+        found = fit(SMALL_CELL, max(top, math.ceil(ROOM_ABOVE_LEAST * h))) or found
+    return found
+
+
 def cmd_prepare(o: argparse.Namespace) -> dict:
     sprite = Path(o.sprite)
     if not sprite.is_file():
@@ -189,17 +230,28 @@ def cmd_prepare(o: argparse.Namespace) -> dict:
                         ("--subject-height", o.subject_height), ("--canvas", o.canvas)):
         if value is not None:
             base += [flag, str(value)]
-    scale, lowered = o.scale, None
+    scale, lowered, room, placed, notes = o.scale, None, None, [], []
     if scale is None:
         with tempfile.TemporaryDirectory() as scratch:
             _run_json(base + ["--output-dir", str(Path(scratch) / "job")])
             job = forge_core.read_json(Path(scratch) / "job" / JOB_FILE)
-        scale = fitting_scale(job)
+        reaches = any(int(v) for v in job["padding"])      # the template pads the figure: an action that reaches out
+        room = action_room(job) if reaches else None
+        scale = room["scale"] if room else fitting_scale(job)
         if scale != job["referenceScale"]:
             lowered = [int(job["referenceScale"]), scale]
-    result = _run_json(base + ["--scale", str(scale), "--output-dir", o.output_dir])
+        if room:
+            placed = ["--root", "%g,%g" % tuple(room["root"]), "--action-padding", ",".join(str(v) for v in room["padding"])]
+            h = int(job["sourceSize"][1])
+            if room["above"] < math.ceil(ROOM_ABOVE * h):
+                notes.append(f"only {room['above']} cells ({round(100 * room['above'] / h)} percent of the sprite's height) "
+                             f"are free above the head at a scale of {scale}: a raised weapon may leave the picture "
+                             f"(--scale {scale - 1} gives more room, with smaller cells)")
+        elif reaches:
+            notes.append("no scale leaves half the sprite's height free above it: a raised weapon may leave the picture")
+    result = _run_json(base + ["--scale", str(scale), *placed, "--output-dir", o.output_dir])
     job = forge_core.read_json(Path(result["metadata"]))
-    warnings = [str(w) for w in job.get("warnings") or []]
+    warnings = [str(w) for w in job.get("warnings") or []] + notes
     if scale < SMALL_CELL:
         warnings.append(f"a sprite pixel is only {scale} px of the video: video models blur cells this small; use a "
                         "smaller sprite or a larger canvas if the frames do not come back on the grid")
@@ -210,6 +262,8 @@ def cmd_prepare(o: argparse.Namespace) -> dict:
         warnings.append("the action's room does not fit the canvas even at this scale; a wide motion may leave the picture")
     return {"status": "ok", "output": result["output"], "metadata": result["metadata"], "input": result["input"],
             "prompt": result["prompt"], "action": o.action, "scale": int(scale), "scaleLowered": lowered,
+            "room": ({"left": room["padding"][0], "above": room["padding"][1], "right": room["padding"][2],
+                      "below": room["padding"][3], "root": room["root"]} if room else None),
             "anchor": job["sourceAnchor"], "workRegion": job["workRegion"], "keyColor": job["keyColor"], "warnings": warnings,
             "next": "route_media.py video --prompt-file <prompt> --reference <input> --duration 6 --resolution 720p; then "
                     "pixel_motion.py frames --clip <generated.mp4> --job <output>"}
@@ -363,9 +417,9 @@ def cmd_frames(o: argparse.Namespace) -> dict:
         raise MotionError(f"{clip.name} has {len(frames)} frame(s)")
     first = frames[0][top:top + h, left:left + w]
     differs = int((first != sprite).any(axis=2).sum())
-    cycle = pg.find_cycle(frames)
-    span = pg.moving_span(frames)
     fps = info.get("fps_rational") or "24/1"
+    cycle = pg.find_cycle(frames, *loop_lengths(job.get("action"), _fps(fps)))
+    span = pg.moving_span(frames)
     not_flat = [r["notFlat"] / max(1, r["cells"]) for r in records]
     touching = [r["index"] for r in records if r["touchesEdge"]]
     ax, ay = job["sourceAnchor"]
@@ -424,6 +478,141 @@ def _fps(text: str) -> float:
     return float(num) / float(den or 1)
 
 
+def is_idle(action: Any) -> bool:
+    """An idle (idle, idle_breathe ...): its loop lasts at least IDLE_LOOP_S and its body is locked."""
+    return str(action or "").strip().lower().startswith("idle")
+
+
+def loop_lengths(action: Any, fps: float, shortest: int | None = None, longest: int | None = None) -> tuple[int, int]:
+    """The shortest and the longest loop tried, in video frames: SHORTEST and LONGEST, an idle's at least
+    IDLE_LOOP_S seconds (and the longest at least twice the shortest)."""
+    lo = shortest if shortest is not None else (max(SHORTEST, math.ceil(IDLE_LOOP_S * fps - 1e-9)) if is_idle(action)
+                                                 else SHORTEST)
+    return lo, (longest if longest is not None else max(LONGEST, 2 * lo))
+
+
+def frame_faults(record: dict) -> list[float]:
+    """Per video frame, how bad a drawing it makes: 1 when the figure touches the edge of the room (a weapon cut
+    off), plus the share of its cells that are not flat (blur)."""
+    return [(1.0 if r.get("touchesEdge") else 0.0) + float(r.get("notFlat", 0)) / max(1, int(r.get("cells", 1)))
+            for r in record.get("frames") or []]
+
+
+def steer_picks(indices: Sequence[int], record: dict, frames: Sequence[np.ndarray], *, keep_last: bool) -> tuple[list[int], list[dict]]:
+    """An action's picked frames moved to better ones nearby: each inner frame to the frame within PICK_NEAR (between
+    its neighbours) that does not touch the room's edge and is sharpest, when that is clearly better (the timing
+    stays: a fast strike is blurred in every frame and keeps its frames); and, unless the end was named, the last to
+    the frame after the motion that is most like the first (the stance), so the action ends where the idle begins.
+    Returns the frames and what was moved."""
+    out, moved = [int(i) for i in indices], []
+    faults = frame_faults(record)
+    if len(faults) != len(frames) or len(out) < 2:
+        return out, moved
+    for k in range(1, len(out) - 1):
+        here = out[k]
+        span = range(max(out[k - 1] + 1, here - PICK_NEAR), min(out[k + 1] - 1, here + PICK_NEAR) + 1)
+        best = min(span, key=lambda i: (faults[i], abs(i - here)), default=here)
+        if faults[best] < faults[here] - SHARPER:
+            moved.append({"from": here, "to": best, "why": "cut off" if faults[here] >= 1.0 > faults[best] else "sharper"})
+            out[k] = best
+    if not keep_last:
+        stance, end = frames[out[0]], out[-1]
+        after = [i for i in range(end, len(frames)) if faults[i] < 1.0] or [end]
+        best = min(after, key=lambda i: (pg.frame_distance(frames[i], stance), i))
+        if pg.frame_distance(frames[best], stance) < pg.frame_distance(frames[end], stance):
+            moved.append({"from": end, "to": best, "why": "nearer the stance"})
+            out[-1] = best
+    return out, moved
+
+
+def _grow(mask: np.ndarray, reach: int) -> np.ndarray:
+    """``mask`` grown by ``reach`` cells (8-neighbourhood)."""
+    out = mask.copy()
+    for _ in range(max(0, reach)):
+        padded = np.pad(out, 1)
+        out = np.any([padded[dy:dy + mask.shape[0], dx:dx + mask.shape[1]] for dy in range(3) for dx in range(3)], axis=0)
+    return out
+
+
+def figure_offset(frame: np.ndarray, sprite: np.ndarray, at: Sequence[int]) -> tuple[int, int]:
+    """The whole-cell offset (dx, dy, each -1, 0 or 1) at which the sprite's outline best fits a drawing's around the
+    sprite's place: (0, 0) unless the figure moved as a whole (a bob). A tie keeps (0, 0)."""
+    h, w = sprite.shape[:2]
+    x, y = (int(v) for v in at)
+    opaque = sprite[..., 3] > 0
+    alpha = np.pad(frame[..., 3] > 0, 1)                         # one transparent cell around: the region never leaves it
+    region = alpha[y:y + h + 2, x:x + w + 2]
+    if region.shape != (h + 2, w + 2):
+        return 0, 0
+    best, offset = None, (0, 0)
+    for dy, dx in ((0, 0), (-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1)):
+        placed = np.zeros_like(region)
+        placed[1 + dy:1 + dy + h, 1 + dx:1 + dx + w] = opaque
+        miss = int((placed != region).sum())
+        if best is None or miss < best:
+            best, offset = miss, (dx, dy)
+    return offset
+
+
+def _view(frame: np.ndarray, sprite: np.ndarray, at: Sequence[int], offset: Sequence[int]) -> np.ndarray | None:
+    """The drawing's cells over the sprite placed at ``at`` + ``offset`` (a view: writing it writes the drawing), or
+    None where that place leaves the drawing."""
+    h, w = sprite.shape[:2]
+    x, y = int(at[0]) + int(offset[0]), int(at[1]) + int(offset[1])
+    if x < 0 or y < 0:
+        return None
+    view = frame[y:y + h, x:x + w]
+    return view if view.shape[:2] == (h, w) else None
+
+
+def still_body(drawings: Sequence[np.ndarray], sprite: np.ndarray, at: Sequence[int], head: np.ndarray | None) -> np.ndarray:
+    """An idle's body, found from its drawings: the sprite's cells farther than LOCK_REACH from every place where a
+    drawing's outline differs from the sprite's (hair, a tail, a cape, a swaying weapon keep moving), not the head
+    (the head lock's own). Each drawing is compared where its figure stands (figure_offset), so a bob is no motion."""
+    opaque = sprite[..., 3] > 0
+    moved = np.zeros(opaque.shape, dtype=bool)
+    for drawing in drawings:
+        view = _view(drawing, sprite, at, figure_offset(drawing, sprite, at))
+        if view is not None:
+            moved |= (view[..., 3] > 0) != opaque
+    body = opaque & ~_grow(moved, LOCK_REACH)
+    return body & ~head if head is not None else body
+
+
+def lock_body(frame: np.ndarray, sprite: np.ndarray, at: Sequence[int], body: np.ndarray) -> dict:
+    """The body lock (in place): inside ``body`` (sprite cells), where the drawing and the sprite are both opaque, the
+    drawing takes the sprite's colour, so a body that stands still does not shimmer. The sprite is put where the
+    drawing's figure stands (figure_offset): a bob of one cell keeps its bob."""
+    offset = figure_offset(frame, sprite, at)
+    view = _view(frame, sprite, at, offset)
+    if view is None:
+        return {"locked": False, "cellsChanged": 0, "offset": [int(offset[0]), int(offset[1])]}
+    opaque = sprite[..., 3] > 0
+    both = body & opaque & (view[..., 3] > 0)
+    changed = both & (view != sprite).any(axis=2)
+    view[both] = sprite[both]
+    return {"locked": True, "cellsChanged": int(changed.sum()), "offset": [int(offset[0]), int(offset[1])]}
+
+
+def own_colours_only(drawings: Sequence[np.ndarray], sprite: np.ndarray, line: Sequence[int] | None, key: str) -> dict:
+    """Whether the drawings hold nothing but the sprite's own colours (and the line), none of them near the key, and
+    how many of those lean to the key: then an edge cell the package's residue gate counts is the sprite's own colour,
+    not key left on the edge, and a package the gate refuses is made again with its recorded override
+    (``gateOverridden`` says whether that happened; write_set sets it)."""
+    own = {tuple(int(v) for v in c) for c in pg.palette_of(sprite)}
+    if line is not None:
+        own.add(tuple(int(v) for v in line))
+    used = set()
+    for drawing in drawings:
+        used |= {tuple(c) for c in drawing[drawing[..., 3] > 0][:, :3].tolist()}
+    rgb = np.asarray(dict(KEYS).get(key, (255, 0, 255)), np.float64)
+    colours = np.asarray(sorted(used), np.float64).reshape(-1, 3)
+    far = bool(len(colours) == 0 or np.sqrt(((colours - rgb) ** 2).sum(axis=1)).min() > pg.KEY_DISTANCE)
+    leaning = int((pg.key_lead(colours, rgb) > pg.SPILL).sum()) if len(colours) else 0
+    only = bool(used <= own and far)
+    return {"ownColoursOnly": only, "leaningColours": leaning, "gateOverridden": False}
+
+
 def choose_frames(o: argparse.Namespace, record: dict, frames: Sequence[np.ndarray]) -> tuple[list[int], dict]:
     """The video frames of the drawings and how they were chosen."""
     count = len(frames)
@@ -435,7 +624,8 @@ def choose_frames(o: argparse.Namespace, record: dict, frames: Sequence[np.ndarr
     kind = record["job"].get("actionKind")
     mode = o.mode if o.mode != "auto" else ("action" if (o.first is not None or o.last is not None or kind != "loop") else "cycle")
     if mode == "cycle":
-        cycle = pg.find_cycle(frames, o.shortest, o.longest) if (o.period is None or o.start is None) else None
+        shortest, longest = loop_lengths(record["job"].get("action"), _fps(record["clip"]["fps"]), o.shortest, o.longest)
+        cycle = pg.find_cycle(frames, shortest, longest) if (o.period is None or o.start is None) else None
         period = o.period if o.period is not None else cycle["period"]
         if not period:
             raise MotionError("no loop was found in the clip; name the frames with --pick, or use --mode action")
@@ -458,12 +648,16 @@ def choose_frames(o: argparse.Namespace, record: dict, frames: Sequence[np.ndarr
             raise MotionError(f"a cycle of {period} frames from frame {start} runs past the clip's end")
         how = {"mode": "cycle", "period": int(period), "start": int(start),
                "closure": int(pg.frame_distance(frames[start], frames[min(count - 1, start + period)])),
-               "cycleSeconds": round(period / _fps(record["clip"]["fps"]), 3)}
+               "cycleSeconds": round(period / _fps(record["clip"]["fps"]), 3), "shortest": int(shortest)}
         return indices, how
     if (o.first is not None and not 0 <= o.first < count) or (o.last is not None and not 0 <= o.last < count):
         raise MotionError(f"--from and --to are frames 0..{count - 1}")
-    indices = pg.pick_motion(frames, o.count or 6, o.first, o.last)
-    return indices, {"mode": "action", "from": indices[0], "to": indices[-1]}
+    indices, moved = steer_picks(pg.pick_motion(frames, o.count or 6, o.first, o.last), record, frames,
+                                 keep_last=o.last is not None)
+    how = {"mode": "action", "from": indices[0], "to": indices[-1]}
+    if moved:
+        how["moved"] = moved
+    return indices, how
 
 
 def durations_of(o: argparse.Namespace, n: int, how: dict, fps: float) -> list[int]:
@@ -499,9 +693,12 @@ def events_of(o: argparse.Namespace, total_ms: int) -> list[dict]:
 
 
 def clean_frame(frame: np.ndarray, sprite: np.ndarray, at: Sequence[int], *, head: np.ndarray | None,
-                line: Sequence[int] | None, closed: bool) -> dict:
-    """One picked frame made ready (in place): the head lock, islands, single holes, the closed outline."""
+                line: Sequence[int] | None, closed: bool, body: np.ndarray | None = None) -> dict:
+    """One picked frame made ready (in place): the body lock, the head lock, islands, single holes, the closed
+    outline."""
     report: dict[str, Any] = {}
+    if body is not None and body.any():
+        report["body"] = lock_body(frame, sprite, at, body)
     if head is not None and head.any():
         report["head"] = pg.head_lock(frame, sprite, head, at, line=line)
     report["islandCellsRemoved"] = pg.remove_islands(frame, 8)
@@ -539,6 +736,19 @@ def cmd_finish(o: argparse.Namespace) -> dict:
         head = np.zeros(sprite.shape[:2], dtype=bool)
         head[by0:by1, bx0:bx1] = sprite[by0:by1, bx0:bx1, 3] > 0
     at = record["spriteAt"]
+    body, body_from = None, None
+    if o.body_box:
+        try:
+            bx0, by0, bx1, by1 = (int(v) for v in o.body_box.split(","))
+        except ValueError:
+            raise MotionError("--body-box is X0,Y0,X1,Y1 in sprite pixels") from None
+        if not (0 <= bx0 < bx1 <= sprite.shape[1] and 0 <= by0 < by1 <= sprite.shape[0]):
+            raise MotionError(f"--body-box lies outside the {sprite.shape[1]}x{sprite.shape[0]} sprite")
+        body = np.zeros(sprite.shape[:2], dtype=bool)
+        body[by0:by1, bx0:bx1] = sprite[by0:by1, bx0:bx1, 3] > 0
+        body_from = "box"
+    elif o.body_lock == "auto" and how["mode"] == "cycle" and is_idle(record["job"].get("action")):
+        body, body_from = still_body([frames[i] for i in indices], sprite, at, head), "auto"
     picked, reports = [], []
     closed = bool(o.closed_outline or o.line)
     for n, index in enumerate(indices):
@@ -547,12 +757,12 @@ def cmd_finish(o: argparse.Namespace) -> dict:
         near = [index + step for step in (1, -1, 2, -2)] if head is not None and not o.pick else []
         for candidate in [index] + [i for i in near if 0 <= i < len(frames) and i not in indices]:
             frame = frames[candidate].copy()
-            report = clean_frame(frame, sprite, at, head=head, line=line, closed=closed)
+            report = clean_frame(frame, sprite, at, head=head, line=line, closed=closed, body=body)
             if "head" not in report or report["head"]["locked"]:
                 break
         else:
             candidate, frame = index, frames[index].copy()
-            report = clean_frame(frame, sprite, at, head=head, line=line, closed=closed)
+            report = clean_frame(frame, sprite, at, head=head, line=line, closed=closed, body=body)
         report["videoFrame"] = int(candidate)
         if candidate != index:
             report["insteadOf"] = int(index)
@@ -584,24 +794,30 @@ def cmd_finish(o: argparse.Namespace) -> dict:
         trimmed = [x0, y0, x1, y1]
     out = _new_dir(o.output_dir)
     locks = [r["head"] for r in reports if "head" in r]
+    bodies = [r["body"] for r in reports if "body" in r]
+    residue = own_colours_only(picked, sprite, line, record.get("keyColor") or "magenta")
     fields = {"frames": {"path": str(folder), "sha256": forge_core.sha256_file(folder / FRAMES_FILE)},
               "picked": how, "videoFrames": [int(i) for i in indices], "flipped": bool(o.flip), "trimmedTo": trimmed,
               "headRows": o.head_rows or None, "headBox": o.head_box or None, "line": _hex(line) if line is not None else None,
-              "closedOutline": bool(o.closed_outline or o.line), "clean": reports}
+              "closedOutline": bool(o.closed_outline or o.line),
+              "bodyLock": {"from": body_from, "cells": int(body.sum())} if body is not None else None,
+              "keyResidue": residue, "clean": reports}
     package = write_set(out, o.name, picked, durations, loop, events, (ax, ay), rest=rest,
                         labels=[f"{i}: {d} ms" for i, d in zip(indices, durations)],
                         method=f"pixel_motion {how['mode']}: video frames {','.join(str(i) for i in indices)}",
-                        key=record.get("keyColor") or "magenta", art_source="video", package=not o.no_package, fields=fields)
+                        key=record.get("keyColor") or "magenta", art_source="video", package=not o.no_package, fields=fields,
+                        allow_residue=residue["ownColoursOnly"] and residue["leaningColours"] > 0)
     return {"status": "ok", "output": str(out), "metadata": str(out / "motion.json"), "name": o.name, "frames": len(picked),
             "videoFrames": [int(i) for i in indices], "durationsMs": durations, "loopPolicy": loop,
             "frameSize": [int(cols), int(rows)], "anchor": [ax, ay], "picked": how,
             "headLocked": [bool(lock["locked"]) for lock in locks] if locks else None,
+            "bodyLocked": [bool(lock["locked"]) for lock in bodies] if bodies else None, "keyResidue": residue,
             "review": str(out / "review.png"), "package": str(out / "package") if package else None}
 
 
 def write_set(out: Path, name: str, drawings: Sequence[np.ndarray], durations: Sequence[int], loop: str,
               events: Sequence[dict], anchor: Sequence[float], *, rest: np.ndarray, labels: Sequence[str], method: str,
-              key: str, art_source: str, package: bool, fields: dict) -> dict | None:
+              key: str, art_source: str, package: bool, fields: dict, allow_residue: bool = False) -> dict | None:
     """A motion set written into the new folder ``out``: clean/frame_000.png ..., strip.png, selection.json
     (forge-frame-selection/v2), review.png (``rest``, the sprite where it stands, then every drawing with its
     label), package/ (engine_export.py package, unless ``package`` is false) and motion.json (``fields`` and what
@@ -637,12 +853,24 @@ def write_set(out: Path, name: str, drawings: Sequence[np.ndarray], durations: S
                 "--output-dir", str(out / "package"), "--name", name, "--selection", str(out / "selection.json"),
                 "--source-size", f"{cols},{rows}", "--source-anchor", f"{ax:g},{ay:g}", "--pixel-art", "--sampling", "nearest",
                 "--resampler", "nearest", "--formats", "png", "--art-source", art_source, "--key", str(key)]
+        overridden = False
         try:
-            result = _run_json(argv)
+            try:
+                result = _run_json(argv)
+            except MotionError as error:
+                # the edge colours the residue gate counts are the sprite's own (own_colours_only): the package is
+                # made again with the gate's recorded override; any other refusal stands
+                if not (allow_residue and "key residue" in str(error)):
+                    raise
+                result, overridden = _run_json(argv + ["--allow-key-residue"]), True
         except MotionError as error:
             raise MotionError(f"{error} (nothing was written; pass --no-package to get the cleaned drawings without a "
                               "package and look at them)") from None
-        motion["package"] = {"path": "package", "manifest": "package/animation.json", "qa": result.get("status")}
+        if isinstance(fields.get("keyResidue"), dict):
+            fields["keyResidue"]["gateOverridden"] = overridden
+            motion["keyResidue"] = fields["keyResidue"]
+        motion["package"] = {"path": "package", "manifest": "package/animation.json", "qa": result.get("status"),
+                             "residueOverridden": overridden}
     _write_json(out / "motion.json", motion)
     return result
 
@@ -1077,8 +1305,9 @@ def build_parser() -> argparse.ArgumentParser:
     e.add_argument("--count", type=int, help="how many drawings (default 8 for a cycle, 6 for an action)")
     e.add_argument("--period", type=int, help="cycle: its length in video frames (default: found)")
     e.add_argument("--start", type=int, help="cycle: its first video frame (default: where it closes best)")
-    e.add_argument("--shortest", type=int, default=10, help="cycle: the shortest period tried (default 10)")
-    e.add_argument("--longest", type=int, default=46, help="cycle: the longest period tried (default 46)")
+    e.add_argument("--shortest", type=int, help="cycle: the shortest period tried in video frames (default 10; an idle: "
+                                                "one second)")
+    e.add_argument("--longest", type=int, help="cycle: the longest period tried (default 46, at least twice the shortest)")
     e.add_argument("--from", dest="first", type=int, help="action: its first video frame (default: where the motion starts)")
     e.add_argument("--to", dest="last", type=int, help="action: its last video frame (default: where the motion ends)")
     e.add_argument("--ms", type=int, help="every drawing's duration in ms")
@@ -1090,6 +1319,11 @@ def build_parser() -> argparse.ArgumentParser:
                                                  "back where at least 45 percent of it is already there (walks, idles)")
     e.add_argument("--head-box", help="X0,Y0,X1,Y1 (sprite pixels, half-open): the head as a box, when a weapon or a "
                                       "wing stands beside it in the same rows; instead of --head-rows")
+    e.add_argument("--body-box", help="X0,Y0,X1,Y1 (sprite pixels, half-open): the body as a box: where a drawing and the "
+                                      "sprite are both opaque inside it, the drawing takes the sprite's colour (no shimmer)")
+    e.add_argument("--body-lock", default="auto", choices=("auto", "off"),
+                   help="an idle cycle's body lock: auto (default: the part that stands still in its drawings, not the "
+                        "head) or off")
     e.add_argument("--closed-outline", action="store_true", help="every cell that touches the outside becomes the line "
                                                                  "colour (a look with a closed outline)")
     e.add_argument("--line", help="the line colour #rrggbb (default: the sprite's own); implies --closed-outline")
