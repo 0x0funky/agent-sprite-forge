@@ -560,6 +560,7 @@ def test_prepare_asks_a_pixel_idle_for_the_figure_as_it_is(tmp_path):
     assert "The figure stays exactly as in the first frame" in words and "the clothes keep their shape" in words
     assert "two slow sways of the loose ends" in words and "breathing is clearly visible" not in words
     assert done["room"] is None                                       # an idle does not reach out
+    assert not any("weak-amplitude" in w for w in done["warnings"])   # nearly still on purpose: the breath comes later
 
 
 def test_breathe_drawing_gives_a_clips_drawing_the_sprites_breath():
@@ -571,3 +572,28 @@ def test_breathe_drawing_gives_a_clips_drawing_the_sprites_breath():
     assert (drawing[at[1]:at[1] + 24, at[0]:at[0] + 16] == down).all()               # the sprite's own breath ...
     arm = with_arm(np.zeros((30, 30, 4), np.uint8), (at[0] + 17, at[1] + 10))       # ... and what sways comes down too
     assert (drawing[at[1] + 11:at[1] + 15, at[0] + 17:at[0] + 21] == arm[at[1] + 10:at[1] + 14, at[0] + 17:at[0] + 21]).all()
+
+
+def test_finish_keeps_a_held_action_on_its_pose_and_ends_a_oneshot_at_the_stance(tmp_path):
+    sprite = toy_sprite()
+    size, at = (24, 30), (4, 3)
+    rest = on_canvas(sprite, size, at)
+    held = with_arm(rest, (at[0] + 12, at[1] + 11))
+    cells = [(y, x) for y in range(at[1] + 11, at[1] + 15) for x in range(at[0] + 12, at[0] + 16)
+             if (held[y, x] != rest[y, x]).any()]
+    drift = []                                    # after the pose the clip drifts back by two cells a frame: no motion
+    for k in range(1, 7):
+        frame = held.copy()
+        for y, x in cells[:2 * k]:
+            frame[y, x] = rest[y, x]
+        drift.append(frame)
+    frames = [rest] * 8 + [with_arm(rest, (at[0] + 12, at[1] + 6 + i % 6)) for i in range(14)] + [held] * 6 + drift
+    for kind, action, to_stance in (("oneshot", "attack", True), ("hold", "victory", False)):
+        folder = frames_folder(tmp_path / f"frames-{kind}", frames, sprite, at)
+        record = json.loads((folder / "frames.json").read_text(encoding="utf-8"))
+        record["job"] = {"action": action, "actionKind": kind}
+        (folder / "frames.json").write_text(json.dumps(record), encoding="utf-8")
+        done = ok("finish", "--frames-dir", folder, "--name", "toy", "--mode", "action", "--count", 5, "--no-package",
+                  "--output-dir", tmp_path / f"set-{kind}")
+        ended = any(m["why"] == "nearer the stance" for m in done["picked"].get("moved", []))
+        assert ended is to_stance, kind                                  # a victory keeps its pose at the end

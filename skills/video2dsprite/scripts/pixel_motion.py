@@ -518,7 +518,9 @@ def steer_picks(indices: Sequence[int], record: dict, frames: Sequence[np.ndarra
     Returns the frames and what was moved."""
     out, moved = [int(i) for i in indices], []
     faults = frame_faults(record)
-    if len(faults) != len(frames) or len(out) < 2:
+    if len(faults) != len(frames):           # a record without its frames' faults: only the end is steered
+        faults = [0.0] * len(frames)
+    if len(out) < 2:
         return out, moved
     for k in range(1, len(out) - 1):
         here = out[k]
@@ -686,7 +688,7 @@ def choose_frames(o: argparse.Namespace, record: dict, frames: Sequence[np.ndarr
     if (o.first is not None and not 0 <= o.first < count) or (o.last is not None and not 0 <= o.last < count):
         raise MotionError(f"--from and --to are frames 0..{count - 1}")
     indices, moved = steer_picks(pg.pick_motion(frames, o.count or 6, o.first, o.last), record, frames,
-                                 keep_last=o.last is not None)
+                                 keep_last=o.last is not None or kind == "hold")    # a victory ends on its pose
     how = {"mode": "action", "from": indices[0], "to": indices[-1]}
     if moved:
         how["moved"] = moved

@@ -537,9 +537,11 @@ def _find(text: str, phrases: Sequence[str]) -> list[tuple[str, int]]:
     return sorted(hits, key=lambda hit: hit[1])
 
 
-def lint_prompt(text: str, key: str | None = None) -> list[dict[str, str]]:
+def lint_prompt(text: str, key: str | None = None, quiet: bool = False) -> list[dict[str, str]]:
     """Warnings for wording that weakens or breaks an image-to-video take (hd2d MOTION-v2: 'very fine',
-    'tiny' and 'extremely slow' made the generated motion invisible at game size)."""
+    'tiny' and 'extremely slow' made the generated motion invisible at game size). ``quiet``: a take that is
+    meant to stay nearly still (the pixel idle: its body motion is the sprite's own breath, added later) is not
+    warned for weak amplitude."""
     findings: list[dict[str, str]] = []
 
     def add(rule: str, message: str, match: str | None = None) -> None:
@@ -548,7 +550,7 @@ def lint_prompt(text: str, key: str | None = None) -> list[dict[str, str]]:
             finding["match"] = match
         findings.append(finding)
 
-    for phrase, start in _find(text, WEAK_AMPLITUDE):
+    for phrase, start in ([] if quiet else _find(text, WEAK_AMPLITUDE)):
         if not _negated(text, start):
             add("weak-amplitude", f"'{phrase}' shrinks the generated motion until it is invisible at game size; "
                 "ask for clearly visible motion with a cycle length instead", phrase)
@@ -696,7 +698,7 @@ def cmd_prepare(args: argparse.Namespace) -> dict[str, Any]:
         prompt = build_prompt(template, subject=args.subject, facing=args.facing, key=key, region=region,
                               canvas=canvas, root=actual_root, duration=args.duration, rows=rows,
                               pixel_art=args.pixel_art, extra=args.extra)
-    findings = lint_prompt(prompt, key)
+    findings = lint_prompt(prompt, key, quiet=template is PIXEL_ACTIONS.get(args.action))
     if findings and args.strict_lint:
         raise ValueError("Prompt lint failed (--strict-lint): " + "; ".join(
             f"{item['rule']}: {item['message']}" for item in findings))
