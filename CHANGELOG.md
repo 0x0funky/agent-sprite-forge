@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.7.0 — 2026-12-05 — pixel characters by size, and Antigravity
+## 0.7.0 — 2026-12-05 — real pixels from AI pictures, better than v0.6
 
-Pixel characters start from the design you approved and come out at the height you plan, with eyes and faces that read; the grid of a free picture is found with an FFT; motion gets room, steady idles that breathe with the sprite's own pixels and frames picked off cut ones. Antigravity (local CLI) is a new local image route. Nothing is removed: the way by reference and every finish keep working as before.
+An upgrade of v0.6's pixel looks, measured on the same designs and image model with the released v0.6.0 code and with v0.7.0: an 80 px archer drawn beside the same ruler from the same words has an eye of whole pixels (v0.6.0: none); the grid of a free AI pixel picture is read right on 4 of 4 test pictures (v0.6.0: 2, one at half size); an idle changes 10% of the sprite's cells (v0.6.0: 44%); a character comes out at the height you plan (v0.6.0: the picture's). An image model cannot place real pixels, so the image model draws your approved character again on the character's own grid, beside a ruler made from your design, and the drawing is read back cell by cell. Motion gets room, steady idles that breathe with the sprite's own pixels and frames picked off cut ones. Antigravity (local CLI) is a new local image route. Nothing is removed: the way by reference and every finish keep working as before.
 
 ### Added
 
