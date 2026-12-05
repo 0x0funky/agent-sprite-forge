@@ -1503,8 +1503,8 @@ def read_lattice(rgb: np.ndarray, cell: float, offset: Sequence[float], cols: in
 
 def to_palette(colours: Any, palette: Any, near: float = 0.05, extra: int = 8) -> tuple[np.ndarray, int]:
     """Colours taken to a sprite's palette where one of its colours is near (OKLab distance under ``near``); the
-    others are new colours of their own, brought down to at most ``extra``. Returns the colours and how many new
-    ones there are."""
+    others are new colours of their own, brought down to at most ``extra`` (with ``extra`` 0 they too take the
+    palette's nearest colour: no new colour). Returns the colours and how many new ones there are."""
     colours = np.asarray(colours, np.uint8).reshape(-1, 3)
     palette = np.asarray(palette, np.uint8).reshape(-1, 3)
     if not len(colours):
@@ -1518,6 +1518,9 @@ def to_palette(colours: Any, palette: Any, near: float = 0.05, extra: int = 8) -
     out[close] = palette[index[close]]
     new = 0
     if (~close).any():
-        out[~close] = fewer_colours(colours[~close], extra)
-        new = int(len(np.unique(out[~close], axis=0)))
+        if extra < 1:
+            out[~close] = palette[index[~close]]
+        else:
+            out[~close] = fewer_colours(colours[~close], extra)
+            new = int(len(np.unique(out[~close], axis=0)))
     return out, new

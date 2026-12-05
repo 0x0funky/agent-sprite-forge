@@ -133,7 +133,7 @@ Pixel looks now start from the character you already approved. ASF makes it once
 </table>
 
 <p align="center">
-  <img src="./src/pixel-v07/motion.gif" alt="The swordswoman idles, walks and flinches; the guardian strikes with his katana; Forge Bot raises its hammer and holds the pose" width="790" />
+  <img src="./src/pixel-v07/motion.gif" alt="The swordswoman idles, walks and flinches; the guardian strikes with his katana; Forge Bot raises its hammer and holds the pose" width="760" />
   <br />
   <em>Motion from image-to-video clips, read back on each sprite's grid and palette, shown at 2x: the swordswoman's idle, walk (the drawings and timing measured from her steps) and hurt, the guardian's attack, Forge Bot's victory, which ends on its pose.</em>
 </p>

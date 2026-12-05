@@ -133,7 +133,7 @@ pixel looks 現在從你已經核准的角色開始。ASF 先把它照你規劃�
 </table>
 
 <p align="center">
-  <img src="./src/pixel-v07/motion.gif" alt="女劍士待機、走路、受傷；護衛劍士揮刀攻擊；Forge Bot 舉起槌子停在勝利姿勢" width="790" />
+  <img src="./src/pixel-v07/motion.gif" alt="女劍士待機、走路、受傷；護衛劍士揮刀攻擊；Forge Bot 舉起槌子停在勝利姿勢" width="760" />
   <br />
   <em>動作來自圖生影片，讀回每個 sprite 自己的格子和調色盤，2 倍顯示：女劍士的待機、走路（張數和時間由她的腳步量出來）和受傷，護衛劍士的攻擊，Forge Bot 的勝利（停在勝利姿勢）。</em>
 </p>

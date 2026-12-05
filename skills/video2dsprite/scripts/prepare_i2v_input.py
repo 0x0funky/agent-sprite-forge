@@ -184,9 +184,10 @@ ACTIONS: dict[str, ActionTemplate] = {template.name: template for template in (
 PIXEL_IDLE_MOTION = (
     "A very subtle standing idle in place. The figure stays exactly as in the first frame for the whole clip: the "
     "same design, clothes, patterns, colours, outline, size and position; nothing is redrawn, nothing grows or "
-    "shrinks. Only loose ends (hair, a tail, a scarf or ribbon end) sway by one big pixel and come back, slowly; the "
-    "clothes keep their shape. The body, the face, the hands and anything held stay still. The feet stay planted on "
-    "the same ground line.")
+    "shrinks. Only what already hangs loose on the figure in the first frame (its own hair or tail, the ends of its "
+    "own clothes) sways by one big pixel and comes back, slowly; nothing is added, and a figure with nothing loose "
+    "stays still; the clothes keep their shape. The body, the face, the hands and anything held stay still. The feet "
+    "stay planted on the same ground line.")
 PIXEL_ACTIONS: dict[str, ActionTemplate] = {
     "idle": replace(ACTIONS["idle"], motion=PIXEL_IDLE_MOTION, timeline=(
         _REST,

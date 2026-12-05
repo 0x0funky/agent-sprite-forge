@@ -506,3 +506,12 @@ def test_to_palette_takes_near_colours_to_the_palette_and_keeps_a_few_new_ones()
     assert out[2].tolist() == out[3].tolist() and out[4].tolist() == [250, 250, 250]
     empty, new = pg.to_palette(np.zeros((0, 3), np.uint8), palette)
     assert len(empty) == 0 and new == 0
+
+
+def test_to_palette_with_no_new_colours_takes_every_colour_to_the_palette():
+    palette = np.asarray([LINE, *COLOURS], np.uint8)
+    colours = np.asarray([(10, 200, 200), (250, 250, 250), COLOURS[1]], np.uint8)
+    out, new = pg.to_palette(colours, palette, extra=0)
+    assert new == 0
+    assert {tuple(c) for c in out.tolist()} <= {tuple(int(v) for v in c) for c in palette}
+    assert out[2].tolist() == list(COLOURS[1])

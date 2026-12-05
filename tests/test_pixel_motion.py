@@ -559,6 +559,7 @@ def test_prepare_asks_a_pixel_idle_for_the_figure_as_it_is(tmp_path):
     words = Path(done["prompt"]).read_text(encoding="utf-8")
     assert "The figure stays exactly as in the first frame" in words and "the clothes keep their shape" in words
     assert "two slow sways of the loose ends" in words and "breathing is clearly visible" not in words
+    assert "nothing is added" in words and "scarf" not in words       # named, a scarf was given to a robot
     assert done["room"] is None                                       # an idle does not reach out
     assert not any("weak-amplitude" in w for w in done["warnings"])   # nearly still on purpose: the breath comes later
 
