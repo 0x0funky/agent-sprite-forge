@@ -63,15 +63,88 @@ Languages: [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体�
   <a href="#tools">Tools</a>
 </p>
 
-## New: pixel characters at the size you plan
+## New in v0.7: real pixels from AI pictures, better than v0.6
 
 <p align="center">
   <img src="./src/pixel-v07/cast.gif" alt="A shrine guardian with a katana, a wandering swordswoman, Forge Bot with its hammer and a tanuki spirit with a straw hat stand on a battle field at sunset and idle: their bodies rise and settle by one pixel while hair, ribbons, an antenna and a tail sway" width="800" />
   <br />
-  <em>Four characters made by size, rendered at 1x and shown at 2x: about 80 px tall, 48 colours each. In their idles the body breathes with the sprite's own pixels and the hair, ribbons, antenna and tail sway from an image-to-video clip. The stage is a generated painting brought down to 480x270 and 64 colours.</em>
+  <em>Four characters made with v0.7, rendered at 1x and shown at 2x: about 80 px tall, 48 colours each. In their idles the body breathes with the sprite's own pixels and the hair, ribbons, antenna and tail sway from an image-to-video clip. The stage is a generated painting brought down to 480x270 and 64 colours.</em>
 </p>
 
-Pixel looks now start from the character you already approved. ASF makes it once more as a **ruler** at the height you plan (the hibit finish: no generation), asks an image model to draw the same character again **beside the ruler, on its grid**, and reads that drawing back as the 1x master. The master is as tall as planned, and its face and details come from your design, not from the ruler. Poses, views and motion follow from it as before.
+v0.7 upgrades v0.6's pixel looks. The same design through the same image model, once with the released v0.6.0 code and once with v0.7.0 (2026-12-05):
+
+<table>
+  <tr>
+    <th width="22%"></th>
+    <th align="center" width="39%">v0.6.0</th>
+    <th align="center" width="39%">v0.7.0</th>
+  </tr>
+  <tr>
+    <td><strong>The face</strong><br />beside the same 80 px ruler, from the same words; 10x</td>
+    <td align="center"><img src="./src/pixel-v07/eyes-v06.png" alt="v0.6.0's archer face at 10x: no eye" width="200" /><br />No eye.</td>
+    <td align="center"><img src="./src/pixel-v07/eyes-now.png" alt="v0.7.0's archer face at 10x: an eye of a white and two green pixels" width="200" /><br />An eye of whole pixels: a white and two green.</td>
+  </tr>
+  <tr>
+    <td><strong>Reading an AI pixel picture</strong><br />one picture, both at 4x</td>
+    <td align="center"><img src="./src/pixel-v07/grid-v06.png" alt="v0.6.0 read the picture with a cell twice too big: a 39 px figure with its face lost" width="255" /><br />A cell taken twice too big: 39 px, the face lost. 2 of 4 test pictures read right.</td>
+    <td align="center"><img src="./src/pixel-v07/grid-v07.png" alt="v0.7.0 read the same picture at 82 px with its face" width="255" /><br />Read at 82 px (an FFT and a comb). 4 of 4 right.</td>
+  </tr>
+  <tr>
+    <td><strong>The idle</strong><br />the guardian, both at 3x</td>
+    <td align="center"><img src="./src/pixel-v07/idle-v06.gif" alt="v0.6.0's idle of the guardian: the clip redraws him, the face turns up" width="261" /><br />The clip redraws him: 44% of the sprite's cells change.</td>
+    <td align="center"><img src="./src/pixel-v07/idle-v07.gif" alt="v0.7.0's idle of the guardian: the body keeps the sprite's pixels and breathes" width="261" /><br />The body keeps the sprite's pixels and breathes: 10%.</td>
+  </tr>
+  <tr>
+    <td><strong>The size</strong><br />both at 3x, the dashed line at the planned 80 px</td>
+    <td align="center"><img src="./src/pixel-v07/size-v06.png" alt="v0.6.0's archer: 100 px, past the dashed line" width="237" /><br />The picture decides: 100 px this time, 13 rows copies.</td>
+    <td align="center"><img src="./src/pixel-v07/size-v07.png" alt="v0.7.0's archer: 80 px, up to the dashed line" width="237" /><br />The planned 80 px.</td>
+  </tr>
+</table>
+
+| v0.6.0 against v0.7.0: the same design and image model, each version's own code | v0.6.0 | v0.7.0 |
+|---|---:|---:|
+| The archer's height | the AI's: 100 px this time (13 rows copies) | the planned 80 px |
+| The 80 px archer's eye (the same ruler and words) | none | a white and two green pixels |
+| Free "pixel art" pictures whose grid was found right | 2 of 4 (one read at half size) | 4 of 4 |
+| The guardian's idle: cells unlike the sprite | 44% | 10% |
+
+| More, measured on the runs (2026-12-04 and 05) | before | now |
+|---|---:|---:|
+| An idle's body cells changing between drawings (a coiled dragon) | 12.9% | 4.6% |
+| Room above the head for an attack (a 60x57 sprite) | 11 cells: the blade left the picture | 37 cells |
+| Picked attack frames with the blade cut off | 3 of 6 | 0 of 6 |
+
+**Why it is better: an image model cannot place real pixels.** Shrink its picture and the edges go soft, the colours run into the thousands and a small eye is lost; ask it for "pixel art" and the blocks come in many sizes, with several colours in one cell. v0.7 has the image model draw your approved character once more **on the character's own pixel grid**, beside a ruler made from your design, and reads that drawing back cell by cell: one colour a cell, the face and details of your design kept, at exactly the height you plan.
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="./src/pixel-v07/three-shrink.png" alt="The archer's design shrunk to 80 px, her head at 12x with its grid: soft colours and no eye" width="260" />
+      <br />
+      <strong>Shrunk to 80 px</strong>
+      <br />
+      1,419 colours, 31% of the pixels half transparent at the edge, the eye gone.
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/pixel-v07/three-ai.png" alt="The same image model asked for pixel art, the head on its own grid: the cells outlined red hold more than one colour" width="260" />
+      <br />
+      <strong>The AI asked for pixel art</strong>
+      <br />
+      75,873 colours; on its own grid, 38% of the cells hold more than one colour (outlined red).
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/pixel-v07/three-asf.png" alt="ASF v0.7: the archer's head at 12x with its grid: one colour a cell and an eye of a white and two green pixels" width="260" />
+      <br />
+      <strong>ASF v0.7</strong>
+      <br />
+      48 colours, one colour a cell, an eye of whole pixels.
+    </td>
+  </tr>
+</table>
+
+<p align="center"><em>One archer and one image model; the head at one scale, each picture with its own grid laid on (2026-12-05).</em></p>
+
+The four steps, on the guardian. Poses, views and motion follow from the master as before.
 
 <table>
   <tr>
@@ -106,53 +179,18 @@ Pixel looks now start from the character you already approved. ASF makes it once
   </tr>
 </table>
 
-<table>
-  <tr>
-    <td align="center" width="33%">
-      <img src="./src/pixel-v07/eyes-ruler.png" alt="An archer's face on the 80 px ruler at 10x: no eye" width="200" />
-      <br />
-      <strong>The ruler at 80 px</strong>
-      <br />
-      The finish lost the small eye.
-    </td>
-    <td align="center" width="33%">
-      <img src="./src/pixel-v07/eyes-before.png" alt="The face redrawn before: the eye is one dark dot" width="200" />
-      <br />
-      <strong>Redrawn, before</strong>
-      <br />
-      The model drew the eye smaller than one pixel; one dark dot was left.
-    </td>
-    <td align="center" width="33%">
-      <img src="./src/pixel-v07/eyes-now.png" alt="The face redrawn now: a white and a green pixel make the eye" width="200" />
-      <br />
-      <strong>Redrawn, now</strong>
-      <br />
-      Eyes are asked for as whole pixels: a white and two green ones.
-    </td>
-  </tr>
-</table>
-
 <p align="center">
   <img src="./src/pixel-v07/motion.gif" alt="The swordswoman idles, walks and flinches; the guardian strikes with his katana; Forge Bot raises its hammer and holds the pose" width="760" />
   <br />
-  <em>Motion from image-to-video clips, read back on each sprite's grid and palette, shown at 2x: the swordswoman's idle, walk (the drawings and timing measured from her steps) and hurt, the guardian's attack, Forge Bot's victory, which ends on its pose.</em>
+  <em>Motion stays real pixels: every frame of an image-to-video clip is read back on the sprite's own grid and palette. At 2x: the swordswoman's idle, walk (the drawings and timing measured from her steps) and hurt, the guardian's attack, Forge Bot's victory, which ends on its pose.</em>
 </p>
-
-| Measured on the runs (2026-12-04 and 05) | before | now |
-|---|---:|---:|
-| The read-back eye of an 80 px archer | 1 dark pixel | a white and two green pixels |
-| An idle clip's finished drawings against the sprite (two characters) | 28 and 29% of the cells | 10 and 12% |
-| An idle's body cells changing between drawings (a coiled dragon) | 12.9% | 4.6% |
-| Room above the head for an attack (a 60x57 sprite) | 11 cells: the blade left the picture | 37 cells |
-| Picked attack frames with the blade cut off | 3 of 6 | 0 of 6 |
-| Free "pixel art" pictures whose grid was found right | 2 of 4 | 4 of 4 |
 
 What's new:
 
 - **`pixel_look.py ask-redraw` and `redraw`** (generate2dsprite): the approved design becomes a ruler at the planned height (`--ruler hibit|pixel`, `--line #rrggbb` for one outline colour across a cast) and is drawn again beside it. A figure too wide for cells of 7 px is made lower and says so. Eyes are asked for as whole pixels; on the smallest cells (a figure wider than tall) the whole face is.
-- **Size first.** Plan each character's height (the display height times its share of the screen) and see the rulers side by side with `lineup` before anything is generated. A pixel character by size takes two pictures: the design and the redraw.
 - **A sharper grid finder.** The grid of a free picture (`master`, by reference) is found with an FFT and a comb: a picture made mostly of shapes two cells wide is no longer read at half size.
-- **`pixel_motion.py`** (video2dsprite): an action gets the room it needs (half the sprite's height above the head, the feet low, the work region as wide as the canvas); picked frames move off frames that are cut off or blurred, and an action ends on the frame nearest the stance (a victory keeps its pose); an idle loops for one second at least, asks the clip for the figure as it is, locks the body to the sprite and breathes with the sprite's own pixels while loose ends sway; every frame's drift from the sprite is measured, and an idle the clip redrew gets a warning; a package whose only "key residue" is a colour of the sprite itself is made with the gate's recorded override.
+- **`pixel_motion.py`** (video2dsprite): an action gets the room it needs (half the sprite's height above the head, the feet low, the work region as wide as the canvas); picked frames move off frames that are cut off or blurred, and an action ends on the frame nearest the stance (a victory keeps its pose); an idle loops for one second at least, asks the clip for the figure as it is (only what already hangs loose on it sways, nothing is added), locks the body to the sprite and breathes with the sprite's own pixels while loose ends sway; every frame's drift from the sprite is measured, and an idle the clip redrew gets a warning; a package whose only "key residue" is a colour of the sprite itself is made with the gate's recorded override.
+- **Also the size you plan.** Plan each character's height (the display height times its share of the screen) and see the rulers side by side with `lineup` before anything is generated. A pixel character by size takes two pictures: the design and the redraw.
 - **Forge Bot, again.** The mascot was redrawn by size and animated with the new defaults.
 - The whole route, with what you accept and when: [references/pixel-looks.md](./skills/generate2dsprite/references/pixel-looks.md).
 
