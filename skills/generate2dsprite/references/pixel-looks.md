@@ -2,7 +2,9 @@
 
 The route for a game whose characters are pixel art (pixel or hi-bit), when the user asks for that kind of sprite.
 HD stays the default. The plain pixel and hibit finishes keep serving props, icons, FX and maps, and a character too
-large for a pixel look; for a pixel character they make the ruler of section A.
+large for a pixel look; for a pixel character they make the ruler of section A. A pixel game's map props can also be
+drawn as pixel art and read back on their own grid: generate2dmap
+[prop-pack-contract.md](../../generate2dmap/references/prop-pack-contract.md#pixel-props-drawn-on-a-grid-and-read-back).
 
 **The look is never described in words.** It comes from a picture: the ruler a finish makes from the approved still
 (by size), or a sprite the user likes (by reference). The words of every prompt fix only the format (one figure, a
@@ -42,7 +44,8 @@ keeps them but sets its own size (asked for 80 rows, pictures came back at 107, 
 kept: the ruler fixes the size and the build, the redraw gives the face and the details back.
 
 1. **The design:** a master still made with `master_still.py --finish hibit` (flat, lineless: the cleanest source of
-   a ruler) and approved by the user.
+   a ruler) and approved by the user. A small figure needs a design made for its size
+   ([below](#small-figures-need-a-design-for-their-size)).
 2. **The height:** the game's display height times the share of the screen the character takes (a hero a third of a
    270 px screen: 80 rows; a boss larger). Plan every character of the cast this way.
 3. `python "<skill-dir>/scripts/pixel_look.py" ask-redraw --design <approved master folder> --height 80 [--ruler hibit|pixel] [--line #rrggbb] --output-dir <ask>` makes the ruler with video2dsprite's `finish_frames.py` (no generation) and writes `master.png` (the ruler), `reference.png` (the ruler at the left of a 1536 x 1024 picture, the right half empty), `design.png` (the approved still), `prompt.txt` (the cast's prompt: "THE ONLY CHANGE: in the empty area to the right, add a SECOND figure: the character of the SECOND image", in exactly the pose of the first figure, on the same grid, exactly as tall, each eye one or two whole pixels: the face and the details come from the design), `request.json` and `ruler/` (the finish's record and palette). Do not reword it as "the same character once more": a model then copies the ruler cell for cell, an eye the finish lost included (seen on a run). Keep its eye sentence too: without it a model draws a small eye smaller than one pixel of the grid and the reading drops it (an archer kept a dot, a fox squinted; seen on runs). On cells of 7 px (a figure wider than tall) the prompt also asks for a face of whole flat pixels: there a model painted a detailed face (wrinkles, brows, a beard) finer than one cell and the reading made it noise. On larger cells the prompt stays as it is. The cell is the cast's (below); a ruler too wide for cells of 7 px is made lower and `heightMade` and `lowered` say so. `--subject` defaults to the still's identity recap. `--line` gives every character of a cast one outline colour.
@@ -56,6 +59,18 @@ height (55 rows for 55, 80 for 80, 96 for 96) and gave back what the finish lost
 a breastplate). On a flat still, a ruler of the hibit finish and one of the pixel finish gave redraws of the same
 quality. Further characters get their own ruler at their own planned height the same way (a size said in words to
 `ask-cast` comes back off: "one and a quarter times as tall" came back one and a half times).
+
+### Small figures need a design for their size
+
+At about 28 rows, a design about three heads tall left a face of five or six rows, and its redraw came back without
+eyes (twice, on one game). Designs that read well at 27 and 28 rows (on another game) said the build in plain words in
+the identity: "drawn as a tiny cute chibi map character about two heads tall: a big round head, ..., small dark eyes"
+([master-still.md](master-still.md#builds-in-heads)). An approved design of a larger build can also be brought to
+that build by an edit of its proportions alone: `master_still.py edit --master <the approved design> --change "<the
+small figure's build, in heads: a big round head, a short body>" --keep "<the costume, colours, hair, held items, pose
+and framing>"` (the default `--keep` names the silhouette and the proportions). On the game whose redraws had no
+eyes, such an edit kept the hair, the headband and the costume, and the user liked its redraw. A character shown at
+two sizes (a small map sprite, a larger battle sprite) gets a design for each.
 
 ## 0. By reference: the style picture (the manner)
 
@@ -142,6 +157,13 @@ head. A pose is **the master reproduced with one change**:
 Say which side of the picture things are on ("the hand on the viewer's left"), and read the master's facing from the
 picture, not from memory. A sprite with its weapon in the hand is the one to animate: make it before the motion.
 
+### Show the redraw before changing a small face
+
+Show the user the redraw before any change to a small face, and judge the face at game size: big dark eyes that touch
+the hair still read as eyes. On one game a pose that redrew such eyes as dots one pixel wide and two tall ("THE ONLY
+CHANGE: the face only: the two eyes are drawn clearly apart ...") made the face stiff, and the user kept the redraw as
+it came. Change a sprite only where the user asks.
+
 ## 4. Another view (`ask-view`, `view`)
 
 A move across the screen needs a **side view**: a figure whose body faces the viewer cannot step, its legs only
@@ -164,6 +186,12 @@ way is the mirrored clip (`pixel_motion.py finish --flip`).
 A character's first set: an idle, a walk from its side view, its attack. Hit and down are further clips.
 
 Every set's `anchor` is the middle of the feet on the ground line, in the set's own frame. It can lie on a half pixel (feet an even number of pixels wide): place every set of a character by one rounding rule (halves up), or the figure jumps a pixel when one set follows another.
+
+### An idle takes no --pick
+
+Leave `--pick` out of an idle's `finish`: the breath (`--breathe auto`) and the body lock (`--body-lock auto`) run only
+on a cycle that `finish` finds itself, so named frames turn both off (as `--mode action` does). With named frames
+`--breathe on` is refused; `--body-box` still locks a body you name.
 
 ## 6. One ground line before anything is shown (`lineup`)
 

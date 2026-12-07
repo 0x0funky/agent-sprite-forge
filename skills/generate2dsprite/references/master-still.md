@@ -55,6 +55,10 @@ Every command writes a new `--output-dir`: it refuses an existing one, stages it
 
 On PowerShell, quote a hex key (`--key "#00FF00"`), or the `#` starts a comment; `--key green` works everywhere. Choose green or blue for purple and pink designs. `pad` and `approve` warn when more than 0.5% of the subject's colours lean to the key.
 
+### Builds in heads
+
+Say the build in the identity, in plain words and in heads, as the character's own picture or concept draws it. One game's cast said "drawn as a tiny cute chibi map character about two heads tall: a big round head, ...", "drawn as a compact heroic figure about three heads tall" and "drawn realistically, about six heads tall". Every character keeps its own build: a foe is not drawn in the hero's build because the hero came first. A figure that will be only a few dozen rows tall needs a build made for that size ([pixel-looks.md](pixel-looks.md#small-figures-need-a-design-for-their-size)).
+
 ## What the prompt says
 
 `build_prompt` writes the game-opus55 contract, one paragraph per part:
