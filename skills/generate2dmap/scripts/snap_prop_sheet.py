@@ -63,7 +63,8 @@ SHEET_WIDTH = 1024           # px a row of sheet.png holds (wider when one prop 
 SMALLEST_ISLAND = 3          # pixels: a group smaller than this that is not the prop goes
 MIN_FIGURE = 16              # px of a cell that are not key: fewer is an empty cell (forge_pixelgrid's own floor)
 MIN_READ = 8                 # px: the least width and height of a cell's read area
-BLOCK_SPREAD = 0.2           # a prop whose block size is this far off the sheet's median was read on another grid
+BLOCK_SPREAD = 0.15          # a prop whose block width or height is this far off the sheet's median was read on
+                             # another grid (one game's 24 right reads: at most 0.081 off; its 4 misreads: 0.21 to 7.7)
 SQUARE = 0.04                # blocks whose width and height differ by more than this share are not square
 NOT_PROVEN = [
     "That each prop reads as the object asked for at game size: look at contact-x4.png.",
@@ -208,9 +209,9 @@ def pack_sheet(sprites: Sequence[np.ndarray]) -> tuple[np.ndarray, list[list[int
 
 # --------------------------------------------------------------------------- QA
 
-def block_of(item: dict[str, Any]) -> float:
-    """A prop's block size: the geometric mean of its blocks' width and height."""
-    return math.sqrt(item["block_px"][0] * item["block_px"][1])
+def block_off(item: dict[str, Any], median: Sequence[float]) -> float:
+    """How far a prop's block width or height lies off the sheet's median, as a share (the larger of the two)."""
+    return max(abs(item["block_px"][axis] / median[axis] - 1.0) for axis in (0, 1))
 
 
 def checks_of(items: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -218,8 +219,8 @@ def checks_of(items: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
     failed = [i["label"] for i in items if i["status"] == "failed"]
     empty = [i["label"] for i in items if i["status"] == "empty"]
     touching = [i["label"] for i in read if i["edge_touch"]]
-    median = float(np.median([block_of(i) for i in read])) if read else 0.0
-    off = [i["label"] for i in read if len(read) >= 3 and abs(block_of(i) / median - 1.0) > BLOCK_SPREAD]
+    median = [float(np.median([i["block_px"][axis] for i in read])) for axis in (0, 1)] if read else [0.0, 0.0]
+    off = [i["label"] for i in read if len(read) >= 3 and block_off(i, median) > BLOCK_SPREAD]
     weak = [i["label"] for i in read if i["finder"] == "autocorrelation"]
     shapes = {i["label"]: round(i["block_px"][0] / i["block_px"][1], 3) for i in read
               if abs(i["block_px"][0] / i["block_px"][1] - 1.0) > SQUARE}
@@ -231,10 +232,12 @@ def checks_of(items: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
         {"id": "edge_touch", "status": "warn" if touching else "pass", "value": len(touching), "threshold": 0,
          "failing": touching, "note": "a figure touches the edge of its read area: it may be cut off, or a "
                                        "neighbour reaches into the cell; regenerate with more margin"},
-        {"id": "block_size", "status": "warn" if off else "pass", "value": {i["label"]: round(block_of(i), 3) for i in read},
-         "threshold": BLOCK_SPREAD, "failing": off, "median": round(median, 3),
-         "note": "props drawn in one picture share one block size: a prop more than this share off the sheet's "
-                 "median was most likely read on another grid; look at it and give --period-for LABEL=PX"},
+        {"id": "block_size", "status": "warn" if off else "pass",
+         "value": {i["label"]: round(block_off(i, median), 3) for i in read}, "threshold": BLOCK_SPREAD,
+         "failing": off, "median": [round(v, 3) for v in median],
+         "note": "props drawn in one picture share one block size: a prop whose block width or height is more than "
+                 "this share off the sheet's median was most likely read on another grid; look at it and give "
+                 "--period-for LABEL=PX (needs three props or more)"},
         {"id": "finder", "status": "skipped", "value": weak, "threshold": None,
          "note": "props whose grid came from the autocorrelation (the FFT found no clear peak): look at these first"},
         {"id": "purity", "status": "skipped", "value": {i["label"]: round(i["purity"], 4) for i in read},

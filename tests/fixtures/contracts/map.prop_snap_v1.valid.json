@@ -398,18 +398,21 @@
         "id": "block_size",
         "status": "warn",
         "value": {
-          "tree": 6.398,
-          "bush": 5.798,
-          "lantern": 6.273,
-          "rock": 6.589,
-          "slab": 49.533
+          "tree": 0.0,
+          "bush": 0.124,
+          "lantern": 0.023,
+          "rock": 0.032,
+          "slab": 6.826
         },
-        "threshold": 0.2,
+        "threshold": 0.15,
         "failing": [
           "slab"
         ],
-        "median": 6.398,
-        "note": "props drawn in one picture share one block size: a prop more than this share off the sheet's median was most likely read on another grid; look at it and give --period-for LABEL=PX"
+        "median": [
+          6.398,
+          6.398
+        ],
+        "note": "props drawn in one picture share one block size: a prop whose block width or height is more than this share off the sheet's median was most likely read on another grid; look at it and give --period-for LABEL=PX (needs three props or more)"
       },
       {
         "id": "finder",
