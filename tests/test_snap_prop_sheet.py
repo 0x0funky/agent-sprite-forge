@@ -99,6 +99,7 @@ def test_every_prop_comes_back_pixel_for_pixel_and_makes_a_prop_pack(tmp_path):
     snapped = record(out / "snap.json")
     assert_valid_contract(snapped, "map", "prop_snap_v1", skill="generate2dmap")
     assert snapped["schema"] == snap.SNAP_SCHEMA and snapped["source"]["path"] == "../props.png"
+    assert snapped["tool"] == snapped["qa"]["tool"] == {"name": "snap_prop_sheet", "version": "0.8.0"}  # D29
     items = {item["label"]: item for item in snapped["items"]}
     assert set(items) == {*PROPS, "well"} and items["well"]["status"] == "empty"            # the skipped cell is no item
     for label, (_, block_w, block_h) in PROPS.items():
