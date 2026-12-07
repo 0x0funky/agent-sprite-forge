@@ -109,7 +109,7 @@ Each atlas row is one terrain and each column a variant; every row is assigned e
 
 A world several screens wide holds more pixels than one generated picture can give it (source detail follows display size: [Composition rules](#composition-rules)). A pixel scene map can compose its ground in a build script from the swatch tiles:
 
-- Each material is a world-size field of its tile with the repeat broken: a few hundred round patches of the same tile (300 to 520 a material on one game), pasted at random places from a fixed seed, half of them mirrored, through masks whose round edge is moved by noise.
+- Each material of the open ground (grass, flowers, earth and forest floor on one game) is a world-size field of its tile with the repeat broken: a few hundred round patches of the same tile (300 to 520 a material there), pasted at random places from a fixed seed, half of them mirrored, through masks whose round edge is moved by noise.
 - The materials are laid in order (there: grass, forest floor along the edges, flower meadows, paths and a plaza, paddies, the river's banks, its water), each through a mask whose edge is the shape's distance moved by low-frequency noise and cut by a 4 x 4 ordered dither 2 to 4 px wide: an edge that reads soft without blur.
 - Paths are polylines with a width each (14 to 26 px there), their edges through the same dithered masks; water lies inside a dithered bank.
 - One fixed seed, so a rebuild gives the same picture. Change the layout or the script, never the written ground.
