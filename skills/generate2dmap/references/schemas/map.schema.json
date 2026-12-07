@@ -2813,6 +2813,238 @@
           ]
         }
       }
+    },
+    "prop_snap_v1": {
+      "description": "snap.json (snap_prop_sheet.py): props drawn as pixel art on a generated sheet and read back on each picture's own grid (forge_pixelgrid.snap_picture). It records the source sheet (a fileRef with its size), the grid of cells (rounded edges), the inset read inside each cell, the most colours a prop keeps, the key colour (magenta, green, blue, or auto: measured on each cell's border), the block sizes given (period for every cell, period_for per label) and one item per labelled cell: accepted (its 1x image, size, the block size measured, which may not be square, the grid finder and method, purity, colours, the fixes made and its box on sheet.png), empty (no figure on the key) or failed (the error). sheet.png and boxes.json (forge-crop-boxes/v1, each box a transparent pixel larger than its prop, for extract_prop_pack.py --boxes-file) put every prop on one 1x sheet; contact-x4.png shows them for review. Engine hints (nearest) and a QA envelope.",
+      "type": "object",
+      "required": ["schema", "tool", "source", "grid", "inset", "colors", "key", "items", "sheet", "boxes", "contact", "engine", "qa"],
+      "properties": {
+        "schema": {
+          "const": "generate2dmap.prop_snap.v1"
+        },
+        "tool": {
+          "$ref": "common.schema.json#/$defs/toolInfo"
+        },
+        "source": {
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/fileRef"
+            }
+          ],
+          "type": "object",
+          "required": ["size"],
+          "properties": {
+            "size": {
+              "$ref": "common.schema.json#/$defs/size2"
+            }
+          }
+        },
+        "grid": {
+          "type": "object",
+          "required": ["rows", "cols"],
+          "properties": {
+            "rows": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "cols": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "rounding": {
+              "const": "nearest"
+            }
+          }
+        },
+        "inset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "colors": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 256
+        },
+        "key": {
+          "enum": ["magenta", "green", "blue", "auto"]
+        },
+        "period": {
+          "type": ["number", "null"],
+          "minimum": 3,
+          "maximum": 80
+        },
+        "period_for": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 3,
+            "maximum": 80
+          }
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["label", "display_name", "cell", "cell_box", "read_box", "status"],
+            "properties": {
+              "label": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              "display_name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "cell": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "cell_box": {
+                "$ref": "common.schema.json#/$defs/box"
+              },
+              "read_box": {
+                "$ref": "common.schema.json#/$defs/box"
+              },
+              "period_given": {
+                "type": ["number", "null"],
+                "minimum": 3,
+                "maximum": 80
+              },
+              "status": {
+                "enum": ["accepted", "empty", "failed"]
+              },
+              "key": {
+                "$ref": "common.schema.json#/$defs/rgb"
+              },
+              "image": {
+                "$ref": "common.schema.json#/$defs/fileRef"
+              },
+              "size": {
+                "$ref": "common.schema.json#/$defs/size2"
+              },
+              "colours": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "edge_touch": {
+                "type": "boolean"
+              },
+              "block_px": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "period": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "finder": {
+                "enum": ["fft", "autocorrelation", "given"]
+              },
+              "method": {
+                "enum": ["walk", "lattice"]
+              },
+              "purity": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "fixes": {
+                "type": "object",
+                "properties": {
+                  "key_tinted": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "islands": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "holes": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "sheet_box": {
+                "$ref": "common.schema.json#/$defs/box"
+              },
+              "error": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "accepted"
+                    }
+                  },
+                  "required": ["status"]
+                },
+                "then": {
+                  "required": ["image", "size", "block_px", "finder", "sheet_box"]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "failed"
+                    }
+                  },
+                  "required": ["status"]
+                },
+                "then": {
+                  "required": ["error"]
+                }
+              }
+            ]
+          }
+        },
+        "sheet": {
+          "$ref": "common.schema.json#/$defs/fileRef"
+        },
+        "boxes": {
+          "$ref": "common.schema.json#/$defs/fileRef"
+        },
+        "contact": {
+          "$ref": "common.schema.json#/$defs/fileRef"
+        },
+        "engine": {
+          "type": "object",
+          "required": ["sampling", "pixelArt"],
+          "properties": {
+            "sampling": {
+              "const": "nearest"
+            },
+            "pixelArt": {
+              "const": true
+            }
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "qa": {
+          "$ref": "common.schema.json#/$defs/qaEnvelope"
+        }
+      }
     }
   }
 }

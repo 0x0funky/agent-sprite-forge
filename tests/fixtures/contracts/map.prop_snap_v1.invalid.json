@@ -1,0 +1,52 @@
+{
+  "cases": [
+    {
+      "set": "/key",
+      "value": "orange",
+      "why": "the key is magenta, green, blue or auto"
+    },
+    {
+      "set": "/period",
+      "value": 1.5,
+      "why": "a block size is 3 to 80 px"
+    },
+    {
+      "set": "/items/0/status",
+      "value": "kept",
+      "why": "an item is accepted, empty or failed"
+    },
+    {
+      "remove": "/items/0/image",
+      "why": "an accepted prop names its 1x image"
+    },
+    {
+      "set": "/items/0/finder",
+      "value": "guess",
+      "why": "a grid comes from the fft, the autocorrelation or a given period"
+    },
+    {
+      "set": "/items/0/label",
+      "value": "Big Tree",
+      "why": "a label is a file-name slug"
+    },
+    {
+      "set": "/items/2/status",
+      "value": "failed",
+      "why": "a failed cell says why (error)"
+    },
+    {
+      "set": "/engine/sampling",
+      "value": "linear",
+      "why": "pixel props are drawn with nearest sampling"
+    },
+    {
+      "remove": "/qa",
+      "why": "every snap carries its QA envelope"
+    },
+    {
+      "set": "/qa/checks/1/status",
+      "value": "info",
+      "why": "a check status outside the common enum"
+    }
+  ]
+}

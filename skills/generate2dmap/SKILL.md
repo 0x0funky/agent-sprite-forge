@@ -62,6 +62,7 @@ Block out navigation, make art and kit, place it, validate the data, preview, th
 | Need | Route |
 |---|---|
 | Props from a sheet | `extract_prop_pack.py --input <sheet> --rows R --cols C --labels a,b --output-dir <new>` (`--grid-rounding nearest`, `--auto-boxes`, `--boxes-file <json> --keep-canvas`, `--world-scale 3/8`, `--suggest-footprint ellipse`); place by `anchor_px` ([prop-pack-contract.md](references/prop-pack-contract.md)) |
+| Pixel props drawn as pixel art | `snap_prop_sheet.py --input <sheet> --rows R --cols C --labels a,b --output-dir <new>` reads each prop on its picture's own grid (`--period-for LABEL=PX` where a reading is wrong; look at `contact-x4.png`), then `extract_prop_pack.py --input <snap>/sheet.png --boxes-file <snap>/boxes.json --component-mode all --min-component-area 1 --component-padding 0` ([prop-pack-contract.md](references/prop-pack-contract.md#pixel-props-drawn-on-a-grid-and-read-back)); pixel ground: [map-strategies.md](references/map-strategies.md#pixel-ground-swatches) |
 | Terrain fills, overlays, iso or hex, Wang rows | `extract_terrain_tiles.py --strict-qc` (`--layer overlay`, `--shape iso-diamond`, `--wang NAME=A/B:MASKS`; `--edge-policy seamless` only for art meant to tile) |
 | Platform caps and middles | `extract_platform_strip.py --strict-qc` ([side-scroll-scenes.md](references/side-scroll-scenes.md)) |
 | Code-drawn autotiles, only on request | codeart2d `autotile_build.py` (seam-proven tileset manifest), then the exporters |

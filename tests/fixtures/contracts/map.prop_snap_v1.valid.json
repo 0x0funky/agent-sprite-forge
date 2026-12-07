@@ -1,0 +1,498 @@
+{
+  "schema": "generate2dmap.prop_snap.v1",
+  "tool": {
+    "name": "snap_prop_sheet",
+    "version": "0.8.0"
+  },
+  "source": {
+    "path": "../sheet.png",
+    "sha256": "190127a6402fecd71f7eef0d61d1d4f37dedcafebe26d913390219738eecead6",
+    "bytes": 41923,
+    "size": [
+      1200,
+      680
+    ]
+  },
+  "grid": {
+    "rows": 2,
+    "cols": 3,
+    "rounding": "nearest"
+  },
+  "inset": 6,
+  "colors": 48,
+  "key": "magenta",
+  "period": null,
+  "period_for": {},
+  "items": [
+    {
+      "label": "tree",
+      "display_name": "tree",
+      "cell": 0,
+      "cell_box": [
+        0,
+        0,
+        400,
+        340
+      ],
+      "read_box": [
+        6,
+        6,
+        394,
+        334
+      ],
+      "period_given": null,
+      "status": "accepted",
+      "key": [
+        255,
+        0,
+        255
+      ],
+      "size": [
+        24,
+        36
+      ],
+      "colours": 7,
+      "edge_touch": false,
+      "block_px": [
+        6.398,
+        6.398
+      ],
+      "period": [
+        6.398,
+        6.398
+      ],
+      "finder": "fft",
+      "method": "lattice",
+      "purity": 1.0,
+      "fixes": {
+        "key_tinted": 0,
+        "islands": 0,
+        "holes": 0
+      },
+      "image": {
+        "path": "tree.png",
+        "sha256": "74bf91d46c4f4a212b5900225942ea7ab6661388875d1e799dfa006cf7b2b8cb",
+        "bytes": 653
+      },
+      "sheet_box": [
+        3,
+        3,
+        29,
+        41
+      ]
+    },
+    {
+      "label": "bush",
+      "display_name": "bush",
+      "cell": 1,
+      "cell_box": [
+        400,
+        0,
+        800,
+        340
+      ],
+      "read_box": [
+        406,
+        6,
+        794,
+        334
+      ],
+      "period_given": null,
+      "status": "accepted",
+      "key": [
+        255,
+        0,
+        255
+      ],
+      "size": [
+        48,
+        30
+      ],
+      "colours": 7,
+      "edge_touch": false,
+      "block_px": [
+        6.0,
+        5.602
+      ],
+      "period": [
+        6.0,
+        5.602
+      ],
+      "finder": "fft",
+      "method": "lattice",
+      "purity": 1.0,
+      "fixes": {
+        "key_tinted": 0,
+        "islands": 0,
+        "holes": 0
+      },
+      "image": {
+        "path": "bush.png",
+        "sha256": "d625f9ed389f0951c6a6d54b9d08010f0bda38e1b5415d78661d2c94001190c7",
+        "bytes": 651
+      },
+      "sheet_box": [
+        31,
+        3,
+        81,
+        35
+      ]
+    },
+    {
+      "label": "well",
+      "display_name": "well",
+      "cell": 2,
+      "cell_box": [
+        800,
+        0,
+        1200,
+        340
+      ],
+      "read_box": [
+        806,
+        6,
+        1194,
+        334
+      ],
+      "period_given": null,
+      "status": "empty",
+      "key": [
+        255,
+        0,
+        255
+      ]
+    },
+    {
+      "label": "lantern",
+      "display_name": "lantern",
+      "cell": 3,
+      "cell_box": [
+        0,
+        340,
+        400,
+        680
+      ],
+      "read_box": [
+        6,
+        346,
+        394,
+        674
+      ],
+      "period_given": null,
+      "status": "accepted",
+      "key": [
+        255,
+        0,
+        255
+      ],
+      "size": [
+        16,
+        24
+      ],
+      "colours": 7,
+      "edge_touch": false,
+      "block_px": [
+        6.252,
+        6.295
+      ],
+      "period": [
+        6.252,
+        6.295
+      ],
+      "finder": "fft",
+      "method": "lattice",
+      "purity": 1.0,
+      "fixes": {
+        "key_tinted": 0,
+        "islands": 0,
+        "holes": 0
+      },
+      "image": {
+        "path": "lantern.png",
+        "sha256": "b40d03188b5d183925ed0baad54f0f26540af4c128d32eb8097dd15a326fb7c9",
+        "bytes": 511
+      },
+      "sheet_box": [
+        83,
+        3,
+        101,
+        29
+      ]
+    },
+    {
+      "label": "rock",
+      "display_name": "rock",
+      "cell": 4,
+      "cell_box": [
+        400,
+        340,
+        800,
+        680
+      ],
+      "read_box": [
+        406,
+        346,
+        794,
+        674
+      ],
+      "period_given": null,
+      "status": "accepted",
+      "key": [
+        255,
+        0,
+        255
+      ],
+      "size": [
+        20,
+        30
+      ],
+      "colours": 7,
+      "edge_touch": false,
+      "block_px": [
+        6.577,
+        6.602
+      ],
+      "period": [
+        6.577,
+        6.602
+      ],
+      "finder": "fft",
+      "method": "lattice",
+      "purity": 1.0,
+      "fixes": {
+        "key_tinted": 0,
+        "islands": 0,
+        "holes": 0
+      },
+      "image": {
+        "path": "rock.png",
+        "sha256": "29f22b8e768b6a7022fd553396a013e51903bbf4a5a06c80f759e1001690d195",
+        "bytes": 580
+      },
+      "sheet_box": [
+        103,
+        3,
+        125,
+        35
+      ]
+    },
+    {
+      "label": "slab",
+      "display_name": "slab",
+      "cell": 5,
+      "cell_box": [
+        800,
+        340,
+        1200,
+        680
+      ],
+      "read_box": [
+        806,
+        346,
+        1194,
+        674
+      ],
+      "period_given": null,
+      "status": "accepted",
+      "key": [
+        255,
+        0,
+        255
+      ],
+      "size": [
+        2,
+        2
+      ],
+      "colours": 1,
+      "edge_touch": false,
+      "block_px": [
+        50.071,
+        49.0
+      ],
+      "period": [
+        50.071,
+        42.504
+      ],
+      "finder": "fft",
+      "method": "walk",
+      "purity": 1.0,
+      "fixes": {
+        "key_tinted": 0,
+        "islands": 0,
+        "holes": 0
+      },
+      "image": {
+        "path": "slab.png",
+        "sha256": "df865bbabaa7dd6bcb74197f18e3d9e41c5d44fd185b3d7d1776044718ae817c",
+        "bytes": 78
+      },
+      "sheet_box": [
+        127,
+        3,
+        131,
+        7
+      ]
+    }
+  ],
+  "sheet": {
+    "path": "sheet.png",
+    "sha256": "d20138363fc4b5268499951ee7690c88636dac75dad77ffb5d89870b45c8c386",
+    "bytes": 1373
+  },
+  "boxes": {
+    "path": "boxes.json",
+    "sha256": "c178fb43fbac935971fef2326181a1d80b080be97fbd5bfc3fe14c23afe36f6f",
+    "bytes": 571
+  },
+  "contact": {
+    "path": "contact-x4.png",
+    "sha256": "69de8a4f1e7186f7264f63c278826b4416ac4cf62a149379a75c77f20979c7c4",
+    "bytes": 7663
+  },
+  "engine": {
+    "sampling": "nearest",
+    "pixelArt": true,
+    "note": "draw the props with nearest sampling at whole-number zoom; make the prop pack with extract_prop_pack.py --input sheet.png --boxes-file boxes.json --component-mode all --min-component-area 1 --component-padding 0"
+  },
+  "warnings": [
+    "empty_cells: well",
+    "block_size: slab"
+  ],
+  "qa": {
+    "status": "needs-visual-review",
+    "method": "snap_prop_sheet v1 (shared forge_pixelgrid): the sheet cut into rounded grid cells, each read inside an inset on the flat key colour; snap_picture (the cell's block size from the FFT of its edge profiles and a comb, or the finest strong autocorrelation period, or a given period; every block one colour; OKLab closest-pair merging down to --colors); drop_key_tinted, remove_islands (smaller than 3 px) and fill_single_holes; cropped to the prop's pixels; nearest previews only for review",
+    "notProven": [
+      "That each prop reads as the object asked for at game size: look at contact-x4.png.",
+      "That a prop has the size planned for it: its size is the number of blocks the model drew, not a number the prompt asked for; put the props beside the hero (pixel_look.py lineup) before they are placed.",
+      "That a cell holds one prop and nothing of its neighbours: a prop cut by the cell edge or a neighbour's part inside the cell is only flagged by edge_touch.",
+      "That a prop keeps the proportions of its picture: one pixel a block, so blocks that are not square give a flatter or narrower prop (block_shape)."
+    ],
+    "checks": [
+      {
+        "id": "snapped",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0,
+        "failing": [],
+        "note": "every labelled cell that holds a figure was read on a grid"
+      },
+      {
+        "id": "empty_cells",
+        "status": "warn",
+        "value": 1,
+        "threshold": 0,
+        "failing": [
+          "well"
+        ],
+        "note": "labelled cells with no figure on the key colour: skip them with -"
+      },
+      {
+        "id": "edge_touch",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0,
+        "failing": [],
+        "note": "a figure touches the edge of its read area: it may be cut off, or a neighbour reaches into the cell; regenerate with more margin"
+      },
+      {
+        "id": "block_size",
+        "status": "warn",
+        "value": {
+          "tree": 6.398,
+          "bush": 5.798,
+          "lantern": 6.273,
+          "rock": 6.589,
+          "slab": 49.533
+        },
+        "threshold": 0.2,
+        "failing": [
+          "slab"
+        ],
+        "median": 6.398,
+        "note": "props drawn in one picture share one block size: a prop more than this share off the sheet's median was most likely read on another grid; look at it and give --period-for LABEL=PX"
+      },
+      {
+        "id": "finder",
+        "status": "skipped",
+        "value": [],
+        "threshold": null,
+        "note": "props whose grid came from the autocorrelation (the FFT found no clear peak): look at these first"
+      },
+      {
+        "id": "purity",
+        "status": "skipped",
+        "value": {
+          "tree": 1.0,
+          "bush": 1.0,
+          "lantern": 1.0,
+          "rock": 1.0,
+          "slab": 1.0
+        },
+        "threshold": null,
+        "note": "the share of a block's pixels that have the block's colour; a low one is a hint, not a verdict"
+      },
+      {
+        "id": "block_shape",
+        "status": "skipped",
+        "value": {
+          "bush": 1.071
+        },
+        "threshold": 0.04,
+        "note": "width / height of the blocks, where they are not square: one pixel a block, so the prop is that much flatter (above 1) or narrower (below 1) than its picture"
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../sheet.png",
+        "sha256": "190127a6402fecd71f7eef0d61d1d4f37dedcafebe26d913390219738eecead6",
+        "bytes": 41923
+      }
+    ],
+    "outputs": [
+      {
+        "path": "tree.png",
+        "sha256": "74bf91d46c4f4a212b5900225942ea7ab6661388875d1e799dfa006cf7b2b8cb",
+        "bytes": 653
+      },
+      {
+        "path": "bush.png",
+        "sha256": "d625f9ed389f0951c6a6d54b9d08010f0bda38e1b5415d78661d2c94001190c7",
+        "bytes": 651
+      },
+      {
+        "path": "lantern.png",
+        "sha256": "b40d03188b5d183925ed0baad54f0f26540af4c128d32eb8097dd15a326fb7c9",
+        "bytes": 511
+      },
+      {
+        "path": "rock.png",
+        "sha256": "29f22b8e768b6a7022fd553396a013e51903bbf4a5a06c80f759e1001690d195",
+        "bytes": 580
+      },
+      {
+        "path": "slab.png",
+        "sha256": "df865bbabaa7dd6bcb74197f18e3d9e41c5d44fd185b3d7d1776044718ae817c",
+        "bytes": 78
+      },
+      {
+        "path": "sheet.png",
+        "sha256": "d20138363fc4b5268499951ee7690c88636dac75dad77ffb5d89870b45c8c386",
+        "bytes": 1373
+      },
+      {
+        "path": "boxes.json",
+        "sha256": "c178fb43fbac935971fef2326181a1d80b080be97fbd5bfc3fe14c23afe36f6f",
+        "bytes": 571
+      },
+      {
+        "path": "contact-x4.png",
+        "sha256": "69de8a4f1e7186f7264f63c278826b4416ac4cf62a149379a75c77f20979c7c4",
+        "bytes": 7663
+      }
+    ],
+    "tool": {
+      "name": "snap_prop_sheet",
+      "version": "0.8.0"
+    }
+  }
+}

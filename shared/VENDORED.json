@@ -41,7 +41,8 @@
       "owner": "pixel-looks",
       "targets": [
         "skills/generate2dsprite/scripts/forge_pixelgrid.py",
-        "skills/video2dsprite/scripts/forge_pixelgrid.py"
+        "skills/video2dsprite/scripts/forge_pixelgrid.py",
+        "skills/generate2dmap/scripts/forge_pixelgrid.py"
       ]
     },
     {
