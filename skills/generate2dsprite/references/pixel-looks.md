@@ -59,6 +59,9 @@ height (55 rows for 55, 80 for 80, 96 for 96) and gave back what the finish lost
 a breastplate). On a flat still, a ruler of the hibit finish and one of the pixel finish gave redraws of the same
 quality. Further characters get their own ruler at their own planned height the same way (a size said in words to
 `ask-cast` comes back off: "one and a quarter times as tall" came back one and a half times).
+Each ruler keeps its own outline colour, the one its finish reads from the design (the default; `hibit.md`: never a
+fixed signature colour). Give `--line` only when the user wants one outline colour for the whole cast: forcing the
+hero's near-black line on every ruler made one game's villagers heavier, and black hair merged with the outline.
 
 ### Small figures need a design for their size
 

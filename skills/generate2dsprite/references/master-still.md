@@ -47,7 +47,7 @@ Every command writes a new `--output-dir`: it refuses an existing one, stages it
 | `genre` | the game, written into the style line ("for a side-scrolling action game") | none |
 | `pronoun` | `he`, `she`, `it`, `they` | `they` |
 | `identity_ref` | `{path, what, copy}`: the FIRST attached image, copied exactly | none |
-| `style_ref` | `{path, what, do_not_copy}`: an approved in-game peer sprite; an empty `do_not_copy` drops that clause | none |
+| `style_ref` | `{path, what, do_not_copy}`: an approved in-game peer sprite, optional: give it only when a new character must match a sprite the game already has; it also asks for that sprite's figure size, so a cast drawn against one hero comes out in the hero's build; an empty `do_not_copy` drops that clause | none |
 | `allowed_text` | the one written mark allowed (a crest symbol); all other text stays banned | none |
 | `extra_bans` | extra "no ..." items | `[]` |
 | `opaque_parts` | parts named in the opaque-pixels sentence ("hair, spear, flames") | none |
