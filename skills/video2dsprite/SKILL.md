@@ -79,7 +79,7 @@ Run each tool as one line from the user's project root: `python "<skill-dir>/scr
 
 Details: [pipeline.md](references/pipeline.md), keying [matte.md](references/matte.md), review and cuts [animation-review.md](references/animation-review.md), prompts [prompt-rules.md](references/prompt-rules.md).
 
-## Finish (HD default, pixel option)
+## Finish (HD default, pixel or hibit on request)
 
 Finish every registered action before packaging. Finished frames keep the source names, so gait_loop and retime selections still apply. Details: [finishing.md](references/finishing.md).
 

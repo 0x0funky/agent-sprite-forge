@@ -109,8 +109,9 @@ hid the enemy), `lightning/thunderclap` and `melee/heavy-cleave` (large dark smo
 1. Prompt one square 2x2 sheet: "4 frames of <effect> in 2 rows x 2 columns, read left to right, top row first",
    the 4 phases (for an impact: contact flash, wide burst with a ring, peak burst with sparkles, fading sparkles),
    each frame centred in its quarter inside the middle 70 percent with one scale and one centre point, the same
-   flat lineless 3-tone style as the master and the character's palette colours by hex, solid opaque shapes on a
-   flat key, no text, no ground. Generate it with `route_media.py image`.
+   flat lineless 3-tone style as the master and the character's colours named in words (no hex list: the
+   character's palette is applied in step 3), solid opaque shapes on a flat key, no text, no ground. Generate it
+   with `route_media.py image`.
 2. Key and register with one scale and one offset for every frame, so a burst grows and a poof spreads as drawn:
    `generate2dsprite.py process --input <sheet> --target asset --mode sheet --rows 2 --cols 2 --scale-strategy
    registered --cell-size 512 --output-dir <new>`. (`fit` and `preserve` re-centre each frame: the effect jumps.)

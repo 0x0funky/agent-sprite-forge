@@ -42,7 +42,7 @@ Every command writes a new `--output-dir`: it refuses an existing one, stages it
 | `facing_parts` | parts named in the facing sentence | `face, gaze and chest` (props `front`) |
 | `view` | camera words | `side view (profile to three-quarter)` for left and right |
 | `class` | framing preset: `hero`, `mob`, `boss`, `prop` | `hero` |
-| `finish` | `hd` or `pixel`: sets the style line | `hd` |
+| `finish` | `hd`, `pixel` or `hibit`: sets the style line (`hibit`: flat lineless art for the hibit finish, [hibit.md](hibit.md)) | `hd` |
 | `key` | flat key colour (`#RRGGBB`, `magenta`, `green`, `blue`) | `#FF00FF` |
 | `genre` | the game, written into the style line ("for a side-scrolling action game") | none |
 | `pronoun` | `he`, `she`, `it`, `they` | `they` |
@@ -154,7 +154,7 @@ Warnings: the subject touches an edge of the still, so it may be cut; the subjec
 | `subject` | the short noun phrase |
 | `identity_recap` | long, precise visual description, a noun phrase reused verbatim after "The same" in every motion prompt |
 | `facing`, `view` | `left`/`right`/`front`/`back`/`none`; camera words |
-| `finish` | `hd` or `pixel` |
+| `finish` | `hd`, `pixel` or `hibit` |
 | `class` | `hero`, `mob`, `boss` or `prop` |
 | `framing` | `canvas` [1024, 1024], `subject_height_px`, `top_margin_px`, `lead_px`, `preset`; measured on `master.png`: `subject_bbox` [x0, y0, x1, y1], `anchor` (stance midpoint on the feet line), `opaque_area_px` (alpha >= 128), `width_limited` |
 | `key` | `"#FF00FF"` (upper-case hex) |

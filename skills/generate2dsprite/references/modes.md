@@ -10,7 +10,7 @@ Infer useful outputs from the requested game instead of requiring the user to sp
 | NPC | One accepted static master; idle/walk only where gameplay needs them. Video secondary motion is optional. |
 | Boss | Distinct readable master, idle and attacks with consistent scale/root; creature anatomy decides anchors and phase count. |
 | Spell | Caster body action, projectile and impact as separate assets/layers. |
-| Icons and HUD pieces | One `single` asset per icon at its display size, or one sheet of equal cells (`--mode sheet --rows R --cols C`, `--scale-strategy fit`). Small flat icons up to 48 px tall usually look better as codeart2d code art, which never goes through `process`. |
+| Icons and HUD pieces | One `single` asset per icon at its display size, or one sheet of equal cells (`--mode sheet --rows R --cols C`, `--scale-strategy fit`). Code-drawn icons (codeart2d) only when the user asks for code art ([SKILL.md](../SKILL.md#art-source)); they never go through `process`. |
 | Hitboxes and hurtboxes | Gameplay data, not pixels: author them per action in the game or as clip events relative to the frame origin (`output_origin` in `pipeline-meta.json`). Never draw debug boxes into the art. |
 | Compact props | Individual assets or a reviewed pack; match map view and art. |
 | Structural props | Map skill's dimensions, collision and join contract; avoid square bbox fitting. |

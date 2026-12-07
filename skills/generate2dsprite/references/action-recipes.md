@@ -105,14 +105,14 @@ Write each asset's prompt on its own. Good splits: caster unit, projectile, impa
 
 1. The asset type and the generation strategy: grid shape, or one complete frame.
 2. The identity, and the role of each reference with its invariants.
-3. The logical canvas, scale and palette.
+3. The colours, named in words. No logical pixel grid and no hex palette: both are made after the picture ([prompt-rules.md](prompt-rules.md#what-not-to-prompt)).
 4. The motion, frame by frame, with NEAR/FAR limbs for side views.
 5. Same scale, same root and containment.
 6. The background contract and "no text, labels, grid lines or checkerboard".
 
 ## Project presets
 
-Each preset is a starting brief for one kind of game. Copy it into the project's notes, then adjust the numbers to the real game. Canvases are logical game pixels; `render_scale` is how much larger the image model draws them. Timing is in 60 Hz game ticks (5 ticks = 83 ms, 12 ticks = 200 ms), the unit `scale_frames.py --emit-clips --ticks` writes, so every frame shows for a whole number of updates.
+Each preset is a starting brief for one kind of game. Copy it into the project's notes, then adjust the numbers to the real game. Canvases are logical game pixels; `render_scale` is how much larger the image model draws them. The canvas, the palette and the outline are what the processing makes, not words for the prompt ([prompt-rules.md](prompt-rules.md#what-not-to-prompt)), and the `--resampler nearest` steps are for a sheet whose grid `pixel_reduce.py` has verified: a generated sheet without a clean grid takes `--resampler box` and then one shared palette (`palette_tool.py`, [palette-and-pixels.md](palette-and-pixels.md)). Timing is in 60 Hz game ticks (5 ticks = 83 ms, 12 ticks = 200 ms), the unit `scale_frames.py --emit-clips --ticks` writes, so every frame shows for a whole number of updates.
 
 ```yaml
 jrpg_walker:
