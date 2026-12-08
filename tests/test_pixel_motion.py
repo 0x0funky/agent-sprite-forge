@@ -416,6 +416,131 @@ def test_measure_reads_a_walk_to_the_left_and_a_clip_on_twos(tmp_path):
     assert not any((tmp_path / name).exists() for name in ("m1", "m2", "m3"))
 
 
+# --------------------------------------------------------------------------- a walk toward or away from the viewer
+
+def lifted_step(sprite: np.ndarray, side: str, cells: int) -> np.ndarray:
+    """The toy sprite with the foot on the viewer's left (L) or right (R) ``cells`` cells off the ground (its leg
+    shorter by that, its new last row outlined)."""
+    step = sprite.copy()
+    h, w = sprite.shape[:2]
+    cols = slice(0, w // 2) if side == "L" else slice(w // 2, w)
+    if cells:
+        step[h - cells:, cols] = 0
+        last = step[h - cells - 1, cols]
+        last[last[:, 3] > 0, :3] = LINE
+    return step
+
+
+def front_walk(stride: int = 16, strides: int = 4, still: int = 4, alternate: bool = True, size=(24, 30), at=(4, 3)):
+    """Frames of a walk toward the viewer on a canvas: a frame with both feet down, the foot on the viewer's left
+    lifted (one cell, then two, then one), both down, the right lifted; ``stride`` frames a pair. Without ``alternate``
+    the legs only open and close: both feet stay on the ground."""
+    sprite = toy_sprite()
+    half = stride // 2
+    run = [1] + [2] * (half - 3) + [1]
+    if alternate:
+        pattern = [lifted_step(sprite, "L", 0)] + [lifted_step(sprite, "L", c) for c in run] + \
+                  [lifted_step(sprite, "R", 0)] + [lifted_step(sprite, "R", c) for c in run]
+    else:
+        spread = np.zeros_like(sprite)
+        spread[:, 1:] = sprite[:, :-1]
+        spread[:18] = sprite[:18]
+        pattern = [sprite] * half + [spread] * half
+    drawings = [sprite] * still + pattern * strides + [sprite] * still
+    return [on_canvas(d, size, at) for d in drawings], sprite, at
+
+
+def front_folder(folder: Path, frames, sprite, at, facing: str | None = "front") -> Path:
+    frames_folder(folder, frames, sprite, at)
+    record = json.loads((folder / "frames.json").read_text(encoding="utf-8"))
+    record["job"]["facing"] = facing
+    (folder / "frames.json").write_text(json.dumps(record), encoding="utf-8")
+    return folder
+
+
+def test_measure_reads_a_front_walks_stride_from_which_foot_is_lifted(tmp_path):
+    frames, sprite, at = front_walk()
+    folder = front_folder(tmp_path / "front", frames, sprite, at)
+    found = ok("measure", "--frames-dir", folder, "--output-dir", tmp_path / "m")      # the job says front
+    assert found["facing"] == "front" and found["warnings"] == [] and found["speedPxPerSecond"] is None
+    assert found["lifted"][4:20] == "." + "L" * 7 + "." + "R" * 7
+    pair = found["stepPair"]
+    assert pair["to"] - pair["from"] == 16 and pair["cellsThatDiffer"] == 0
+    assert found["pick"] == list(range(pair["from"], pair["to"], 2)) and found["msList"] == [83, 84, 83, 84, 83, 83, 84, 83]
+    assert found["finish"].endswith("--loop cycle --facing front") and found["stepFrames"] == 8.0
+    record = json.loads((tmp_path / "m" / "measure.json").read_text(encoding="utf-8"))
+    assert record["series"]["liftedLeft"][4:12] == [0, 1, 2, 2, 2, 2, 2, 1] and "foot is lifted" in record["look"]
+    side = ok("measure", "--frames-dir", folder, "--facing", "back", "--per-step", 2, "--output-dir", tmp_path / "back")
+    assert side["facing"] == "back" and len(side["pick"]) == 4
+    opened, sprite, at = front_walk(alternate=False)
+    none = ok("measure", "--frames-dir", front_folder(tmp_path / "open", opened, sprite, at, facing="down"),
+              "--output-dir", tmp_path / "m-open")
+    assert none["pick"] is None and none["finish"] is None and "do not take turns" in none["warnings"][0]
+
+
+def test_finish_picks_a_front_walks_stride_gives_even_times_and_locks_head_and_torso(tmp_path):
+    frames, sprite, at = front_walk()
+    folder = front_folder(tmp_path / "front", frames, sprite, at, facing=None)       # an older job: --facing says it
+    done = ok("finish", "--frames-dir", folder, "--name", "toy_down", "--facing", "down", "--total-ms", 500, "--head-rows",
+              HEAD_ROWS, "--closed-outline", "--output-dir", tmp_path / "set")
+    assert done["walkView"] == "front" and done["picked"]["by"] == "lifted feet" and done["picked"]["period"] == 16
+    assert len(done["videoFrames"]) == 8 and done["durationsMs"] == [63, 62] * 4 and done["warnings"] == []
+    assert all(done["headLocked"]) and all(done["bodyLocked"])
+    info = json.loads((tmp_path / "set" / "motion.json").read_text(encoding="utf-8"))
+    assert info["walkView"] == "front" and info["bodyLock"]["from"].startswith("torso ") and info["picked"]["stride"]["frames"] == 16
+    bare = ok("finish", "--frames-dir", folder, "--name", "toy_down", "--facing", "front", "--no-package",
+              "--output-dir", tmp_path / "bare")
+    assert bare["durationsMs"] == [83, 84, 83, 84, 83, 83, 84, 83] and "--head-rows" in bare["warnings"][0]
+    named = ok("finish", "--frames-dir", folder, "--name", "toy_down", "--facing", "front", "--pick", "20,24,28,32",
+               "--no-package", "--output-dir", tmp_path / "named")
+    assert named["durationsMs"] == [167, 167, 166, 167]          # 16 frames at 24 fps shared evenly
+
+
+def test_walk4_makes_four_beats_from_one_step_mirrored_one_cell_lower(tmp_path):
+    sprite = toy_sprite()
+    Image.fromarray(sprite, "RGBA").save(tmp_path / "hero.png")
+    step = lifted_step(sprite, "L", 2)
+    Image.fromarray(step, "RGBA").save(tmp_path / "step.png")
+    (tmp_path / "step.json").write_text(json.dumps({"masterAt": [0, 0]}), encoding="utf-8")
+    out = tmp_path / "walk"
+    done = ok("walk4", "--sprite", tmp_path / "hero.png", "--step", tmp_path / "step.png", "--name", "hero_down",
+              "--head-rows", HEAD_ROWS, "--output-dir", out)
+    assert done["frames"] == 4 and done["durationsMs"] == [125] * 4 and done["loopPolicy"] == "cycle"
+    assert done["axis"] == 7.5 and done["hip"] == 17 and done["frameSize"] == [18, 26]      # the outline mirrors exactly;
+    assert done["axisMiss"] == int((sprite[17:] != sprite[17:, ::-1]).any(axis=2).sum())    # the colours do not
+    assert done["anchor"] == [8.0 + 1, 24 + 1] and done["cellsTaken"] > 0
+    stand, a, again, b = (rgba(out / "clean" / f"frame_{n:03d}.png")[1:-1, 1:-1] for n in range(4))
+    assert (stand == sprite).all() and (again == sprite).all()
+    assert (a[1:1 + HEAD_ROWS] == sprite[:HEAD_ROWS]).all() and not a[0].any()          # one cell lower, the head kept
+    assert (b[1:1 + HEAD_ROWS] == sprite[:HEAD_ROWS]).all()
+
+    def lowest(drawing, cols):
+        return int(np.where(drawing[:, cols, 3].any(axis=1))[0].max())
+
+    left, right = slice(0, 8), slice(8, 16)
+    assert lowest(a, left) < lowest(a, right) == 23              # step A: the foot on the viewer's left is lifted
+    assert lowest(b, right) < lowest(b, left) == 23              # the mirrored step lifts the other foot
+    assert lowest(a, left) == lowest(b, right)
+    info = json.loads((out / "motion.json").read_text(encoding="utf-8"))
+    assert info["picked"]["mode"] == "walk4" and info["picked"]["axisTwice"] == 15 and info["videoFrames"] == []
+    assert info["madeFrom"]["stepAt"] == [0, 0] and (out / "package" / "animation.json").is_file()
+    flat = ok("walk4", "--sprite", tmp_path / "hero.png", "--step", tmp_path / "step.png", "--name", "hero_down",
+              "--no-bob", "--ms-list", "150,100,150,100", "--no-package", "--output-dir", tmp_path / "flat")
+    assert flat["durationsMs"] == [150, 100, 150, 100] and flat["rowTakenOut"] is None
+    assert (rgba(tmp_path / "flat" / "clean" / "frame_001.png")[1:-1, 1:-1] == step).all()
+    Image.fromarray(sprite, "RGBA").save(tmp_path / "same.png")
+    assert "changes nothing" in fails("walk4", "--sprite", tmp_path / "hero.png", "--step", tmp_path / "same.png",
+                                      "--name", "x", "--output-dir", tmp_path / "w1")
+    other = sprite.copy()
+    other[..., :3] = 255 - other[..., :3]
+    Image.fromarray(other, "RGBA").save(tmp_path / "other.png")
+    assert "no pose of this sprite" in fails("walk4", "--sprite", tmp_path / "hero.png", "--step", tmp_path / "other.png",
+                                             "--name", "x", "--output-dir", tmp_path / "w2")
+    assert "four whole durations" in fails("walk4", "--sprite", tmp_path / "hero.png", "--step", tmp_path / "step.png",
+                                           "--name", "x", "--ms-list", "100,100", "--output-dir", tmp_path / "w3")
+    assert not any((tmp_path / name).exists() for name in ("w1", "w2", "w3"))
+
+
 # --------------------------------------------------------------------------- breath: an idle made from the sprite
 
 def test_breath_lowers_the_upper_part_by_one_cell_and_keeps_the_feet(tmp_path):
