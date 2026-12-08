@@ -267,9 +267,11 @@ All JSON written by the set holds paths relative to the set folder; absolute pat
 
 ## Limits
 
-- Front and back views need their own approved stills (`--view-master`); the sprite-gen trick of
-  redrawing a mid-step still before a front or back walk is not implemented, and the turn gate is
-  off for those views.
+- Front and back views need their own approved stills (`--view-master`); their walks are planned
+  with the `walk-front` and `walk-back` words of motion-prompts.md (the side walk's heel and toe
+  cannot be seen from the front), and the turn gate is off for those views. The sprite-gen trick
+  of redrawing a mid-step still before a front or back walk is not implemented here; for a pixel
+  sprite, `pixel_motion.py walk4` makes a front or back walk from one step pose without a clip.
 - The gates measure geometry, not taste. A clip that passes every number can still drift in
   design; that is what the review is for.
 - Accepting a different take of the scale-reference action does not refinish the other actions;

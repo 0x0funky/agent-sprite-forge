@@ -23,6 +23,13 @@ python "<skill-dir>/scripts/prepare_i2v_input.py" prepare --master art/heal.png 
 python "<skill-dir>/scripts/prepare_i2v_input.py" lint --prompt-file my-prompt.txt --key magenta
 ```
 
+A walk with `--facing front` or `--facing back` (`down` and `up` say the same) gets the
+front or back walk words instead of the side walk's: the knees lift in turn, each foot comes
+down under its own hip and never out to the side, the arms stay close to the body, a pair of
+steps about every 0.55 s. Heel contact and toe-off cannot be seen from the front: asked with
+them, figures facing the viewer only opened and closed their legs. The job records `facing`
+and `motionTemplate` (walk-front, walk-back).
+
 Send `input.png` and `prompt.txt` to the provider. `review-guide.png` shows the work
 region and root for your own check; never send it. Pixel art (`--pixel-art`) uses an
 integer NEAREST scale at an integer offset. A custom `--prompt-file` may use
