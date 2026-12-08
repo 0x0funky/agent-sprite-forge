@@ -1675,11 +1675,16 @@ def cmd_walk4(o: argparse.Namespace) -> dict:
               "madeFrom": {"sprite": str(sprite_path), "sha256": forge_core.sha256_file(sprite_path),
                            "step": str(step_path), "stepSha256": forge_core.sha256_file(step_path), "stepAt": [int(v) for v in at]}}
     key = _sprite_key(sprite_path, o.key)
+    # as finish: drawings of nothing but the sprite's and the step's own colours (pose may add a few) whose edge the
+    # residue gate counts (a reddish outline on the magenta it measures by) are packaged with its recorded override
+    residue = own_colours_only(drawings, np.concatenate([base, pose], axis=1), None, key if key in dict(KEYS) else "magenta")
+    fields["keyResidue"] = residue
     package = write_set(out, o.name, drawings, durations, "cycle", events, anchor, rest=drawings[0],
                         labels=[f"sprite: {durations[0]} ms", f"step: {durations[1]} ms", f"sprite: {durations[2]} ms",
                                 f"step mirrored: {durations[3]} ms"],
                         method=f"pixel_motion walk4: the sprite and one step pose, mirrored about column {twice / 2.0 - pad:g}",
-                        key=key, art_source="mixed", package=not o.no_package, fields=fields)
+                        key=key, art_source="mixed", package=not o.no_package, fields=fields,
+                        allow_residue=residue["ownColoursOnly"] and residue["leaningColours"] > 0)
     return {"status": "ok", "output": str(out), "metadata": str(out / "motion.json"), "name": o.name, "frames": 4,
             "durationsMs": durations, "loopPolicy": "cycle", "frameSize": [int(x1 - x0), int(y1 - y0)],
             "anchor": [anchor[0], anchor[1]], "axis": twice / 2.0 - pad, "axisMiss": int(miss), "hip": int(hip),

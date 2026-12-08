@@ -524,6 +524,7 @@ def test_walk4_makes_four_beats_from_one_step_mirrored_one_cell_lower(tmp_path):
     info = json.loads((out / "motion.json").read_text(encoding="utf-8"))
     assert info["picked"]["mode"] == "walk4" and info["picked"]["axisTwice"] == 15 and info["videoFrames"] == []
     assert info["madeFrom"]["stepAt"] == [0, 0] and (out / "package" / "animation.json").is_file()
+    assert info["keyResidue"]["ownColoursOnly"] is True                 # the sprite's and the step's colours only
     flat = ok("walk4", "--sprite", tmp_path / "hero.png", "--step", tmp_path / "step.png", "--name", "hero_down",
               "--no-bob", "--ms-list", "150,100,150,100", "--no-package", "--output-dir", tmp_path / "flat")
     assert flat["durationsMs"] == [150, 100, 150, 100] and flat["rowTakenOut"] is None
