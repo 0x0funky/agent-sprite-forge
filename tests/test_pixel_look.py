@@ -419,6 +419,34 @@ def test_pose_cleans_the_key_colour_left_on_the_taken_part(tmp_path):
     assert record(made / "hero-bar.json")["edge"]["keyMixed"]["darkened"] == 3
 
 
+REAL_STEP = Path(__file__).resolve().parent / "fixtures" / "real" / "saku-step-pose"
+
+
+def test_pose_keeps_a_step_inside_the_silhouette_when_a_hand_also_sticks_out(tmp_path):
+    """The real case of 2026-12-08: a 17x28 sprite asked for a front-view step; the picture lifted a leg inside the
+    silhouette and moved a hand three cells out of it. Before 0.8.0 pose took only what hung on those new cells (6 of
+    the changed cells) and dropped the leg; the groups inside are taken now, the head stays the master's."""
+    made = tmp_path / "step"
+    result = ok("pose", "--image", REAL_STEP / "step.png", "--request", REAL_STEP, "--name", "step", "--output-dir", made)
+    taken = record(made / "step.json")["taken"]
+    assert taken["smallest"] == 3                               # 1 percent of the master's 316 cells
+    assert taken["newCells"] > 0 and taken["cellsTaken"] - taken["groupCellsInside"] <= 10     # what the old rule kept
+    assert result["cellsTaken"] >= 60 and taken["groupCellsInside"] >= 50
+    master, pose = rgba(REAL_STEP / "master.png"), rgba(made / "step.png")
+    assert pose.shape == master.shape and result["masterAt"] == [0, 0]
+    assert int((pose[20:] != master[20:]).any(axis=2).sum()) >= 15          # the lifted leg
+    assert not (pose[:10] != master[:10]).any()                              # the head is the master's
+
+
+def test_the_smallest_change_grows_with_the_master():
+    def figure(cells: int) -> np.ndarray:
+        sprite = np.zeros((100, 100, 4), dtype=np.uint8)
+        sprite.reshape(-1, 4)[:cells] = (*COLOURS[0], 255)
+        return sprite
+
+    assert [look.smallest_change(figure(n)) for n in (60, 316, 520, 1000, 5000)] == [2, 3, 5, 10, 10]
+
+
 def test_pose_refusals(tmp_path):
     out, _ = asked_pose(tmp_path)
     sprite = toy_sprite()

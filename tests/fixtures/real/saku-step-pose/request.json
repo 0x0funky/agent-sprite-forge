@@ -1,0 +1,29 @@
+{
+ "schema": "generate2dsprite.pixel_look_request.v1",
+ "tool": "pixel_look",
+ "kind": "pose",
+ "key": "green",
+ "cell": 16,
+ "canvas": [
+  384,
+  512
+ ],
+ "masterAt": [
+  3,
+  2
+ ],
+ "master": {
+  "file": "master.png",
+  "sha256": "1b804532da85d3333af3ab16392d0c8cc9937afd31cca79e5f144b04c5b1a538",
+  "size": [
+   17,
+   28
+  ]
+ },
+ "references": [],
+ "size": "384x512",
+ "next": "route_media.py image --prompt-file prompt.txt --reference reference.png --size 1024x1024 --out-dir <take>; then pixel_look.py pose --image <take>/generated.png --request <this folder>",
+ "change": "walking toward the viewer, mid-step, seen from the front: the leg on the viewer's left is lifted, its knee bent and brought forward, so that its foot shows two pixels higher than the other foot and a little nearer the middle; the leg on the viewer's right stays straight and planted on the ground exactly where it is; the arm on the viewer's right, opposite the lifted leg, swings forward, so its hand shows a little lower and nearer the middle of the body; the arm on the viewer's left swings back, so its hand is partly hidden behind the hip; the head, the face, the hair, the headband and the body stay exactly as they are",
+ "outline": "rule",
+ "note": "test fixture: a real Codex picture of the step pose of a 17x28 sprite (2026-12-08), cut to cells 20..44 x 17..49 of the reference lattice (canvas and masterAt changed to match); the only change asked was a front-view step"
+}
