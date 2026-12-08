@@ -9,7 +9,12 @@
            masterKeying). Writes input.png, prompt.txt (an
            action timeline with a numeric work region), a byte copy of the
            master, review-guide.png and registration_job.json
-           (video2dsprite.registration_job.v1) into a new --output-dir.
+           (video2dsprite.registration_job.v1) into a new --output-dir. A walk
+           with --facing front or back (down or up on a top-down map) gets the
+           front or back walk words: the knees lift in turn, each foot comes down
+           under its own hip, the arms stay at the sides (the side walk's heel and
+           toe cannot be seen from the front). The job records facing and
+           motionTemplate.
   lint     Check a motion prompt for wording that weakens or breaks a clip.
 
 register_clip.py later applies the inverse of the recorded transform to the
@@ -195,7 +200,62 @@ PIXEL_ACTIONS: dict[str, ActionTemplate] = {
         (5.6, 6.0, "settle back into exactly the starting pose, position and scale"))),
 }
 
-_FACING_WORDS = {"left": "screen left", "right": "screen right", "front": "the viewer", "back": "away from the viewer"}
+# A walk toward or away from the viewer (a top-down map's down and up). The side walk's words (heel contact, bent-knee
+# passing, toe-off) cannot be seen from the front: with them, clips of two 28-row figures facing the viewer only opened
+# and closed their legs and swung the arms out to the sides. With these words (2026-12-08, Grok, one take each) the
+# knees lifted in turn, the feet came down under the hips and the arms stayed at the sides. A pair of steps about every
+# 0.55 s gives a cycle near the 0.5 s of a game's two steps of 0.25 s.
+WALK_VIEW_MOTION = {
+    "front": (
+        "Walk IN PLACE toward the viewer like a top-down RPG walk-cycle asset (treadmill), facing the viewer for the "
+        "whole clip: the body stays centred above the same ground anchor and never travels across the image; the game "
+        "adds world movement. The knees lift in turn, left then right, and each foot comes down straight under its own "
+        "hip, never out to the side; the legs never spread apart sideways. The arms stay close to the sides of the "
+        "body and swing only a little forward and back with the steps, each arm forward as the opposite knee lifts, "
+        "never out to the sides and never raised. The shoulders stay level and the head stays steady, facing the "
+        "viewer, with a small up-and-down bob of the whole body on each step."),
+    "back": (
+        "Walk IN PLACE away from the viewer like a top-down RPG walk-cycle asset (treadmill), the back turned to the "
+        "viewer for the whole clip: the body stays centred above the same ground anchor and never travels across the "
+        "image; the game adds world movement. The knees lift in turn, left then right, and each foot comes down "
+        "straight under its own hip, never out to the side, the sole showing a little as the foot lifts; the legs never "
+        "spread apart sideways. The arms stay close to the sides of the body and swing only a little forward and back "
+        "with the steps, each arm forward as the opposite knee lifts, never out to the sides and never raised. The "
+        "shoulders stay level and the head stays steady, seen from behind, with a small up-and-down bob of the whole "
+        "body on each step."),
+}
+WALK_VIEW_PACE = "a steady walk in place, one full left-right pair of steps about every 0.55 seconds"
+WALK_VIEWS: dict[str, ActionTemplate] = {
+    view: replace(ACTIONS["walk"], motion=motion, timeline=(
+        _REST, (0.4, 5.0, WALK_VIEW_PACE), *ACTIONS["walk"].timeline[2:]),
+        avoid="no hopping, skating, running, turning to the side or sliding the whole image; both feet stay distinct "
+              "and intact")
+    for view, motion in WALK_VIEW_MOTION.items()}
+
+_FACING_WORDS = {"left": "screen left", "right": "screen right", "front": "the viewer", "back": "away from the viewer",
+                 "down": "the viewer", "up": "away from the viewer"}
+_FACING_VIEWS = {"front": "front", "down": "front", "toward the viewer": "front", "the viewer": "front",
+                 "back": "back", "up": "back", "away from the viewer": "back", "away": "back"}
+
+
+def facing_view(facing: Any) -> str | None:
+    """'front' for a facing toward the viewer (front, down), 'back' for one away from it (back, up), else None."""
+    return _FACING_VIEWS.get(" ".join(str(facing or "").lower().split()))
+
+
+def action_template(action: str, facing: Any = None, pixel_art: bool = False) -> ActionTemplate:
+    """The template of an action: a walk facing toward or away from the viewer takes the front or back walk words
+    (WALK_VIEWS), a pixel idle its own (PIXEL_ACTIONS), every other action ACTIONS's."""
+    if action == "walk" and facing_view(facing):
+        return WALK_VIEWS[facing_view(facing)]
+    return (PIXEL_ACTIONS.get(action) if pixel_art else None) or ACTIONS[action]
+
+
+def template_id(action: str, facing: Any = None, pixel_art: bool = False) -> str:
+    """The name of the words a job was prepared with: walk-front, walk-back, idle-pixel or the action's."""
+    if action == "walk" and facing_view(facing):
+        return f"walk-{facing_view(facing)}"
+    return f"{action}-pixel" if pixel_art and action in PIXEL_ACTIONS else action
 
 
 # --------------------------------------------------------------------------- argument parsing
@@ -605,7 +665,7 @@ def _ascii(text: Any) -> str:
 
 def cmd_prepare(args: argparse.Namespace) -> dict[str, Any]:
     """Build the job in a stage, run its placement QC, then publish the folder."""
-    template = (PIXEL_ACTIONS.get(args.action) if args.pixel_art else None) or ACTIONS[args.action]
+    template = action_template(args.action, args.facing, args.pixel_art)
     master_path = Path(args.master)
     master_image, info = forge_core.load_rgba(master_path)
     sheet = np.asarray(master_image)
@@ -748,6 +808,9 @@ def cmd_prepare(args: argparse.Namespace) -> dict[str, Any]:
     }
     if args.view_box:
         job["master"]["viewBox"] = list(args.view_box)
+    if args.facing:
+        job["facing"] = facing_view(args.facing) or " ".join(str(args.facing).split())
+    job["motionTemplate"] = template_id(args.action, args.facing, args.pixel_art)
     if master_keying is not None:
         job["masterKeying"] = master_keying
     output = Path(args.output_dir)
@@ -820,7 +883,8 @@ def build_parser() -> argparse.ArgumentParser:
                     help="take length in seconds the timeline is written for (default 6)")
     pp.add_argument("--subject", default="",
                     help="identity description, e.g. 'compact pixel-art knight with a red scarf'")
-    pp.add_argument("--facing", help="facing direction: left, right, front, back or free text")
+    pp.add_argument("--facing", help="facing direction: left, right, front (or down), back (or up) or free text; a walk "
+                                     "facing front or back gets the front or back walk words")
     pp.add_argument("--extra", help="extra action wording appended to the prompt")
     pp.add_argument("--prompt-file", help="custom prompt; {work_region} {root} {canvas} {key} {timeline} {duration} "
                                           "are filled in")

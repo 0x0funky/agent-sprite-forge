@@ -69,6 +69,20 @@ walks in place like a looping game walk cycle on a treadmill: clearly alternatin
 Constant character size. No dust clouds, no speed lines, no effects.
 ```
 
+A front or back view (`--views front,back`: down and up on a top-down map) takes these walks instead. The
+side walk's heel contact and toe-off cannot be seen from the front: with them, clips of figures facing the
+viewer only opened and closed their legs and swung the arms out to the sides. With these words the knees
+lifted in turn and the arms stayed at the sides (two 28-row figures, one Grok take each, 2026-12-08).
+`prepare_i2v_input.py --action walk --facing front|back` asks with the same words.
+
+```template walk-front
+walks in place toward the viewer like a looping top-down game walk cycle: the knees lift in turn, left then right, and each foot comes down straight under its own hip, never out to the side; the arms stay close to the sides of the body and swing only a little forward and back, each arm forward as the opposite knee lifts, never out to the sides; the shoulders stay level and the head stays steady, with a small up-and-down bob of the whole body on each step. The character stays in the same spot and never moves across the frame; the feet land on the same ground line.
+```
+
+```template walk-back
+walks in place away from the viewer like a looping top-down game walk cycle, the back turned to the viewer: the knees lift in turn, left then right, and each foot comes down straight under its own hip, never out to the side, the sole showing a little as the foot lifts; the arms stay close to the sides of the body and swing only a little forward and back, each arm forward as the opposite knee lifts, never out to the sides; the shoulders stay level and the head stays steady, with a small up-and-down bob of the whole body on each step. The character stays in the same spot and never moves across the frame; the feet land on the same ground line.
+```
+
 ### run (loop, square canvas)
 
 ```template run

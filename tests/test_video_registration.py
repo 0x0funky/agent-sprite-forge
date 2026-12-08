@@ -228,6 +228,35 @@ def test_prompt_contains_work_region_and_timeline(tmp_path):
         assert PREP.lint_prompt(text, "green") == [], action
 
 
+def test_a_walk_toward_or_away_from_the_viewer_gets_the_front_or_back_words(tmp_path):
+    """The side walk's heel contact and toe-off cannot be seen from the front: with them, two 28-row figures facing
+    the viewer only opened and closed their legs (2026-12-08). A walk facing front or back (down or up) gets its own
+    words, the same as motion-prompts.md's walk-front and walk-back, and the job says which."""
+    for facing, view in (("front", "front"), ("down", "front"), ("back", "back"), ("up", "back")):
+        job_path, job = prepare(tmp_path, f"walk-{facing}", "--action", "walk", "--facing", facing, "--subject", "test knight")
+        prompt = (job_path.parent / "prompt.txt").read_text(encoding="utf-8")
+        assert job["motionTemplate"] == f"walk-{view}" and job["facing"] == view and job["lint"] == []
+        assert "each foot comes down straight under its own hip" in prompt and "never out to the sides" in prompt
+        assert "pair of steps about every 0.55 seconds" in prompt and "heel contact" not in prompt
+        assert ("toward the viewer" if view == "front" else "away from the viewer") in prompt
+        assert_valid_contract(job, "video", "registration_job_v1", skill=SKILL)
+    side_path, side = prepare(tmp_path, "walk-left", "--action", "walk", "--facing", "left")
+    text = (side_path.parent / "prompt.txt").read_text(encoding="utf-8")
+    assert side["motionTemplate"] == "walk" and side["facing"] == "left"
+    assert "heel contact" in text and "pair of steps about every 0.8 seconds" in text
+    assert PREP.action_template("idle", "front", pixel_art=True) is PREP.PIXEL_ACTIONS["idle"]
+    assert PREP.template_id("idle", None, pixel_art=True) == "idle-pixel" and PREP.facing_view("Toward the viewer") == "front"
+    library = load_script(SKILL, "sprite_set").load_library()
+    for view in ("front", "back"):
+        rows = PREP.timeline(PREP.WALK_VIEWS[view], 6.0)
+        text = PREP.build_prompt(PREP.WALK_VIEWS[view], subject="", facing=view, key="green", region=[20, 20, 300, 160],
+                                 canvas=(320, 180), root=(160, 155), duration=6.0, rows=rows, pixel_art=True, extra=None)
+        assert PREP.lint_prompt(text, "green") == [], view
+        for words in ("each foot comes down straight under its own hip", "never out to the side",
+                      "swing only a little forward and back", "small up-and-down bob of the whole body on each step"):
+            assert words in PREP.WALK_VIEW_MOTION[view] and words in library.templates[f"walk-{view}"], (view, words)
+
+
 def test_subject_head_names_the_subject_not_its_last_noun(tmp_path):
     """Live validation 2026-10-06: 'side-view adventurer with a scarf' gave 'Everything behind the scarf'."""
     assert PREP.subject_head("side-view adventurer with a scarf") == "side-view adventurer"

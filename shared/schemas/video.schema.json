@@ -65,6 +65,8 @@
         "sourceSize": {"$ref": "common.schema.json#/$defs/size2"},
         "sourceAnchor": {"$ref": "common.schema.json#/$defs/point2"},
         "anchorMode": {"type": "string", "minLength": 1},
+        "facing": {"type": "string", "minLength": 1, "description": "the --facing given: left, right, front or back, or free text"},
+        "motionTemplate": {"type": "string", "minLength": 1, "description": "the words the motion was asked with: the action, walk-front, walk-back or idle-pixel"},
         "referenceRoot": {"$ref": "common.schema.json#/$defs/point2"},
         "pixelArt": {"type": "boolean"},
         "placementResampler": {"enum": ["nearest", "lanczos"]},

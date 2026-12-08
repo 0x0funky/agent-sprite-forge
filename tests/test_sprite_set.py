@@ -660,6 +660,25 @@ def test_front_view_uses_its_own_master(ss, fake, tmp_path):
     assert alone.returncode == 0 and summary["actions"] == ["front-idle"]
 
 
+def test_a_front_or_back_walk_takes_the_walk_words_of_its_view(ss, fake, tmp_path):
+    """The side walk's heel contact and toe-off cannot be seen from the front (two clips only opened and closed the
+    legs, 2026-12-08): a front view's walk is planned with walk-front, a back view's with walk-back."""
+    side = write_master(tmp_path / "side", fake, ss)
+    front = write_master(tmp_path / "front", fake, ss, facing="front")
+    back = write_master(tmp_path / "back", fake, ss, facing="back")
+    result, summary = cli("plan", "--master", side, "--output-dir", tmp_path / "set", "--actions", "walk",
+                          "--views", "side,front,back", "--view-master", f"front={front}", "--view-master", f"back={back}")
+    assert result.returncode == 0, result.stderr
+    plan = json.loads((tmp_path / "set" / "set_plan.json").read_text(encoding="utf-8"))
+    entries = {item["id"]: item for item in plan["actions"]}
+    library = ss.load_library()
+    assert entries["walk"]["motion"] == library.templates["walk"] and "heel contact" in entries["walk"]["prompt"]
+    for view in ("front", "back"):
+        entry = entries[f"{view}-walk"]
+        assert entry["motion"] == library.templates[f"walk-{view}"] and "heel contact" not in entry["prompt"]
+        assert "each foot comes down straight under its own hip" in entry["prompt"] and entry["lint"] == []
+
+
 # --------------------------------------------------------------------------- the whole flow
 
 @pytest.mark.ffmpeg

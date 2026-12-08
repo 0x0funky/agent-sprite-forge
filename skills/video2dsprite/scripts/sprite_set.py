@@ -1536,8 +1536,9 @@ def cmd_plan(args: argparse.Namespace) -> dict:
                 "retimeKind": preset.retime_kind, "placement": placement(item, preset.canvas),
                 "pinLastFrame": bool(pin), "lock": "none" if hover else preset.lock, "airborne": preset.airborne,
                 "hitTick": preset.hit_tick, "returnsToRest": preset.returns_to_rest,
-                "motion": library.templates.get(f"{action}-hover", library.templates[action]) if hover
-                else library.templates[action],
+                "motion": (library.templates.get(f"{action}-hover", library.templates[action]) if hover
+                           else library.templates.get(f"{action}-{view}", library.templates[action])
+                           if view in ("front", "back") else library.templates[action]),     # walk-front, walk-back
                 "negatives": library.negatives.get(action, ""),
                 "gates": default_gates(action, preset, item.klass, view),
             }
