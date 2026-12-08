@@ -37,6 +37,43 @@
       "date": "2026-04-28",
       "usage": "owner-generated, test-only",
       "content": "Top two rows (6 of 9 cells, 418 px each) of the 3x3 magenta-key prop sheet. Wheat-grass cell [0, 0, 418, 418]: 2419 magenta-tinted opaque px with the cfed170 map keyer, 111 and 36 with sprite despill radius 1 and 2 (MAP-03)."
+    },
+    {
+      "file": "saku-step-pose.png",
+      "source": "outputs/walk-exp-20261208/saku-step-generated.png",
+      "source_note": "Git-ignored outputs/ of the owner's working tree: the picture an image model drew for a pixel_look ask-pose request (a front-view step of a 17x28 sprite), cut to cells 20..44 x 17..49 of the request's lattice.",
+      "source_sha256": "b38ac92f043c89c2409b691ad0260a5f8e3e577475c271a033d091e8a7224c04",
+      "crop_box": [
+        392,
+        333,
+        862,
+        960
+      ],
+      "sha256": "693e8fbfd857b0a2d2c026d84697bc4e1e6d2ed80c8fd24245300506ae578183",
+      "size": [
+        470,
+        627
+      ],
+      "mode": "RGB",
+      "generator": "Codex CLI image_gen through route_media.py codex-cli, one call with the ask-pose reference (model version not recorded)",
+      "date": "2026-12-08",
+      "usage": "owner-generated, test-only",
+      "content": "The step pose of the 17x28 sprite saku-step-master.png: a leg lifted inside the silhouette and a hand three cells out of it. Before 0.8.0 pose kept 6 of its 78 changed cells (test_pixel_look: canvas 384x512, masterAt 3,2, cell 16)."
+    },
+    {
+      "file": "saku-step-master.png",
+      "source": "outputs/walk-exp-20261208/saku-master.png",
+      "source_note": "Git-ignored outputs/ of the owner's working tree: the master sprite the ask-pose request was made from, copied byte for byte.",
+      "sha256": "1b804532da85d3333af3ab16392d0c8cc9937afd31cca79e5f144b04c5b1a538",
+      "size": [
+        17,
+        28
+      ],
+      "mode": "RGBA",
+      "generator": "pixel_look.py redraw of a Codex image_gen picture (2026-12-07)",
+      "date": "2026-12-07",
+      "usage": "owner-generated, test-only",
+      "content": "A 17x28 pixel sprite of a village boy facing the viewer, 48 colours, closed outline."
     }
   ]
 }
