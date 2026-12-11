@@ -827,6 +827,19 @@ def take_change(cells: np.ndarray, on: np.ndarray, full: np.ndarray, smallest: i
                          "newCells": int((take & ~m_on).sum()), "cellsEmptied": int((region & ~on & m_on).sum())}
 
 
+def master_window(sprite: np.ndarray, where: Sequence[int], shape: Sequence[int]) -> np.ndarray:
+    """The cells of ``sprite`` that lie on the master's cells (the master's cell (0, 0) at ``where`` in the sprite), as
+    an array of the master's height and width. A pose shorter or narrower than the master (a walk's contact pose one
+    row lower, the feet off the ground at a jump's apex) leaves the cells it lacks empty (issue #20)."""
+    mh, mw = int(shape[0]), int(shape[1])
+    part = np.zeros((mh, mw) + sprite.shape[2:], dtype=sprite.dtype)
+    y0, x0 = max(0, int(where[1])), max(0, int(where[0]))
+    win = sprite[y0:max(y0, int(where[1]) + mh), x0:max(x0, int(where[0]) + mw)]
+    oy, ox = y0 - int(where[1]), x0 - int(where[0])
+    part[oy:oy + win.shape[0], ox:ox + win.shape[1]] = win
+    return part
+
+
 def cmd_pose(o: argparse.Namespace) -> dict:
     request, master, _ = _request(o.request, "pose")
     source = Path(o.image)
@@ -867,7 +880,7 @@ def cmd_pose(o: argparse.Namespace) -> dict:
     only = np.ascontiguousarray((region & opaque)[y0:int(ys.max()) + 1, x0:int(xs.max()) + 1])
     sprite, outline = close_outline(cropped, pg.outline_colour(master), mode, only=only)
     where = [at[0] - x0 + outline["offset"][0], at[1] - y0 + outline["offset"][1]]       # the master's cell (0, 0) in the pose
-    part = sprite[where[1]:where[1] + mh, where[0]:where[0] + mw]
+    part = master_window(sprite, where, master.shape)
     kept = int(((master[..., 3] > 0) & (part[..., 3] > 0) & (part[..., :3] == master[..., :3]).all(axis=2)).sum())
     total = int((master[..., 3] > 0).sum())
     out_dir = _new_dir(o.output_dir)

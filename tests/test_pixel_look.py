@@ -448,6 +448,26 @@ def test_pose_keeps_a_step_inside_the_silhouette_when_a_hand_also_sticks_out(tmp
     assert not (pose[:10] != master[:10]).any()                              # the head is the master's
 
 
+def test_the_master_window_of_a_pose_shorter_or_narrower_than_the_master():
+    """Issue #20: a pose that lost a row (a walk's contact pose one row lower, the feet off the ground at a jump's
+    apex) or a column put the master's cell (0, 0) above or left of the pose, and the read-back compared arrays of two
+    sizes (ValueError: operands could not be broadcast together). The window is the master's size, empty where the
+    pose has no cells."""
+    master = np.zeros((4, 3, 4), dtype=np.uint8)
+    shorter = np.arange(3 * 3 * 4, dtype=np.uint8).reshape(3, 3, 4)
+    part = look.master_window(shorter, [0, -1], master.shape)
+    assert part.shape == master.shape and not part[0].any() and (part[1:] == shorter).all()
+    narrower = np.arange(4 * 2 * 4, dtype=np.uint8).reshape(4, 2, 4)
+    part = look.master_window(narrower, [-1, 0], master.shape)
+    assert part.shape == master.shape and not part[:, 0].any() and (part[:, 1:] == narrower).all()
+    low = np.arange(2 * 3 * 4, dtype=np.uint8).reshape(2, 3, 4)          # the master's cells run past the pose's bottom
+    part = look.master_window(low, [0, 0], master.shape)
+    assert (part[:2] == low).all() and not part[2:].any()
+    wide = np.arange(5 * 5 * 4, dtype=np.uint8).reshape(5, 5, 4)         # a pose larger than the master: its cells only
+    assert (look.master_window(wide, [1, 1], master.shape) == wide[1:5, 1:4]).all()
+    assert not look.master_window(wide, [-9, 0], master.shape).any()     # no overlap at all
+
+
 def test_the_smallest_change_grows_with_the_master():
     def figure(cells: int) -> np.ndarray:
         sprite = np.zeros((100, 100, 4), dtype=np.uint8)
