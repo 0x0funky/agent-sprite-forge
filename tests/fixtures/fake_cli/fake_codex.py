@@ -81,6 +81,16 @@ def main(argv):
         emit({"type": "item.started", "item": {"id": "item_0", "type": "command_execution", "command": "dir"}})
         time.sleep(60)
         return 0
+    if mode == "unexpected_call":  # codex-cli 0.179 names the tool inside one item type
+        emit({"type": "item.started", "item": {"id": "item_0", "type": "tool_call", "tool": "exec"}})
+        emit({"type": "item.started", "item": {"id": "item_1", "type": "tool_call", "tool": "shell"}})
+        time.sleep(60)
+        return 0
+    if mode == "second_image_call":
+        for index in range(2):
+            emit({"type": "item.started", "item": {"id": f"item_{index}", "type": "tool_call", "tool": "image_generation"}})
+        time.sleep(60)
+        return 0
     if mode == "second_image_item":
         for index in range(2):
             emit({"type": "item.started", "item": {"id": f"img_{index}", "type": "image_generation"}})
@@ -120,6 +130,11 @@ def main(argv):
         if mode == "stale":
             old = time.time() - 2 * 86400
             os.utime(folder / name, (old, old))
+    if mode == "tool_calls":  # the events of one picture as codex-cli 0.179.0 sent them (2026-12-23)
+        for index, tool in enumerate(("exec", "image_generation"), 1):
+            emit({"type": "item.started", "item": {"id": f"item_{index}", "type": "tool_call", "tool": tool}})
+        for index, tool in ((2, "image_generation"), (1, "exec")):
+            emit({"type": "item.completed", "item": {"id": f"item_{index}", "type": "tool_call", "tool": tool}})
     answer = str(folder / names[0])
     if mode == "wrong_path":
         answer = str(home.parent / "elsewhere" / "other.png")

@@ -288,6 +288,8 @@ def test_grok_children_get_an_isolated_home_and_keep_grok_and_git(tmp_path, monk
 @pytest.mark.parametrize("argv, mode, error", [
     (image_args(), "unexpected_tool", "UNEXPECTED_TOOL"),
     (image_args(), "second_image_item", "TOOL_LIMIT"),
+    (image_args(), "unexpected_call", "UNEXPECTED_TOOL"),
+    (image_args(), "second_image_call", "TOOL_LIMIT"),
     (image_args(route="grok-cli"), "unexpected_tool", "UNEXPECTED_TOOL"),
     (image_args(route="grok-cli"), "two_calls", "TOOL_LIMIT"),
     (["video", "--route", "grok-acp", "--reference", "ref.png", "--prompt-file", "prompt.txt", "--output-dir",
@@ -307,6 +309,15 @@ def test_unexpected_tool_calls_kill_the_run(env, capsys, argv, mode, error):
     assert ledger_states(env.project) == ["failed"]
     granted = [e["permission"] for e in entries(env.log) if e.get("permission", {}).get("outcome") == "selected"]
     assert not granted  # a mismatched or unexpected call is never allowed
+
+
+def test_codex_reports_its_calls_by_tool_name(env, capsys):
+    """codex-cli 0.179 sends every call as a tool_call item: the exec wrapper and the image tool pass."""
+    (env.project / "prompt.txt").write_text("A slime idles. [[fake:tool_calls]]", encoding="utf-8")
+    code, summary, err = run(capsys, *image_args(), "--execute")
+    assert code == 0 and summary["status"] in ("done", "ok"), err
+    record, = run_records(env.project)
+    assert record["status"] == "done" and "error" not in record
 
 
 def test_timeout_kills_and_keeps_the_run_id(env, capsys, monkeypatch):
