@@ -1,6 +1,6 @@
 # Side-view scenes and platform kits
 
-Use this contract for a platformer, runner, side-view action room or scrolling stage. Solve the gameplay plane and its geometry first, then generate art that fits it. A small asset test needs one scenery image, a structural kit and a compact prop kit. For layered scrolling or richer depth, also read [parallax-backgrounds.md](parallax-backgrounds.md). A separate concept image is optional once the layout is resolved.
+Use this contract for a platformer, runner, side-view action room or scrolling stage. Solve the gameplay plane and its geometry first, then generate art that fits it. A small asset test needs one scenery image, a structural kit and a compact prop kit. For layered scrolling or richer depth, also read [parallax-backgrounds.md](parallax-backgrounds.md). For a street whose houses have real depth and light, as a page to play in the browser (needs Blender once), read [side-view.md](side-view.md) instead. A separate concept image is optional once the layout is resolved.
 
 Commands run from the user's project root; `<skill-dir>` is this skill's folder (`${CLAUDE_SKILL_DIR}` in Claude Code). Write outputs into the project, never into the skill folder.
 

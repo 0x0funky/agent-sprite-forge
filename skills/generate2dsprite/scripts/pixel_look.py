@@ -98,6 +98,7 @@ LINEUP_SCHEMA = "generate2dsprite.pixel_lineup.v1"
 PICTURE = 1024                     # a square picture
 WIDE = (1536, 1024)                # the picture of two figures
 MIN_CELL = 8                       # px: a picture with smaller cells is no source of pixels
+MIN_PURITY = 0.75         # of a cell's pixels have its colour: masters read well lay above 0.93, a grid that is not there at 0.56
 RULER_MIN_CELL = 7                 # px: beside a ruler the lattice is known, so a cell may be one px smaller
 POSE_CELL, VIEW_CELL = 16, 14      # px a sprite pixel in a reference picture, at most
 RULERS = {"hibit": "auto", "pixel": "dark"}   # the finishes that make the ruler of a redraw, and their outline mode
@@ -310,6 +311,10 @@ def master_from(picture: np.ndarray, *, colors: int = 48, line: Sequence[int] | 
     if cell < MIN_CELL:
         raise LookError(f"the picture's cells are only about {cell:.1f} px: cells this small are soft and give no clean edge. "
                         f"Ask for ONE figure, large (cells of {MIN_CELL} px or more)")
+    if max(snap["purity"].values()) < MIN_PURITY:
+        raise LookError(f"no pixel grid fits this picture: on the best one found, cells of {snap['period'][0]:.0f}x{snap['period'][1]:.0f} px, only "
+                        f"{100 * max(snap['purity'].values()):.0f} percent of a cell has one colour. It is painted too finely to be read as it "
+                        f"is: bring it down to the height you plan (ask-redraw, redraw), or ask for ONE figure, large (cells of {MIN_CELL} px or more)")
     sprite = snap["sprite"].copy()
     edge = clean_edge(sprite, snap["key"], outline)
     sprite = pg.crop_to_figure(sprite).copy()

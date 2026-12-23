@@ -213,7 +213,9 @@ def test_snap_frame_reads_a_frame_on_the_lattice_and_locks_its_colours():
         frame += np.random.default_rng(3).integers(-9, 10, frame.shape, dtype=np.int16)      # compression noise
         frame = np.clip(frame, 0, 255).astype(np.uint8)
         got, report = pg.snap_frame(frame, CORNER[0], CORNER[1], pose.shape[1], pose.shape[0], SCALE, KEY, palette)
-        assert same(got, pose) and report == {"cells": int((pose[..., 3] > 0).sum()), "notFlat": 0, "keyMixed": 0}
+        seen = report.pop("seen")
+        assert same(got, pose) and report == {"cells": int((pose[..., 3] > 0).sum()), "notFlat": 0, "keyMixed": 0, "foreign": 0}
+        assert np.abs(seen - pose[..., :3])[pose[..., 3] > 0].max() < 10                 # the cells as the frame has them
 
 
 def test_snap_frame_unmixes_the_key_from_the_edge_cells():

@@ -634,6 +634,87 @@ def test_finish_gives_an_idle_one_second_at_least_and_a_still_body(tmp_path):
                                  tmp_path / "f1")
 
 
+# --------------------------------------------------------------------------- torn drawings, painted again
+
+def test_torn_frames_have_a_bare_outline_or_colours_the_sprite_does_not_have():
+    records = [{"index": n, "bareEdge": 0.01 * (n % 3), "foreignShare": 0.02} for n in range(20)]
+    assert motion.torn_frames(records) == []
+    records[7]["bareEdge"], records[12]["foreignShare"] = 0.2, 0.3
+    assert motion.torn_frames(records) == [7, 12]
+    assert motion.torn_frames([{"index": 0, "cells": 5}] * 3) == []                 # read by an older version
+
+
+def test_added_shapes_are_thin_white_ones_without_a_line_and_not_a_sleeve():
+    key = np.array([255.0, 0.0, 255.0])
+    seen = np.zeros((30, 60, 3), np.float32)
+    opaque = np.zeros((30, 60), bool)
+    opaque[4:26, 4:26] = True                                                         # a dark body with a white sleeve in its lines
+    seen[4:26, 4:26] = 30
+    seen[8:14, 8:20] = 250
+    opaque[5:25, 40:42] = True                                                        # the arc: white, half of it key shining through
+    seen[5:25, 40], seen[5:25, 41] = (255, 255, 255), (255, 150, 255)
+    opaque[2:4, 50:53] = True                                                         # crumbs
+    seen[2:4, 50:53] = 255
+    white = motion.white_cells(opaque, seen, key)
+    assert white[8:14, 8:20].all() and white[5:25, 40:42].all()
+    assert not motion.white_cells(opaque, np.full_like(seen, (250, 200, 40)), key).any()          # a yellow coat
+    found = motion.added_shapes(opaque, white)
+    assert found[5:25, 40:42].all() and found.sum() == 40
+
+
+@pytest.mark.ffmpeg
+def test_a_torn_drawing_is_marked_painted_again_and_put_in_its_place(tmp_path):
+    require_ffmpeg()
+    poses = script_path("generate2dsprite", "key_poses")
+    room = load_script("generate2dsprite", "key_poses").ROOM
+    Image.fromarray(toy_sprite(), "RGBA").save(tmp_path / "hero.png")
+    ok("prepare", "--sprite", tmp_path / "hero.png", "--action", "attack", "--canvas", "%d,%d" % CANVAS, "--scale", 8, "--subject",
+       "a toy  knight", "--key", "magenta", "--output-dir", tmp_path / "job")
+    job = json.loads((tmp_path / "job" / "registration_job.json").read_text(encoding="utf-8"))
+    assert job["subject"] == "a toy knight"
+    scale, (ox, oy) = job["referenceScale"], job["referenceOffset"]
+    at = (6, 4)
+    size = (16 + 2 * at[0], 24 + 2 * at[1])
+    torn = pose(2, size, at)
+    torn[at[1] + 2:at[1] + 20, at[0] + 16:at[0] + 18] = 255                           # a white arc beside the body
+    drawn = [pose(0, size, at), pose(2, size, at), torn]
+    frames = [video_frame(cells, scale, (ox - at[0] * scale, oy - at[1] * scale), CANVAS) for cells in drawn]
+    av.encode_h264_loop([frames[n] for n in [0] * 5 + [1] * 5 + [2] * 3 + [0] * 5], tmp_path / "clip.mp4", "24/1", crf=10)
+    read = ok("frames", "--clip", tmp_path / "clip.mp4", "--job", tmp_path / "job", "--output-dir", tmp_path / "frames")
+    assert read["torn"] == [10, 11, 12]
+    pick = ("finish", "--frames-dir", tmp_path / "frames", "--name", "toy_hit", "--pick", "0,8,11", "--no-package")
+    draft = ok(*pick, "--output-dir", tmp_path / "draft")
+    assert draft["torn"] == [11] and "again.json" in draft["warnings"][0]
+    plan = json.loads(Path(draft["again"]).read_text(encoding="utf-8"))
+    assert plan["rows"] == 24 and plan["who"] == "a toy knight" and list(plan["poses"]) == ["f011"]
+    assert plan["poses"]["f011"] == {"clip": "clip", "frame": 11, "say": "", "erase": "f011-added.png"}
+    refused = run_cli([poses, "ask", "--plan", draft["again"], "--output-dir", str(tmp_path / "ask")])
+    assert refused.returncode == 1 and '"say"' in refused.stderr                      # somebody has to look at the frame
+    plan["poses"]["f011"]["say"] = "it holds an arm out"
+    Path(draft["again"]).write_text(json.dumps(plan), encoding="utf-8")
+    asked = run_cli([poses, "ask", "--plan", draft["again"], "--output-dir", str(tmp_path / "ask")])
+    assert asked.returncode == 0, asked.stderr
+    record = json.loads((tmp_path / "ask" / "ask.json").read_text(encoding="utf-8"))
+    cell, (columns, rows) = record["poses"]["f011"]["cell"], record["poses"]["f011"]["cells"]
+    assert abs(columns - 2 * room - 16) < 2.1                                         # the arc is not part of the pose
+    key = {"green": (0, 255, 0), "magenta": (255, 0, 255), "blue": (0, 0, 255)}[record["key"]]
+    page = Image.new("RGB", tuple(record["poses"]["f011"]["picture"]), key)            # the painter
+    cells = Image.fromarray(pose(2, (16, 24), (0, 0)), "RGBA").resize((round(16 * cell), round(24 * cell)), Image.Resampling.NEAREST)
+    page.paste(cells, (round((columns - 16) / 2 * cell), round((rows - room - 24) * cell)), cells)
+    page.save(tmp_path / "painted.png")
+    done = run_cli([poses, "read", "--plan", draft["again"], "--ask", str(tmp_path / "ask"), "--image",
+                    f"f011={tmp_path / 'painted.png'}", "--output-dir", str(tmp_path / "set")])
+    assert done.returncode == 0, done.stderr
+    final = ok(*pick, "--again", tmp_path / "set", "--output-dir", tmp_path / "final")
+    assert final["torn"] == [] and final["paintedAgain"] == [11] and final["again"] is None
+    clean, painted = (rgba(tmp_path / "final" / "clean" / f"frame_00{n}.png") for n in (1, 2))
+    assert clean.shape == painted.shape and (clean == painted).all(-1).mean() > .95    # the same pose from a frame that was not torn
+    info = json.loads((tmp_path / "final" / "motion.json").read_text(encoding="utf-8"))
+    assert info["paintedAgain"]["frames"] == [11] and info["anchor"][1] == info["frameSize"][1] - 1
+    assert "frame 11 is not among the picked" in fails("finish", "--frames-dir", tmp_path / "frames", "--name", "toy_hit", "--pick", "0,8",
+                                                       "--again", tmp_path / "set", "--output-dir", tmp_path / "none")
+
+
 def test_drift_of_counts_what_a_model_redrew_and_not_a_bob():
     sprite = toy_sprite()
     size, at = (24, 30), (4, 3)

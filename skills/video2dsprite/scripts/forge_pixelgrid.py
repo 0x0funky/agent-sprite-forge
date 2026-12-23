@@ -54,6 +54,7 @@ PURE = 48.0               # RGB distance to a cell's colour that still counts as
 TILE = 12                 # cells of one tile of the bent lattice
 TILE_SURE = 0.25          # how much more change a tile's best shift must lie on than its average shift
 FLAT_SPREAD = 40.0        # a video cell whose inner part spreads more than this (max channel std) is "not flat"
+FOREIGN = 0.06            # OKLab distance from a palette's nearest colour at which a video cell's colour is none of it
 LOCK_SHARE = 0.45         # the share of a head's cells that must already be equal before it is locked
 UNMIX_PENALTY = 40.0      # RGB distance a full share of key costs when an edge cell is explained as palette colour + key
 UNMIX_MOST = 0.5          # an edge cell of a video frame that is more key than this goes
@@ -839,14 +840,22 @@ def snap_frame(frame: np.ndarray, x0: int, y0: int, width: int, height: int, sca
     unmixed first (unmix_edge): compression blends the key into the edge of a moving figure, and the palette
     alone would turn those cells into a fringe of its most key-like colours; an edge cell that is more key than
     figure goes, and the cells it bares are unmixed in turn. Returns the RGBA frame and {"cells", "notFlat",
-    "keyMixed": edge cells that went or lost a clear share of key}."""
+    "keyMixed": edge cells that went or lost a clear share of key, "foreign": cells whose colour lies more than
+    FOREIGN from every colour of the palette (blur; without the unmixed edge cells), "seen": the cells' own colours
+    before the palette (height, width, 3)}."""
     frame = np.asarray(frame, np.float32)[..., :3]
     key = np.asarray(key, np.float32)
     c = _cells(frame, x0, y0, width, height, scale)
     subject = (np.sqrt(((c - key) ** 2).sum(axis=-1)) > key_distance).mean(axis=(1, 3)) > 0.5
-    spread = c.std(axis=(1, 3)).max(axis=-1)
-    median = np.median(c.transpose(0, 2, 1, 3, 4).reshape(height, width, -1, 3), axis=2)
-    report = {"cells": int(subject.sum()), "notFlat": int((spread[subject] > FLAT_SPREAD).sum()), "keyMixed": 0}
+    spread, median = np.zeros((height, width), np.float32), np.zeros((height, width, 3), np.float32)
+    if subject.any():                    # the figure's box alone: most of a video's room is empty
+        rows, columns = np.nonzero(subject.any(axis=1))[0], np.nonzero(subject.any(axis=0))[0]
+        box = slice(rows[0], rows[-1] + 1), slice(columns[0], columns[-1] + 1)
+        part = c[box[0], :, box[1]]
+        spread[box] = part.std(axis=(1, 3)).max(axis=-1)
+        median[box] = np.median(part.transpose(0, 2, 1, 3, 4).reshape(part.shape[0], part.shape[2], -1, 3), axis=2)
+    report = {"cells": int(subject.sum()), "notFlat": int((spread[subject] > FLAT_SPREAD).sum()), "keyMixed": 0, "foreign": 0,
+              "seen": median}
     pal = np.asarray(palette, np.uint8).reshape(-1, 3)
     out = np.zeros((height, width, 4), dtype=np.uint8)
     done = np.zeros((height, width), dtype=bool)
@@ -867,6 +876,7 @@ def snap_frame(frame: np.ndarray, x0: int, y0: int, width: int, height: int, sca
     if rest.any():
         d = ((to_oklab(median[rest])[:, None, :] - to_oklab(pal)[None, :, :]) ** 2).sum(axis=2)
         out[rest, :3] = pal[d.argmin(axis=1)]
+        report["foreign"] = int((d.min(axis=1) > FOREIGN ** 2).sum())
     out[subject, 3] = 255
     return out, report
 
@@ -1347,15 +1357,39 @@ def rule_outline(rgba: np.ndarray, line: Sequence[int] | None = None, only: np.n
                     "lineCellsAdded": int(grow.sum()), "closed": bool(closed), "offset": [1 - x0, 1 - y0]}
 
 
-def _middles(rgb: np.ndarray, cell: float, ox: float, oy: float, cols: int, rows: int) -> np.ndarray:
-    """The colour at the middle of every cell of a lattice (the mean of nine points there): fast, for a search."""
-    xs = np.clip((ox + (np.arange(cols) + 0.5) * cell).astype(np.int64), 2, rgb.shape[1] - 3)
-    ys = np.clip((oy + (np.arange(rows) + 0.5) * cell).astype(np.int64), 2, rgb.shape[0] - 3)
-    out = np.zeros((rows, cols, 3), dtype=np.float32)
+def _place_ruler(rgb: np.ndarray, ruler: np.ndarray, sizes: Sequence[float], shifts: np.ndarray,
+                 at: Sequence[int]) -> tuple[int, float, float, float]:
+    """The first of all cell sizes and shifts at which most of the ruler's opaque cells come out equal at their
+    middles (the mean of nine points there): (cells, cell size, x, y). The means are made once for the whole picture
+    and compared once with each of the ruler's colours, so a place costs one look-up a cell (it was nine, for every
+    one of some hundred thousand places: minutes for a sprite of 80 rows)."""
+    j, i = np.nonzero(ruler[..., 3] > 0)
+    colours, which = np.unique(ruler[j, i, :3], axis=0, return_inverse=True)
+    which = which.reshape(-1)
+    high, wide = rgb.shape[:2]
+    spots = {}
+    for c in sizes:
+        xs = np.clip((shifts[:, None] + at[0] * c + (np.arange(ruler.shape[1]) + 0.5) * c).astype(np.int64), 2, wide - 3)
+        ys = np.clip((shifts[:, None] + at[1] * c + (np.arange(ruler.shape[0]) + 0.5) * c).astype(np.int64), 2, high - 3)
+        spots[c] = (ys, xs)
+    x0, x1 = min(int(xs.min()) for _, xs in spots.values()), max(int(xs.max()) for _, xs in spots.values()) + 1
+    y0, y1 = min(int(ys.min()) for ys, _ in spots.values()), max(int(ys.max()) for ys, _ in spots.values()) + 1
+    mean = np.zeros((y1 - y0, x1 - x0, 3), dtype=np.float32)
     for dy in (-2, 0, 2):
         for dx in (-2, 0, 2):
-            out += rgb[np.ix_(ys + dy, xs + dx)]
-    return out / 9.0
+            mean += rgb[y0 + dy:y1 + dy, x0 + dx:x1 + dx]
+    mean /= 9.0
+    equal = np.stack([np.abs(mean - colour).sum(axis=2) < EQUAL for colour in colours.astype(np.float32)]).reshape(-1)
+    row, plane = x1 - x0, (x1 - x0) * (y1 - y0)
+    best = (-1, float(sizes[0]), 0.0, 0.0)
+    for c, (ys, xs) in spots.items():
+        columns = xs[:, i] - x0 + which * plane
+        for k, oy in enumerate(shifts):
+            counts = np.count_nonzero(equal[columns + (ys[k, j] - y0) * row], axis=1)
+            most = int(counts.argmax())
+            if counts[most] > best[0]:
+                best = (int(counts[most]), float(c), float(shifts[most]), float(oy))
+    return best
 
 
 def fit_lattice(rgb: np.ndarray, ruler: np.ndarray, cell: float, at: Sequence[int] = (0, 0), *, spread: float = 1.0,
@@ -1377,10 +1411,6 @@ def fit_lattice(rgb: np.ndarray, ruler: np.ndarray, cell: float, at: Sequence[in
     total = int(on.sum())
     high, wide = a.shape[0] - 1, a.shape[1] - 1
 
-    def loose(c: float, ox: float, oy: float) -> int:
-        got = _middles(a, c, ox + at[0] * c, oy + at[1] * c, cols, rows)
-        return int(((np.abs(got - want).sum(axis=2) < EQUAL) & on).sum())
-
     def strict(c: float, ox: float, oy: float) -> int:
         xs = ox + (at[0] + np.arange(cols) + 0.5) * c
         ys = oy + (at[1] + np.arange(rows) + 0.5) * c
@@ -1392,14 +1422,8 @@ def fit_lattice(rgb: np.ndarray, ruler: np.ndarray, cell: float, at: Sequence[in
         return int(((worst < EQUAL) & on).sum())
 
     step = max(1.0, round(cell / 5.0))
-    best = (-1, float(cell), 0.0, 0.0)
-    for c in np.arange(cell - spread, cell + spread + 1e-6, 0.1):
-        for oy in np.arange(-reach, reach + 1e-6, step):
-            for ox in np.arange(-reach, reach + 1e-6, step):
-                n = loose(float(c), float(ox), float(oy))
-                if n > best[0]:
-                    best = (n, float(c), float(ox), float(oy))
-    _, c0, x0, y0 = best
+    _, c0, x0, y0 = _place_ruler(a, ruler, [float(c) for c in np.arange(cell - spread, cell + spread + 1e-6, 0.1)],
+                                 np.arange(-reach, reach + 1e-6, step), at)
     mid_x, mid_y = at[0] + cols / 2.0, at[1] + rows / 2.0          # the ruler's middle in cells: it stays put when the
     px, py = x0 + mid_x * c0, y0 + mid_y * c0                      # cell size changes
     slack = max(1, int(round(0.005 * total)))

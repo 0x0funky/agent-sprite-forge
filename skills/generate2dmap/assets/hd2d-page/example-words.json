@@ -1,0 +1,22 @@
+{
+  "languages": {"en": "English", "zh": "中文"},
+  "title": {"en": "THE LAST GUARD", "zh": "最後的守衛"},
+  "title.sub": {"en": "one gate, one blade", "zh": "一扇門，一把刀"},
+  "hero": {"en": "SWORD", "zh": "劍士"},
+  "boss": {"en": "THE GUARD", "zh": "守衛"},
+  "part.arm": {"en": "THE ARM", "zh": "手臂"},
+  "part.arm.sub": {"en": "steel bites", "zh": "刀有用"},
+  "part.arm.break": {"en": "ARM BROKEN", "zh": "手臂斷裂"},
+  "part.arm.break.sub": {"en": "now it can only stamp", "zh": "只能踩地了"},
+  "part.core": {"en": "THE CORE", "zh": "核心"},
+  "part.core.sub": {"en": "light bites", "zh": "光有用"},
+  "part.core.locked": {"en": "break the arm first", "zh": "先打斷手臂"},
+  "part.core.break": {"en": "CORE OPEN", "zh": "核心碎裂"},
+  "part.core.break.sub": {"en": "it can hardly stand", "zh": "它站不穩了"},
+  "move.slash": {"en": "BLADE", "zh": "斬"},
+  "move.slash.sub": {"en": "one deep cut", "zh": "一刀"},
+  "move.bolt": {"en": "LIGHTS", "zh": "光彈"},
+  "move.bolt.sub": {"en": "three small ones", "zh": "三發"},
+  "note.sweep": {"en": "here it comes: dodge or block!", "zh": "要揮過來了，閃開或格擋！"},
+  "note.quake": {"en": "it cannot be blocked: jump!", "zh": "擋不住，跳起來！"}
+}

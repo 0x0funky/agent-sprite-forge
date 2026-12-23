@@ -25,7 +25,8 @@
       "owner": "A5-forge-av",
       "targets": [
         "skills/video2dsprite/scripts/forge_av.py",
-        "skills/generate2dmap/scripts/forge_av.py"
+        "skills/generate2dmap/scripts/forge_av.py",
+        "skills/generate2dsprite/scripts/forge_av.py"
       ]
     },
     {

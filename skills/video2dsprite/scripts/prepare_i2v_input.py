@@ -811,6 +811,8 @@ def cmd_prepare(args: argparse.Namespace) -> dict[str, Any]:
     if args.facing:
         job["facing"] = facing_view(args.facing) or " ".join(str(args.facing).split())
     job["motionTemplate"] = template_id(args.action, args.facing, args.pixel_art)
+    if args.subject.strip():
+        job["subject"] = " ".join(args.subject.split())
     if master_keying is not None:
         job["masterKeying"] = master_keying
     output = Path(args.output_dir)

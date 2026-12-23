@@ -1,6 +1,6 @@
 # Parallax, camera coverage and backdrops
 
-Use this reference for a layered side-view scene, depth during camera movement, a single painted backdrop that has to pan, or a backdrop that must survive several screen shapes. Do not impose a side-view stack on top-down maps. Commands run from the project root; `<skill-dir>` is this skill's folder (`${CLAUDE_SKILL_DIR}` in Claude Code). Outputs stay in the project.
+Use this reference for a layered side-view scene, depth during camera movement, a single painted backdrop that has to pan, or a backdrop that must survive several screen shapes. Do not impose a side-view stack on top-down maps. When flat layers are not rich enough, fronts with real depth under real light are in [side-view.md](side-view.md). Commands run from the project root; `<skill-dir>` is this skill's folder (`${CLAUDE_SKILL_DIR}` in Claude Code). Outputs stay in the project.
 
 ## 1. Planning kit
 

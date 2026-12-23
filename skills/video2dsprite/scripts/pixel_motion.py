@@ -21,7 +21,10 @@
            gives way to a neighbouring frame; islands off, single holes filled, the closed outline of a look that
            has one), trim them to what they use and write a new --output-dir: clean/frame_000.png ..., strip.png,
            selection.json (forge-frame-selection/v2), motion.json, review.png, and package/ (engine_export.py
-           package: animation.json 3.0 with nearest sampling).
+           package: animation.json 3.0 with nearest sampling). A video model tears the fastest moments of a strike
+           (white arcs, a lost face, a missing weapon). frames marks those ("torn"); when finish takes one, it also
+           writes again.json, the plan with which generate2dsprite/scripts/key_poses.py has just those drawings painted
+           again, and finish --again <the set key_poses.py read wrote> puts them in their places.
   measure  A walk or a run read BEFORE its drawings are picked: the footfalls (the frames at which the feet's front
            edge is farthest forward; a pole set on the ground is no foot, and when a blade's tip drags in front the
            toe-offs at the back edge are taken), the length of a step (checked against the lags at which the clip is
@@ -79,7 +82,7 @@ FRAMES_SCHEMA = "video2dsprite.pixel_frames.v1"
 MOTION_SCHEMA = "video2dsprite.pixel_motion.v1"
 WALK_SCHEMA = "video2dsprite.pixel_walk.v1"
 SELECTION_SCHEMA = "forge-frame-selection/v2"
-JOB_FILE, FRAMES_FILE = "registration_job.json", "frames.json"
+JOB_FILE, FRAMES_FILE, AGAIN_FILE = "registration_job.json", "frames.json", "again.json"
 GREY = (90, 90, 102)
 SMALL_CELL = 5            # px: cells under this are small for a video model
 ONESHOT_MS = 80           # a drawing of an action when no duration is given
@@ -97,6 +100,14 @@ ROOM_SIDE = 0.5           # of the sprite's width: room on each side for a thrus
 PICK_NEAR = 2             # video frames either side of an action's picked frame among which a better one is looked for
 SHARPER = 0.02            # a frame is taken instead when this share fewer of its cells are blurred (not flat)
 LOCK_REACH = 2            # cells: an idle's body lock keeps this far off where an outline moves (hair, a tail, a cape)
+TORN_EDGE = 0.05          # a frame is torn when this much more of its outline is light than in the clip's usual frames
+                          # (white arcs, dust, a blade the blur bends; on five strikes every one of these lay above it) ...
+TORN_COLOUR = 0.10        # ... or when this share of its inner cells, and twice the usual one, has colours of no cell of
+                          # the sprite (blur)
+LIGHT = 0.62              # OKLab lightness of a cell that is no dark line, at least LIGHTER above the sprite's own line
+LIGHTER = 0.3
+WHITE = 50.0              # RGB distance from white, or from white with key colour shining through: an arc the model added
+ARC_DEEP = 4              # cells: such a shape is thin; a white sleeve it touches is not followed further
 VISIBLE_COLOUR = 0.1      # OKLab distance: a cell whose colour differs from the sprite's by more shows (palette
                           # neighbours that compression swaps are nearer)
 IDLE_DRIFT = 0.15         # an idle drawing that differs from the sprite on more than this share of its cells (lost,
@@ -336,8 +347,9 @@ def default_room(job: dict, frame_size: Sequence[int]) -> tuple[int, int, int, i
     return tuple(max(0, min(limit, max(a, b))) for a, b, limit in zip(region, share, room_limits(job, frame_size)))
 
 
-def contact_sheet(frames: Sequence[np.ndarray], numbers: Sequence[int], zoom: int, columns: int) -> Image.Image:
-    """Frames in rows on flat grey, each with its number above it."""
+def contact_sheet(frames: Sequence[np.ndarray], numbers: Sequence[int], zoom: int, columns: int,
+                  marked: Sequence[int] = ()) -> Image.Image:
+    """Frames in rows on flat grey, each with its number above it (the marked ones: orange, "torn")."""
     height, width = frames[0].shape[:2]
     cell_w, cell_h, label = width * zoom + 6, height * zoom + 16, 12
     rows = math.ceil(len(frames) / columns)
@@ -345,13 +357,54 @@ def contact_sheet(frames: Sequence[np.ndarray], numbers: Sequence[int], zoom: in
     draw = ImageDraw.Draw(sheet)
     for n, (frame, number) in enumerate(zip(frames, numbers)):
         x, y = 6 + (n % columns) * cell_w, 6 + (n // columns) * cell_h
-        draw.text((x, y), str(number), fill=(235, 235, 240))
+        draw.text((x, y), f"{number} torn" if number in marked else str(number),
+                  fill=(255, 176, 64) if number in marked else (235, 235, 240))
         big = Image.fromarray(frame, "RGBA").resize((width * zoom, height * zoom), Image.NEAREST)
         sheet.paste(big, (x, y + label), big)
     return sheet
 
 
 # --------------------------------------------------------------------------- frames
+
+def light_over(sprite: np.ndarray) -> float:
+    """The OKLab lightness from which an edge cell is no part of the sprite's dark line."""
+    line = pg.outline_colour(sprite)
+    return max(LIGHT, float(pg.to_oklab(np.array([line], np.float32))[0, 0]) + LIGHTER) if line else LIGHT
+
+
+def light_cells(frame: np.ndarray, light: float) -> np.ndarray:
+    return (frame[..., 3] > 0) & (pg.to_oklab(frame[..., :3].astype(np.float32))[..., 0] > light)
+
+
+def white_cells(opaque: np.ndarray, seen: np.ndarray, key: Sequence[float]) -> np.ndarray:
+    """Cells that are white as the clip shows them (before the palette, which may hold no white), or white with less than
+    two thirds of the key colour shining through."""
+    way = np.asarray(key, np.float32) - 255.0
+    share = np.clip(((seen - 255.0) @ way) / float(way @ way), 0.0, 1.0)
+    return opaque & (share < 0.67) & (np.sqrt(((seen - 255.0 - share[..., None] * way) ** 2).sum(axis=-1)) < WHITE)
+
+
+def added_shapes(opaque: np.ndarray, white: np.ndarray) -> np.ndarray:
+    """The thin white shapes with no dark line round them (the arc of a blow, dust): from the white cells of the outline
+    inward over the white cells that touch, no deeper than ARC_DEEP."""
+    found = white & pg.edge_mask(opaque)
+    for _ in range(ARC_DEEP - 1):
+        found = _grow(found, 1) & white
+    shapes = np.zeros((*found.shape, 4), np.uint8)
+    shapes[found] = 255
+    pg.remove_islands(shapes, 8)                     # a few cells are a rim that lost its line, no arc
+    return shapes[..., 3] > 0 if int((shapes[..., 3] > 0).sum()) >= 8 else np.zeros_like(found)
+
+
+def torn_frames(records: Sequence[dict]) -> list[int]:
+    """The frames the video model tore: much more of the outline is light than in the clip's usual frames, or many inner
+    cells have colours the sprite does not have. A sign, no proof: a face that is lost keeps its dark line."""
+    if not all("bareEdge" in r and "foreignShare" in r for r in records):
+        return []                                    # read by an older version
+    bare, foreign = ([float(r[key]) for r in records] for key in ("bareEdge", "foreignShare"))
+    most_bare, most_foreign = float(np.median(bare)) + TORN_EDGE, max(TORN_COLOUR, 2 * float(np.median(foreign)))
+    return [int(r["index"]) for r, b, f in zip(records, bare, foreign) if b > most_bare or f > most_foreign]
+
 
 def cmd_frames(o: argparse.Namespace) -> dict:
     clip = Path(o.clip)
@@ -385,7 +438,7 @@ def cmd_frames(o: argparse.Namespace) -> dict:
     x0, y0 = ox - left * scale, oy - top * scale
     out = _new_dir(o.output_dir)
     (out / "frames").mkdir()
-    frames, records, key, shift, palette, tinted = [], [], None, (0, 0), None, 0
+    frames, records, key, shift, palette, tinted, added = [], [], None, (0, 0), None, 0, {}
     try:
         stream = forge_av.iter_rgba(clip, alpha="off")
         for index, picture in enumerate(stream):
@@ -395,8 +448,10 @@ def cmd_frames(o: argparse.Namespace) -> dict:
                 if not o.raw_edges:       # a rare edge colour that is another colour of the sprite plus key is no colour
                     sprite = sprite.copy()
                     tinted = pg.drop_key_tinted(sprite, key)
-                palette = pg.palette_of(sprite)
+                palette, light = pg.palette_of(sprite), light_over(sprite)
                 Image.fromarray(sprite, "RGBA").save(out / "sprite.png")
+                body = sprite[..., 3] > 0            # a white blade of its own: which light is added, only the eye can say
+                own_white = bool(added_shapes(body, white_cells(body, sprite[..., :3].astype(np.float32), key)).any())
             pad = 2 * scale                                      # two cells of key around: room for a lattice that lies
             padded = np.empty((rgb.shape[0] + 2 * pad, rgb.shape[1] + 2 * pad, 3), dtype=rgb.dtype)     # before the job's
             padded[...] = np.round(key).astype(rgb.dtype)
@@ -423,10 +478,16 @@ def cmd_frames(o: argparse.Namespace) -> dict:
             frame, cells = read(shift)
             opaque = frame[..., 3] > 0
             touches = bool(opaque[0].any() or opaque[-1].any() or opaque[:, 0].any() or opaque[:, -1].any())
+            edge = pg.edge_mask(opaque)
+            inner, white = int(opaque.sum()) - int(edge.sum()), white_cells(opaque, cells["seen"], key)
+            if not own_white:
+                added[index] = added_shapes(opaque, white)
             Image.fromarray(frame, "RGBA").save(out / "frames" / f"frame_{index:03d}.png")
             frames.append(frame)
             records.append({"index": index, "shift": [int(shift[0]), int(shift[1])], "cells": cells["cells"],
                             "notFlat": cells["notFlat"], "keyMixed": cells["keyMixed"], "touchesEdge": touches,
+                            "bareEdge": round(float((edge & (light_cells(frame, light) | white)).sum()) / max(1, int(edge.sum())), 4),
+                            "foreignShare": round(cells["foreign"] / max(1, inner), 4),
                             "drift": drift_of(frame, sprite, (left, top))})
     except (forge_av.ForgeAVError, OSError, ValueError) as error:
         raise MotionError(f"cannot decode {clip.name}: {error}") from None
@@ -439,6 +500,12 @@ def cmd_frames(o: argparse.Namespace) -> dict:
     span = pg.moving_span(frames)
     not_flat = [r["notFlat"] / max(1, r["cells"]) for r in records]
     touching = [r["index"] for r in records if r["touchesEdge"]]
+    torn = torn_frames(records)
+    if any(added[index].any() for index in torn if index in added):
+        (out / "added").mkdir()
+        for index in torn:
+            if added[index].any():
+                Image.fromarray(np.uint8(added[index] * 255)).save(out / "added" / f"frame_{index:03d}.png")
     ax, ay = job["sourceAnchor"]
     warnings = []
     if differs > 0.1 * w * h:
@@ -459,26 +526,27 @@ def cmd_frames(o: argparse.Namespace) -> dict:
                        "frames": len(frames)},
               "job": {"path": str(job_dir / JOB_FILE), "sha256": forge_core.sha256_file(job_dir / JOB_FILE),
                       "action": job.get("action"), "actionKind": job.get("actionKind"), "facing": job.get("facing"),
-                      "motionTemplate": job.get("motionTemplate")},
+                      "motionTemplate": job.get("motionTemplate"), "subject": job.get("subject")},
               "sprite": {"path": "sprite.png", "size": [w, h], "colours": int(len(palette)), "keyTintedCells": int(tinted),
                          "sha256": forge_core.sha256_file(out / "sprite.png")},
-              "scale": scale, "canvas": [cols, rows], "spriteAt": [left, top], "anchor": [ax + left, ay + top],
+              "scale": scale, "canvas": [cols, rows], "latticeAt": [x0, y0], "spriteAt": [left, top],
+              "anchor": [ax + left, ay + top],
               "key": [int(round(float(v))) for v in key], "keyColor": job.get("keyColor"),
               "lattice": "fitted per frame" if o.refit else "the first frame's for every frame",
               "keyMixedEdgeCells": "kept" if o.raw_edges else "dropped",
               "firstFrameDiffers": differs, "movingSpan": [int(span[0]), int(span[1])], "cycle": cycle, "drift": drift,
               "notFlatShare": {"mean": round(float(np.mean(not_flat)), 4), "worst": round(float(max(not_flat)), 4),
                                "worstFrame": int(np.argmax(not_flat))},
-              "framesTouchingEdge": touching, "warnings": warnings, "frames": records}
+              "framesTouchingEdge": touching, "torn": torn, "ownWhiteEdge": own_white, "warnings": warnings, "frames": records}
     _write_json(out / FRAMES_FILE, record)
     ys, xs = np.where(np.any([frame[..., 3] > 0 for frame in frames], axis=0))     # the sheet shows what the figure uses
     used = [frame[max(0, ys.min() - 1):ys.max() + 2, max(0, xs.min() - 1):xs.max() + 2] for frame in frames]
     zoom = max(1, min(6, 2000 // (SHEET_COLUMNS * used[0].shape[1])))
-    contact_sheet(used, range(len(frames)), zoom, SHEET_COLUMNS).save(out / "frames-sheet.png")
+    contact_sheet(used, range(len(frames)), zoom, SHEET_COLUMNS, marked=torn).save(out / "frames-sheet.png")
     return {"status": "ok", "output": str(out), "metadata": str(out / FRAMES_FILE), "frames": len(frames), "fps": fps,
             "canvas": [cols, rows], "spriteAt": [left, top], "scale": scale, "firstFrameDiffers": differs,
             "cycle": {key_: cycle[key_] for key_ in ("period", "start", "closure")}, "movingSpan": record["movingSpan"],
-            "drift": drift, "sheet": str(out / "frames-sheet.png"), "warnings": warnings}
+            "drift": drift, "torn": torn, "sheet": str(out / "frames-sheet.png"), "warnings": warnings}
 
 
 # --------------------------------------------------------------------------- finish
@@ -781,6 +849,79 @@ def clean_frame(frame: np.ndarray, sprite: np.ndarray, at: Sequence[int], *, hea
     return report
 
 
+# --------------------------------------------------------------------------- torn drawings, painted again
+
+AGAIN_SCHEMA = "generate2dsprite.key_poses.v1"       # the set key_poses.py read writes
+
+
+def pose_name(index: int) -> str:
+    return f"f{index:03d}"
+
+
+def write_again(out: Path, folder: Path, record: dict, sprite: np.ndarray, torn: Sequence[int]) -> Path:
+    """again.json in ``out``: the plan of generate2dsprite/scripts/key_poses.py for the torn drawings. The white shapes the
+    model added are masked in NAME-added.png; the pose in words is left for the host agent, which has to look."""
+    def near(path: Path) -> str:
+        try:
+            return Path(os.path.relpath(path, out)).as_posix()
+        except ValueError:                           # another drive
+            return path.resolve().as_posix()
+    clip, size, scale = Path(record["clip"]["path"]), record["clip"]["size"], int(record["scale"])
+    x0, y0 = record["latticeAt"]
+    ys, own = np.nonzero((sprite[..., 3] > 0).any(axis=1))[0], bool(record.get("ownWhiteEdge"))
+    poses = {}
+    for index in torn:
+        pose = {"clip": "clip", "frame": int(index), "say": ""}
+        if (folder / "added" / f"frame_{index:03d}.png").is_file():
+            added = _grow(np.array(Image.open(folder / "added" / f"frame_{index:03d}.png").convert("L")) > 0, 1)
+            sx, sy = record["frames"][index]["shift"]
+            page = Image.new("L", tuple(size))
+            page.paste(Image.fromarray(np.uint8(added * 255)).resize((added.shape[1] * scale, added.shape[0] * scale),
+                                                                     Image.NEAREST), (x0 + sx, y0 + sy))
+            page.save(out / f"{pose_name(index)}-added.png")
+            pose["erase"] = f"{pose_name(index)}-added.png"
+        poses[pose_name(index)] = pose
+    _write_json(out / AGAIN_FILE, {
+        "todo": "Look at every frame in review.png. Fill in say: the pose in words (which leg bears the weight, where both hands "
+                "and the weapon are, where the face looks) and who, if it is empty. "
+                + ("The figure has white edges of its own (a blade?), so nothing is masked: where the video model added an arc, "
+                   "give erase, a list of polygons in the clip's pixels." if own else
+                   "erase masks the white shapes the video model added: look at the pose pictures key_poses.py ask makes, and "
+                   "take it out where it hides a part of the figure."),
+        "design": near(folder / record["sprite"]["path"]), "rows": int(ys[-1] - ys[0] + 1),
+        "palette": [near(folder / record["sprite"]["path"])], "who": record["job"].get("subject") or "",
+        "keep": "Exactly the arms, hands, legs and things that the finished sprite has, and no more.",
+        "clips": {"clip": near(clip)}, "poses": poses})
+    return out / AGAIN_FILE
+
+
+def read_again(folder: Path, sprite: np.ndarray, record: dict) -> tuple[dict[int, tuple[np.ndarray, int, int]], dict]:
+    """The drawings of a key_poses.py set by video frame, each with its corner on the frames' canvas, and their record."""
+    path = folder / "poses.json"
+    if not path.is_file():
+        raise MotionError(f"{folder} holds no poses.json (the output folder of key_poses.py read)")
+    found = forge_core.read_json(path)
+    if not isinstance(found, dict) or found.get("schema") != AGAIN_SCHEMA:
+        raise MotionError(f"{path} is not a {AGAIN_SCHEMA}")
+    ys, xs = np.nonzero(sprite[..., 3] > 0)
+    left, top = record["spriteAt"][0] + int(xs.min()), record["spriteAt"][1] + int(ys.min())
+    if found.get("rows") != int(ys.max() - ys.min() + 1):
+        raise MotionError(f"{folder.name} was painted at {found.get('rows')} rows, the sprite has {int(ys.max() - ys.min() + 1)}")
+    drawings = {}
+    for name, place in found["poses"].items():
+        if not (name[:1] == "f" and name[1:].isdigit()):
+            continue
+        if "fromStill" not in place:
+            raise MotionError(f"{path.name} does not say where {name} lies beside the still; read the paintings again with this "
+                              "version of key_poses.py")
+        drawing = np.array(Image.open(folder / place["file"]).convert("RGBA"))
+        dx, dy = (forge_core.round_half_up(float(v)) for v in place["fromStill"])
+        drawings[int(name[1:])] = (drawing, left + dx, top + dy)
+    if not drawings:
+        raise MotionError(f"{folder.name} holds no drawing named after its video frame ({pose_name(53)} is frame 53)")
+    return drawings, {"path": str(folder), "sha256": forge_core.sha256_file(path)}
+
+
 def cmd_finish(o: argparse.Namespace) -> dict:
     folder = Path(o.frames_dir)
     record, frames, sprite = load_frames(folder)
@@ -816,6 +957,25 @@ def cmd_finish(o: argparse.Namespace) -> dict:
         head = np.zeros(sprite.shape[:2], dtype=bool)
         head[by0:by1, bx0:bx1] = sprite[by0:by1, bx0:bx1, 3] > 0
     at = record["spriteAt"]
+    painted, again = read_again(Path(o.again), sprite, record) if o.again else ({}, None)
+    if painted:
+        strangers = sorted(set(painted) - set(indices))
+        if strangers:
+            raise MotionError(f"{pose_name(strangers[0])} was painted again, but frame {strangers[0]} is not among the picked "
+                              f"ones ({', '.join(str(i) for i in indices)})")
+        cols, rows = record["canvas"]
+        room = (max(0, *(-x for _, x, _ in painted.values())), max(0, *(-y for _, _, y in painted.values())),
+                max(0, *(x + d.shape[1] - cols for d, x, _ in painted.values())),
+                max(0, *(y + d.shape[0] - rows for d, _, y in painted.values())))
+        frames = [np.pad(frame, ((room[1], room[3]), (room[0], room[2]), (0, 0))) for frame in frames]
+        at = [at[0] + room[0], at[1] + room[1]]
+        record = {**record, "canvas": [cols + room[0] + room[2], rows + room[1] + room[3]],
+                  "anchor": [record["anchor"][0] + room[0], record["anchor"][1] + room[1]]}
+        for index, (drawing, x, y) in painted.items():
+            frames[index] = np.zeros_like(frames[index])
+            frames[index][y + room[1]:y + room[1] + drawing.shape[0], x + room[0]:x + room[0] + drawing.shape[1]] = drawing
+        again["frames"] = sorted(painted)
+    torn = [i for i in dict.fromkeys(indices) if i in (record.get("torn") or []) and i not in painted]
     body, body_from = None, None
     if o.body_box:
         try:
@@ -843,7 +1003,7 @@ def cmd_finish(o: argparse.Namespace) -> dict:
     for n, index in enumerate(indices):
         # a drawing whose head cannot be locked is a boiled face: the nearest video frame whose head can be takes
         # its place (not among named frames: those are the caller's choice)
-        near = [index + step for step in (1, -1, 2, -2)] if head is not None and not o.pick else []
+        near = [index + step for step in (1, -1, 2, -2)] if head is not None and not o.pick and index not in painted else []
         for candidate in [index] + [i for i in near if 0 <= i < len(frames) and i not in indices]:
             frame = frames[candidate].copy()
             report = clean_frame(frame, sprite, at, head=head, line=line, closed=closed, body=body)
@@ -904,6 +1064,11 @@ def cmd_finish(o: argparse.Namespace) -> dict:
                         f"{round(100 * max(drifts))}): the clip redrew the figure; breath keeps every cell, or make a "
                         "new take")
     out = _new_dir(o.output_dir)
+    if torn:
+        plan = write_again(out, folder, record, sprite, torn)
+        warnings.append(f"the video model tore {len(torn)} of the {len(indices)} drawings (video frames "
+                        f"{', '.join(str(i) for i in torn)}): look at review.png; have them painted again with the plan "
+                        f"{plan.name} (generate2dsprite/scripts/key_poses.py ask, read), then finish --again")
     locks = [r["head"] for r in reports if "head" in r]
     bodies = [r["body"] for r in reports if "body" in r]
     residue = own_colours_only(picked, sprite, line, record.get("keyColor") or "magenta")
@@ -912,11 +1077,14 @@ def cmd_finish(o: argparse.Namespace) -> dict:
               "headRows": o.head_rows or None, "headBox": o.head_box or None, "line": _hex(line) if line is not None else None,
               "closedOutline": bool(o.closed_outline or o.line),
               "bodyLock": {"from": body_from, "cells": int(body.sum())} if body is not None else None,
-              "walkView": view, "keyResidue": residue, "drift": drifts, "clipDrift": raw, "warnings": warnings,
+              "walkView": view, "keyResidue": residue, "drift": drifts, "clipDrift": raw, "torn": torn,
+              "paintedAgain": again, "warnings": warnings,
               "clean": reports}
     package = write_set(out, o.name, picked, durations, loop, events, (ax, ay), rest=rest,
-                        labels=[f"{i}: {d} ms" for i, d in zip(indices, durations)],
-                        method=f"pixel_motion {how['mode']}: video frames {','.join(str(i) for i in indices)}",
+                        labels=[f"{i}: {d} ms{' torn' if i in torn else ' painted' if i in painted else ''}"
+                                for i, d in zip(indices, durations)],
+                        method=f"pixel_motion {how['mode']}: video frames {','.join(str(i) for i in indices)}"
+                               + (f"; painted again: {','.join(str(i) for i in sorted(painted))}" if painted else ""),
                         key=record.get("keyColor") or "magenta", art_source="video", package=not o.no_package, fields=fields,
                         allow_residue=residue["ownColoursOnly"] and residue["leaningColours"] > 0)
     return {"status": "ok", "output": str(out), "metadata": str(out / "motion.json"), "name": o.name, "frames": len(picked),
@@ -925,7 +1093,8 @@ def cmd_finish(o: argparse.Namespace) -> dict:
             "headLocked": [bool(lock["locked"]) for lock in locks] if locks else None,
             "bodyLocked": [bool(lock["locked"]) for lock in bodies] if bodies else None, "keyResidue": residue,
             "drift": {"mean": round(float(np.mean(drifts)), 4), "worst": max(drifts),
-                      "clipMean": round(float(np.mean(raw)), 4)}, "breathed": breathed, "warnings": warnings,
+                      "clipMean": round(float(np.mean(raw)), 4)}, "breathed": breathed, "torn": torn,
+            "again": str(out / AGAIN_FILE) if torn else None, "paintedAgain": sorted(painted), "warnings": warnings,
             "review": str(out / "review.png"), "package": str(out / "package") if package else None}
 
 
@@ -1779,6 +1948,8 @@ def build_parser() -> argparse.ArgumentParser:
     e.add_argument("--facing", choices=FACINGS, help="the walk's facing when its job does not say it: front or back (down "
                                                      "or up) picks one stride from which foot is lifted, gives every "
                                                      "drawing the same time and locks the body that stands still")
+    e.add_argument("--again", help="drawings of this clip that were painted again: the folder key_poses.py read wrote for "
+                                   "again.json; each takes the place of the video frame it is named after")
     e.add_argument("--flip", action="store_true", help="mirror every drawing (a view that faces the other way)")
     e.add_argument("--no-trim", action="store_true", help="keep the whole room around the sprite (default: trim to the drawings)")
     e.add_argument("--no-package", action="store_true", help="do not run engine_export.py package")

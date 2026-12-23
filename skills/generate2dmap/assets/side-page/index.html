@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>{{title}}</title>
+<style>
+html, body { margin: 0; height: 100%; background: #05070c; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+body { display: grid; place-items: center; }
+body.tall { place-items: start center; padding-top: 9vh; box-sizing: border-box; }
+canvas { display: block; outline: none; }
+#buttons { display: none; position: fixed; inset: 0; pointer-events: none; }
+#buttons.on { display: block; }
+#buttons i { position: absolute; width: var(--b); height: var(--b); --b: clamp(54px, 18vmin, 104px); border-radius: 50%; box-sizing: border-box; border: 3px solid #ffffff66; background: #0b122099; opacity: .8; }
+#buttons i.down { background: #ffffff44; }
+#buttons i::after { content: ''; position: absolute; inset: 30%; background: #ffffffcc; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+#buttons .left::after { transform: rotate(-90deg); } #buttons .right::after { transform: rotate(90deg); }
+#buttons .attack::after { clip-path: polygon(20% 0, 50% 30%, 80% 0, 100% 20%, 70% 50%, 100% 80%, 80% 100%, 50% 70%, 20% 100%, 0 80%, 30% 50%, 0 20%); }
+#buttons .guard::after { clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%); }
+#buttons .left { left: 3vmin; bottom: 5vmin; } #buttons .right { left: calc(6vmin + var(--b)); bottom: 5vmin; }
+#buttons .jump { right: 3vmin; bottom: 5vmin; } #buttons .attack { right: calc(6vmin + var(--b)); bottom: 5vmin; } #buttons .guard { right: 3vmin; bottom: calc(8vmin + var(--b)); }
+body.tall #buttons i { bottom: 16vh; } body.tall #buttons .guard { bottom: calc(18vh + var(--b)); }
+#loading { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; color: #cfd6e4; font: 15px/1.6 system-ui, "Microsoft JhengHei", sans-serif; text-align: center; padding: 24px; }
+#loading i { display: block; width: min(240px, 60vw); height: 4px; background: #1a2433; }
+#loading b { display: block; width: 0; height: 100%; background: #ffc24a; }
+</style>
+</head>
+<body>
+<canvas id="picture" tabindex="0"></canvas>
+<div id="buttons"></div>
+<div id="loading"><i><b id="progress"></b></i></div>
+{{data}}
+{{scripts}}
+</body>
+</html>

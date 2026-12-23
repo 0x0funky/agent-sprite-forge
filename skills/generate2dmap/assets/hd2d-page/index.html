@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>{{title}}</title>
+<style>
+html, body { margin: 0; height: 100%; background: #07060c; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+body { display: grid; place-items: center; }
+canvas { display: block; outline: none; }
+#loading { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; color: #cfc6d8; font: 15px/1.6 system-ui, "Microsoft JhengHei", sans-serif; text-align: center; padding: 24px; }
+#loading i { display: block; width: min(240px, 60vw); height: 4px; background: #241c30; }
+#loading b { display: block; width: 0; height: 100%; background: #ffb45e; }
+</style>
+</head>
+<body>
+<canvas id="picture" tabindex="0"></canvas>
+<div id="loading"><i><b id="progress"></b></i></div>
+{{data}}
+{{scripts}}
+</body>
+</html>

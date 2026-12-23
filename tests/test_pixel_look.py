@@ -212,6 +212,19 @@ def other_character(width: int = 20, height: int = 24) -> np.ndarray:
     return out
 
 
+def test_master_refuses_a_picture_on_which_no_grid_fits(tmp_path):
+    y, x = np.mgrid[0:900, 0:900].astype(float)                       # painted far finer than any grid, with large soft forms
+    page = np.empty((900, 900, 3))
+    page[...] = KEY
+    figure = ((x - 450) / 260) ** 2 + ((y - 450) / 380) ** 2 <= 1
+    for channel, (wave, turn) in enumerate(((151, 0.3), (113, 1.1), (97, 2.0))):
+        shade = 120 + 90 * np.sin(x / wave * 6.28 + turn) * np.sin(y / (wave + 31) * 6.28) + 20 * np.sin((x + 2 * y) / 9)
+        page[figure, channel] = shade[figure]
+    Image.fromarray(page.clip(0, 255).astype(np.uint8)).save(tmp_path / "fine.png")
+    said = fails("master", "--image", tmp_path / "fine.png", "--output-dir", tmp_path / "out")
+    assert "no pixel grid fits" in said and "ask-redraw" in said and not (tmp_path / "out").exists()
+
+
 def test_ask_cast_and_cast_draw_another_character_beside_the_master_at_its_pixel_size(tmp_path):
     sprite = toy_sprite()
     master = save(tmp_path / "hero.png", sprite)
