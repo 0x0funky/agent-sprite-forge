@@ -1,11 +1,11 @@
 'use strict';
-/* A walk through the street, the example every other game can start from: run, jump, land, fall into the water and come back.
+/* A walk through the level, the example every other game can start from: run, jump, land, fall into the water and come back.
    It needs one figure of the level, "hero", with drawings called run1 ... run8 and stand (or stand_0 ... for a living one); rise, top, fall
    and land are used when they are there. The level's "game" may say more:
-     {"hero": {"run": ["hero.a", ...], "steps": [3, 7], "stride": 0.62, "lamp": [1, 0.6, 0.27], "glide": 2.3, "dust": [0.62, 0.5, 0.36]}}
+     {"hero": {"run": ["hero.a", ...], "steps": [3, 7], "stride": 0.62, "lamp": [1, 0.6, 0.27], "glide": 2.3, "dust": [r, g, b], "drops": [r, g, b]}}
    steps = the drawings (from 0) on which a foot comes down, stride = the way of one drawing, lamp = the colour of a light he carries,
-   glide = how fast he sinks while the jump key stays held (a cloak, an umbrella; drawings called glide are used), dust = what flies up
-   under his feet (drops when it rains, else earth).
+   glide = how fast he sinks while the jump key stays held (a cloak, wings; drawings called glide are used), dust = what flies up
+   under his feet (drops when it rains), drops = the colour of a splash.
 
    A game is these four things; side_view.py build puts the page around them:
      Game.begin(how)   a new game; how.x = where it starts
@@ -58,7 +58,7 @@ const Game = (() => {
     S.drawn.push({ picture: h.picture, x: h.x, y: 0, z: h.z, flip: h.face < 0, fade: h.back > 0 && G.t % 8 < 3 ? .35 : 1, own: .06, who: 1 });
     if (under.length) { const floor = Math.max(...under), away = h.z - floor; S.feet.push({ x: h.x, floor, wide: 1 - Math.min(.5, away * .12), dark: .8 * Math.max(.15, 1 - away * .28) }); }
     if (own.lamp) S.lamps.push({ x: h.x - .16 * h.face, y: -.5, z: h.z + 1.15, colour: own.lamp, power: 3.4, size: .45, of: 1 });
-    const drop = [.42, .60, .85], dust = own.dust || (World.town.look.rain ? drop : [.62, .50, .36]);
+    const drop = own.drops || [.70, .74, .76], dust = own.dust || (World.town.look.rain ? drop : [.56, .53, .49]);
     for (const b of bits) S.drawn.push({ spark: b.wet ? drop : dust, x: b.x, y: -.3, z: b.z, size: .024, power: .3 }); return S;
   }
   return { begin, step, view, buttons: ['jump'], get G() { return G; } };

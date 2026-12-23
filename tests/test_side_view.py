@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import zlib
 
@@ -92,18 +93,40 @@ def test_things_on_one_painting_get_their_names(street):
     assert record["qa"]["status"] == "pass" and record["pieces"]["front"]["lamps"] == 1 and (street / "pieces" / "overview.png").is_file()
 
 
-def test_soft_edges_lose_the_magenta_but_purple_paint_stays(street):
-    page = np.tile(np.uint8([255, 0, 255]), (90, 160, 1))
+@pytest.mark.parametrize("key,blade,broad", [("magenta", (230, 180, 90), (150, 70, 170)), ("green", (200, 120, 190), (90, 160, 70)), ("blue", (170, 165, 140), (70, 80, 150))])
+def test_soft_edges_lose_the_ground_colour_but_broad_paint_like_it_stays(key, blade, broad):
+    ground, on = PICTURES.KEYS[key], np.array(PICTURES.KEYS[key]) > 0
+    page = np.tile(np.uint8(ground), (90, 160, 1))
     for x in range(20, 60, 7):
-        page[10:80, x:x + 4] = (230, 180, 90)                                                          # blades close together
-    page[20:70, 90:150] = (150, 70, 170)
+        page[10:80, x:x + 4] = blade                                                                   # blades close together
+    page[20:70, 90:150] = broad
     soft = np.asarray(Image.fromarray(page).resize((80, 45), Image.Resampling.BOX).resize((160, 90), Image.Resampling.BICUBIC))
-    before = PICTURES.is_magenta(soft)
-    after, gone = PICTURES.without_spill(soft, before)
-    tinge = lambda pixels: (np.minimum(pixels[..., 0], pixels[..., 2]).astype(int) - pixels[..., 1])[:, :80]  # noqa: E731
+    before = PICTURES.is_ground(soft, key)
+    after, gone = PICTURES.without_spill(soft, before, key)
+    tinge = lambda pixels: (pixels[..., on].astype(int).min(-1) - pixels[..., ~on].astype(int).max(-1))[:, :80]  # noqa: E731
     assert (tinge(soft)[~before[:, :80]] > 20).sum() > 300 and (tinge(after)[~gone[:, :80]] > 20).sum() == 0
     assert np.array_equal(after[24:66, 94:146], soft[24:66, 94:146]) and not gone[24:66, 94:146].any()
-    assert gone.mean() == pytest.approx((page == (255, 0, 255)).all(-1).mean(), abs=.05)
+    assert gone.mean() == pytest.approx((page == ground).all(-1).mean(), abs=.05)
+
+
+def test_a_street_brings_no_look_of_its_own(street):
+    """Without "light" and "look" it is a plain white day: no tint, no weather, nothing darkened."""
+    assert SIDE.LIGHT["sky"][0] == SIDE.LIGHT["sun"]["colour"] == "#ffffff" and SIDE.LIGHT["flash"] is None
+    assert all(len(set(SIDE.LOOK[part])) == 1 for part in ("ambient", "shadows", "lights")) and SIDE.LOOK["saturation"] == SIDE.LOOK["sky"] == 1
+    assert not any(SIDE.LOOK[part] for part in ("rain", "wet", "corners", "grain", "flicker"))
+    level = json.loads((street / "level.json").read_text(encoding="utf-8"))
+    level.pop("light", None), level.pop("look", None)
+    path = street / "plain.json"
+    path.write_text(json.dumps(level), encoding="utf-8")
+    read = SIDE.read_level(path)
+    assert len(set(read["look"]["fog"])) == 1 and 0 < read["look"]["fog"][0] < .5                                                  # the air has the colour of its sky
+    level["light"] = {"sky": ["#ff8000", .5]}
+    path.write_text(json.dumps(level), encoding="utf-8")
+    red, green, blue = SIDE.read_level(path)["look"]["fog"]
+    assert red > green > blue == 0
+    page = (ASSETS / "draw.js").read_text(encoding="utf-8")
+    tints = [found for found in re.findall(r"vec3\(([\d.]+), ([\d.]+), ([\d.]+)\)", page) if len(set(found)) > 1 and not {"0", "0."} >= set(found) - {"1.", "1"}]
+    assert set(tints) <= {("0.2126", ".7152", ".0722"), (".2126", ".7152", ".0722"), (".3", ".6", ".1"), ("6.", "2.4", ".5")}, tints               # weights of brightness, and embers
 
 
 def test_a_map_beside_its_painting_is_noticed(street, tmp_path):
@@ -204,12 +227,14 @@ def test_the_command_line(street, tmp_path):
     assert_cli_help(SKILL, "side_view")
     done = run_cli([SCRIPT, "cut", "--level", side_sample.level(tmp_path), "--output-dir", tmp_path / "x"])
     assert done.returncode == 1 and "no file gen/" in done.stderr and not (tmp_path / "x").exists()
-    asked = run_cli([SCRIPT, "ask", "--painting", street / "gen/front.png", "--output-dir", tmp_path / "ask"])
+    asked = run_cli([SCRIPT, "ask", "--painting", street / "gen/front.png", "--part", "182=the two kilns", "--part", "182=the crane", "--shines", "the kiln's mouth", "--key", "green", "--output-dir", tmp_path / "ask"])
     told = json.loads((tmp_path / "ask" / "ask.json").read_text(encoding="utf-8"))
     assert asked.returncode == 0 and told["size"] == "360x270" and "--size 360x270" in told["next"]
     words = (tmp_path / "ask" / "depth.txt").read_text(encoding="utf-8")
-    assert all(f"({grey}, {grey}, {grey})" in words for grey in PICTURES.GREYS) and "(255, 0, 255)" in words      # the greys the reader looks for
-    assert "pure black" in (tmp_path / "ask" / "light.txt").read_text(encoding="utf-8")
+    assert all(f"({grey}, {grey}, {grey})" in words for grey in PICTURES.GREYS) and "green (0, 255, 0)" in words                                # the greys the reader looks for
+    assert "in this painting: the two kilns; the crane." in words and "keeps its colours: the kiln's mouth." in (tmp_path / "ask" / "light.txt").read_text(encoding="utf-8")
+    unsaid = run_cli([SCRIPT, "ask", "--painting", street / "gen/front.png", "--output-dir", tmp_path / "ask-2"])
+    assert unsaid.returncode == 0 and "the painter has to guess what stands out how far" in unsaid.stderr
     for verb, more, said in (("pack", ["--light", tmp_path], "no light.json in"), ("bake", [], "no pieces in")):
         failed = run_cli([SCRIPT, verb, "--level", street / "level.json", "--pieces", street / "pieces" if verb == "pack" else tmp_path, *more, "--output-dir", tmp_path / "y"])
         assert failed.returncode == 1 and said in failed.stderr
@@ -247,6 +272,19 @@ def test_everything_the_page_needs_is_packed(street):
     assert cast["at"]["hero.top"][2:] == [12, 24, 6, 24] and len(cast["effects"]) == 6 and cast["cells"] == {"hero": 36}
     assert town["stands"] == [[8, 9, 1.1, 0], [15, 17, 1, 1]] and town["water"] == -2.5 and town["look"]["rain"] == 1 and town["look"]["exposure"] == 1
     assert town["air"]["sky"] == [96, 54] and len(town["air"]["things"]) == 1 and len(town["air"]["lines"]) == 1 and town["air"]["far"][0]["cells"] == 12
+
+
+def test_a_figure_may_come_from_several_files(tmp_path):
+    for folder, names in (("run", ["run1", "run2"]), ("leap", ["top"])):
+        (tmp_path / folder).mkdir()
+        for name in names:
+            Image.fromarray(np.full((20, 9, 4), 255, np.uint8)).save(tmp_path / folder / f"{name}.png")
+        (tmp_path / folder / "poses.json").write_text(json.dumps({"poses": {name: {"file": f"{name}.png", "x": -4, "y": 0} for name in names}}), encoding="utf-8")
+    level = {"base": tmp_path, "cells": 36, "effects": {}, "figures": {"hero": {"from": ["run/poses.json", "leap/poses.json"]}}}
+    assert set(SIDE.pack_figures(level, tmp_path)["at"]) == {"hero.run1", "hero.run2", "hero.top"}
+    level["figures"]["hero"]["from"].append("run/poses.json")
+    with pytest.raises(ValueError, match="two of its files have a drawing called 'run1'"):
+        SIDE.pack_figures(level, tmp_path)
 
 
 def test_a_coarse_effect_gets_fine_cells_with_slanted_slants():
@@ -311,6 +349,7 @@ def test_a_street_that_cannot_be_walked_is_reported(street, tmp_path):
         town["floors"]["pier"]["box"][0] = 36
     told, _ = walk(street, tmp_path, {"player": "run", "to": 1500}, wide_gap)
     assert told["played"]["fell"] > 3 and 24 < told["played"]["stuck"] < 34 and "splash" in told["shown"]["heard"]
+    assert len(told["played"]["falls"]) == told["played"]["fell"] and all(23 < x < 30 for x in told["played"]["falls"]) and told["played"]["short"] == [told["played"]["stuck"], pytest.approx(39.4, abs=.05)]
 
     def who_glides(town):
         wide_gap(town)
@@ -327,6 +366,23 @@ def test_keys_come_when_they_are_due(street, tmp_path):
     assert stopped["played"]["hero"] == [pytest.approx(7.7, abs=.01), 0]                                          # nobody walks through the crate
     hop, _ = walk(street, tmp_path, {"keys": [[5, "jump", 1], ["+25", "jump", 0]], "to": 120, "every": 1})
     assert {"hero.rise", "hero.top", "hero.fall", "hero.land"} <= set(hop["shown"]["shown"]) and hop["played"]["hero"] == [2, 0]
+
+
+def test_what_falls_and_what_rises(street, tmp_path):
+    """Bits in the air of a level: as many as it says, everywhere in the picture and through its depth, where the wind and the time have them."""
+    def weather(town):
+        town["weather"] = [{"colours": [[1, 1, 1], [.5, .5, .6]], "count": 80, "fall": 1.2, "drift": .6, "y": [-6, 20]}, {"smoke": [[5, 4, 6]], "colours": [[.3, .3, .3]], "count": 7}]
+    told, _ = walk(street, tmp_path, {"player": "run", "to": 60, "every": 20}, weather)
+    assert told["shown"]["bits"] >= 87
+    source = (ASSETS / "world.js").read_text(encoding="utf-8")
+    (tmp_path / "air.cjs").write_text(source + """
+      World.start({ floors: { a: { box: [0, 60, 0, 4, 0] } }, stands: [], end: 60, water: null, air: {}, weather: [{ colours: [[1, 0, 0]], count: 200, fall: 2, drift: 0, swing: 0, y: [0, 10] }, { smoke: [[9, 4, 6]], colours: [[0, 1, 0]], high: 3 }] });
+      const at = t => World.air({ camera: World.camera(12), time: t, drawn: [] }).drawn, a = at(3), b = at(3.1), c = World.camera(12), bits = a.filter(d => d.spark[0]), smoke = a.filter(d => d.spark[1]);
+      console.log(JSON.stringify({ bits: bits.length, smoke: smoke.length, left: Math.min(...bits.map(d => d.x)), right: Math.max(...bits.map(d => d.x)), low: Math.min(...bits.map(d => d.z)), high: Math.max(...bits.map(d => d.z)),
+        near: Math.min(...bits.map(d => d.y)), far: Math.max(...bits.map(d => d.y)), falls: bits.filter((d, i) => b[i].z < d.z).length, rises: Math.max(...smoke.map(d => d.z)), own: World.air({ camera: c, time: 1, drawn: [], air: false }).drawn.length }));""", encoding="utf-8")
+    seen = json.loads(subprocess.run([require_node(), str(tmp_path / "air.cjs")], capture_output=True, text=True, encoding="utf-8", timeout=60, check=True).stdout)
+    assert seen["bits"] == 200 and seen["smoke"] == 9 and seen["left"] < 2 and seen["right"] > 22 and seen["low"] < 0 and seen["high"] > 11 and 0 <= seen["near"] < 1 and 7 < seen["far"] <= 10
+    assert seen["falls"] > 190 and 7 < seen["rises"] <= 9 and seen["own"] == 0
 
 
 live = pytest.mark.skipif(not os.environ.get("FORGE_BROWSER"), reason="set FORGE_BROWSER to a Chrome or Edge executable to play the page itself")
@@ -356,7 +412,7 @@ def test_the_real_light(street, tmp_path):
         assert {file.stem for file in (tmp_path / "light").iterdir()} == {"light", "lane", "house", "house 2", "crate 1", "post", "floor_street", "floor_pier"}
         packed = run_cli([SCRIPT, "pack", "--level", level, "--pieces", street / "pieces", "--light", tmp_path / "light", "--output-dir", tmp_path / "data"])
         town = json.loads((tmp_path / "data" / "town.json").read_text(encoding="utf-8"))
-        assert packed.returncode == 0 and town["flash"] is True and town["lane"]["states"] == 2, packed.stderr
+        assert packed.returncode == 0 and town["flash"] == pytest.approx([.527, .631, 1], abs=.001) and town["lane"]["states"] == 2, packed.stderr
         with np.load(tmp_path / "light" / "house.npz") as seen:
             rest = seen["rest"].astype(float)
         assert rest[36:42, 14:30].mean() > rest[53:58].mean() * 3 and rest[23:26, 40:80].mean() < rest[53:58, 40:80].mean()      # the window shines, the eave throws a shadow

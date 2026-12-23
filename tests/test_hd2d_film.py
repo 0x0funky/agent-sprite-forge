@@ -265,7 +265,7 @@ def test_the_guide_shows_a_script_that_keeps_the_contract():
         target.id for node in tree.body if isinstance(node, ast.Assign) for target in ast.walk(node) if isinstance(target, ast.Name)
         and isinstance(target.ctx, ast.Store)}
     assert {"CAMERA", "VIEWS", "MOVES", "FILM", "LOOK", "build", "film"} <= names
-    assert [sorted(set(plan["walls"]["hall"]) - {"input", "wide", "colors"}) for plan in plans] == [["deep", "depth", "light"], ["parts"]]
+    assert [sorted(set(plan["walls"]["back"]) - {"input", "wide", "colors"}) for plan in plans] == [["deep", "depth", "light"], ["parts"]]
     kit = ast.parse(script_path(SKILL, "hd2d_kit").read_text(encoding="utf-8"))
     helpers = {node.name for node in ast.walk(kit) if isinstance(node, ast.FunctionDef)} | {"records"}
     used = {node.attr for node in ast.walk(tree) if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name)
@@ -293,7 +293,7 @@ def test_the_real_blender_runs_the_example_of_the_guide(tmp_path):
             encoding="utf-8")
     tile = {"input": "slabs.png", "size": [128, 96]}
     (tmp_path / "plan.json").write_text(json.dumps({
-        "tiles": {"slabs": tile, "masonry": tile}, "walls": {"hall": wall},
+        "tiles": {"ground": tile, "plain": tile}, "walls": {"back": wall},
         "sheets": {"props": {"input": "props.png", "cell": 4, "rows": 1}},
         "sets": {"boss": {"input": "boss/poses.json", "glow": ["#fabf14"]}, "hero": {"input": "hero/poses.json"}},
         "effects": {"burst": {"input": "burst.png", "cell": 4, "rows": 1, "columns": 2}},

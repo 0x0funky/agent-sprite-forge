@@ -50,11 +50,29 @@ const World = (() => {
     for (const n of T.air.near || []) { const [, , w, h] = T.air.things[n.thing], z = n.from === 'above' ? top - n.share * high : bottom + n.share * high - h / cells, one = { thing: n.thing, x: n.x, y, z, cells, turned: !!n.turned }; out.push(one); if (n.both) out.push({ ...one, x: n.x - w / cells, turned: !one.turned }); }
     return out;
   }
+  /* what is in the air ("air" of the level) at the time t, as sparks for Draw.draw: bits that fall, rise or drift through the whole depth of the picture, and places
+     smoke rises from. Nothing but the time moves them, so they are the same in every film. S: what a game shows; with S.air = false it has an air of its own */
+  const dice = i => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }, wrap = (v, w) => ((v % w) + w) % w;
+  function air(S) {
+    const list = T.weather || [], c = S.camera, t = S.time || 0, out = []; if (!list.length || S.air === false) return S;
+    list.forEach((a, n) => {
+      const many = a.count ?? (a.smoke ? 9 : 150), swing = a.swing ?? .25, drift = a.drift ?? 0, tone = i => a.colours[dice(i + .7) * a.colours.length | 0], look = { round: a.round ?? !!a.smoke, power: a.power ?? .8 };
+      if (a.smoke) {
+        const high = a.high ?? 2.6, fast = Math.abs(a.fall ?? .4) || .4; a.smoke.forEach(([x, y, z], j) => { for (let k = 0; k < many; k++) { const i = n * 997 + j * 61 + k, age = wrap(t * fast / high + k / many + dice(j + 3) + dice(i) * .05, 1);
+          out.push({ ...look, spark: tone(i), x: x + drift * age * high / fast * (.4 + .6 * age) + swing * .5 * Math.sin(t * 1.3 + k * 2.4) * age, y, z: z + age * high, size: (a.size ?? .3) * (.25 + .75 * Math.sin(Math.PI * Math.min(1, age * 1.02)) ** .8), fade: (a.fade ?? .5) * Math.min(1, 4 - 4 * age) }); } }); return;
+      }
+      const [near_, far] = a.y || [-7, 26], fall = a.fall ?? 1;
+      for (let k = 0; k < many; k++) {
+        const i = n * 997 + k, p = dice(i), q = dice(i + .3), own = .7 + .6 * dice(i + .5), y = near_ + dice(i + .9) ** 2 * (far - near_), d = c.back + y, high = c.view * d / c.back * 1.3, wide = high * 2, top = c.z + high * (.5 - c.shift / 2);
+        out.push({ ...look, spark: tone(i), x: c.x - wide / 2 + wrap(p * wide + drift * own * t + swing * Math.sin(t * (.7 + q) + q * 40) - c.x, wide), y, z: top - wrap(q * high + fall * own * t + swing * .3 * Math.sin(t * 1.6 + p * 40) + top, high), size: (a.size ?? .03) * (.7 + .6 * dice(i + .2)), fade: a.fade ?? 1 });
+      }
+    }); return { ...S, drawn: [...(S.drawn || []), ...out] };
+  }
   /* a camera {x, floor, want, view, lead} that looks ahead of a runner and stays calm in height while he jumps */
   function follow(c, o, fast, at_once) {
     c.view ??= 12.5; c.lead = toward(c.lead || 0, clamp(o.vx / fast, -1, 1) * 1.9 + (o.face || 1) * .9, .045); const x = o.x + c.lead; c.x = c.x === undefined || at_once ? x : c.x + (x - c.x) * .085;
     if (o.ground) c.want = o.floor; else if (o.z < c.floor - .2) c.want = Math.max(c.floor - 1.2, o.z); else if (o.z - c.floor > 4.2) c.want = o.z - 3.2; c.floor = c.floor === undefined || at_once ? c.want ?? 0 : c.floor + (c.want - c.floor) * .07;
     const half = c.view * 8 / 9; c.x = clamp(c.x, Math.min(left, right) + half - 2, Math.max(left + half - 2, right - half + 2)); return c;
   }
-  return { start, grounds, wall, move, safe, key, news, still, keys, camera, near, follow, rnd, clamp, sign, toward, S, get left() { return left; }, get right() { return right; }, get town() { return T; } };
+  return { start, grounds, wall, move, safe, key, news, still, keys, camera, near, air, follow, rnd, clamp, sign, toward, S, get left() { return left; }, get right() { return right; }, get town() { return T; } };
 })();

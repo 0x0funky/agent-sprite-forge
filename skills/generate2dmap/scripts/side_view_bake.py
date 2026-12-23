@@ -176,7 +176,7 @@ class Town:
         z, end = self.level["water"] if self.level.get("water") is not None else low, float(self.level["end"])
         dark = bpy.data.materials.new("below")
         dark.use_nodes = True
-        dark.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.012, .018, .03, 1)
+        dark.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.018, .018, .018, 1)
         self.things["below"] = self.mesh("below", [(-60, -30, z), (end + 60, -30, z), (end + 60, 60, z), (-60, 60, z)], [(0, 0)] * 4, [dark])
 
     # -------------------------------------------------------------- the lights and the camera

@@ -632,7 +632,13 @@ def page_files(folders: Sequence[Path]) -> dict[str, bytes]:
 
 def filled(frame: str, files: dict[str, bytes], scripts: Sequence[str]) -> str:
     """Everything in one HTML file: the data as text, then the scripts (also for the pages of side_view.py)."""
-    data = "\n".join(f'<script type="text/plain" id="d-{name}">{base64.b64encode(body).decode()}</script>' for name, body in files.items())
+    parts, whole, sofar = [], sum(map(len, files.values())) or 1, 0
+    for name, body in files.items():
+        parts.append(f'<script type="text/plain" id="d-{name}">{base64.b64encode(body).decode()}</script>')
+        sofar += len(body)
+        if 'id="progress"' in frame:                                                   # how much of the page has come in; unpacking is the rest
+            parts.append(f"<script>progress.style.width='{round(80 * sofar / whole)}%'</script>")
+    data = "\n".join(parts)
     for script in scripts:
         if "</script" in script.lower() or "<!--" in script:
             raise ValueError("a script of the page contains </script or <!--")

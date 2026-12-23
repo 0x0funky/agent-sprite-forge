@@ -72,6 +72,26 @@ def test_missing_words_are_named(tmp_path):
         made({"title": "GATE"}, tmp_path)
 
 
+def test_the_interface_wears_the_ink_of_its_fight_and_none_of_its_own(tmp_path):
+    spread = lambda value: max(BOARDS.colour(value)) - min(BOARDS.colour(value))  # noqa: E731
+    assert all(spread(one) <= 16 for name, value in BOARDS.INK.items() if name not in ("danger", "guard") for one in (value if isinstance(value, list) else [value]))       # white, greys and dark
+    plain, red = tmp_path / "plain", tmp_path / "red"
+    plain.mkdir(), red.mkdir()
+    ink = {"strong": "#ff0000", "line": "#200000", "boss": ["#ff8080", "#ff0000", "#800000"]}
+    records = made(english(), plain), made(english(ink=ink), red)
+    assert records[0]["ink"] == BOARDS.INK and records[1]["ink"] == {**BOARDS.INK, **ink}
+    foot = []
+    for record, folder in zip(records, (plain, red)):
+        with Image.open(folder / "out" / "words.webp") as opened:
+            x, y, wide, high = record["at"]["en.title"]
+            title = np.asarray(opened.convert("RGBA"))[y:y + high, x:x + wide].reshape(-1, 4)
+        foot.append({tuple(int(v) for v in one[:3]) for one in np.unique(title[title[:, 3] > 0], axis=0)})
+    assert (255, 0, 0) in foot[1] and (32, 0, 0) in foot[1] and not (255, 0, 0) in foot[0]
+    for wrong, said in (({"gold": "#ffffff"}, "ink knows top, low"), ({"boss": "#ffffff"}, "three colours, light, middle and dark"), ({"top": "white"}, "ink top is a colour")):
+        with pytest.raises(ValueError, match=said):
+            made(english(ink=wrong), plain)
+
+
 def test_painted_boards_are_taken_along_and_measured(tmp_path):
     record = made(english(), tmp_path)
     boards = tmp_path / "boards"

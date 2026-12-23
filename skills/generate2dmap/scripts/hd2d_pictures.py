@@ -30,6 +30,8 @@ One plan file names every picture; one new --output-dir holds the result. Kinds 
             burst out of one point), as counted in the finished pictures
   far       the painted distance -> true cells, no seams, no light maps
 
+Walls, sheets and effects may stand on "key": "green" or "blue" instead of magenta: take a colour the painting itself does not need.
+
 Light maps of a standing picture: NAME_n (normals: a cushion from its outline plus its own tones), NAME_r (rim cells by
 the side they face: red left, green right, blue top) and, when "glow" names colours, NAME_e (cells that are light).
 
@@ -238,9 +240,28 @@ def normals_of_height(height: np.ndarray, strength: float = 5.0) -> np.ndarray:
 
 
 # ------------------------------------------------------------------ painted walls
-def is_magenta(pixels: np.ndarray) -> np.ndarray:
-    red, green, blue = (pixels[..., k].astype(int) for k in range(3))
-    return (red - green > 90) & (blue - green > 90) & (abs(red - blue) < 80)
+KEYS = {"magenta": (255, 0, 255), "green": (0, 255, 0), "blue": (0, 0, 255)}     # the flat colour a painting may stand on
+
+
+def key_of(entry: dict) -> str:
+    key = entry.get("key", "magenta")
+    if key not in KEYS:
+        raise ValueError(f"key is one of {', '.join(KEYS)}, not {key!r}")
+    return key
+
+
+def _tinge(pixels: np.ndarray, key: str) -> np.ndarray:
+    """How far a colour leans to the ground colour: the least of the channels it has minus the most of those it has not."""
+    on = [k for k in range(3) if KEYS[key][k]]
+    off = [k for k in range(3) if not KEYS[key][k]]
+    return pixels[..., on].min(-1) - pixels[..., off].max(-1)
+
+
+def is_ground(pixels: np.ndarray, key: str = "magenta", apart: int = 80) -> np.ndarray:
+    """Where the flat colour behind a painting is seen."""
+    values = pixels.astype(int)
+    on = [k for k in range(3) if KEYS[key][k]]
+    return (_tinge(values, key) > 90) & (np.ptp(values[..., on], axis=-1) < apart)
 
 
 def openings_of(gone: np.ndarray) -> list[tuple[int, int, int, int]]:
@@ -337,14 +358,14 @@ def calm(levels: np.ndarray, rounds: int = 2) -> np.ndarray:
     return levels
 
 
-def painted_depth(pixels: np.ndarray, wide: int, high: int) -> tuple[np.ndarray, list[int]]:
+def painted_depth(pixels: np.ndarray, wide: int, high: int, key: str = "magenta") -> tuple[np.ndarray, list[int]]:
     """A depth map (px, the size of its painting) -> for every cell how many cells it lies before the deepest; the levels used.
     Every cell takes the grey that covers most of it, so that no step gets a soft slope."""
     from scipy import ndimage
-    pink = is_magenta(pixels)
+    pink = is_ground(pixels, key)
     grey = pixels.mean(-1)
     if pink.all():
-        raise ValueError("the depth map is all magenta")
+        raise ValueError(f"the depth map is all {key}")
     used = greys_used(grey[~pink])
     levels = np.round(np.interp(used, GREYS, CELLS_OUT)).astype(int)
     nearest = np.abs(grey[..., None] - used).argmin(-1)
@@ -356,9 +377,9 @@ def painted_depth(pixels: np.ndarray, wide: int, high: int) -> tuple[np.ndarray,
     return calm(deep), sorted({int(v) for v in levels})
 
 
-def painted_light(pixels: np.ndarray, wide: int, high: int) -> np.ndarray:
+def painted_light(pixels: np.ndarray, wide: int, high: int, key: str = "magenta") -> np.ndarray:
     """A light map (px, the size of its painting) -> 0..1 for every cell: how much of its light is its own."""
-    bright = np.where(is_magenta(pixels), 0, pixels.max(-1)).astype(np.uint8)
+    bright = np.where(is_ground(pixels, key), 0, pixels.max(-1)).astype(np.uint8)
     cells = np.asarray(Image.fromarray(bright).resize((wide, high), Image.Resampling.BOX)).astype(float)
     return np.clip((cells - DARK) / (LIT - DARK), 0, 1)
 
@@ -371,8 +392,8 @@ def painted_wall(name: str, image: Image.Image, entry: dict, folder: Path) -> di
     px = image.width / wide
     if px < 1.5:
         raise ValueError(f"{name}: {wide} cells across are {px:.1f} px of the painting each; use at most {int(image.width / 1.5)}")
-    pixels = np.array(image.convert("RGB"))
-    pink = is_magenta(pixels)
+    pixels, key = np.array(image.convert("RGB")), key_of(entry)
+    pink = is_ground(pixels, key)
     near = ndimage.distance_transform_edt(ndimage.binary_dilation(pink, iterations=3), return_distances=False, return_indices=True)
     cells = to_cells(Image.fromarray(pixels[near[0], near[1]]), wide, high)           # an edge takes the stone beside it
     small = few_colours(cells.reshape(-1, 3), int(entry.get("colors", 44))).reshape(high, wide, 3)
@@ -387,12 +408,12 @@ def painted_wall(name: str, image: Image.Image, entry: dict, folder: Path) -> di
     try:
         if entry.get("depth"):
             with Image.open(entry["depth"]) as map_:
-                out = painted_depth(same_size(map_, image.size, "depth"), wide, high)[0] * float(entry.get("deep", 1)) * ~gone
+                out = painted_depth(same_size(map_, image.size, "depth"), wide, high, key)[0] * float(entry.get("deep", 1)) * ~gone
         else:
             out = standing_out(entry.get("parts", []), gone, small, px) / px
         if entry.get("light"):
             with Image.open(entry["light"]) as map_:
-                shines = painted_light(same_size(map_, image.size, "light"), wide, high) * ~gone
+                shines = painted_light(same_size(map_, image.size, "light"), wide, high, key) * ~gone
             _save(np.round(shines * 255).astype(np.uint8), folder / f"{name}_e.png")
     except ValueError as error:
         raise ValueError(f"{name}: {error}") from None
@@ -456,12 +477,12 @@ def glowing_cells(rgba: np.ndarray, colours: Sequence[str], reach: float = GLOW_
     return np.round(np.where(keep[label], .35 + .65 * light ** 2, 0) * 255).astype(np.uint8)
 
 
-def without_spill(pixels: np.ndarray, pink: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Painted edges are soft: some of the magenta behind them is mixed in, most of all between blades, twigs and ropes. Works out
-    how much (from the clean paint beside it) and takes it away; what is mostly ground becomes ground. Broad pink or purple paint stays."""
+def without_spill(pixels: np.ndarray, pink: np.ndarray, key: str = "magenta") -> tuple[np.ndarray, np.ndarray]:
+    """Painted edges are soft: some of the ground colour behind them is mixed in, most of all between blades, twigs and ropes. Works out
+    how much (from the clean paint beside it) and takes it away; what is mostly ground becomes ground. Broad paint of a like colour stays."""
     from scipy import ndimage
     values = pixels.astype(float)
-    tinge = np.minimum(values[..., 0], values[..., 2]) - values[..., 1]
+    tinge = _tinge(values, key)
     tinged = ~pink & (tinge > 14)
     tinged &= ~ndimage.binary_opening(tinged, np.ones((9, 9))) & ndimage.binary_dilation(pink, iterations=10)
     edge = ~pink & ndimage.binary_dilation(pink, iterations=3)
@@ -478,7 +499,7 @@ def without_spill(pixels: np.ndarray, pink: np.ndarray) -> tuple[np.ndarray, np.
     miss = np.abs(strength[:, None] * paint + share[:, None] * ground - seen).max(-1)
     mixed = (miss < np.where(thin, 26, 12)) & (share > .02) & (strength > 0)
     part = np.clip(share, 0, .9)[:, None]
-    grey = seen - np.maximum(tinge[at] - 10, 0)[:, None] * (1, 0, 1)                # another paint than the one beside it: only without the tinge
+    grey = seen - np.maximum(tinge[at] - 10, 0)[:, None] * (np.array(KEYS[key]) > 0)                # another paint than the one beside it: only without the tinge
     new = np.where(mixed[:, None], (seen - part * ground) / (1 - part), np.where(thin[:, None], grey, seen))
     out, gone = pixels.copy(), pink.copy()
     out[at] = np.clip(new, 0, 255).round().astype(np.uint8)
@@ -486,26 +507,33 @@ def without_spill(pixels: np.ndarray, pink: np.ndarray) -> tuple[np.ndarray, np.
     return out, gone
 
 
-def off_magenta(image: Image.Image, cell: int, colours: int) -> np.ndarray:
-    """A sheet on flat magenta as cells with a hard alpha; every cell takes the painted (not magenta) part of its block."""
+def off_ground(image: Image.Image, cell: int, colours: int, key: str = "magenta") -> np.ndarray:
+    """A sheet on one flat ground colour as cells with a hard alpha; every cell takes the painted part of its block."""
     columns, rows = image.width // cell, image.height // cell
     if image.size != (columns * cell, rows * cell):
         image = image.resize((columns * cell, rows * cell), Image.Resampling.LANCZOS)
     pixels = np.array(image.convert("RGB"))
-    red, green, blue = (pixels[..., k].astype(int) for k in range(3))
-    pixels, empty = without_spill(pixels, (red - green > 90) & (blue - green > 90) & (abs(red - blue) < 70))
+    pixels, empty = without_spill(pixels, is_ground(pixels, key, 70), key)
     solid = empty.reshape(rows, cell, columns, cell).mean((1, 3)) < .5
     blocks = pixels.reshape(rows, cell, columns, cell, 3).transpose(0, 2, 1, 3, 4).reshape(rows, columns, -1, 3)
     gaps = empty.reshape(rows, cell, columns, cell).transpose(0, 2, 1, 3).reshape(rows, columns, -1)
     y, x = np.mgrid[:cell, :cell] - (cell - 1) / 2
     weight = np.exp(-((y ** 2 + x ** 2) / (2 * (cell * .3) ** 2))).ravel()[None, None] * ~gaps
     mean = srgb((linear(blocks) * weight[..., None]).sum(2) / (weight.sum(2)[..., None] + 1e-6))
-    spill = solid & (mean[..., 0] - mean[..., 1] > 70) & (mean[..., 2] - mean[..., 1] > 60) \
-        & (abs(mean[..., 0] - mean[..., 2]) < 60)
+    spill = solid & (_tinge(mean, key) > 65) & (np.ptp(mean[..., [k for k in range(3) if KEYS[key][k]]], axis=-1) < 60)
     mean[spill] = mean[spill].min(-1, keepdims=True)
     result = np.zeros((rows, columns, 4), np.uint8)
     result[solid, :3], result[solid, 3] = few_colours(mean[solid], colours), 255
     return result
+
+
+def reading_order(feet: Sequence[float], lefts: Sequence[float], rows: int) -> list[int]:
+    """Row by row from the left: a row is what stands on one line, and the widest gaps between the feet part the rows. (A low thing beside tall ones
+    has its middle where the next row begins, but its foot where theirs are.)"""
+    order = sorted(range(len(feet)), key=lambda i: feet[i])
+    gaps = sorted(range(1, len(order)), key=lambda k: feet[order[k - 1]] - feet[order[k]])[:max(0, rows - 1)]
+    row = {i: sum(k >= gap for gap in gaps) for k, i in enumerate(order)}
+    return sorted(range(len(feet)), key=lambda i: (row[i], lefts[i]))
 
 
 def single_objects(sheet: np.ndarray, rows: int, smallest: int = 40) -> list[np.ndarray]:
@@ -520,9 +548,8 @@ def single_objects(sheet: np.ndarray, rows: int, smallest: int = 40) -> list[np.
             continue
         piece = sheet[box].copy()
         piece[label[box] != index] = 0
-        middle = (box[0].start + box[0].stop) / 2
-        found.append((int(middle // (len(sheet) / rows)), box[1].start, np.pad(piece, ((1, 1), (1, 1), (0, 0)))))
-    return [piece for _, _, piece in sorted(found, key=lambda item: item[:2])]
+        found.append((box[0].stop, box[1].start, np.pad(piece, ((1, 1), (1, 1), (0, 0)))))
+    return [found[i][2] for i in reading_order([item[0] for item in found], [item[1] for item in found], rows)]
 
 
 def on_its_foot(stage: np.ndarray) -> np.ndarray:
@@ -594,12 +621,12 @@ def make(job: tuple[str, str, dict, str, str]) -> dict[str, dict]:
             record["seam"] = {"across": seams[0], "up": seams[1]}      # 0 = cannot be seen
         return {name: record}
     if kind == "sheets":
-        sheet = off_magenta(image, int(entry.get("cell", 8)), int(entry.get("colors", 48)))
+        sheet = off_ground(image, int(entry.get("cell", 8)), int(entry.get("colors", 48)), key_of(entry))
         pieces = single_objects(sheet, int(entry.get("rows", 1)))
         return {f"{name}_{i}": {"kind": kind, "set": name, **_standing(f"{name}_{i}", piece, entry, folder, 5.0)}
                 for i, piece in enumerate(pieces)}
     if kind == "effects":
-        sheet = off_magenta(image, int(entry.get("cell", 4)), int(entry.get("colors", 10)))
+        sheet = off_ground(image, int(entry.get("cell", 4)), int(entry.get("colors", 10)), key_of(entry))
         rows, columns = int(entry.get("rows", 1)), int(entry.get("columns", 1))
         high, wide = sheet.shape[0] // rows, sheet.shape[1] // columns
         stages = [sheet[r * high:(r + 1) * high, c * wide:(c + 1) * wide] for r in range(rows) for c in range(columns)]
@@ -722,7 +749,7 @@ def build(plan: Path, output_dir: Path, workers: int = 0) -> dict[str, Any]:
         warnings = [f"{name}: the joint {way} shows ({shows}); ask for the painting again or turn it out of sight"
                     for name, record in records.items() for way, shows in record.get("seam", {}).items()
                     if shows > SEAM_SHOWS]
-        warnings += [f"{name}: no opening and no sky was found; are they pure magenta (255, 0, 255)?" for name, record in
+        warnings += [f"{name}: no opening and no sky was found; are they the pure ground colour (magenta, or what \"key\" says)?" for name, record in
                      records.items() if record.pop("whole", False)]
         warnings += [f"{name}: the drawing reaches the edge of its place and may be cut" for name, record in records.items()
                      if record.get("cut")]

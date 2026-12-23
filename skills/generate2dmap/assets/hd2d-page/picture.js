@@ -180,7 +180,7 @@ void main() {
   for (int i = 0; i < uLamps; i++) { vec3 l = uLampPlace[i].xyz - w; float d2 = dot(l, l), x = dot(n, l) / sqrt(d2); vec3 e = uLampColour[i].rgb / (39.48 * (d2 + uLampPlace[i].w * uLampPlace[i].w)) * (uLampOwner[i].x > .5 && abs(uLampOwner[i].x - k7.x) < .5 ? uLampOwner[i].y : 1.); front += e * max(0., x); behind += e * max(0., -dot(FACE, l) / sqrt(d2)); }
   vec3 col = albedo * front + mix(albedo, k4.rgb, .55) * rim * behind + albedo * k3.x;
   col = mix(col, albedo * k3.z * mix(1., .78 + .5 * noise(cell * .09 + vec2(0., uTime * 5.)), k7.y), glow * step(.001, k3.z));      /* cells that are light themselves */
-  col = mix(col, 3. * mix(albedo, vec3(1.), .22), k3.y); col = mix(col, vec3(7., 2.6, .5), ember);
+  col = mix(col, 3. * mix(albedo, vec3(1.), .22), k3.y); col = mix(col, albedo * 4. + 1.2, ember);                /* where it burns away it glows in its own colours */
   vec3 fog = uFog > 0. ? decode(texture(tFog, gl_FragCoord.xy / uRes * vec2(1., -1.) + vec2(0., 1.)).rgb) * .25 * uFog : vec3(0.);
   o = vec4(col * thin + fog + airlight(uEye, rd, s), 1.) * t.a * k3.w;
 }`;

@@ -17,11 +17,11 @@ Do the picture first. A page made from a stage the user has not approved is made
 5. Sounds and music (section 5), painted boards, full layers.
 6. `film`, and the page itself, with what is not proven (section 7).
 
-    python "<skill-dir>/scripts/hd2d_page.py" layers --script stage/yard.py --pictures stage/pictures --output-dir page/layers-draft --size 1280x720 --samples 32
-    python "<skill-dir>/scripts/hd2d_page.py" figures --script stage/yard.py --pictures stage/pictures --output-dir page/figures
+    python "<skill-dir>/scripts/hd2d_page.py" layers --script stage/stage.py --pictures stage/pictures --output-dir page/layers-draft --size 1280x720 --samples 32
+    python "<skill-dir>/scripts/hd2d_page.py" figures --script stage/stage.py --pictures stage/pictures --output-dir page/figures
     python "<skill-dir>/scripts/hd2d_boards.py" words --words game/words.json --output-dir page/words
     python "<skill-dir>/scripts/hd2d_page.py" sounds --sounds game/sounds --output-dir page/sounds
-    python "<skill-dir>/scripts/hd2d_page.py" build --data page/layers-draft --data page/figures --data page/words --data page/sounds --fight game/fight.js --title "The last guard" --output page/game.html
+    python "<skill-dir>/scripts/hd2d_page.py" build --data page/layers-draft --data page/figures --data page/words --data page/sounds --fight game/fight.js --title "..." --output page/game.html
     python "<skill-dir>/scripts/hd2d_page.py" play --page page/game.html --output-dir page/play-1
     python "<skill-dir>/scripts/hd2d_page.py" film --page page/game.html --output-dir page/film-1
 
@@ -48,25 +48,26 @@ GAME = {
 
 - **Everything that stands becomes a layer** with its own light and a place in depth, so that it moves against the others when the camera does. A thing deeper than 1.7 units belongs to the ground.
 - **Lamps of the fight** (the light of a blow, a burning heart, a fire that flies) are not lamps of the stage: hide the film's ones and let `fight.js` make them.
-- **`wider`** costs sharpness: the plates stay the same size. 1.10 is enough for a camera that goes nearer; 1.25 let a colossus rear up.
-- Layers are rendered from the camera at rest. The nearer a camera of the fight goes, the softer the picture; the nearest ones of the desert library stand a quarter nearer (y -15 instead of -19.6).
+- **`wider`** costs sharpness: the plates stay the same size. 1.10 is enough for a camera that goes nearer; 1.25 let an opponent of 235 rows rear up.
+- Layers are rendered from the camera at rest. The nearer a camera of the fight goes, the softer the picture; in one fight the nearest ones stood a quarter nearer (y -15 instead of -19.6).
 
 Drafts cost a minute and a half, the full layers (2560x1440, 256 samples, three Blenders side by side) about three on an RTX 4090. Then compare: a picture of the page at rest beside the same view from `hd2d_stage.py render`. It must be the same scene in the same light; a lamp or a thing that is missing was hidden, or belongs to the film.
 
 ## 3. The fight
 
-Copy [example-fight.js](../assets/hd2d-page/example-fight.js) beside the stage script: a small whole fight with one arm that breaks, two moves of the heroine, two of the guard, an entrance and an end. Its drawings and words are listed at its head and in [example-words.json](../assets/hd2d-page/example-words.json). Change it piece by piece and let it play after each. Your fight should not stay the example with other pictures: what the opponent does when it loses a part is the idea of the fight.
+Copy [example-fight.js](../assets/hd2d-page/example-fight.js) beside the stage script: a small whole fight with one arm that breaks, two moves on each side, an entrance and an end. It has no theme: its names are placeholders, its lights are white. Its drawings and words are listed at its head and in [example-words.json](../assets/hd2d-page/example-words.json). Change it piece by piece and let it play after each. Your fight should not stay the example with other pictures: what the opponent does when it loses a part is the idea of the fight, and that idea is not in the example.
 
-Times are frames of 1/30 s. Places are `[across, depth, up]` in units of the stage: the heroine at about x 4, the opponent at about x -4. Everything that takes time is a `function*`; `yield n` waits n frames. The same keys at the same moments always give the same fight.
+Times are frames of 1/30 s. Places are `[across, depth, up]` in units of the stage: the hero at about x 4, the opponent at about x -4. Everything that takes time is a `function*`; `yield n` waits n frames. The same keys at the same moments always give the same fight.
 
 | In `Rules.define(kit => ({ ... }))` | |
 |---|---|
-| `hero`, `boss` | `{set, at, idle, poses, spots}`; `poses` of the heroine: jump, settle, hold, hurt, graze, down, cut; `spots` of the boss: where a part is in each pose, in cells right of its feet and up (read them off `hd2d_page.py places --names boss_rear,...`) |
+| `hero`, `boss` | `{set, at, idle, poses, spots}`; `poses` of the hero: jump, settle, hold, hurt, graze, down, cut; `spots` of the boss: where a part is in each pose, in cells right of its feet and up (read them off `hd2d_page.py places --names boss_rear,...`) |
 | `parts` | `{NAME: {hp, takes: {move: factor}, open(), box, *breaks(at)}}`; a part that is not open yet shows `part.NAME.locked` |
-| `moves` | `{NAME: *fn(part)}`: her attacks. `kit.ring(lead, place)` shows when to press, `kit.strike(part, {ring, base, perfect, big, last})` lands the blow. Only a blow with `last: true` can break a part |
+| `moves` | `{NAME: *fn(part)}`: the hero's attacks. `kit.ring(lead, place)` shows when to press, `kit.strike(part, {ring, base, perfect, big, last})` lands the blow. Only a blow with `last: true` can break a part |
 | `*enemy()` | one turn of the opponent: `kit.aim(lead, {ok, block})`, the wind-up, then `kit.land(aim, {damage, counter})`, which answers `hit`, `dodge`, `block`, `cut`, with a `!` for the last moment |
 | `*intro()`, `*finish()`, `start()`, `again()` | the entrance (a key skips it), the last blow, before the first frame, after a defeat |
 | `cameras` | `{NAME: [x, y, z, pitch]}`; `start`, `choose`, `ready` and one with the name of a part are used by themselves, others by `kit.cam(name, frames)` |
+| `light` | the colours of what flashes at a `blow`, a `guard`, a `hurt` and at the `end` of a part; white until you say them |
 | `lamps`, `air`, `flicker`, `breeze` | lamps that belong to a figure, drifting dust or embers, how restless a group of the stage's lamps is, the wind |
 | `beat`, `windows`, `finishTakes`, `scale` | frames between two beats of the music, how early a key may come (good, perfect), how much of the bar the last blow takes, points for one hp |
 
@@ -79,18 +80,20 @@ Often used from `kit`: `boss.pose([[pose, frames, frames a drawing], ...])`, `he
 - **A hit is one frame for everything:** drawing, light, sound, shake; then a stop of 4 frames, 8 to 10 when a part breaks. `strike` does this by itself. Only who is hit flashes.
 - **The camera follows the one who acts,** a little ahead, and goes home. To show more height, step back and look down less (a smaller pitch); never stand higher than the camera at rest, there the plates end. `play` measures this and names the camera.
 - **A lamp nearer than about 1.6 units washes a figure out.** Put it in front, or say `of: 'boss', own: .4`: the figure it belongs to takes only that share of it.
-- **Defeat is no way back.** She stands up with full strength and the fight goes on where it was: broken parts stay broken.
+- **Defeat is no way back.** The hero stands up with full strength and the fight goes on where it was: broken parts stay broken.
 
 ## 4. Words and boards
 
 `words.json` holds the title, the names, the parts, moves and lines, in each language of the page; everything the page itself says is there in English and Traditional Chinese. The tool's head lists the keys. The letters come from the fonts of this computer or from files you name (only fonts whose licence lets you ship pictures of them). A word that does not fit is named: say it shorter.
 
-Boards are plain dark plates until you give it painted ones: one sheet from the image route, "the parts of a game interface, each alone on flat pure green", then
+**Colours.** The whole interface (letters, bars, rings, boards, strokes) is white on dark grey until `"ink"` in words.json says otherwise: `hd2d_boards.py` lists its names at `INK`. Take them from the picture the user chose; keep one of them for what is dangerous and nothing else.
+
+**Painted boards** take the place of the plain ones: one sheet with `scene_words.py ask`, kind `boards`, then
 
     python "<skill-dir>/scripts/hd2d_boards.py" cut --sheet gen/boards.png --part board.boss=228x54 --part board.hero=132x50 --part sign.arm.0=26 --part sign.arm.1=26 --output-dir game/boards
     python "<skill-dir>/scripts/hd2d_boards.py" words --words game/words.json --boards game/boards --output-dir page/words
 
-Say in the prompt that the inner field of a board is calm and dark, or no word can be read on it.
+Say in `shows` that the inner field of a board is calm and darker or lighter than the letters, or no word can be read on it.
 
 ## 5. Sounds
 
@@ -135,9 +138,9 @@ The page holds everything, also the drawings: who gets the file can take them ou
 |---|---|
 | A strip or streaks at the upper edge | that camera stands too high or looks up too far: step back, half a degree more pitch |
 | A figure goes white near a flame | the lamp is inside it: a unit in front, or `own` |
-| The heroine slides | her run and her way have other lengths: match `frames a drawing` to the way |
+| The hero slides | the run and the way have other lengths: match `frames a drawing` to the way |
 | A part cannot be broken | no blow has `last: true` |
 | The rings are out of step with the music | `beat` is not the music's: it is 1800 / beats a minute (150 a minute: 12) |
 | Colours differ from the film | another LOOK in the script, or layers of an older stage: `layers` again |
-| A thing stands before a figure that should be behind it | its foot is nearer than the lane she walks in: move it, or `"ground"`. A user finds a hero behind a crate wrong even where it is right in space |
+| A thing stands before a figure that should be behind it | its foot is nearer than the lane the hero walks in: move it, or `"ground"`. A user finds a hero who is hidden by a thing wrong even where it is right in space |
 | The figures look pasted on | users ask for "light on the figures" or "an edge": a stronger `rim`, a lamp of the stage near the lane |

@@ -2,7 +2,7 @@
 """A long lit street for a side-scrolling game out of painted fronts: every front is one painting, its depth and its lights are painted
 by the same painter, so that balconies, eaves and lamps really stand out, throw shadows and pass each other when the camera goes by.
 
-  ask     the words for the two maps of a painting: its depth and its lights (also for the back wall of an HD-2D stage)
+  ask     the words for the two maps of a finished painting: its depth and its lights (also for the back wall of an HD-2D stage)
   cut     the paintings of a level and their maps -> pieces of true cells with flat faces and sides
   bake    the light of the whole street, a value for every cell (Blender, a minute or two)
   pack    pieces, light, far view, figures and effects as the data of a page
@@ -11,26 +11,28 @@ by the same painter, so that balconies, eaves and lamps really stand out, throw 
   film    film the page playing, 60 pictures a second, with its own sound
 
 A level is one JSON file, its paths relative to itself. x goes right, y away from the camera, z up; one unit is 36 cells ("cells") and
-the hero walks at y = 0. references/side-view.md explains every part; an example with everything:
+the hero walks at y = 0. There is no ready look: without "light" and "look" it is a plain white day in which every painting shows its own
+colours; time, weather and colours are yours. references/side-view.md explains every part; the form of a level with everything:
 
-  {"title": "Harbour street", "end": 60,
-   "pieces": {"teahouse": {"painting": "gen/teahouse.png", "depth": "gen/teahouse_depth.png", "light": "gen/teahouse_light.png",
-                           "wide": 640},
-              "things":   {"painting": "gen/things.png", "depth": "gen/things_depth.png", "wide": 640, "rows": 2,
-                           "names": ["crates", "cart", "lamp", "barrels"]}},
-   "tiles":  {"planks": {"painting": "gen/planks.png", "wide": 256}},
-   "floors": {"street": {"x": [-14, 60], "y": [-2.6, 4.3], "z": 0, "tile": "planks"}},
-   "put":    [{"name": "tea", "piece": "teahouse", "x": 2, "y": 4.3, "z": 0}, {"name": "tea 2", "piece": "teahouse", "x": 40, "y": 4.3, "z": 0, "turned": true}],
+  {"title": "...", "end": 60,
+   "pieces": {"front_a": {"painting": "gen/front_a/generated.png", "depth": "gen/front_a_depth/generated.png",
+                          "light": "gen/front_a_light/generated.png", "wide": 640, "key": "green"},
+              "things":  {"painting": "gen/things/generated.png", "depth": "gen/things_depth/generated.png", "wide": 640, "rows": 2,
+                          "names": ["thing_a", "thing_b", "thing_c", "thing_d"]}},
+   "tiles":  {"ground": {"painting": "gen/ground/generated.png", "wide": 256}},
+   "floors": {"way": {"x": [-14, 68], "y": [-2.6, 4.3], "z": 0, "tile": "ground"}},
+   "put":    [{"name": "a", "piece": "front_a", "x": 2, "y": 4.3, "z": 0}, {"name": "a again", "piece": "front_a", "x": 40, "y": 4.3, "z": 0, "turned": true}],
    "stands": [{"x": [28.7, 30.6], "z": 1.95, "through": true}],
    "water": -2.95,
-   "light":  {"sky": ["#5981b5", 0.42], "sun": {"colour": "#add4ff", "power": 0.62, "from": [-0.55, -0.75, 0.95], "soft": 9}},
-   "sky":    {"painting": "gen/sky.png", "wide": 768},
-   "far":    [{"painting": "gen/roofs.png", "wide": 905, "cells": 13.5, "y": 38, "z": -9.5}],
-   "hang":   {"painting": "gen/lines.png", "wide": 640, "lines": [{"line": 0, "x": 12.4, "y": 2.6, "z": 9.3}]},
-   "near":   {"painting": "gen/near.png", "wide": 640, "things": [{"thing": 1, "x": 25.5, "share": 0.25, "from": "above"}]},
+   "light":  {"sky": ["#rrggbb", 0.6], "sun": {"colour": "#rrggbb", "power": 1.9, "from": [-0.55, -0.75, 0.95], "soft": 5}},
+   "sky":    {"painting": "gen/sky/generated.png", "wide": 640},
+   "far":    [{"painting": "gen/far_a/generated.png", "wide": 905, "cells": 13.5, "y": 38, "z": -9.5}],
+   "hang":   {"painting": "gen/lines/generated.png", "wide": 640, "lines": [{"line": 0, "x": 12.4, "y": 2.6, "z": 9.3}]},
+   "near":   {"painting": "gen/near/generated.png", "wide": 640, "things": [{"thing": 1, "x": 25.5, "share": 0.25, "from": "above"}]},
    "figures": {"hero": {"from": "hero/poses.json"}},
-   "effects": {"dust": {"painting": "gen/dust.png", "cell": 8}},
-   "look":   {"rain": 1, "wet": 1},
+   "effects": {"dust": {"painting": "gen/dust/generated.png", "cell": 4}},
+   "look":   {"fog": [0.2, 0.2, 0.2], "thin": 0.004},
+   "air":    [{"colours": ["#rrggbb"], "count": 200, "fall": 1.2, "drift": 0.5}],
    "game":   {}}
 
 Success prints one ASCII JSON line; errors print "error: ..." and exit 1; without Blender (bake) or a browser (play, film) exit 3.
@@ -41,6 +43,7 @@ import argparse
 import html
 import json
 import math
+import re
 import subprocess
 import sys
 import tempfile
@@ -82,44 +85,58 @@ PLAY_NOT_PROVEN = [
     "What it sounds like: somebody has to listen.",
 ]
 
+DEPTHS = {                                                     # the greys of a depth map and what each means, whatever the painting shows
+    25: "openings, and what is seen inside them: deeper than the main surface",
+    60: "the plain main surface behind everything",
+    97: "what lies flat on that surface: frames, bands, beams, ribs",
+    136: "what stands out about as far as a hand is long",
+    182: "what stands out about as far as an arm is long",
+    225: "what sticks out farthest of all, and whatever hangs free before the rest",
+}
 DEPTH_WORDS = """The attached image is a finished painting, seen exactly from the front. Make its DEPTH MAP: exactly the same picture in the same size, every outline of every part in exactly the same place, but painted in flat greys instead of colours.
 
-Bright means near to the viewer, dark means far away. Use flat, clean steps without any texture, shading, gradient or outline: the plain wall behind everything is dark grey (60, 60, 60); window panes, door openings and whatever is seen inside lie deeper: (25, 25, 25); window frames, posts and beams on the wall: (97, 97, 97); boards, shutters, barrels, boxes, pipes and half columns: (136, 136, 136); railings, balconies, bays and big columns: (182, 182, 182); eaves, roof edges, awnings and hanging lamps, which stick out farthest: (225, 225, 225). A sloping roof runs in five or six level steps from (97, 97, 97) at its ridge to (225, 225, 225) at its eave.
+Bright means near to the viewer, dark means far away. Use only these six greys, in flat, clean steps without any texture, shading, gradient or outline:
+{steps}
+What slopes towards the viewer runs in five or six level steps from the grey of its far edge to the grey of its near edge.
 
-Everything that is magenta in the painting stays the same flat pure magenta (255, 0, 255). No other colours, no letters.
+Everything that is {key} in the painting stays the same flat pure {colour}. No other colours, no letters.
 """
 LIGHT_WORDS = """The attached image is a finished painting, seen exactly from the front, in even light. Make its LIGHT MAP: exactly the same picture in the same size, every outline in exactly the same place, but everything that is not itself a source of light is pure black (0, 0, 0).
 
-Only what shines by itself at night keeps its colours: the lit panes of the windows, the paper or glass of the lamps, glowing signs, fire. Lattices, frames, posts and railings before them stay black. No glow around them, no light on the walls, no other parts, no letters. The sky and everything that is magenta in the painting is pure black as well.
+Only this shines by itself and keeps its colours: {shines}. Whatever stands before it (bars, frames, posts) stays black. No glow around it, no light on the surfaces, no other parts, no letters. Everything that is {key} in the painting is pure black as well.
 """
+SHINES = "whatever in the painting is itself a source of light"
 
 
 # ------------------------------------------------------------------ the level
 KNOWN = {"title", "cells", "end", "pieces", "tiles", "floors", "put", "stands", "water", "light", "sky", "far", "hang", "near", "figures",
-         "effects", "look", "game"}
+         "effects", "look", "air", "game"}
 PARTS = {
-    "pieces": ({"painting"}, {"depth", "light", "wide", "colors", "box", "names", "rows", "panes", "deep"}),
+    "pieces": ({"painting"}, {"depth", "light", "wide", "colors", "box", "names", "rows", "panes", "deep", "key"}),
     "tiles": ({"painting"}, {"wide", "colors"}),
     "floors": ({"x", "y", "z", "tile"}, {"wet"}),
     "figures": ({"from"}, {"round", "rim", "glow", "reach", "cells"}),
-    "effects": ({"painting"}, {"cell", "colors", "rows", "columns", "at", "twice"}),
+    "effects": ({"painting"}, {"cell", "colors", "rows", "columns", "at", "twice", "key"}),
 }
 LISTS = {
     "put": ({"name", "piece", "x", "y", "z"}, {"turned", "like"}),
     "stands": ({"x", "z"}, {"through"}),
-    "far": ({"painting", "cells", "y", "z"}, {"wide", "colors", "x", "strength", "tint", "warm"}),
+    "far": ({"painting", "cells", "y", "z"}, {"wide", "colors", "x", "strength", "tint", "warm", "key"}),
+    "air": ({"colours"}, {"count", "fall", "drift", "swing", "size", "round", "power", "fade", "y", "smoke", "high"}),
 }
 AIR = {
     "sky": ({"painting"}, {"wide", "colors"}, {}),
-    "hang": ({"painting", "lines"}, {"wide", "colors"}, {"lines": ({"line", "x", "y", "z"}, {"wind", "glow", "cells", "turned"})}),
-    "near": ({"painting", "things"}, {"wide", "colors"}, {"things": ({"thing", "x", "share"}, {"from", "turned", "both"})}),
+    "hang": ({"painting", "lines"}, {"wide", "colors", "key"}, {"lines": ({"line", "x", "y", "z"}, {"wind", "glow", "cells", "turned"})}),
+    "near": ({"painting", "things"}, {"wide", "colors", "key", "strength", "tint"}, {"things": ({"thing", "x", "share"}, {"from", "turned", "both"})}),
 }
-LIGHT = {"sky": ["#5981b5", .42], "sun": {"colour": "#add4ff", "power": .62, "from": [-.55, -.75, .95], "soft": 9},
+# what is not said is a plain white day: a painting shows about the colours it was painted in, and nothing is tinted
+LIGHT = {"sky": ["#ffffff", .6], "sun": {"colour": "#ffffff", "power": 1.9, "from": [-.55, -.75, .95], "soft": 5},
          "window": 5.2, "lamp": 15.0, "sign": .5, "lamps": 1.0, "flash": None}
 SUN = {"colour", "power", "from", "soft"}
-LOOK = {"exposure": 1.0, "fog": [.012, .034, .062], "thin": .0125, "glow": .85, "keep_hue": .6, "saturation": 1.06, "shadows": [0, .010, .022],
-        "lights": [.018, .008, -.012], "corners": .34, "grain": .012, "ambient": [.022, .032, .055], "own": 1.55, "flicker": .05,
-        "sky": 1.0, "rain": 0.0, "wet": 0.0, "front": 1.6, "rim": 1.35}
+LOOK = {"exposure": 1.0, "fog": None, "thin": .004, "glow": .5, "keep_hue": .6, "saturation": 1.0, "shadows": [0, 0, 0],
+        "lights": [0, 0, 0], "corners": 0.0, "grain": 0.0, "ambient": [.035, .035, .035], "own": 1.55, "flicker": 0.0,
+        "sky": 1.0, "rain": 0.0, "wet": 0.0, "water": "#23282a", "front": 1.6, "rim": 1.0}
+AIR_LIGHT = .35         # the colour of the air, when none is given: so much of what the sky sends down
 SHOWN = -7.5            # the camera sees the ground from this y on
 
 
@@ -129,6 +146,12 @@ def _keys(what: str, entry: Any, needed: set[str], more: set[str]) -> dict[str, 
         wrong = f"does not know {', '.join(sorted(have - needed - more))}" if have - needed - more else f"needs {', '.join(sorted(needed - have))}"
         raise ValueError(f"{what} {wrong}")
     return entry
+
+
+def _rgb(what: str, colour: Any) -> np.ndarray:
+    if not isinstance(colour, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", colour):
+        raise ValueError(f"{what}: a colour is written \"#rrggbb\", not {json.dumps(colour)}")
+    return np.array([int(colour[i:i + 2], 16) for i in (1, 3, 5)], float)
 
 
 def read_level(path: Path) -> dict[str, Any]:
@@ -145,7 +168,10 @@ def read_level(path: Path) -> dict[str, Any]:
     for key in ("sun", "flash"):
         if level["light"][key]:
             _keys(f"light {key}", level["light"][key], set(), SUN | ({"sky"} if key == "flash" else set()))
-    level["look"] = {**LOOK, **_keys("look", level.get("look", {}), set(), set(LOOK))}
+    look = level["look"] = {**LOOK, **_keys("look", level.get("look", {}), set(), set(LOOK))}
+    if look["fog"] is None:
+        look["fog"] = [round(float(v) * level["light"]["sky"][1] * AIR_LIGHT, 4) for v in pictures.linear(_rgb("light sky", level["light"]["sky"][0]))]
+    look["water"] = [round(float(v), 4) for v in pictures.linear(_rgb("look water", look["water"]))]
     level["cells"] = int(level.get("cells", CELLS))
     names = [entry["name"] for entry in level["put"]]
     if len(set(names)) < len(names):
@@ -170,8 +196,9 @@ def read_level(path: Path) -> dict[str, Any]:
     pictures_of += [(f"{part} {name!r}", entry) for part in PARTS for name, entry in level[part].items()] + [(f"far number {n}", entry) for n, entry in enumerate(level["far"], 1)]
     for what, entry in pictures_of:                                                      # say at once what is missing, not after the first long step
         for key in ("painting", "depth", "light", "from"):
-            if entry and entry.get(key) and not (level["base"] / entry[key]).is_file():
-                raise ValueError(f"{what}: no file {entry[key]}")
+            for name in [entry[key]] if entry and isinstance(entry.get(key), str) else (entry or {}).get(key) or []:
+                if not (level["base"] / name).is_file():
+                    raise ValueError(f"{what}: no file {name}")
     return level
 
 
@@ -216,11 +243,11 @@ def _open(level: dict[str, Any], what: str, file: str) -> Image.Image:
 
 
 # ------------------------------------------------------------------ a painting -> cells
-def _solid(image: Image.Image, wide: int, high: int, colours: int) -> tuple[np.ndarray, np.ndarray]:
-    """What is painted on magenta -> its cells (behind the open ones the nearest painted colour goes on) and which cells are open."""
+def _solid(image: Image.Image, wide: int, high: int, colours: int, key: str) -> tuple[np.ndarray, np.ndarray]:
+    """What is painted on the flat ground colour -> its cells (behind the open ones the nearest painted colour goes on) and which cells are open."""
     from scipy import ndimage
     pixels = np.asarray(image.convert("RGB"))
-    pixels, pink = pictures.without_spill(pixels, pictures.is_magenta(pixels))
+    pixels, pink = pictures.without_spill(pixels, pictures.is_ground(pixels, key), key)
     gone = np.asarray(Image.fromarray(np.uint8(pink * 255)).resize((wide, high), Image.Resampling.BOX)) > 127
     if gone.all():
         raise ValueError("nothing is painted there")
@@ -276,22 +303,23 @@ def read_painting(level: dict[str, Any], name: str) -> tuple[dict[str, dict[str,
     if (box[2] - box[0]) / wide < 1.5:
         raise ValueError(f"{what}: {wide} cells across are too many for {box[2] - box[0]} px of painting")
     try:
-        colour, gone = _solid(image.crop(box), wide, high, int(entry.get("colors", 120)))
+        ground = pictures.key_of(entry)
+        colour, gone = _solid(image.crop(box), wide, high, int(entry.get("colors", 120)), ground)
         piece = {"colour": colour, "open": gone, "deep": np.zeros((high, wide), int), "glow": np.zeros((high, wide))}
         maps = {}
         for key in ("depth", "light"):
             if entry.get(key):
                 maps[key] = pictures.same_size(_open(level, what, entry[key]), image.size, key)[box[1]:box[3], box[0]:box[2]]
         if "depth" in maps:
-            deep, used = pictures.painted_depth(maps["depth"], wide, high)
+            deep, used = pictures.painted_depth(maps["depth"], wide, high, ground)
             piece["deep"] = np.round(deep * float(entry.get("deep", 1))).astype(int)
             if len(used) < 2:
-                warnings.append(f"{name}: its depth map has only one grey; ask for it again")
-            pink = np.asarray(Image.fromarray(np.uint8(pictures.is_magenta(maps["depth"]) * 255)).resize((wide, high), Image.Resampling.BOX)) > 127
+                warnings.append(f"{name}: its depth map has only one grey: if this really is one flat face, leave \"depth\" away; otherwise ask for the map again")
+            pink = np.asarray(Image.fromarray(np.uint8(pictures.is_ground(maps["depth"], ground) * 255)).resize((wide, high), Image.Resampling.BOX)) > 127
             if (text := not_on_it(gone, pink)):
                 warnings.append(f"{name}: its depth map {text}; ask for it again")
         if "light" in maps:
-            piece["glow"] = np.where(gone, 0, pictures.painted_light(maps["light"], wide, high))
+            piece["glow"] = np.where(gone, 0, pictures.painted_light(maps["light"], wide, high, ground))
     except ValueError as error:
         raise ValueError(f"{what}: {error}") from None
     if entry.get("panes", "light" in maps):
@@ -303,8 +331,7 @@ def read_painting(level: dict[str, Any], name: str) -> tuple[dict[str, dict[str,
     found = [(i, slot) for i, slot in enumerate(ndimage.find_objects(label), 1) if ((label[slot] == i) & ~gone[slot]).sum() > 300]
     if len(found) != len(names):
         raise ValueError(f"{what}: {len(names)} names, but {len(found)} things stand alone in the painting")
-    row_high = high / int(entry.get("rows", 1))
-    found.sort(key=lambda item: (int((item[1][0].start + item[1][0].stop) / 2 / row_high), item[1][1].start))
+    found = [found[i] for i in pictures.reading_order([slot[0].stop for _, slot in found], [slot[1].start for _, slot in found], int(entry.get("rows", 1)))]
     out = {}
     for own_name, (i, slot) in zip(names, found):
         own = (label[slot] == i) & ~gone[slot]
@@ -667,7 +694,8 @@ def pack_town(level: dict[str, Any], pieces: Path, light: Path, folder: Path, la
     grid = fit[:, 0].transpose(0, 3, 1, 2, 4).reshape(-1, fit.shape[3], 4).astype("<f2")                  # state and kind of light, row, column, colour and slope
     (folder / "lane.z").write_bytes(zlib.compress(grid.tobytes(), 9))
     return {"faces": start, "sheet": list(sheet.shape[1::-1]), "light": list(lit_sheet.shape[1::-1]), "pieces": records, "put": put, "floors": floors, "lamps": lamps, "lane": lane,
-            "tiles": {name: tile.shape[0] for name, tile in tiles.items()}, "flash": bool(flash), "miss": round(float(miss), 3)}
+            "tiles": {name: tile.shape[0] for name, tile in tiles.items()},
+            "flash": [round(float(v), 4) for v in pictures.linear(_rgb("light flash", (level["light"]["flash"] or {}).get("colour", "#ffffff")))] if flash else None, "miss": round(float(miss), 3)}
 
 
 def _things(mask: np.ndarray, reach: int, smallest: int) -> list[list[int]]:
@@ -698,7 +726,7 @@ def pack_air(level: dict[str, Any], folder: Path, later: Any) -> dict[str, Any]:
     def cells_of(what: str, entry: dict[str, Any], colours: int) -> np.ndarray:
         image = _open(level, what, entry["painting"])
         wide = int(entry.get("wide", 640))
-        colour, gone = _solid(image, wide, round(wide * image.height / image.width), int(entry.get("colors", colours)))
+        colour, gone = _solid(image, wide, round(wide * image.height / image.width), int(entry.get("colors", colours)), pictures.key_of(entry))
         return np.dstack([colour, np.uint8(~gone * 255)])
     if level.get("sky"):
         entry = level["sky"]
@@ -708,14 +736,14 @@ def pack_air(level: dict[str, Any], folder: Path, later: Any) -> dict[str, Any]:
         record["sky"] = [sky.shape[1], sky.shape[0]]
     done: dict[str, int] = {}
     for number, entry in enumerate(level["far"]):
-        key = json.dumps([entry["painting"], entry.get("wide"), entry.get("colors")])
+        key = json.dumps([entry["painting"], entry.get("wide"), entry.get("colors"), entry.get("key")])
         if key not in done:
             done[key] = len(done)
             layer = cells_of(f"far number {number + 1}", entry, 96)
             later(_picture, layer, folder / f"far{done[key]}.webp")
             record.setdefault("farSizes", []).append(list(layer.shape[1::-1]))
-        record["far"].append({"picture": done[key], "cells": entry["cells"], "x": entry.get("x", 0), "y": entry["y"], "z": entry["z"], "strength": entry.get("strength", .4),
-                              "tint": entry.get("tint", [.7, .86, 1.08]), "warm": entry.get("warm", 1.0)})
+        record["far"].append({"picture": done[key], "cells": entry["cells"], "x": entry.get("x", 0), "y": entry["y"], "z": entry["z"], "strength": entry.get("strength", .7),
+                              "tint": entry.get("tint", [1, 1, 1]), "warm": entry.get("warm", 0)})
     if level.get("hang"):
         entry = level["hang"]
         sheet = cells_of("hang", entry, 96)
@@ -724,7 +752,7 @@ def pack_air(level: dict[str, Any], folder: Path, later: Any) -> dict[str, Any]:
         lines = [[int(a), int(b)] for a, b in zip(np.r_[used[0], used[ends + 1]], np.r_[used[ends] + 1, used[-1] + 1]) if b - a > 12]
         for number, line in enumerate(entry["lines"], 1):
             if not 0 <= line["line"] < len(lines):
-                raise ValueError(f"hang line {number}: the painting shows {len(lines)} lines, counted from 0")
+                raise ValueError(f"hang lines, entry {number}: it takes line {line['line']}, but the painting has only the lines 0 to {len(lines) - 1}")
         later(_picture, sheet, folder / "hang.webp")
         record.update(hang=entry["lines"], lines=lines, hangSize=list(sheet.shape[1::-1]))
     if level.get("near"):
@@ -733,9 +761,9 @@ def pack_air(level: dict[str, Any], folder: Path, later: Any) -> dict[str, Any]:
         boxes = _things(sheet[..., 3] > 0, 4, 1500)
         for number, thing in enumerate(entry["things"], 1):
             if not 0 <= thing["thing"] < len(boxes):
-                raise ValueError(f"near thing {number}: the painting shows {len(boxes)} things, counted from 0")
+                raise ValueError(f"near things, entry {number}: it takes thing {thing['thing']}, but the painting has only the things 0 to {len(boxes) - 1}")
         later(_picture, sheet, folder / "near.webp")
-        record.update(near=entry["things"], things=boxes, nearSize=list(sheet.shape[1::-1]))
+        record.update(near=entry["things"], things=boxes, nearSize=list(sheet.shape[1::-1]), nearLit=[*entry.get("tint", [1, 1, 1]), float(entry.get("strength", .2))])
     return record
 
 
@@ -743,10 +771,12 @@ def pack_figures(level: dict[str, Any], folder: Path) -> dict[str, Any]:
     """Every drawing of the figures on one sheet, with the slopes and the rim that light needs; the stages of the effects on another."""
     items = []
     for name, how in level["figures"].items():
-        source = level["base"] / how["from"]                                             # poses.json of key_poses.py
-        for pose, record in forge_core.read_json(source, strict=True)["poses"].items():
-            with Image.open(source.parent / record["file"]) as opened:
-                items.append((f"{name}.{pose}", np.array(opened.convert("RGBA")), -record["x"], record["y"], how))
+        for source in [level["base"] / one for one in ([how["from"]] if isinstance(how["from"], str) else how["from"])]:
+            for pose, record in forge_core.read_json(source, strict=True)["poses"].items():      # poses.json of key_poses.py or pixel_motion.py poses
+                if any(key == f"{name}.{pose}" for key, *_ in items):
+                    raise ValueError(f"figures {name!r}: two of its files have a drawing called {pose!r}")
+                with Image.open(source.parent / record["file"]) as opened:
+                    items.append((f"{name}.{pose}", np.array(opened.convert("RGBA")), -record["x"], record["y"], how))
     if not items:
         raise ValueError("a page needs at least one figure: \"figures\" of the level")
     places, (wide, high) = hd2d_page.shelves([drawing.shape[1::-1] for _, drawing, *_ in items], 2048, 2)
@@ -769,7 +799,7 @@ def pack_figures(level: dict[str, Any], folder: Path) -> dict[str, Any]:
     record: dict[str, Any] = {"size": [wide, high], "at": at, "cells": {name: how.get("cells", level["cells"]) for name, how in level["figures"].items()}}
     stages = []
     for name, how in level["effects"].items():
-        sheet = pictures.off_magenta(_open(level, f"effects {name!r}", how["painting"]).convert("RGB"), int(how.get("cell", 8)), int(how.get("colors", 10)))
+        sheet = pictures.off_ground(_open(level, f"effects {name!r}", how["painting"]).convert("RGB"), int(how.get("cell", 8)), int(how.get("colors", 10)), pictures.key_of(how))
         rows, columns = int(how.get("rows", 2)), int(how.get("columns", 3))
         high, wide = sheet.shape[0] // rows, sheet.shape[1] // columns
         fixed = how.get("at", [.5, .5])
@@ -839,6 +869,8 @@ def pack(level_file: Path, pieces: Path, light: Path, output_dir: Path) -> dict[
             part.result()
         miss = town.pop("miss")
         town.update(cells=level["cells"], end=level["end"], water=level.get("water"), look=level["look"], air=air, game=level.get("game", {}),
+                    weather=[{**entry, "colours": [[round(float(v), 4) for v in pictures.linear(_rgb(f"air number {number}", colour))] for colour in entry["colours"]]}
+                             for number, entry in enumerate(level["air"], 1)],
                     stands=[[*stand["x"], stand["z"], int(bool(stand.get("through")))] for stand in level["stands"]])
         (folder / "town.json").write_text(json.dumps(town, separators=(",", ":")), encoding="utf-8")
         (folder / "cast.json").write_text(json.dumps(cast, separators=(",", ":")), encoding="utf-8")
@@ -933,6 +965,10 @@ def play(page_file: Path, output_dir: Path, *, keys: str | None = None, seconds=
             hd2d_page.contact_sheet(labelled, folder / "sheet.png")
         problems = [*dict.fromkeys(errors), *(f"no drawing {name}" for name in end.get("missing", []))]
         warnings = [f"no sound {name}" for name in end.get("quiet", [])]
+        if end.get("falls"):
+            warnings.append(f"the runner fell at x = {', '.join(f'{x:g}' for x in end['falls'][:6])}: a gap must be as wide as one jump, or hold something to land on; look at it yourself")
+        if end.get("short") and end.get("stuck") is None and seconds >= 30:                         # a short look at the beginning is no fault
+            warnings.append(f"when the time was over the runner had come to x = {end['short'][0]:g} of {end['short'][1]:g}: give more --seconds")
         if end.get("stuck") is not None:
             warnings.append(f"the runner does not get past x = {end['stuck']}: a gap or a wall is too much for one jump (or a stand is missing)")
         speed = end.get("speed")
@@ -995,15 +1031,27 @@ def cmd_ask(o: argparse.Namespace) -> dict[str, Any]:
         raise ValueError(f"no painting {o.painting}")
     with Image.open(o.painting) as opened:
         size = "{}x{}".format(*opened.size)
+    parts: dict[int, list[str]] = {}
+    for grey, text in o.part:
+        parts.setdefault(grey, []).append(text)
+    steps = "\n".join(f"({grey}, {grey}, {grey}): {means}" + (f"; in this painting: {'; '.join(parts[grey])}" if grey in parts else "") + "." for grey, means in DEPTHS.items())
+    colour = "{} ({}, {}, {})".format(o.key, *pictures.KEYS[o.key])
     with forge_core.staged_output(o.output_dir, prefix=".side-ask-") as folder:
-        for name, words in (("depth", DEPTH_WORDS), ("light", LIGHT_WORDS)):
-            (folder / f"{name}.txt").write_text(words, encoding="utf-8", newline="\n")
+        (folder / "depth.txt").write_text(DEPTH_WORDS.format(steps=steps, key=o.key, colour=colour), encoding="utf-8", newline="\n")
+        (folder / "light.txt").write_text(LIGHT_WORDS.format(shines=(o.shines or SHINES).strip().rstrip("."), key=o.key), encoding="utf-8", newline="\n")
         forge_core.write_json(folder / "ask.json", {
             "schema": SCHEMA, "tool": TOOL, "painting": forge_core.file_ref(o.painting, o.output_dir.parent), "size": size,
             "next": f"route_media.py image --prompt-file depth.txt --reference PAINTING --size {size} --out-dir NEW, and the same with light.txt when something "
-                    "in the painting shines by itself. Name in depth.txt what this painting shows (its words suit a house front). Look at both maps "
-                    "beside the painting before you go on."})
-    return {"status": "ok", "outputDir": o.output_dir.as_posix(), "prompts": ["depth.txt", "light.txt"], "size": size}
+                    "in the painting shines by itself. Look at both maps beside the painting before you go on."})
+    unsaid = [] if o.part else ["no --part: the painter has to guess what stands out how far; look at the painting and say it (--part \"182=the two round towers\")"]
+    return {"status": "warn" if unsaid else "ok", "outputDir": o.output_dir.as_posix(), "prompts": ["depth.txt", "light.txt"], "size": size, "warnings": unsaid}
+
+
+def _part(text: str) -> tuple[int, str]:
+    grey, sign, words = text.partition("=")
+    if not sign or not grey.strip().isdigit() or int(grey) not in DEPTHS or not words.strip():
+        raise argparse.ArgumentTypeError(f"GREY=WHAT, the grey one of {', '.join(map(str, DEPTHS))}; not {text!r}")
+    return int(grey), words.strip().rstrip(".")
 
 
 def cmd_build(o: argparse.Namespace) -> dict[str, Any]:
@@ -1034,6 +1082,10 @@ def _cli(argv: Sequence[str] | None = None) -> int:
         return sub
     sub = verb("ask", "the words for the depth map and the light map of a painting", cmd_ask)
     sub.add_argument("--painting", type=Path, required=True, help="the finished painting the maps belong to")
+    sub.add_argument("--part", type=_part, action="append", default=[], metavar="GREY=WHAT", help="what of THIS painting has which grey, once or more for each: 25 inside an opening, 60 the plain surface, "
+                     "97 flat on it, 136 a hand far out, 182 an arm far out, 225 farthest")
+    sub.add_argument("--shines", default="", help="what in this painting is light itself, in words")
+    sub.add_argument("--key", choices=sorted(pictures.KEYS), default="magenta", help="the flat ground colour of the painting (default magenta)")
     sub.add_argument("--output-dir", type=Path, required=True, help="a new folder")
     sub = verb("cut", "paintings and maps -> pieces with depth", lambda o: cut(o.level, o.output_dir, o.workers))
     sub.add_argument("--level", type=Path, required=True, help="the level file (see above)")

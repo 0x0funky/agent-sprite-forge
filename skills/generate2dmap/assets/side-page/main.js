@@ -13,7 +13,7 @@ const Main = (() => {
   }
   /* one step of the game, and what is heard of it */
   function tick() { Game.step(); for (const e of Game.G.events) Sound.event(e); }
-  function show() { const board = Game.board?.(); if (board) Draw.board(board); Draw.draw(Game.view()); }
+  function show() { const board = Game.board?.(); if (board) Draw.board(board); Draw.draw(World.air(Game.view())); }
 
   function frame(now) {
     requestAnimationFrame(frame); if (!on) return; const d = now - last; last = now; pad(); if (held) return;

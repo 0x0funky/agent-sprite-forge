@@ -60,12 +60,12 @@ QUIET_PEAKS = "alimiter=limit=0.72:level=false"     # AAC raises single peaks by
 LOOK_DEFAULT = {
     "exposure": 1.0,            # before everything else
     "glow": 1.0,                # how far bright cells shine into their surroundings
-    "saturation": 1.12,
+    "saturation": 1.0,
     "keep_hue": 0.0,            # 0: a very bright orange burns to yellow; 1: it stays orange (warm scenes: .5)
-    "shadows": [-.006, .006, .016],     # added to the darks (linear light): a cool step down
-    "lights": [.022, .008, -.018],      # added to the lights: a warm step up
-    "corners": .62,             # how much the corners darken
-    "grain": .0024,
+    "shadows": [0, 0, 0],       # added to the darks (linear light): [-.006, .006, .016] is a cool step down
+    "lights": [0, 0, 0],        # added to the lights: [.022, .008, -.018] is a warm step up
+    "corners": 0.0,             # how much the corners darken: .3 is felt, .6 is seen
+    "grain": 0.0,               # .0024 is felt
 }
 NOT_PROVEN = [
     "That the picture is good: look at it at its full size, first the figures, then the light, then the edges.",

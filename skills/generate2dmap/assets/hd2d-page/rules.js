@@ -122,6 +122,7 @@ const Rules = (() => {
   }
   function tossedAt(q, age) { if (q.path) return q.path(clamp(age / q.frames), age); const leg = q.legs.findLast(l => age >= l.t) || q.legs[0], u = ramp(age, leg.t, leg.t + leg.d); return [lerp(leg.a[0], leg.b[0], u), lerp(leg.a[1], leg.b[1], u), lerp(leg.a[2], leg.b[2], u) + 4 * leg.high * u * (1 - u)]; }
   /* a lamp that belongs to the fight: {at: place or () => place, watts, colour, size, flicker, of (the figure it belongs to), own (how much of it falls on that figure), shadow} */
+  const lit = name => F.light?.[name] || 'ffffff';                 /* the light of what happens, as the fight says it: blow, guard, hurt, end; white when it says nothing */
   function lamp(name, o) { const q = G.lamps[name] = { size: .2, flicker: .1, ...o, watts: new Value(o.watts || 0), colour: linear(o.colour || 'ffffff') }; return q.watts; }
   const lampOf = name => { if (!G.lamps[name]) { problem('no lamp ' + name); return new Value(0); } return G.lamps[name].watts; };
   const dim = (part, to, frames = 20) => { const v = G.levels[part]; if (v) v.go(to, frames); else problem(`no lamp of the stage is called ${part}; there are ${Object.keys(G.levels).join(', ')}`); };
@@ -144,18 +145,18 @@ const Rules = (() => {
   /* a blow of hers lands. Seen at once; the count comes a moment later, since a key may be a little late. o: ring, base and perfect (damage), kind (the move, for parts[..].takes), big 1 or 2,
      last (only a last blow breaks a part), stop (frames everything stands still), at, colour, sound, dx, dy (where the number is written) */
   function strike(part, o = {}) {
-    o = { base: 20, big: 1, stop: 4, colour: 'ffb066', dx: -20, dy: -34, ...o }; const at = o.at || boss.spot(part), r = o.ring; o.perfect ??= o.base * 1.4; if (r) r.landed = G.T;
-    look('hit', at, o.big, o.kind); sparks([at[0], at[1] - .5, at[2]], 8 + 3 * o.big, 'ffc070', { drift: -.04 }); flare([at[0], at[1] - 1.3, at[2]], 240 + 90 * o.big, 4 + o.big, o.colour); shake(.05 + .03 * o.big, 3 + o.big); sound(o.sound || (o.big > 1 ? 'hit.big' : 'hit'), 1, side(at[0])); boss.flash(.18, 2).kick(-.08 - .06 * o.big); if (o.stop) freeze(o.stop); F.boss.flinch?.(part, o.big);
+    o = { base: 20, big: 1, stop: 4, colour: lit('blow'), dx: -20, dy: -34, ...o }; const at = o.at || boss.spot(part), r = o.ring; o.perfect ??= o.base * 1.4; if (r) r.landed = G.T;
+    look('hit', at, o.big, o.kind); sparks([at[0], at[1] - .5, at[2]], 8 + 3 * o.big, o.colour, { drift: -.04 }); flare([at[0], at[1] - 1.3, at[2]], 240 + 90 * o.big, 4 + o.big, o.colour); shake(.05 + .03 * o.big, 3 + o.big); sound(o.sound || (o.big > 1 ? 'hit.big' : 'hit'), 1, side(at[0])); boss.flash(.18, 2).kick(-.08 - .06 * o.big); if (o.stop) freeze(o.stop); F.boss.flinch?.(part, o.big);
     always(function* () { let n = 0; while (r && r.state === 'wait' && n++ < 5) yield STEP; const well = !!r && r.state === 'perfect'; if (r && r.state === 'wait') { r.state = 'late'; r.t = G.T; } hurt(part, (well ? o.perfect : o.base) * (F.parts[part].takes?.[o.kind] ?? 1), well, { ...o, at }); });
   }
   function hurt(part, damage, well, { at, last = false, dx = 0, dy = -26 }) {
     const p = G.parts[part]; if (p.gone) return; let hp = p.hp - damage; const breaks = hp <= 0 && last; if (!breaks) hp = Math.max(1, hp); const lost = p.hp - Math.max(0, hp); p.hp = Math.max(0, hp); p.bar.set(p.hp / p.max); p.t = G.T; G.whole = Math.max(F.finishTakes, G.whole - (1 - F.finishTakes) * lost / G.sum); G.bossBar.set(G.whole);
     if (breaks) G.numbers.length = 0; number(Math.round(damage * F.scale * (breaks ? 2 : 1) + chance(G.T, 3) * 12), breaks ? 'break' : well ? 'perfect' : 'small', at, { dx, dy, under: well });
-    if (well) { G.stats.perfect++; sound('perfect', 1, side(at[0])); label('perfect', at, { dx, dy: dy - (breaks ? 32 : 24) }); sparks([at[0], at[1] - .6, at[2]], 12, 'ffd27a', { wide: 1.1 }); boss.flash(.24, 2); } if (breaks) run(shatter(part, at));
+    if (well) { G.stats.perfect++; sound('perfect', 1, side(at[0])); label('perfect', at, { dx, dy: dy - (breaks ? 32 : 24) }); sparks([at[0], at[1] - .6, at[2]], 12, lit('blow'), { wide: 1.1 }); boss.flash(.24, 2); } if (breaks) run(shatter(part, at));
   }
   function* shatter(part, at) {
     const p = G.parts[part], own = F.parts[part]; G.breaking++; p.gone = true; p.goneT = G.T; later(5, () => banner('part.' + part + '.break', own.shown ?? 56)); if (F.marks) marks(own.marks ?? Math.ceil(F.marks / G.order.length), at); boss.flash(.42, 2);
-    if (own.breaks) yield* own.breaks(at); else { sound('break'); shake(.2, 7); freeze(8); flare(at, 1200, 10, 'ffa552'); yield 30; } G.breaking--;
+    if (own.breaks) yield* own.breaks(at); else { sound('break'); shake(.2, 7); freeze(8); flare(at, 1200, 10, lit('end')); yield 30; } G.breaking--;
   }
   function marks(n, at) { const first = G.marks; for (let i = 0; i < n && first + i < F.marks; i++) { G.flying.push({ i: first + i, t: G.T + 18 + 4 * i, at }); later(44 + 4 * i, () => { G.markT[first + i] = G.T; sound('mark.' + (first + i + 1), 1, .4); }); G.marks++; } }
 
@@ -181,11 +182,11 @@ const Rules = (() => {
   }
   function hurtHer(damage, through) { G.hp = Math.max(0, G.hp - damage); G.hpBar.set(G.hp / F.hero.hp); G.hurtT = G.T; if (!through) G.stats.hurt++; const [x, y, z] = hero.place(); number(Math.round(damage * F.scale + chance(G.T) * 9), 'hers', [x, y, z + 1.5], { dy: -6 }); }
   function* struck(damage, light) {
-    const [x, y] = hero.place(), P = F.hero.poses; hero.stop(); sound('hurt', light ? .8 : 1, .4); shake(light ? .06 : .12, 5); freeze(light ? 2 : 4); flare([x - .4, y - 1.2, 1.2], 260, 4, 'a9d8ff'); look('hurt', [x - .3, y - .1, 1.1]); hero.flash(.55, 2.5); hurtHer(damage); if (light && G.hp > 0) { hero.pose(P.graze || P.hurt, 6).kick(.22, 4); return; }
+    const [x, y] = hero.place(), P = F.hero.poses; hero.stop(); sound('hurt', light ? .8 : 1, .4); shake(light ? .06 : .12, 5); freeze(light ? 2 : 4); flare([x - .4, y - 1.2, 1.2], 260, 4, lit('hurt')); look('hurt', [x - .3, y - .1, 1.1]); hero.flash(.55, 2.5); hurtHer(damage); if (light && G.hp > 0) { hero.pose(P.graze || P.hurt, 6).kick(.22, 4); return; }
     hero.pose(G.hp > 0 ? P.hurt : [...P.hurt.slice(0, -1), ...(P.down || P.hurt.slice(-1))], G.hp > 0 ? 18 : 1e9).to(x + .8, 12, out); if (G.hp > 0) { yield 20; yield* goHome(); }
   }
   function* blocked(v, damage, counter) {
-    const [x, y] = hero.place(), big = v === 'block!', at = [x - .75, y - .15, 1.15]; hero.stop(); sound(big ? 'block.big' : 'block', 1, .3); look('block', at, big); sparks(at, big ? 26 : 12, big ? 'fff0c0' : 'bfe4ff', { wide: 1.4, drift: .03 }); flare([x - .8, y - 1.2, 1.2], big ? 620 : 300, 6, big ? 'ffe0a0' : 'a9d8ff'); freeze(big ? 8 : 3); shake(.1, 5); label('blocked', [x, y, 2.2]); G.stats.block++; hero.to(x + (big ? .22 : .75), 9, out);
+    const [x, y] = hero.place(), big = v === 'block!', at = [x - .75, y - .15, 1.15]; hero.stop(); sound(big ? 'block.big' : 'block', 1, .3); look('block', at, big); sparks(at, big ? 26 : 12, lit('guard'), { wide: 1.4, drift: .03 }); flare([x - .8, y - 1.2, 1.2], big ? 620 : 300, 6, lit('guard')); freeze(big ? 8 : 3); shake(.1, 5); label('blocked', [x, y, 2.2]); G.stats.block++; hero.to(x + (big ? .22 : .75), 9, out);
     if (!big) { hurtHer(Math.round(damage * F.throughBlock), true); yield 16; hero.pose(F.hero.poses.settle, 6); yield* goHome(); return; } yield 7; if (counter) { label('counter', [x - .2, y, 2.7]); yield* counter(); } else yield 6; yield* goHome();
   }
 

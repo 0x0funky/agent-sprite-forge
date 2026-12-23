@@ -22,7 +22,9 @@ words.json, made for each fight:
    "move.NAME": ..., "move.NAME.sub": ...,                  what the player does
    "note.NAME": ..., "banner.NAME": ...,                    lines and banners your own scripts call
    "fonts": {"zh": {"small": "FILE", "big": "FILE"}, "digits": "FILE"},   optional; else fonts of this computer
-   "style": {"title": {"top": "#fff8e0", "low": "#ffb45a", "line": "#2a0d10", "size": [64, 40]}}}   optional
+   "ink": {"top": "#rrggbb", "low": "#rrggbb", "line": "#rrggbb", ...},     the colours of the whole interface (INK below); without them
+                                                                            it is white on dark grey: choose them with the look of the fight
+   "style": {"title": {"low": "#rrggbb", "size": [64, 40]}}}                optional: one kind of line that differs from the ink
 
 Everything the page itself says (dodge, block, press when the rings meet ...) is there in English and Traditional Chinese; for
 another language, or another wording, give the same keys in words.json. A list of keys: WORDS below.
@@ -32,6 +34,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 from pathlib import Path
 from typing import Any, Sequence
@@ -54,7 +57,7 @@ GROUNDS = {"green": (0, 255, 0), "magenta": (255, 0, 255), "blue": (0, 0, 255)}
 WORDS = {
     "pick": ("攻擊哪裡？", "WHERE TO STRIKE?"), "locked": ("現在還打不到", "out of reach for now"),
     "perfect": ("會心！", "PERFECT!"), "early": ("太早", "EARLY"), "dodged": ("閃避！", "DODGE!"), "blocked": ("格擋！", "BLOCK!"),
-    "counter": ("反擊！", "COUNTER!"), "ready": ("最後一擊！", "THE LAST BLOW!"), "lose": ("倒下了……", "SHE FALLS ..."), "win": ("勝利！", "VICTORY!"),
+    "counter": ("反擊！", "COUNTER!"), "ready": ("最後一擊！", "THE LAST BLOW!"), "lose": ("倒下了……", "DEFEATED"), "win": ("勝利！", "VICTORY!"),
     "h.start": ("開始", "start"), "h.skip": ("跳過", "skip"), "h.ok": ("決定", "strike"), "h.time": ("圈圈重合時按", "press when the rings meet"),
     "h.away": ("閃避", "dodge"), "h.up": ("跳起來", "jump"), "h.hold": ("格擋", "block"), "h.cut": ("斬落", "cut it down"),
     "h.noblock": ("擋不住", "cannot be blocked"), "h.finish": ("最後一擊", "the last blow"), "h.retry": ("從這裡再試一次", "try again from here"),
@@ -67,19 +70,28 @@ WORDS = {
     "key.space": ("空白鍵", "SPACE"), "key.enter": ("Enter", "Enter"), "key.x": ("X", "X"), "key.l": ("L", "L"), "key.m": ("M", "M"),
 }
 NEEDED = ("title", "hero", "boss")
-# size of Chinese / Latin letters, the big font, colour at the top and at the foot, line around, its width, gap between letters
+# the colours of everything that is written or drawn over the picture; plain on purpose, a fight brings its own
+INK: dict[str, Any] = {
+    "top": "#ffffff", "low": "#d4d7dc", "line": "#101216",                       # letters: at the top, at the foot, the line around them
+    "strong": "#ffffff", "weak": "#9aa0a8",                                     # great words, digits and marks at the foot; what is over or closed
+    "back": "#101216", "rim": "#d4d7dc", "shade": "#70757d", "empty": "#2a2d33",     # boards and strokes: field, rim, its dark side, an empty bar
+    "boss": ["#ffffff", "#d4d7dc", "#8a9099"], "hero": ["#ffffff", "#d4d7dc", "#8a9099"], "part": ["#ffffff", "#d4d7dc", "#8a9099"],     # bars: light, middle, dark
+    "danger": ["#ffd0c8", "#e8604c", "#98281c"],                                 # a bar that is nearly empty, a blow that comes
+    "attack": "#ffffff", "guard": "#a8c4dc",                                     # rings: of a blow of one's own, of a block or a jump
+}
+# size of Chinese / Latin letters, the big font, width of the line around, gap between letters, which ink its foot has
 STYLES: dict[str, dict[str, Any]] = {
-    "plain": {"size": (16, 12), "big": False, "top": "#fffaec", "low": "#ffe2b0", "line": "#140a18", "thick": 1, "gap": 0},
-    "name": {"size": (16, 12), "big": False, "top": "#fff6e0", "low": "#ffd9a0", "line": "#140606", "thick": 1, "gap": 0},
-    "ask": {"size": (18, 12), "big": False, "top": "#d8f2ff", "low": "#9cd8f4", "line": "#0c1022", "thick": 1, "gap": 0},
-    "part": {"size": (30, 24), "big": True, "top": "#fffaec", "low": "#ffb860", "line": "#2a0c14", "thick": 2, "gap": 0},
-    "move": {"size": (22, 18), "big": True, "top": "#fffaec", "low": "#ffc678", "line": "#2a0c14", "thick": 1, "gap": 0},
-    "call": {"size": (22, 18), "big": True, "top": "#fffdf0", "low": "#ffa23a", "line": "#2a0a12", "thick": 1, "gap": 1},
-    "cool": {"size": (22, 18), "big": True, "top": "#f4ffff", "low": "#7ce0ff", "line": "#0c1030", "thick": 1, "gap": 1},
-    "grey": {"size": (22, 18), "big": True, "top": "#d8d0d8", "low": "#a8a0b0", "line": "#1a121e", "thick": 1, "gap": 1},
-    "title": {"size": (60, 40), "big": True, "top": "#fffbee", "low": "#ffb45a", "line": "#2a0d10", "thick": 2, "gap": 3},
-    "sub": {"size": (18, 12), "big": False, "top": "#fff0d0", "low": "#ffd49a", "line": "#1c0a16", "thick": 1, "gap": 0},
-    "banner": {"size": (44, 27), "big": True, "top": "#fffdf0", "low": "#ff9a34", "line": "#3a0a12", "thick": 2, "gap": 0},
+    "plain": {"size": (16, 12), "big": False, "thick": 1, "gap": 0},
+    "name": {"size": (16, 12), "big": False, "thick": 1, "gap": 0},
+    "ask": {"size": (18, 12), "big": False, "thick": 1, "gap": 0},
+    "part": {"size": (30, 24), "big": True, "thick": 2, "gap": 0, "ink": "strong"},
+    "move": {"size": (22, 18), "big": True, "thick": 1, "gap": 0, "ink": "strong"},
+    "call": {"size": (22, 18), "big": True, "thick": 1, "gap": 1, "ink": "strong"},
+    "cool": {"size": (22, 18), "big": True, "thick": 1, "gap": 1, "ink": "guard"},
+    "grey": {"size": (22, 18), "big": True, "thick": 1, "gap": 1, "ink": "weak"},
+    "title": {"size": (60, 40), "big": True, "thick": 2, "gap": 3, "ink": "strong"},
+    "sub": {"size": (18, 12), "big": False, "thick": 1, "gap": 0},
+    "banner": {"size": (44, 27), "big": True, "thick": 2, "gap": 0, "ink": "strong"},
 }
 FONTS = {  # first one that is there; "small" for lines, "big" for names and banners
     "zh": {"small": ["msjhbd.ttc", "PingFang.ttc", "STHeiti Medium.ttc", "NotoSansCJK-Bold.ttc", "NotoSansTC-Bold.otf", "wqy-zenhei.ttc"], "big": []},
@@ -89,7 +101,7 @@ FONTS = {  # first one that is there; "small" for lines, "big" for names and ban
     "": {"small": ["tahomabd.ttf", "Tahoma Bold.ttf", "Verdana Bold.ttf", "DejaVuSans-Bold.ttf"], "big": ["cambriab.ttf", "georgiab.ttf", "Georgia Bold.ttf", "DejaVuSerif-Bold.ttf"]},
 }
 DIGITS = ["impact.ttf", "Impact.ttf", "DejaVuSansCondensed-Bold.ttf", "DejaVuSans-Bold.ttf"]
-SETS = {"a": (24, "#ff9a2c"), "b": (30, "#ff9a2c"), "c": (44, "#ff9a2c"), "d": (68, "#ff6a2c"), "r": (26, "#7ce0ff")}     # damage: small, perfect, break, last, hers
+SETS = {"a": (24, "strong"), "b": (30, "strong"), "c": (44, "strong"), "d": (68, "strong"), "r": (26, "guard")}     # damage: small, perfect, break, last, the hero's own
 ARROW = ("...#...", "..##...", ".######", "#######", ".######", "..##...", "...#...")
 STAR = ("....#....", "....#....", "...ooo...", "...oyo...", "##oywyo##", "...oyo...", "...ooo...", "....#....", "....#....")
 
@@ -181,8 +193,12 @@ def letters(text: str, size: int, file: str, top: str, low: str, line: str, thic
     return cells
 
 
-def stroke(wide: int, high: int, seed: int, cover: float, edge: tuple[str, str]) -> np.ndarray:
-    """A dark stroke with torn ends and a thin bright edge, to put words on."""
+def _mix(one: str, other: str, share: float) -> str:
+    return "#{:02x}{:02x}{:02x}".format(*(round(a + (b - a) * share) for a, b in zip(colour(one), colour(other))))
+
+
+def stroke(wide: int, high: int, seed: int, cover: float, edge: tuple[str, str], back: str) -> np.ndarray:
+    """A stroke with torn ends and a thin edge, to put words on."""
     from scipy import ndimage
     random = np.random.default_rng(seed)
     torn = ndimage.gaussian_filter1d(random.random((high, 90)), 1.1, axis=0)
@@ -197,31 +213,29 @@ def stroke(wide: int, high: int, seed: int, cover: float, edge: tuple[str, str])
     y = np.arange(high)[:, None]
     solid &= (y >= np.round(up - up.min())[None]) & (y < high - np.round(down - down.min())[None])
     cells = np.zeros((high, wide, 4), np.uint8)
-    cells[solid] = (16, 9, 20, int(255 * cover))
+    cells[solid] = (*colour(back), int(255 * cover))
     border = solid & ~ndimage.binary_erosion(solid, structure=np.array([[0, 1, 0], [0, 1, 0], [0, 1, 0]]))
     cells[border & (grain > .42)] = (*colour(edge[0]), 255)
     cells[border & (grain > .62)] = (*colour(edge[1]), 255)
     return cells
 
 
-def cap(face: np.ndarray, wide: int = 0, down: bool = False) -> np.ndarray:
-    """A key of the keyboard with a one-bit face; held down it is golden and lies lower."""
+def cap(face: np.ndarray, ink: dict[str, Any], wide: int = 0, down: bool = False) -> np.ndarray:
+    """A key of the keyboard with a one-bit face; held down it is darker and lies lower."""
     high, w = 19, max(19, face.shape[1] + 8, wide)
     cells = np.zeros((high, w, 4), np.uint8)
-    cells[1:-1, :] = cells[:, 1:-1] = (14, 8, 20, 255)
-    cells[1:-1, 1:-1] = (169, 156, 140, 255)
-    cells[1:-4, 1:-1] = (244, 236, 220, 255)
-    cells[1, 1:-1] = 255
+    cells[1:-1, :] = cells[:, 1:-1] = (*colour(ink["line"]), 255)
+    cells[1:-1, 1:-1] = (*colour(ink["shade"]), 255)
+    pale = colour(ink["low"])
+    cells[1:-4, 1:-1] = (*(colour(ink["weak"]) if down else pale), 255)
+    cells[1, 1:-1] = (*(pale if down else colour(ink["top"])), 255)
     y, x = (high - 3 - face.shape[0]) // 2, (w - face.shape[1]) // 2
-    cells[y:y + face.shape[0], x:x + face.shape[1]][face] = (28, 20, 36, 255)
+    cells[y:y + face.shape[0], x:x + face.shape[1]][face] = (*colour(ink["line"]), 255)
     if not down:
         return cells
     lower = np.zeros_like(cells)
-    top = cells[:-3].copy()
-    pale = (top[..., :3] == (244, 236, 220)).all(-1) | (top[..., :3] == 255).all(-1)
-    top[..., :3][pale] = (255, 208, 90)
-    lower[2:-1], lower[-1] = top, cells[-1]
-    lower[-2, 1:-1] = (168, 112, 28, 255)
+    lower[2:-1], lower[-1] = cells[:-3], cells[-1]
+    lower[-2, 1:-1] = (*colour(ink["shade"]), 255)
     return lower
 
 
@@ -239,6 +253,18 @@ def _drawn(rows: tuple[str, ...], colours: dict[str, str]) -> np.ndarray:
             if one != ".":
                 cells[y, x] = (*colour(colours[one]), 255)
     return cells
+
+
+def read_ink(told: Any, where: str) -> dict[str, Any]:
+    """The colours of the interface: what a fight says of them, the plain ones for the rest."""
+    if not isinstance(told, dict) or (odd := set(told) - set(INK)):
+        raise ValueError(f"{where}: ink knows {', '.join(INK)}" + (f"; not {', '.join(sorted(odd))}" if isinstance(told, dict) else ""))
+    for name, value in told.items():
+        many = isinstance(INK[name], list)
+        given = value if isinstance(value, list) else [value]
+        if len(given) != (3 if many else 1) or not all(isinstance(one, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", one) for one in given):
+            raise ValueError(f"{where}: ink {name} is " + ('three colours, light, middle and dark: ["#rrggbb", "#rrggbb", "#rrggbb"]' if many else 'a colour, "#rrggbb"'))
+    return {**INK, **{name: value[0] if isinstance(value, list) and not isinstance(INK[name], list) else value for name, value in told.items()}}
 
 
 def style_of(key: str) -> str:
@@ -260,8 +286,10 @@ def make(words_file: Path, folder: Path, boards: Path | None = None) -> dict[str
     if not isinstance(languages, dict) or not languages:
         raise ValueError(f'{words_file}: "languages" is missing, for example {{"en": "English"}}')
     fonts = Fonts(told.pop("fonts", {}), words_file.parent)
-    styles = {name: {**style, **{k: tuple(v) if isinstance(v, list) else v for k, v in told.get("style", {}).get(name, {}).items()}} for name, style in STYLES.items()}
-    told.pop("style", None)
+    ink = read_ink(told.pop("ink", {}), str(words_file))
+    own = told.pop("style", {})
+    styles = {name: {"top": ink["top"], "low": ink[style.get("ink", "low")], "line": ink["line"], **style, **{k: tuple(v) if isinstance(v, list) else v for k, v in own.get(name, {}).items()}}
+              for name, style in STYLES.items()}
     default = {"zh": 0, "zh-tw": 0, "en": 1}
     cells: dict[str, np.ndarray] = {}
     text: dict[str, str] = {}
@@ -283,7 +311,7 @@ def make(words_file: Path, folder: Path, boards: Path | None = None) -> dict[str
             name = f"{language}.{key}"
             if key.startswith("key."):
                 face = _face(value, 12 if latin and len(value) > 1 else 16, file)
-                cells[name], cells[name + ".1"] = cap(face), cap(face, down=True)
+                cells[name], cells[name + ".1"] = cap(face, ink), cap(face, ink, down=True)
             elif style_of(key) == "banner":
                 def one_letter(letter: str, size: int, top: str = "#ffffff", low: str = "#ffffff") -> np.ndarray:
                     return letters(letter, size, file, top, low, style["line"], style["thick"])
@@ -291,7 +319,7 @@ def make(words_file: Path, folder: Path, boards: Path | None = None) -> dict[str
                     size -= 1
                 for i, letter in enumerate(value):
                     if letter != " ":
-                        for state, pair in enumerate((("#ffffff", "#ffffff"), ("#ffffff", "#ffe6b4"), (style["top"], style["low"]))):
+                        for state, pair in enumerate((("#ffffff", "#ffffff"), ("#ffffff", _mix(style["low"], "#ffffff", .5)), (style["top"], style["low"]))):
                             cells[f"{name}.{i}.{state}"] = one_letter(letter, size, *pair)
                 text[name] = value
             else:
@@ -306,7 +334,7 @@ def make(words_file: Path, folder: Path, boards: Path | None = None) -> dict[str
                     raise ValueError(f"words.json: {key} ({language}) is {cells[name].shape[1]} cells wide, at most {limit} fit; say it shorter")
         for i, way in enumerate(("left", "down", "right", "up")):
             face = np.rot90(np.array([[c == "#" for c in row] for row in ARROW]), i)
-            cells[f"{language}.key.{way}"], cells[f"{language}.key.{way}.1"] = cap(face), cap(face, down=True)
+            cells[f"{language}.key.{way}"], cells[f"{language}.key.{way}.1"] = cap(face, ink), cap(face, ink, down=True)
     if missing:
         raise ValueError(f"{words_file}: words are missing: " + ", ".join(sorted(set(missing))[:24]))
     for here in languages:                                                  # the sign that leads to the next language shows that one's own name
@@ -315,18 +343,17 @@ def make(words_file: Path, folder: Path, boards: Path | None = None) -> dict[str
         plain = styles["plain"]
         cells[f"{here}.h.language"] = letters(languages[after], plain["size"][1 if latin else 0], fonts.of(after, False, latin), plain["top"], plain["low"], plain["line"], 1, 0, True)
     digits = fonts.digits()
-    for name, (size, low) in SETS.items():
+    for name, (size, foot) in SETS.items():
         for digit in "0123456789":
-            for state, pair in enumerate((("#ffffff", "#ffffff"), ("#ffffff", "#ffe9a8"), ("#fffdf0", low))):
-                cells[f"n{name}{digit}.{state}"] = letters(digit, size, digits, *pair, "#3c0a18", 2 if size > 28 else 1, cover=120)
+            for state, pair in enumerate((("#ffffff", "#ffffff"), ("#ffffff", _mix(ink[foot], "#ffffff", .5)), (ink["top"], ink[foot]))):
+                cells[f"n{name}{digit}.{state}"] = letters(digit, size, digits, *pair, ink["line"], 2 if size > 28 else 1, cover=120)
     first = next(iter(languages))
     for digit in "0123456789:":
-        cells["nt" + digit] = letters(digit, 14, fonts.of(first, False, True), "#fffaec", "#ffe2b0", "#140a18", 1, 0, True)
-    edge = tuple(told.get("edge", ("#d65422", "#ffbe54")))
+        cells["nt" + digit] = letters(digit, 14, fonts.of(first, False, True), ink["top"], ink["low"], ink["line"], 1, 0, True)
     for name, (wide, high, seed, cover) in {"pick": (300, 88, 11, .84), "banner": (330, 92, 7, .84), "strip": (380, 34, 9, .80), "hint": (300, 25, 3, .72), "result": (320, 122, 21, .86)}.items():
-        cells["band." + name] = stroke(wide, high, seed, cover, edge)
-    star = {"#": "ffe9b0", "o": "ffb43c", "y": "ffe27a", "w": "ffffff"}
-    cells["mark.1"], cells["mark.0"] = _drawn(STAR, star), _drawn(STAR, {key: "4a3444" if key in "#o" else "6a4c58" for key in star})
+        cells["band." + name] = stroke(wide, high, seed, cover, (ink["shade"], ink["rim"]), ink["back"])
+    star = {"#": ink["low"], "o": ink["strong"], "y": ink["top"], "w": "#ffffff"}
+    cells["mark.1"], cells["mark.0"] = _drawn(STAR, star), _drawn(STAR, {key: ink["empty"] if key in "#o" else ink["shade"] for key in star})
     if boards:
         for file in sorted(boards.glob("*.png")):
             with Image.open(file) as opened:
@@ -337,7 +364,7 @@ def make(words_file: Path, folder: Path, boards: Path | None = None) -> dict[str
             cells[file.stem] = painted
     places, sheet = _sheet(cells)
     Image.fromarray(sheet, "RGBA").save(folder / "words.webp", lossless=True, quality=60, method=4)
-    record = {"at": places, "text": text, "languages": languages}
+    record = {"at": places, "text": text, "languages": languages, "ink": ink}
     (folder / "boards.json").write_text(json.dumps(record, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return record
 

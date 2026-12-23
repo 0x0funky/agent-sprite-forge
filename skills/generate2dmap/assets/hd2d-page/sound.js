@@ -1,7 +1,7 @@
 'use strict';
 /* Every sound comes out of one file (hd2d_page.py build puts it together). It starts with a click, so that the first moment is found
    again whatever a decoder puts before it. A sound that is not there is left out: a fight can be played before it has any; for
-   bite.3 bite is taken when there is no third one. */
+   bite.3 or step.sand bite and step are taken when there is no such one. */
 const Sound = (() => {
   const FRAME = 1 / 30, LOUD = .55; let ctx = null, buffer, at = {}, plan = {}, lead = 0, bus, music, muted = false, ready = false, gains = {}, loops = [], cues = [], title = null, air = [], last = {}, still = 0, played = 0;     /* still: until then nothing brings the music back */
   const missing = new Set();
@@ -12,7 +12,7 @@ const Sound = (() => {
     const soft = ctx.createWaveShaper(), curve = new Float32Array(4097); for (let k = 0; k < curve.length; k++) curve[k] = Math.tanh((k / 2048 - 1) * 4 * 1.05) / Math.tanh(1.05) * .76; soft.curve = curve; soft.oversample = '2x'; bus = ctx.createGain(); bus.gain.value = muted ? 0 : LOUD / 4; bus.connect(soft); soft.connect(ctx.destination); music = ctx.createGain(); music.connect(bus); ready = true;
   }
   function voice(name, to, when, loop) { const q = at[name], s = ctx.createBufferSource(), o = q[0] + lead; s.buffer = buffer; s.connect(to); if (loop) { s.loop = true; s.loopStart = o; s.loopEnd = o + q[1]; s.start(when, o); } else s.start(when, o, q[1]); return s; }
-  const gain = (v, to) => { const g = ctx.createGain(); g.gain.value = v; g.connect(to); return g; }, known = name => at[name] ? name : at[name.replace(/\.\d+$/, '')] ? name.replace(/\.\d+$/, '') : null, has = name => { if (at[name]) return true; missing.add(name); return false; }, loud = name => at[name][2] ?? 1;
+  const gain = (v, to) => { const g = ctx.createGain(); g.gain.value = v; g.connect(to); return g; }, known = name => at[name] ? name : at[name.replace(/\.\w+$/, '')] ? name.replace(/\.\w+$/, '') : null, has = name => { if (at[name]) return true; missing.add(name); return false; }, loud = name => at[name][2] ?? 1;
   const ramp = (p, v, d, t = ctx.currentTime) => { p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(v, t + Math.max(.01, d)); }, stop = (q, d) => { if (!q) return; ramp(q.g.gain, 0, d); try { q.s.stop(ctx.currentTime + d + .05); } catch (e) { /* over already */ } };
   function play(asked, v = 1, pan = 0) {
     const t = ctx.currentTime, name = known(asked); if (!name) { missing.add(asked); return; } if (last[name] && t - last[name] < .012) return; last[name] = t; const g = gain(loud(name) * v, bus); let to = g; if (pan && ctx.createStereoPanner) { to = ctx.createStereoPanner(); to.pan.value = Math.max(-1, Math.min(1, pan)); to.connect(g); } const s = voice(name, to, t), much = plan.vary?.[asked] ?? plan.vary?.[name]; if (much) { const v = Math.sin(++played * 78.233) * 43758.5453; s.playbackRate.value = 1 + much * (2 * (v - Math.floor(v)) - 1); }          /* never twice quite the same */
