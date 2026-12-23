@@ -51,7 +51,7 @@ from pathlib import Path
 from typing import Any, Sequence
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 _HERE = str(Path(__file__).resolve().parent)
 if _HERE not in sys.path:
@@ -109,6 +109,11 @@ LISTS = {
     "stands": ({"x", "z"}, {"through"}),
     "far": ({"painting", "cells", "y", "z"}, {"wide", "colors", "x", "strength", "tint", "warm"}),
 }
+AIR = {
+    "sky": ({"painting"}, {"wide", "colors"}, {}),
+    "hang": ({"painting", "lines"}, {"wide", "colors"}, {"lines": ({"line", "x", "y", "z"}, {"wind", "glow", "cells", "turned"})}),
+    "near": ({"painting", "things"}, {"wide", "colors"}, {"things": ({"thing", "x", "share"}, {"from", "turned", "both"})}),
+}
 LIGHT = {"sky": ["#5981b5", .42], "sun": {"colour": "#add4ff", "power": .62, "from": [-.55, -.75, .95], "soft": 9},
          "window": 5.2, "lamp": 15.0, "sign": .5, "lamps": 1.0, "flash": None}
 SUN = {"colour", "power", "from", "soft"}
@@ -154,6 +159,12 @@ def read_level(path: Path) -> dict[str, Any]:
     for name, floor in level["floors"].items():
         if floor["tile"] not in level["tiles"]:
             raise ValueError(f"floors {name!r}: no tile {floor['tile']!r}")
+    for key, (needed, more, inside) in AIR.items():
+        if level.get(key):
+            _keys(key, level[key], needed, more)
+            for part, (needed, more) in inside.items():
+                for number, entry in enumerate(level[key][part], 1):
+                    _keys(f"{key} {part[:-1]} {number}", entry, needed, more)
     level["base"] = path.resolve().parent
     pictures_of = [("sky", level.get("sky")), ("hang", level.get("hang")), ("near", level.get("near"))]
     pictures_of += [(f"{part} {name!r}", entry) for part in PARTS for name, entry in level[part].items()] + [(f"far number {n}", entry) for n, entry in enumerate(level["far"], 1)]
@@ -170,7 +181,25 @@ def bare_front(level: dict[str, Any]) -> list[str]:
         return []
     if any(floor["y"][0] <= SHOWN for floor in level["floors"].values()):
         return []
-    return [f"nothing covers the lower edge of the picture: let a floor begin at y = {SHOWN}, put a front edge there (a piece with its top at z = 0 and y < 0), or give the level \"water\""]
+    return [f"nothing covers the lower edge of the picture: let a floor begin at y = {SHOWN}, put a front strip there (a piece at y < 0 with its top just under the floor, "
+            "which must reach farther to the front than the strip), or give the level \"water\""]
+
+
+def bare_end(level: dict[str, Any]) -> list[str]:
+    """Where the last picture would show the ground stop beside the hero: his way ends at "end", the picture reaches 8 units farther."""
+    if not level["floors"]:
+        return []
+    last = max(floor["x"][1] for floor in level["floors"].values())
+    if not level["end"] - 1 <= last < level["end"] + 7:
+        return []
+    return [f"the ground ends at x = {last:g}, where the hero's way ends too (\"end\"): the picture reaches 8 units farther; let floors, front strip and houses go on that far"]
+
+
+def places_of(level: dict[str, Any]) -> dict[str, list[Any]]:
+    """Where everything stands that has light of its own: light belongs to a place."""
+    out = {entry["name"]: [entry["piece"], *(float(entry[axis]) for axis in "xyz"), bool(entry.get("turned"))] for entry in level["put"] if not entry.get("like")}
+    out.update({f"floor {name}": [floor["tile"], *map(float, floor["x"]), *map(float, floor["y"]), float(floor["z"])] for name, floor in level["floors"].items()})
+    return out
 
 
 def piece_names(level: dict[str, Any]) -> list[str]:
@@ -454,8 +483,8 @@ def seen_from_the_side(piece: dict[str, np.ndarray], across: float = .45, up: fl
     return page
 
 
-def overview(folder: Path, names: Sequence[str]) -> None:
-    """Every piece twice: its lights over its cells, and seen from the side."""
+def overview(folder: Path, names: Sequence[str], cells: int = CELLS) -> None:
+    """Every piece twice, with its name and size: its lights over its cells, and seen from the side."""
     shots = []
     for name in names:
         with np.load(folder / f"{name}.npz") as file:
@@ -465,7 +494,10 @@ def overview(folder: Path, names: Sequence[str]) -> None:
         both = np.full((max(plain.shape[0], side.shape[0]), plain.shape[1] + side.shape[1] + 8, 3), (30, 34, 44), np.uint8)
         both[-plain.shape[0]:, :plain.shape[1]] = plain
         both[-side.shape[0]:, plain.shape[1] + 8:] = side
-        shots.append(both)
+        both = np.pad(both, ((14, 0), (0, 0), (0, 0)))
+        page = Image.fromarray(both)
+        ImageDraw.Draw(page).text((2, 1), f"{name}  {plain.shape[1] / cells:.1f} x {plain.shape[0] / cells:.1f} units ({plain.shape[1]} x {plain.shape[0]} cells)", fill=(240, 240, 240))
+        shots.append(np.asarray(page))
     places, size = hd2d_page.shelves([shot.shape[1::-1] for shot in shots], 1920, 8)
     sheet = np.full((size[1], size[0], 3), (30, 34, 44), np.uint8)
     for shot, (x, y) in zip(shots, places):
@@ -486,20 +518,18 @@ def cut(level_file: Path, output_dir: Path, workers: int = 0) -> dict[str, Any]:
         else:
             results = [_cut(job) for job in jobs]
         records = {name: record for part, _ in results for name, record in part.items()}
-        warnings = [text for _, part in results for text in part] + bare_front(level)
+        warnings = [text for _, part in results for text in part] + bare_front(level) + bare_end(level)
         for name, entry in level["tiles"].items():
             image = _open(level, f"tiles {name!r}", entry["painting"])
             wide = int(entry.get("wide", 256))
-            cells, shows = pictures.to_cells(image, wide, round(wide * image.height / image.width)), []
-            for axis in (1, 0):
-                cells, seam = pictures.close_seam(cells, axis)
-                shows.append(seam)
-            side = min(cells.shape[:2])                                        # a floor repeats in squares
-            small = pictures.few_colours(cells[:side, :side].reshape(-1, 3), int(entry.get("colors", 32))).reshape(side, side, 3)
+            cells, shows = pictures.close_square(pictures.to_cells(image, wide, round(wide * image.height / image.width)))    # a floor repeats in squares
+            small = pictures.few_colours(cells.reshape(-1, 3), int(entry.get("colors", 32))).reshape(cells.shape)
+            if max(image.size) > 1.1 * min(image.size):
+                warnings.append(f"tile {name}: its painting is {image.width}x{image.height}; only a square of it is used")
             np.savez_compressed(folder / f"tile_{name}.npz", colour=small, slope=pictures.normals_of_height(pictures.height_map(small), 3.2))
-            if max(shows) > pictures.SEAM_SHOWS:
-                warnings.append(f"tile {name}: its joint shows ({max(shows):.1f}); ask for the painting again")
-        overview(folder, list(records))
+            if shows > pictures.SEAM_SHOWS:
+                warnings.append(f"tile {name}: its joint shows ({shows:.1f}); ask for the painting again")
+        overview(folder, list(records), level["cells"])
         forge_core.write_json(folder / "pieces.json", {
             "schema": SCHEMA, "tool": TOOL, "level": forge_core.file_ref(level_file, output_dir.parent), "pieces": records, "tiles": list(level["tiles"]),
             "qa": {"status": "warn" if warnings else "pass", "warnings": warnings, "notProven": CUT_NOT_PROVEN}})
@@ -537,7 +567,7 @@ def bake(level_file: Path, pieces: Path, output_dir: Path, *, samples=384, worke
                     warnings.append(f"{part['baked']}: hardly any light reaches it")
         forge_core.write_json(folder / "light.json", {
             "schema": SCHEMA, "tool": TOOL, "blender": version, "device": device, "level": forge_core.file_ref(level_file, output_dir.parent), "samples": samples,
-            "light": level["light"], "qa": {"warnings": warnings, "notProven": ["That the light flatters the place: look at it with play --at."]}})
+            "light": level["light"], "places": places_of(level), "qa": {"warnings": warnings, "notProven": ["That the light flatters the place: look at it with play --at."]}})
     return {"status": "warn" if warnings else "ok", "outputDir": output_dir.as_posix(), "device": device, "renders": done, "warnings": warnings,
             "seconds": round(time.monotonic() - began)}
 
@@ -671,7 +701,7 @@ def pack_air(level: dict[str, Any], folder: Path, later: Any) -> dict[str, Any]:
         colour, gone = _solid(image, wide, round(wide * image.height / image.width), int(entry.get("colors", colours)))
         return np.dstack([colour, np.uint8(~gone * 255)])
     if level.get("sky"):
-        entry = _keys("sky", level["sky"], {"painting"}, {"wide", "colors"})
+        entry = level["sky"]
         image, wide = _open(level, "sky", entry["painting"]).convert("RGB"), int(entry.get("wide", 768))
         sky = pictures.to_cells(image, wide, round(wide * image.height / image.width))
         later(lambda: _picture(pictures.few_colours(sky.reshape(-1, 3), int(entry.get("colors", 64))).reshape(sky.shape), folder / "sky.webp"))
@@ -687,23 +717,21 @@ def pack_air(level: dict[str, Any], folder: Path, later: Any) -> dict[str, Any]:
         record["far"].append({"picture": done[key], "cells": entry["cells"], "x": entry.get("x", 0), "y": entry["y"], "z": entry["z"], "strength": entry.get("strength", .4),
                               "tint": entry.get("tint", [.7, .86, 1.08]), "warm": entry.get("warm", 1.0)})
     if level.get("hang"):
-        entry = _keys("hang", level["hang"], {"painting", "lines"}, {"wide", "colors"})
+        entry = level["hang"]
         sheet = cells_of("hang", entry, 96)
         used = np.flatnonzero((sheet[..., 3] > 0).any(1))
         ends = np.flatnonzero(np.diff(used) > 3)
         lines = [[int(a), int(b)] for a, b in zip(np.r_[used[0], used[ends + 1]], np.r_[used[ends] + 1, used[-1] + 1]) if b - a > 12]
         for number, line in enumerate(entry["lines"], 1):
-            _keys(f"hang line {number}", line, {"line", "x", "y", "z"}, {"wind", "glow", "cells", "turned"})
             if not 0 <= line["line"] < len(lines):
                 raise ValueError(f"hang line {number}: the painting shows {len(lines)} lines, counted from 0")
         later(_picture, sheet, folder / "hang.webp")
         record.update(hang=entry["lines"], lines=lines, hangSize=list(sheet.shape[1::-1]))
     if level.get("near"):
-        entry = _keys("near", level["near"], {"painting", "things"}, {"wide", "colors"})
+        entry = level["near"]
         sheet = cells_of("near", entry, 24)
         boxes = _things(sheet[..., 3] > 0, 4, 1500)
         for number, thing in enumerate(entry["things"], 1):
-            _keys(f"near thing {number}", thing, {"thing", "x", "share"}, {"from", "turned", "both"})
             if not 0 <= thing["thing"] < len(boxes):
                 raise ValueError(f"near thing {number}: the painting shows {len(boxes)} things, counted from 0")
         later(_picture, sheet, folder / "near.webp")
@@ -792,6 +820,13 @@ def pack(level_file: Path, pieces: Path, light: Path, output_dir: Path) -> dict[
     lost += [name for name in level["floors"] if not (light / f"floor_{name}.npz").is_file()]
     if lost:
         raise ValueError(f"no light for {', '.join(lost)}: bake the level again")
+    record, warnings = light / "light.json", []
+    was = json.loads(record.read_text(encoding="utf-8")).get("places") if record.is_file() else None
+    if was is not None:
+        now = places_of(level)
+        moved = [name for name in dict.fromkeys([*now, *was]) if now.get(name) != was.get(name)]
+        if moved:
+            warnings.append(f"{', '.join(moved)}: not where it stood when the light was made; its light and its shadow are still there: bake again")
     with forge_core.staged_output(output_dir, prefix=".side-pack-") as folder, ThreadPoolExecutor(6) as pool:
         written: list[Any] = []
 
@@ -807,8 +842,8 @@ def pack(level_file: Path, pieces: Path, light: Path, output_dir: Path) -> dict[
                     stands=[[*stand["x"], stand["z"], int(bool(stand.get("through")))] for stand in level["stands"]])
         (folder / "town.json").write_text(json.dumps(town, separators=(",", ":")), encoding="utf-8")
         (folder / "cast.json").write_text(json.dumps(cast, separators=(",", ":")), encoding="utf-8")
-    return {"status": "ok", "outputDir": output_dir.as_posix(), "faces": town["faces"], "places": len(town["put"]), "drawings": len(cast["at"]),
-            "bytes": sum(file.stat().st_size for file in output_dir.iterdir()), "figureLightMiss": miss, "seconds": round(time.monotonic() - began, 1)}
+    return {"status": "warn" if warnings else "ok", "outputDir": output_dir.as_posix(), "faces": town["faces"], "places": len(town["put"]), "drawings": len(cast["at"]),
+            "bytes": sum(file.stat().st_size for file in output_dir.iterdir()), "figureLightMiss": miss, "warnings": warnings, "seconds": round(time.monotonic() - began, 1)}
 
 
 # ------------------------------------------------------------------ the page
@@ -860,6 +895,13 @@ def course(text: str | None) -> dict[str, Any]:
     return how
 
 
+def moments(names: Sequence[str]) -> list[str]:
+    """The pilot's names of its pictures (number_step) -> seconds; two pictures never get the same name."""
+    seconds = [int(name.split("_")[1]) / 60 for name in names]
+    short = [f"{t:.1f}s" for t in seconds]
+    return short if len(set(short)) == len(short) else [f"{t:.2f}s" for t in seconds]
+
+
 def play(page_file: Path, output_dir: Path, *, keys: str | None = None, seconds=60.0, size=(640, 360), every=1.0, at: Sequence[float] = (), places: Sequence[float] = (),
          view: float | None = None, browser: Path | None = None, timeout=300.0) -> dict[str, Any]:
     """The page playing by itself -> a sheet of pictures and a report; with places: only pictures of the street there."""
@@ -883,7 +925,7 @@ def play(page_file: Path, output_dir: Path, *, keys: str | None = None, seconds=
                 end["graphics"] = message.get("graphics", "")
     shots.sort(key=lambda item: item[0])
     with forge_core.staged_output(output_dir, prefix=".side-play-") as folder:
-        labelled = [(name if places else f"{int(name.split('_')[1]) / 60:.1f}s", picture) for name, picture in shots]
+        labelled = list(zip([name for name, _ in shots] if places else moments([name for name, _ in shots]), [picture for _, picture in shots]))
         if places or at:
             for name, picture in labelled:
                 picture.save(folder / f"{name}.png")
@@ -991,22 +1033,22 @@ def _cli(argv: Sequence[str] | None = None) -> int:
         sub.set_defaults(run=run)
         return sub
     sub = verb("ask", "the words for the depth map and the light map of a painting", cmd_ask)
-    sub.add_argument("--painting", type=Path, required=True)
+    sub.add_argument("--painting", type=Path, required=True, help="the finished painting the maps belong to")
     sub.add_argument("--output-dir", type=Path, required=True, help="a new folder")
     sub = verb("cut", "paintings and maps -> pieces with depth", lambda o: cut(o.level, o.output_dir, o.workers))
-    sub.add_argument("--level", type=Path, required=True)
+    sub.add_argument("--level", type=Path, required=True, help="the level file (see above)")
     sub.add_argument("--output-dir", type=Path, required=True, help="a new folder")
     sub.add_argument("--workers", type=int, default=0, help="paintings at the same time (default 8)")
     sub = verb("bake", "the light of the street (Blender)", lambda o: bake(o.level, o.pieces, o.output_dir, samples=o.samples, workers=o.blenders, blender=o.blender, timeout=o.timeout))
-    sub.add_argument("--level", type=Path, required=True)
+    sub.add_argument("--level", type=Path, required=True, help="the level file")
     sub.add_argument("--pieces", type=Path, required=True, help="the folder cut wrote")
     sub.add_argument("--output-dir", type=Path, required=True, help="a new folder")
     sub.add_argument("--samples", type=int, default=384, help="light samples (default 384; 48 for a draft)")
     sub.add_argument("--blenders", type=int, default=3, help="programs side by side (default 3)")
     sub.add_argument("--blender", type=Path, help="the Blender program (default: found by itself)")
     sub.add_argument("--timeout", type=float, default=3600, help="seconds")
-    sub = verb("pack", "the data of a page", lambda o: pack(o.level, o.pieces, o.light, o.output_dir))
-    sub.add_argument("--level", type=Path, required=True)
+    sub = verb("pack", "the data of a page (figureLightMiss in its answer: how far a figure's light is from the measured one, .05 = 5 %%)", lambda o: pack(o.level, o.pieces, o.light, o.output_dir))
+    sub.add_argument("--level", type=Path, required=True, help="the level file")
     sub.add_argument("--pieces", type=Path, required=True, help="the folder cut wrote")
     sub.add_argument("--light", type=Path, required=True, help="the folder bake wrote")
     sub.add_argument("--output-dir", type=Path, required=True, help="a new folder")
@@ -1023,9 +1065,9 @@ def _cli(argv: Sequence[str] | None = None) -> int:
         sub = verb(name, text, run)
         sub.add_argument("--page", type=Path, required=True, help="the page build wrote")
         sub.add_argument("--output-dir", type=Path, required=True, help="a new folder")
-        sub.add_argument("--keys", help="how it is played: \"run\" (default), or JSON (a file or the text), a list of [when, key, 1 or 0]")
-        sub.add_argument("--seconds", type=float, default=60 if name == "play" else 20, help="how long")
-        sub.add_argument("--size", type=hd2d_stage._size, default=(640, 360) if name == "play" else (1920, 1080))
+        sub.add_argument("--keys", help="how it is played: \"run\" (default), or JSON (a file or the text): a list of [when, key, 1 or 0], or {\"start\": {\"x\": 26}, \"keys\": [...]}")
+        sub.add_argument("--seconds", type=float, default=60 if name == "play" else 20, help=f"how long (default {60 if name == 'play' else 20}); the runner needs one second for 7.5 units")
+        sub.add_argument("--size", type=hd2d_stage._size, default=(640, 360) if name == "play" else (1920, 1080), help=f"of the picture (default {'640x360' if name == 'play' else '1920x1080'})")
         sub.add_argument("--browser", type=Path, help="Chrome, Chromium or Edge (default: found by itself)")
         sub.add_argument("--timeout", type=float, default=300 if name == "play" else 1800, help="seconds")
         if name == "play":
@@ -1034,7 +1076,7 @@ def _cli(argv: Sequence[str] | None = None) -> int:
             sub.add_argument("--places", type=_numbers, default=(), help="no playing: pictures of the street at these x")
             sub.add_argument("--view", type=float, help="with --places: how many units are seen from top to bottom (default 12.5)")
         else:
-            sub.add_argument("--crf", type=int, default=16, help="quality (default 16; higher is smaller)")
+            sub.add_argument("--crf", type=int, default=16, help="quality (default 16; higher is smaller: 21 gives about a third of the size, good for sending)")
             sub.add_argument("--browsers", type=int, default=3, help="side by side, a piece of the film each (default 3)")
     options = parser.parse_args(argv)
     if getattr(options, "page", None) and not options.page.is_file():

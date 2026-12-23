@@ -183,11 +183,38 @@ def close_seam(cells: np.ndarray, axis: int) -> tuple[np.ndarray, float]:
     shows, overlap, path = best
     if not overlap:
         return cells, shows / (inside + 1e-9)
-    keep = columns - overlap
+    return _joined(cells, overlap, path), shows / (inside + 1e-9)
+
+
+def _joined(cells: np.ndarray, overlap: int, path: np.ndarray) -> np.ndarray:
+    keep = cells.shape[1] - overlap
     result = cells[:, :keep].copy()
-    for row in range(rows):
+    for row in range(len(cells)):
         result[row, :path[row]] = cells[row, keep:keep + path[row]]
-    return result, shows / (inside + 1e-9)
+    return result
+
+
+def close_square(cells: np.ndarray) -> tuple[np.ndarray, float]:
+    """A square of a texture that repeats along both axes, and how much its joints show. A painting that is not square is cut
+    to one first, and both sides lose the same number of cells: a square cut out afterwards would open a joint again."""
+    side = min(cells.shape[:2])
+    cells = cells[:side, :side]
+
+    def joint(square: np.ndarray, overlap: int) -> tuple[float, Any]:              # how much it shows, and the path
+        lab = oklab(square)
+        inside = float(((lab[:, 1:] - lab[:, :-1]) ** 2).sum(-1).mean()) + 1e-9
+        if not overlap:
+            return max(0., float(((lab[:, 0] - lab[:, -1]) ** 2).sum(-1).mean()) - inside) / inside, None
+        path, cost = _cut(lab, overlap)
+        return cost / inside, path
+    turned = cells.transpose(1, 0, 2)
+    overlap = min([0, *range(2, min(MOST_OVERLAP, side // 3) + 1)], key=lambda n: max(joint(cells, n)[0], joint(turned, n)[0]))
+    shows = []
+    for _ in range(2):                                                             # one axis, then the other
+        much, path = joint(cells, overlap)
+        shows.append(much)
+        cells = (_joined(cells, overlap, path) if overlap else cells).transpose(1, 0, 2)
+    return cells, max(shows)
 
 
 def height_map(cells: np.ndarray) -> np.ndarray:

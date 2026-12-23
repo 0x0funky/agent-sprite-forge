@@ -107,7 +107,7 @@ ASF 以前给你的是零件：sprite、地图、循环动画。现在你的 age
 
 - **需要：** 一条生图路径、一条做动作用的视频路径、[Blender](https://www.blender.org/download/) 4.2 以上（免费），以及 Chrome 或 Edge。没有 Blender 就和以前一样，用平的背景图或平的分层。
 - **得到：** 一个 14 到 16 MB 的 HTML 文件和一段视频。它是网页，不是 Godot 或 Unity 项目：图可以搬过去，光影还不行。
-- **时间与花费：** 港口街景加 Boss 约 2 小时、136 张图、19 段视频；图书馆那场不到 3 小时。没有 API 费用，用的是我们自己的 Codex 和 Grok 订阅。
+- **时间与花费：** 港口街景加 Boss 约 2 小时、136 张图、19 段视频；图书馆那场不到 3 小时。另一个全新的 agent 只看指南，用 29 分钟、12 张图做出第三条街（秋天的山村，没有 Boss）。没有 API 费用，用的是我们自己的 Codex 和 Grok 订阅。
 - **谁做了什么：** Claude Opus 5.6：设计、舞台、光影、游戏和音效。Codex CLI 背后的生图模型：所有的画（石灯笼巨人那场有七张由 Nano Banana 加上光影）。Grok：动作所依据的视频。GPT-6.3 Astra：配乐，ASF 本身不做音乐。
 - **只在一台 Windows 电脑（RTX 4090）的 Chrome 和 Edge 上试过，agent 是 Claude Opus 5.6。** 石灯笼巨人和信差先用各自的脚本做出来，工具再从中整理出来；图书馆那场接着就用这些工具做，港口街景也用工具重做过一次。
 - 详见 [English README](./README.md#new-from-a-sentence-to-a-game-you-can-play)、[hd2d-battle.md](./skills/generate2dmap/references/hd2d-battle.md) 与 [side-view.md](./skills/generate2dmap/references/side-view.md)。

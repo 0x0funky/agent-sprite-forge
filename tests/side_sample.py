@@ -76,7 +76,7 @@ def level(folder: Path, **more) -> Path:
         "pieces": {"front": {"painting": "gen/front.png", "depth": "gen/front_depth.png", "light": "gen/front_light.png", "wide": 120, "colors": 24},
                    "things": {"painting": "gen/things.png", "depth": "gen/things_depth.png", "wide": 100, "colors": 12, "names": ["crate", "post"]}},
         "tiles": {"planks": {"painting": "gen/planks.png", "wide": 48, "colors": 8}},
-        "floors": {"street": {"x": [-14, 24], "y": [-2, 4], "z": 0, "tile": "planks"}, "pier": {"x": [27, 40], "y": [-2, 3], "z": 1, "tile": "planks", "wet": 0}},
+        "floors": {"street": {"x": [-14, 24], "y": [-2, 4], "z": 0, "tile": "planks"}, "pier": {"x": [27, 48], "y": [-2, 3], "z": 1, "tile": "planks", "wet": 0}},
         "put": [{"name": "house", "piece": "front", "x": 2, "y": 4, "z": 0}, {"name": "house 2", "piece": "front", "x": 12, "y": 4, "z": 0, "turned": True},
                 {"name": "crate 1", "piece": "crate", "x": 8, "y": 1, "z": 0}, {"name": "crate 2", "piece": "crate", "x": 30, "y": 1, "z": 1, "like": "crate 1"},
                 {"name": "post", "piece": "post", "x": 20, "y": 1.5, "z": 0}],

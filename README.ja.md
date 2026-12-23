@@ -107,7 +107,7 @@ ASF がこれまで渡してきたのは部品でした：スプライト、マ�
 
 - **必要なもの：** 画像生成の経路、動き用の動画生成の経路、[Blender](https://www.blender.org/download/) 4.2 以降（無料）、Chrome または Edge。Blender がなければ、これまでどおり平らな背景画や平らなレイヤーになります。
 - **できるもの：** 14〜16 MB の HTML ファイル 1 つと動画。Web ページであり、Godot や Unity のプロジェクトではありません。絵は持っていけますが、光はまだです。
-- **時間と費用：** 港町とボスは約 2 時間、画像 136 枚、動画 19 本。図書館の戦闘は 3 時間未満。API の費用はかからず、自分たちの Codex と Grok のサブスクリプションを使いました。
+- **時間と費用：** 港町とボスは約 2 時間、画像 136 枚、動画 19 本。図書館の戦闘は 3 時間未満。ガイドだけを渡した新しいエージェントは、3 つ目の通り（秋の山村、ボスなし）を 29 分、画像 12 枚で作りました。API の費用はかからず、自分たちの Codex と Grok のサブスクリプションを使いました。
 - **誰が何を作ったか：** Claude Opus 5.6 が設計、舞台、光、ゲーム、効果音。Codex CLI の画像モデルがすべての絵（石灯籠の巨人の戦闘では 7 枚に Nano Banana が光を付けました）。Grok が動きの元になる動画。GPT-6.3 Astra が音楽で、ASF は音楽を作りません。
 - **試したのは Windows PC 1 台（RTX 4090）の Chrome と Edge、エージェントは Claude Opus 5.6 だけです。** 石灯籠の巨人と配達人は先に専用のスクリプトで作り、そこからツールをまとめました。図書館の戦闘はそのツールで作り、港町もツールで作り直しています。
 - 詳しくは [English README](./README.md#new-from-a-sentence-to-a-game-you-can-play)、[hd2d-battle.md](./skills/generate2dmap/references/hd2d-battle.md)、[side-view.md](./skills/generate2dmap/references/side-view.md)。

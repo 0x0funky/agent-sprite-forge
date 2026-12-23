@@ -107,7 +107,7 @@ ASF가 지금까지 주던 것은 부품이었습니다: 스프라이트, 맵, �
 
 - **필요한 것:** 이미지 생성 경로, 동작용 영상 생성 경로, [Blender](https://www.blender.org/download/) 4.2 이상(무료), Chrome 또는 Edge. Blender가 없으면 이전처럼 평평한 배경 그림이나 평평한 레이어가 됩니다.
 - **얻는 것:** 14~16 MB의 HTML 파일 하나와 영상. 웹 페이지이며 Godot나 Unity 프로젝트가 아닙니다. 그림은 옮길 수 있지만 빛은 아직입니다.
-- **시간과 비용:** 항구 거리와 보스는 약 2시간, 그림 136장, 영상 19개. 도서관 전투는 3시간 미만. API 비용은 없고, 저희의 Codex와 Grok 구독을 썼습니다.
+- **시간과 비용:** 항구 거리와 보스는 약 2시간, 그림 136장, 영상 19개. 도서관 전투는 3시간 미만. 가이드만 받은 새 에이전트는 세 번째 거리(가을 산마을, 보스 없음)를 29분, 그림 12장으로 만들었습니다. API 비용은 없고, 저희의 Codex와 Grok 구독을 썼습니다.
 - **누가 무엇을 만들었나:** Claude Opus 5.6이 설계, 무대, 빛, 게임, 효과음. Codex CLI의 이미지 모델이 모든 그림(석등 거인 전투의 7장에는 Nano Banana가 빛을 입혔습니다). Grok이 동작의 바탕이 된 영상. GPT-6.3 Astra가 음악이며, ASF는 음악을 만들지 않습니다.
 - **Windows PC 한 대(RTX 4090)의 Chrome과 Edge에서, Claude Opus 5.6 에이전트로만 시험했습니다.** 석등 거인과 배달부는 먼저 각자의 스크립트로 만들었고 거기서 도구를 정리했습니다. 도서관 전투는 그 도구로 만들었고, 항구 거리도 도구로 다시 만들어 보았습니다.
 - 자세한 내용: [English README](./README.md#new-from-a-sentence-to-a-game-you-can-play), [hd2d-battle.md](./skills/generate2dmap/references/hd2d-battle.md), [side-view.md](./skills/generate2dmap/references/side-view.md).

@@ -141,6 +141,9 @@ def _changed(root, part, name, **more):
     (lambda r: _changed(r, "floors", "pier", tile="stone"), "floors 'pier': no tile 'stone'"),
     (lambda r: {"light": {"moon": 1}}, "light does not know moon"),
     (lambda r: {"look": {"fogg": 1}}, "look does not know fogg"),
+    (lambda r: {"sky": {"painting": "gen/sky.png", "hight": 9}}, "sky does not know hight"),
+    (lambda r: {"hang": {"painting": "gen/ropes.png", "lines": [{"line": 0, "x": 5, "y": 2, "z": 6}, {"line": 0, "x": 5, "y": 2, "z": 6, "wnd": 1}]}}, "hang line 2 does not know wnd"),
+    (lambda r: {"near": {"painting": "gen/near.png", "things": [{"thing": 0, "x": 12}]}}, "near thing 1 needs share"),
 ])
 def test_a_wrong_level_says_what_is_wrong_before_any_work(street, tmp_path, more, said):
     side_sample.paint(tmp_path)
@@ -151,6 +154,50 @@ def test_a_wrong_level_says_what_is_wrong_before_any_work(street, tmp_path, more
         for name in read["pieces"]:
             SIDE.read_painting(read, name)
     assert said in str(problem.value)
+
+
+def test_a_ground_painting_of_any_shape_repeats_without_a_joint(street, tmp_path):
+    y, x = np.mgrid[:90, :90]
+    wave = lambda a, b, by: np.sin((a * x + b * y) * 2 * np.pi / 90 + by)  # noqa: E731
+    cells = np.uint8(np.stack([130 + 40 * wave(3, 5, k) + 30 * wave(7, -4, 2 * k) for k in range(3)], -1))
+    cells = np.tile(cells, (2, 2, 1))[:140, :96]                                                                # repeats every 90 cells, both ways
+    for painting in (cells, cells.transpose(1, 0, 2)):
+        tile, shows = PICTURES.close_square(painting)
+        assert tile.shape == (90, 90, 3) and np.array_equal(tile, painting[:90, :90]) and shows < .01
+    side_sample.paint(tmp_path)
+    Image.fromarray(np.repeat(np.repeat(cells, 3, 0), 3, 1)).save(tmp_path / "gen/planks.png")
+    done = run_cli([SCRIPT, "cut", "--level", side_sample.level(tmp_path, tiles={"planks": {"painting": "gen/planks.png", "wide": 96}}), "--output-dir", tmp_path / "pieces"])
+    assert "tile planks: its painting is 288x420; only a square of it is used" in done.stderr and "its joint shows" not in done.stderr
+
+
+def test_the_ground_goes_on_beyond_the_last_step(street):
+    level = SIDE.read_level(street / "level.json")
+    assert SIDE.bare_end(level) == []
+    level["floors"]["pier"]["x"][1] = 40
+    assert "the ground ends at x = 40" in SIDE.bare_end(level)[0]
+    level["floors"]["pier"]["x"][1] = 36                                                                        # a pier that ends in the water: meant so
+    assert SIDE.bare_end(level) == []
+
+
+def test_two_pictures_of_the_film_never_share_a_name():
+    assert SIDE.moments(["00000_60", "00001_120"]) == ["1.0s", "2.0s"]
+    names = SIDE.moments([f"{k:05d}_{k}" for k in range(60, 90)])
+    assert names[:3] == ["1.00s", "1.02s", "1.03s"] and len(set(names)) == 30
+
+
+def test_light_belongs_to_a_place(street, tmp_path):
+    told = json.loads((street / "level.json").read_text(encoding="utf-8"))
+    side_sample.light(street / "level.json", street / "pieces", tmp_path / "light", PICTURES.linear)
+    (tmp_path / "light" / "light.json").write_text(json.dumps({"places": SIDE.places_of(SIDE.read_level(street / "level.json"))}), encoding="utf-8")
+    try:
+        for away, name in ((0, "same"), (3, "moved")):
+            told["put"][2]["x"] += away
+            done = run_cli([SCRIPT, "pack", "--level", side_sample.level(street, put=told["put"]), "--pieces", street / "pieces", "--light", tmp_path / "light", "--output-dir", tmp_path / name])
+            said = json.loads(done.stdout)
+            assert done.returncode == 0 and said["status"] == ("warn" if away else "ok") and len(said["warnings"]) == (1 if away else 0), done.stderr
+        assert "crate 1: not where it stood when the light was made" in said["warnings"][0]
+    finally:
+        side_sample.level(street)
 
 
 def test_the_command_line(street, tmp_path):
@@ -236,9 +283,10 @@ def test_how_it_is_played():
             SIDE.course(wrong)
 
 
-def walk(street, tmp_path, job, change=None, game=WALK):
-    """The messages of the pilot, the game run by Node."""
+def walk(street, tmp_path, job, change=None, game=WALK, drawings=()):
+    """The messages of the pilot, the game run by Node; drawings = more of the hero than the sample has."""
     town, cast = (json.loads((street / "data" / name).read_text(encoding="utf-8")) for name in ("town.json", "cast.json"))
+    cast["at"].update({name: [0, 0, 12, 24, 6, 24] for name in drawings})
     if change:
         change(town)
     (tmp_path / "told.json").write_text(json.dumps({"town": town, "at": cast["at"], "job": {"size": [64, 36], "what": "play", "speed": False, **job}}), encoding="utf-8")
@@ -267,8 +315,8 @@ def test_a_street_that_cannot_be_walked_is_reported(street, tmp_path):
     def who_glides(town):
         wide_gap(town)
         town["game"] = {"hero": {"glide": 1.5, "lamp": [1, .6, .3]}}
-    glided, _ = walk(street, tmp_path, {"player": "run", "to": 1500}, who_glides)
-    assert glided["played"]["fell"] == 0 and glided["played"]["hero"][0] > 38
+    glided, _ = walk(street, tmp_path, {"player": "run", "to": 1500, "every": 5}, who_glides, drawings=("hero.glide_0", "hero.glide_1"))
+    assert glided["played"]["fell"] == 0 and glided["played"]["hero"][0] > 38 and {"hero.glide_0", "hero.glide_1"} <= set(glided["shown"]["shown"])
 
 
 def test_keys_come_when_they_are_due(street, tmp_path):

@@ -2,9 +2,10 @@
 /* A walk through the street, the example every other game can start from: run, jump, land, fall into the water and come back.
    It needs one figure of the level, "hero", with drawings called run1 ... run8 and stand (or stand_0 ... for a living one); rise, top, fall
    and land are used when they are there. The level's "game" may say more:
-     {"hero": {"run": ["hero.a", ...], "steps": [3, 7], "stride": 0.62, "lamp": [1, 0.6, 0.27], "glide": 2.3}}
+     {"hero": {"run": ["hero.a", ...], "steps": [3, 7], "stride": 0.62, "lamp": [1, 0.6, 0.27], "glide": 2.3, "dust": [0.62, 0.5, 0.36]}}
    steps = the drawings (from 0) on which a foot comes down, stride = the way of one drawing, lamp = the colour of a light he carries,
-   glide = how fast he sinks while the jump key stays held (a cloak, an umbrella; a drawing called glide is used).
+   glide = how fast he sinks while the jump key stays held (a cloak, an umbrella; drawings called glide are used), dust = what flies up
+   under his feet (drops when it rains, else earth).
 
    A game is these four things; side_view.py build puts the page around them:
      Game.begin(how)   a new game; how.x = where it starts
@@ -20,7 +21,7 @@ const Game = (() => {
   /* the drawings by their names: run1, run2 ... in the order of their numbers */
   function drawings() {
     own = World.town.game?.hero || {}; const who = own.figure || 'hero', all = Object.keys(Main.files.cast.at), number = n => +(n.match(/(\d+)$/)?.[1] ?? 0);
-    const find = name => own[name] || all.filter(n => new RegExp(`^${who}\\.${name}(_?\\d+)?$`).test(n)).sort((a, b) => number(a) - number(b)); const any = [all.find(n => n.startsWith(who + '.')) || all[0]];
+    const find = name => Array.isArray(own[name]) ? own[name] : all.filter(n => new RegExp(`^${who}\\.${name}(_?\\d+)?$`).test(n)).sort((a, b) => number(a) - number(b)); const any = [all.find(n => n.startsWith(who + '.')) || all[0]];
     for (const name of ['stand', 'run', 'rise', 'top', 'fall', 'land', 'glide']) poses[name] = find(name); if (!poses.stand.length) poses.stand = any; if (!poses.run.length) poses.run = poses.stand;
     if (!poses.rise.length) poses.rise = poses.top.length ? poses.top : poses.run.slice(0, 1); if (!poses.fall.length) poses.fall = poses.top.length ? poses.top : poses.rise; if (!poses.top.length) poses.top = poses.rise; if (!poses.land.length) poses.land = null; if (!poses.glide.length) poses.glide = poses.fall;
   }
@@ -29,7 +30,7 @@ const Game = (() => {
     G = { t: 0, events: [], falls: 0, camera: {}, hero: { x, z, vx: 0, vz: 0, face: 1, ground: true, floor: z, toes: .42, late: 0, early: 0, run: 0, landed: 0, back: 0, safe: [x, z], picture: poses.stand[0] } }; bits = []; World.follow(G.camera, G.hero, RUN, true); return G;
   }
   const hear = (name, loud = 1) => G.events.push(['sound', name, loud, World.clamp((G.hero.x - G.camera.x) / 14, -1, 1)]);
-  const splash = (x, z, many, fast) => { for (let i = 0; i < many; i++) bits.push({ x: x + World.rnd(.3, -.3), z, vx: World.rnd(fast, -fast), vz: World.rnd(fast * 1.3, fast * .4), t: 0, life: 12 + fast * 2 }); };
+  const splash = (x, z, many, fast, wet = false) => { for (let i = 0; i < many; i++) bits.push({ wet, x: x + World.rnd(.3, -.3), z, vx: World.rnd(fast, -fast), vz: World.rnd(fast * 1.3, fast * .4), t: 0, life: 12 + fast * 2 }); };
 
   function step() {
     const K = World.keys, news = World.news(), h = G.hero, d = K.right - K.left, S = World.S; G.events.length = 0; G.t++;
@@ -40,7 +41,7 @@ const Game = (() => {
     h.glides = !!own.glide && !h.ground && !!K.jump && h.vz < 0; if (h.glides) h.vz = Math.max(h.vz, -own.glide);
     const was = h.z, how = World.move(h), water = World.town.water;
     if (how === 'land' && h.fast < -4) { h.landed = h.fast < -9 ? 7 : 3; hear('land', Math.min(1, -h.fast / 20)); splash(h.x, h.z + .05, 9, 3.2); }
-    if (water !== null && was > water && h.z <= water) { hear('splash'); splash(h.x, water, 26, 7); }
+    if (water !== null && was > water && h.z <= water) { hear('splash'); splash(h.x, water, 26, 7, true); }
     if (how === 'fell') { G.falls++; [h.x, h.z] = h.safe; h.vx = h.vz = 0; h.ground = true; h.floor = h.z; h.back = 60; }
     if (h.ground && World.safe(h) && G.t % 5 === 0) h.safe = [h.x, h.z]; if (h.back > 0) h.back--;
     if (!h.ground) h.picture = h.glides ? poses.glide[Math.floor(G.t / 5) % poses.glide.length] : (h.vz > 6 ? poses.rise : h.vz > -5 ? poses.top : poses.fall)[0];
@@ -57,7 +58,8 @@ const Game = (() => {
     S.drawn.push({ picture: h.picture, x: h.x, y: 0, z: h.z, flip: h.face < 0, fade: h.back > 0 && G.t % 8 < 3 ? .35 : 1, own: .06, who: 1 });
     if (under.length) { const floor = Math.max(...under), away = h.z - floor; S.feet.push({ x: h.x, floor, wide: 1 - Math.min(.5, away * .12), dark: .8 * Math.max(.15, 1 - away * .28) }); }
     if (own.lamp) S.lamps.push({ x: h.x - .16 * h.face, y: -.5, z: h.z + 1.15, colour: own.lamp, power: 3.4, size: .45, of: 1 });
-    for (const b of bits) S.drawn.push({ spark: [.42, .60, .85], x: b.x, y: -.3, z: b.z, size: .024, power: .3 }); return S;
+    const drop = [.42, .60, .85], dust = own.dust || (World.town.look.rain ? drop : [.62, .50, .36]);
+    for (const b of bits) S.drawn.push({ spark: b.wet ? drop : dust, x: b.x, y: -.3, z: b.z, size: .024, power: .3 }); return S;
   }
   return { begin, step, view, buttons: ['jump'], get G() { return G; } };
 })();

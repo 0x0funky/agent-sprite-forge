@@ -163,7 +163,7 @@ The same image model paints all three, and they lie on each other exactly, so no
 |---|---|
 | You need | an image route, a video route for the moves, [Blender](https://www.blender.org/download/) 4.2 or newer (free) and Chrome or Edge. Without Blender you get the flat plate or the flat layers, as before |
 | You get | one HTML file of 14 to 16 MB, and a film. It is a web page, not a Godot or Unity project: the drawings can go there, the light cannot yet |
-| Time | the harbour street with its boss, from the first idea to the film: about 2 hours, 136 pictures and 19 clips. The library battle: under 3 hours |
+| Time | the harbour street with its boss, from the first idea to the film: about 2 hours, 136 pictures and 19 clips. The library battle: under 3 hours. A fresh agent with nothing but the guide: a third street, an autumn village without a boss, in 29 minutes with 12 pictures |
 | Cost | no API cost: our own Codex and Grok subscriptions |
 | Who made what | Claude Opus 5.6: design, stages, light, games and sound effects. The image model behind Codex CLI: the paintings (on seven drawings of the giant's battle, Nano Banana laid the light). Grok: the clips the moves come from. GPT-6.3 Astra: the music, which ASF does not make |
 | How the tools came about | the giant and the courier were made first, with scripts of their own, and the tools were taken from them. The library battle was then made with the tools, and the harbour street was built again with them. Foes and bosses are each game's own script |
