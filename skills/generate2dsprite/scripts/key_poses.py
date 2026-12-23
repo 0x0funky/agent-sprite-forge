@@ -222,10 +222,10 @@ def words(plan: dict, pose: dict, picture: Sequence[int], cells: Sequence[float]
         "shapes, materials, markings and colours.",
         "Paint the pose of the FIRST image as the finished sprite, exactly as large, in exactly the same place.",
         f"Pose: {say}. {keep}".strip(),
-        f"Drawn as the finest pixel art: square pixels on one regular grid, about {round(cells[0])} by {round(cells[1])} "
-        "pixels for the whole picture, a clear dark outline, flat clean clusters of colour, three to five tones to a "
-        "material, every shape with a lit side and a shaded side. No blur, no motion blur, no grain, no dithering, no soft "
-        "glow, no half-transparent pixels, no loose single pixels. " + light,
+        f"Pixel art in exactly the manner of the SECOND image: the same kind of outline or none, the same number of tones to a "
+        f"material, clusters of the same size, light from the same side. Square pixels on one regular grid, about {round(cells[0])} "
+        f"by {round(cells[1])} pixels for the whole picture. No blur, no motion blur, no grain, no soft glow, no half-transparent "
+        "pixels, no loose single pixels. " + light,
         f"The background is one flat colour, pure {key} {KEYS[key]}, everywhere, also between the limbs. No {key} on the "
         "figure. No ground, no shadow, no smoke, no sparks away from the body, no white arc of a blow, no text, nothing else. "
         "Nothing is cut off "

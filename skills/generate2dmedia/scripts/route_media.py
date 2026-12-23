@@ -188,6 +188,8 @@ def error(message: object) -> None:
 def route_value(text: str) -> str:
     """argparse type of --route: a fixed name or fal:<endpoint-id>."""
     text = str(text).strip()
+    for group in ("api:", "local:"):  # a result prints the route with its group: local:codex-cli
+        text = text.removeprefix(group)
     if text in set(ROUTE_CHOICES["image"]) | set(ROUTE_CHOICES["video"]):
         return text
     match = FAL_ROUTE.fullmatch(text)

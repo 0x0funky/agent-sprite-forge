@@ -105,6 +105,20 @@ def test_ask_redraw_takes_the_pixel_finish_and_one_line_colour_for_a_cast(tmp_pa
     assert look.pg.outline_colour(look._sprite(hibit / "master.png")) == (0x12, 0x34, 0x56)
 
 
+def test_a_look_without_an_outline_gets_a_ruler_without_one(tmp_path):
+    made = {}
+    for edge in ("rule", "drawn"):
+        ok("ask-redraw", "--design", design(tmp_path / "squire.png"), "--height", 24, "--outline", edge, "--subject", "a squire", "--output-dir", tmp_path / edge)
+        assert record(tmp_path / edge / "request.json")["outline"] == edge
+        made[edge] = look._sprite(tmp_path / edge / "master.png")
+    colours = {edge: {tuple(int(v) for v in cell[:3]) for cell in ruler[ruler[..., 3] > 0]} for edge, ruler in made.items()}
+    assert len(made["drawn"]) == len(made["rule"]) == 24 and len(colours["rule"] - colours["drawn"]) >= 1                     # the line, and nothing in its place
+    rim = made["drawn"][..., 3] > 0
+    rim &= ~(np.roll(rim, 1, 0) & np.roll(rim, -1, 0) & np.roll(rim, 1, 1) & np.roll(rim, -1, 1))
+    own = {tuple(cell) for cell in toy_sprite()[0][toy_sprite()[0][:, 3] > 0][:, :3].tolist()}
+    assert {tuple(cell) for cell in made["drawn"][rim][:, :3].tolist()} == own                                                # the edge is the design's own
+
+
 def test_ask_redraw_lowers_a_ruler_too_wide_for_the_picture_and_says_so(tmp_path):
     out = tmp_path / "ask"
     result = ok("ask-redraw", "--design", design(tmp_path / "wide.png", 48, 24, 16), "--height", 60, "--subject", "a long beast",

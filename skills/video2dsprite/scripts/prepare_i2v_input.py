@@ -58,6 +58,7 @@ CALM_SPAN_S = 0.4                  # early calm span: the take starts on the exa
 MIN_DURATION_S, MAX_DURATION_S = 2.0, 30.0
 
 ACTION_PADDING = (96 / 448, 80 / 448, 96 / 448, 24 / 448)  # Dusk one-shot padding [96,80,96,24] on 448 px
+JUMP_PADDING = (64 / 448, 168 / 448, 64 / 448, 24 / 448)  # a body that leaves the ground needs its room above
 FX_PADDING = (160 / 448,) * 4                             # Dusk FX padding 160 px on 448 px
 NO_PADDING = (0.0, 0.0, 0.0, 0.0)
 
@@ -119,6 +120,17 @@ ACTIONS: dict[str, ActionTemplate] = {template.name: template for template in (
          (1.7, 3.2, "recoil and fully return to the neutral stance"),
          (3.2, 6.0, "hold the exact original neutral stance")),
         "no repeated strikes, travel away from the root, detached energy waves, dust or weapon trails"),
+    ActionTemplate(
+        "jump", "oneshot", "actor", True, JUMP_PADDING,
+        "ONE jump straight up in place, seen whole: a short crouch, the push from the feet, the knees drawn up, one "
+        "smooth arc without hovering, the feet reaching for the ground, a short crouch on landing. The game adds the "
+        "way forward and the height.",
+        (_REST,
+         (0.4, 0.8, "bend the knees and swing the arms back"),
+         (0.8, 1.7, "push off, rise with the knees drawn up, pass the highest point and fall in one arc"),
+         (1.7, 2.6, "land on the same spot on bent knees and rise into the starting pose"),
+         (2.6, 6.0, "hold the exact original standing pose")),
+        "no second jump, somersault, turning, travel across the image, dust or motion trails"),
     ActionTemplate(
         "cast", "oneshot", "actor", True, ACTION_PADDING,
         "ONE deliberate casting gesture with the existing hands or held item. The game renderer adds the "

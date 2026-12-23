@@ -44,7 +44,13 @@
            mirrored about the feet's own axis (found by itself), each step one cell lower as breath lowers the upper
            part, 125 ms each by default. Only what the step changed in the legs and the arms is taken: the head rows
            (--head-rows) and the body over the hip (the middle half of the figure's width, or --body-box) stay the
-           sprite's own cells. Writes the same set as finish.
+           sprite's own cells. Writes the same set as finish. (A walk across the screen has no mirrored step: four
+           drawings are the standing figure, a stride, the standing figure, the other stride, both strides painted
+           with pixel_look.py ask-pose; more life comes from a clip of the side view.)
+  poses    Finished sets as the drawings a game reads by name (poses.json: the figures of side_view.py and of the
+           HD-2D stage): --from run=<set> makes run1, run2 ..., --from top=<set>:4,5 takes only these of its drawings
+           (counted from 0). The lowest foot of a set stands on the ground; in a jump the game itself lifts the body,
+           so the drawings named with --air are each set down on the ground.
 
 A walk toward or away from the viewer (down and up on a top-down map; prepare --facing front|back): measure reads its
 stride from which foot is lifted (no footfalls, no ground speed: the feet do not travel back), and finish picks such a
@@ -82,6 +88,7 @@ FRAMES_SCHEMA = "video2dsprite.pixel_frames.v1"
 MOTION_SCHEMA = "video2dsprite.pixel_motion.v1"
 WALK_SCHEMA = "video2dsprite.pixel_walk.v1"
 SELECTION_SCHEMA = "forge-frame-selection/v2"
+POSES_SCHEMA = "video2dsprite.pixel_poses.v1"
 JOB_FILE, FRAMES_FILE, AGAIN_FILE = "registration_job.json", "frames.json", "again.json"
 GREY = (90, 90, 102)
 SMALL_CELL = 5            # px: cells under this are small for a video model
@@ -508,9 +515,9 @@ def cmd_frames(o: argparse.Namespace) -> dict:
                 Image.fromarray(np.uint8(added[index] * 255)).save(out / "added" / f"frame_{index:03d}.png")
     ax, ay = job["sourceAnchor"]
     warnings = []
-    if differs > 0.1 * w * h:
-        warnings.append(f"the clip's first frame is not the sprite ({differs} of {w * h} cells differ): the model did not "
-                        "start on the reference, or the clip was resized")
+    if differs > 0.1 * w * h and records[0]["drift"] > IDLE_DRIFT:      # cells that only took a colour next to theirs are no fault
+        warnings.append(f"the clip's first frame is not the sprite ({records[0]['drift']:.0%} of its cells are gone, new or of "
+                        "another colour): the model did not start on the reference, or the clip was resized")
     if touching:
         warnings.append(f"the figure touches the edge of the room in {len(touching)} frame(s) (first: {touching[0]}); "
                         "give more --room if those frames are wanted, or prepare at a smaller --scale")
@@ -1812,6 +1819,7 @@ def cmd_walk4(o: argparse.Namespace) -> dict:
         legs = (pad + int(round(LOWER_LEGS[0] * (feet_row + 1))), pad + int(round(LOWER_LEGS[1] * (feet_row + 1))))
         for drawing in (step_a, step_b):
             down, report = breath_drawing(drawing, legs)
+            pg.remove_islands(down, 4)               # a cell or two of the step that the mirrored side leaves alone
             downs.append(down)
             lowered.append(int(report["rowTakenOut"]) - pad)
         step_a, step_b = downs
@@ -1859,6 +1867,53 @@ def cmd_walk4(o: argparse.Namespace) -> dict:
             "anchor": [anchor[0], anchor[1]], "axis": twice / 2.0 - pad, "axisMiss": int(miss), "hip": int(hip),
             "bodyBox": [int(v) for v in box], "cellsTaken": int(limbs.sum()), "rowTakenOut": lowered or None,
             "review": str(out / "review.png"), "package": str(out / "package") if package else None}
+
+
+# --------------------------------------------------------------------------- poses (sets -> drawings by name)
+def cmd_poses(o: argparse.Namespace) -> dict:
+    """The drawings of finished sets under the names a game asks for, each with its place beside the root."""
+    wanted, air = [], set((o.air or "").split(",")) - {""}
+    for text in o.source:
+        name, _, rest = text.partition("=")
+        folder, picks = Path(rest), None
+        if not folder.is_dir() and ":" in rest and not set(rest.rpartition(":")[2]) & set("/\\"):          # not the colon of a drive
+            before, _, last = rest.rpartition(":")
+            folder = Path(before)
+            try:
+                picks = [int(value) for value in last.split(",")]
+            except ValueError:
+                raise MotionError(f"--from {text}: after the colon stand numbers of drawings, for example 0,2,5") from None
+        if not name or not all(c.isalnum() or c in "_-" for c in name):
+            raise MotionError(f"--from {text}: write NAME=FOLDER, the name of letters, digits, - and _")
+        if not (folder / "motion.json").is_file():
+            raise MotionError(f"--from {text}: no motion.json in {folder} (finish, breath and walk4 write such a folder)")
+        record = json.loads((folder / "motion.json").read_text(encoding="utf-8"))
+        files = sorted((folder / "clean").glob("*.png"))
+        if picks is not None and not all(0 <= pick < len(files) for pick in picks):
+            raise MotionError(f"--from {text}: the set has the drawings 0 to {len(files) - 1}")
+        wanted.append((name, record["anchor"], [files[pick] for pick in (picks if picks is not None else range(len(files)))]))
+    names = [name for name, *_ in wanted]
+    if len(set(names)) < len(names) or air - set(names):
+        raise MotionError("every --from needs a name of its own, and --air takes names given there")
+    out, poses = _new_dir(o.output_dir), {}
+    for name, anchor, files in wanted:
+        placed = []
+        for file in files:
+            drawing = _read_sprite(file)
+            rows, columns = np.nonzero(drawing[..., 3])
+            box = (int(rows.min()), int(rows.max()) + 1, int(columns.min()), int(columns.max()) + 1)
+            placed.append((drawing[box[0]:box[1], box[2]:box[3]], int(round(box[2] - anchor[0])), int(round(anchor[1] - box[1]))))
+        low = min(y for *_, y in placed)
+        for number, (drawing, x, y) in enumerate(placed, 1):
+            pose = name if len(placed) == 1 else f"{name}{number}"
+            if pose in poses:
+                raise MotionError(f"two drawings would be called {pose!r}")
+            Image.fromarray(np.ascontiguousarray(drawing), "RGBA").save(out / f"{pose}.png")
+            poses[pose] = {"file": f"{pose}.png", "x": x, "y": 0 if name in air else y - low, "size": [drawing.shape[1], drawing.shape[0]]}
+    forge_core.write_json(out / "poses.json", {
+        "schema": POSES_SCHEMA, "tool": {"name": TOOL_NAME, "version": TOOL_VERSION}, "poses": poses,
+        "place": "x = cells from the root to the drawing's left edge, y = cells from the ground up to its lowest row"})
+    return {"status": "ok", "output": str(out), "metadata": str(out / "poses.json"), "poses": {name: record["size"] for name, record in poses.items()}}
 
 
 # --------------------------------------------------------------------------- command line
@@ -1992,6 +2047,13 @@ def build_parser() -> argparse.ArgumentParser:
     k.add_argument("--event", action="append", help="NAME=MS: a gameplay event (a footstep at 125 ms ...); repeat")
     k.add_argument("--key", help="the key colour the sprite was made on (default: the record beside the sprite, else auto)")
     k.add_argument("--no-package", action="store_true", help="do not run engine_export.py package")
+    d = sub.add_parser("poses", help="finished sets as the drawings a game reads by name (poses.json)")
+    d.add_argument("--from", dest="source", action="append", required=True, metavar="NAME=FOLDER[:N,N]",
+                   help="a set that finish, breath or walk4 wrote; its drawings become NAME1, NAME2 ... (only these numbers, "
+                        "counted from 0); repeat")
+    d.add_argument("--air", help="names whose drawings are in the air (rise,top,fall): each is set down on the ground, the game "
+                                 "lifts it")
+    d.add_argument("--output-dir", "--out-dir", required=True, help="new folder: poses.json and a PNG for every drawing")
     return parser
 
 
@@ -2012,7 +2074,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             parser.error("--anchor is X,Y in sprite pixels")
     try:
         handler = {"prepare": cmd_prepare, "frames": cmd_frames, "finish": cmd_finish, "measure": cmd_measure,
-                   "breath": cmd_breath, "walk4": cmd_walk4}[options.command]
+                   "breath": cmd_breath, "walk4": cmd_walk4, "poses": cmd_poses}[options.command]
         result = handler(options) if options.command == "prepare" else _staged(handler, options)   # prepare stages itself
     except MotionError as error:
         print(f"error: {forge_core.ascii_text(str(error))}", file=sys.stderr)

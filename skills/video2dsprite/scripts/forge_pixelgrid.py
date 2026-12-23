@@ -43,6 +43,7 @@ KEY_DISTANCE = 70.0       # RGB distance to the key colour that is still backgro
 VIDEO_KEY_DISTANCE = 110.0  # ... in a video frame (compression pulls the key toward the figure)
 PERIOD_MIN, PERIOD_MAX = 3, 80
 WALK_MIN = 8              # cells under this many px are snapped on the bent lattice, not by the walk
+FINE_CELL = 6             # cells under this many px: the edges are smoothed less, so that the lattice lies on them to the px
 STRONG_PEAK = 0.5         # an autocorrelation peak this strong against the strongest is a period, not noise
 FFT_DETREND = 64          # px: the moving average an edge profile loses before its FFT
 HARMONIC = 0.6            # an FFT peak whose half frequency is this strong against it is a harmonic: the cell is twice
@@ -481,8 +482,12 @@ def _lattice_cells(a: np.ndarray, background: np.ndarray, period_x: float, perio
     change_x = np.where(change_x < FLOOR, 0.0, change_x)
     change_y = np.abs(a[1:] - a[:-1]).max(axis=2)
     change_y = np.where(change_y < FLOOR, 0.0, change_y)
-    per_x, origin_x = _regular_lattice(_smooth(change_x[y0:y1].sum(axis=0)), x0, x1, period_x)
-    per_y, origin_y = _regular_lattice(_smooth(change_y[:, x0:x1].sum(axis=1)), y0, y1, period_y)
+
+    def soft(profile: np.ndarray) -> np.ndarray:
+        """Three px wide and flat is most of a cell of four px: its lines could lie a px off, and thin blades would fall between two cells."""
+        return _smooth(profile) if min(period_x, period_y) >= FINE_CELL else np.convolve(profile, (.25, .5, .25), "same")
+    per_x, origin_x = _regular_lattice(soft(change_x[y0:y1].sum(axis=0)), x0, x1, period_x)
+    per_y, origin_y = _regular_lattice(soft(change_y[:, x0:x1].sum(axis=1)), y0, y1, period_y)
     origin_x -= 2 * per_x
     origin_y -= 2 * per_y
     cols, rows = int((x1 - origin_x) / per_x) + 3, int((y1 - origin_y) / per_y) + 3
@@ -490,8 +495,8 @@ def _lattice_cells(a: np.ndarray, background: np.ndarray, period_x: float, perio
     windows, bands = max(1, (cols - TILE) // step + 2), max(1, (rows - TILE) // step + 2)
     band_rows = [(int(round(origin_y + b * step * per_y)), int(round(origin_y + (b * step + TILE) * per_y))) for b in range(bands)]
     band_cols = [(int(round(origin_x + w * step * per_x)), int(round(origin_x + (w * step + TILE) * per_x))) for w in range(windows)]
-    profiles_x = [_smooth(change_x[max(0, r0):max(1, min(height, r1))].sum(axis=0)) for r0, r1 in band_rows]
-    profiles_y = [_smooth(change_y[:, max(0, c0):max(1, min(width, c1))].sum(axis=1)) for c0, c1 in band_cols]
+    profiles_x = [soft(change_x[max(0, r0):max(1, min(height, r1))].sum(axis=0)) for r0, r1 in band_rows]
+    profiles_y = [soft(change_y[:, max(0, c0):max(1, min(width, c1))].sum(axis=1)) for c0, c1 in band_cols]
     field_x = _shift_field(profiles_x, origin_x, per_x, bands, windows, step)
     field_y = _shift_field(profiles_y, origin_y, per_y, windows, bands, step).T
     cell_rows, cell_cols = np.arange(rows) + 0.5, np.arange(cols) + 0.5
@@ -509,7 +514,8 @@ def _lattice_cells(a: np.ndarray, background: np.ndarray, period_x: float, perio
 
 
 def snap_picture(rgb: np.ndarray, *, colors: int = 32, gap: float = MERGE_GAP, key: Any = None,
-                 key_distance: float = KEY_DISTANCE, period: float | None = None, method: str = "auto") -> dict:
+                 key_distance: float = KEY_DISTANCE, period: float | None = None, method: str = "auto",
+                 merge: Any = None) -> dict:
     """A generated pixel-art picture on a flat key colour -> the 1x sprite.
 
     Two grids: ``walk`` (lines that follow the picture's own peaks one period at a time: right for big uneven
@@ -525,6 +531,8 @@ def snap_picture(rgb: np.ndarray, *, colors: int = 32, gap: float = MERGE_GAP, k
     grid started from), "cell": [px, py] (the mean size of the grid's cells over the figure, as measured: an image
     model's blocks are often not square), "purity": {method: mean}, "snapped", "finder": "fft", "autocorrelation"
     or "given", "fft": find_cells' answer (None with ``period``), "key": [r, g, b], "palette": uint8 (n, 3)}.
+    ``merge``: another function (colours, count, gap) -> (palette, index) in place of merge_palette, whose pair by
+    pair search is too slow for a whole sheet of things.
     Raises ValueError when the picture has no figure or no grid."""
     if method not in ("auto", "walk", "lattice"):
         raise ValueError("method must be auto, walk or lattice")
@@ -566,7 +574,7 @@ def snap_picture(rgb: np.ndarray, *, colors: int = 32, gap: float = MERGE_GAP, k
     chosen = method
     purity = {method: float(grid["purity"][grid["alpha"] > 0].mean())}
     opaque = grid["alpha"] > 0
-    palette, index = merge_palette(grid["colour"][opaque], colors, gap)
+    palette, index = (merge or merge_palette)(grid["colour"][opaque], colors, gap)
     sprite = np.zeros(opaque.shape + (4,), dtype=np.uint8)
     sprite[opaque, :3] = palette[index]
     sprite[opaque, 3] = 255

@@ -496,6 +496,36 @@ def test_finish_picks_a_front_walks_stride_gives_even_times_and_locks_head_and_t
     assert named["durationsMs"] == [167, 167, 166, 167]          # 16 frames at 24 fps shared evenly
 
 
+def test_sets_become_the_drawings_a_game_reads_by_name(tmp_path):
+    Image.fromarray(toy_sprite(), "RGBA").save(tmp_path / "toy.png")
+    ok("breath", "--sprite", tmp_path / "toy.png", "--name", "toy", "--no-package", "--output-dir", tmp_path / "idle")
+    # a jump: standing, two drawings with the feet off the ground, standing
+    frames, folder = [on_canvas(toy_sprite(), (24, 40), (4, 14 - up)) for up in (0, 6, 9, 0)], tmp_path / "leap"
+    (folder / "clean").mkdir(parents=True)
+    for number, frame in enumerate(frames):
+        Image.fromarray(frame, "RGBA").save(folder / "clean" / f"frame_{number:03d}.png")
+    (folder / "motion.json").write_text(json.dumps({"anchor": [12.0, 38.0], "durationsMs": [80] * 4}), encoding="utf-8")
+    done = ok("poses", "--from", f"stand={tmp_path / 'idle'}", "--from", f"top={folder}:1,2", "--from", f"leap={folder}:0,1", "--from", f"land={folder}:3", "--air", "top",
+              "--output-dir", tmp_path / "set")
+    assert set(done["poses"]) == {"stand1", "stand2", "top1", "top2", "leap1", "leap2", "land"} and done["poses"]["land"] == [16, 24]
+    told = json.loads((tmp_path / "set" / "poses.json").read_text(encoding="utf-8"))["poses"]
+    assert {name: (place["x"], place["y"]) for name, place in told.items()} == {"stand1": (-8, 0), "stand2": (-8, 0), "top1": (-8, 0), "top2": (-8, 0), "leap1": (-8, 0), "leap2": (-8, 6), "land": (-8, 0)}
+    assert (rgba(tmp_path / "set" / told["top2"]["file"]) == toy_sprite()).all()
+    for wrong, words in ((["--from", f"top={folder}:7"], "0 to 3"), (["--from", f"to p={folder}"], "NAME=FOLDER"), (["--from", f"top={tmp_path / 'none'}"], "no motion.json"),
+                         (["--from", f"top={folder}", "--air", "fall"], "a name of its own"), (["--from", f"top={folder}:a"], "numbers of drawings")):
+        assert words in fails("poses", *wrong, "--output-dir", tmp_path / "wrong")
+    assert not (tmp_path / "wrong").exists()
+
+
+def test_a_jump_can_be_asked_for(tmp_path):
+    Image.fromarray(toy_sprite(), "RGBA").save(tmp_path / "toy.png")
+    ok("prepare", "--sprite", tmp_path / "toy.png", "--action", "jump", "--facing", "right", "--output-dir", tmp_path / "job")
+    words = (tmp_path / "job" / "prompt.txt").read_text(encoding="utf-8")
+    assert "ONE jump straight up in place" in words and "keep the big square pixels" in words
+    job = json.loads((tmp_path / "job" / "registration_job.json").read_text(encoding="utf-8"))
+    assert job["referenceOffset"][1] >= .4 * 24 * job["referenceScale"]                                       # room for the way up
+
+
 def test_walk4_makes_four_beats_from_one_step_mirrored_one_cell_lower(tmp_path):
     sprite = toy_sprite()
     Image.fromarray(sprite, "RGBA").save(tmp_path / "hero.png")

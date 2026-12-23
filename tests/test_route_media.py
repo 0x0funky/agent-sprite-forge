@@ -212,6 +212,13 @@ def test_resolve_follows_the_owner_order(env, capsys, monkeypatch):
         assert OPENAI_KEY not in text and XAI_KEY not in text
 
 
+def test_a_route_may_be_named_as_the_tools_print_it():
+    for told in ("codex-cli", "local:codex-cli", "openai", "api:openai"):
+        assert route_media.route_value(told) == told.split(":")[-1]
+    with pytest.raises(Exception, match="invalid route"):
+        route_media.route_value("local:nobody")
+
+
 def test_xai_size_mapping():
     assert route_media.xai_image_options("1024x1024", 0) == ["--resolution", "1k", "--aspect-ratio", "1:1"]
     assert route_media.xai_image_options("1536x1024", 0) == ["--resolution", "2k", "--aspect-ratio", "3:2"]

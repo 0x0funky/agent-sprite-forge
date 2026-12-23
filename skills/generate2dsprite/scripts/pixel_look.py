@@ -664,9 +664,11 @@ def _design(path: str | Path) -> tuple[Path, Path, dict | None]:
     return p, p, None
 
 
-def make_ruler(cutout: Path, height: int, finish: str, colors: int, line: Sequence[int] | None) -> tuple[np.ndarray, dict, Path]:
+def make_ruler(cutout: Path, height: int, finish: str, colors: int, line: Sequence[int] | None, edge: str = "rule"
+               ) -> tuple[np.ndarray, dict, Path]:
     """The ruler: the design brought down to ``height`` rows by video2dsprite's finish_frames.py (hibit or pixel), in a
-    temporary folder. With ``line``, the ruler's outline colour becomes that colour (one line colour for a cast).
+    temporary folder. With ``line``, the ruler's outline colour becomes that colour (one line colour for a cast); a look
+    whose edge is kept as drawn (``edge`` "drawn") gets no line added.
     Returns the 1x ruler (cropped), what was made, and the temporary folder (its finish/ holds finish.json, the
     palette and the frame); the caller removes the folder."""
     if not FINISH.is_file():
@@ -677,7 +679,7 @@ def make_ruler(cutout: Path, height: int, finish: str, colors: int, line: Sequen
         source = work / "source"
         source.mkdir()
         shutil.copyfile(cutout, source / "0000.png")
-        outline = _hex(line) if line is not None and finish == "hibit" else RULERS[finish]
+        outline = "none" if edge == "drawn" else _hex(line) if line is not None and finish == "hibit" else RULERS[finish]
         command = [sys.executable, str(FINISH), finish, "--frames", str(source), "--output-dir", str(work / "finish"),
                    "--target-height", str(height), "--anchor", "feet", "--colors", str(colors), "--outline", outline,
                    "--loop-policy", "oneshot", "--clip", "ruler", "--character", "ruler"]
@@ -713,7 +715,7 @@ def cmd_ask_redraw(o: argparse.Namespace) -> dict:
     height, lowered, work = o.height, [], None
     try:
         for attempt in range(4):
-            ruler, made, work = make_ruler(cutout, height, o.ruler, o.colors, line)
+            ruler, made, work = make_ruler(cutout, height, o.ruler, o.colors, line, o.outline)
             h, w = ruler.shape[:2]
             try:
                 cell = beside_cell(w, h, o.cell)
