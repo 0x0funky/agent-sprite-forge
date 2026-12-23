@@ -14,7 +14,10 @@
   <img src="./src/playable/giant.webp" alt="狐狸女剑士向石灯笼巨人射出三发狐火；巨人的手臂连同手上的柱子一起断掉，于是改吐蓝色火焰，她跳过火焰反击" width="410" />
   <img src="./src/playable/street.webp" alt="穿黄色雨衣的少年信差在雨夜的港口街上奔跑，用雨伞对付青蛙和灯笼鬼" width="410" />
   <br />
-  <em>新功能：HD-2D Boss 战，和一条可以跑过去的有光影的街道。都从画做出来，用浏览器就能玩。</em>
+  <img src="./src/playable/painter-day.webp" alt="戴草帽、背大画笔的小画师走过瀑布下的木桥，在草原小路上边走边画，再钻进会往两旁让开的长草" width="410" />
+  <img src="./src/playable/painter-night.webp" alt="黑暗的森林里，小画师在灯笼花脚边画上光；花一朵朵打开发亮，周围的颜色也回来了" width="410" />
+  <br />
+  <em>新功能：三种可以玩的游戏，都从画做出来，用浏览器就能玩：HD-2D Boss 战、有真深度的横向卷轴、可以走进去的俯视地图。</em>
 </p>
 
 > 本页是与英文版同步的摘要。完整说明以 [English README](./README.md) 为准（繁體中文为完整翻译）。
@@ -33,12 +36,13 @@
 
 ## 新功能：说一句话，做出可以玩的游戏
 
-ASF 以前给你的是零件：sprite、地图、循环动画。现在你的 agent 还会做两种完整的东西：**HD-2D Boss 战**，以及**有光影的横向街景**。成品是一个 HTML 文件，游戏、声音、标题都在里面，用浏览器打开就能玩；要发布的视频也从同一页直接录制。
+ASF 以前给你的是零件：sprite、地图、循环动画。现在你的 agent 还会做三种完整的东西：**HD-2D Boss 战**、**有真深度的横向卷轴关卡**，以及**会动的俯视地图**。成品是一个 HTML 文件，用浏览器打开就能玩；要发布的视频也从同一页直接录制。下面三个游戏是我们自己做的，让你看看这条路能走到哪里；工具就是从它们整理出来的。
 
 | 你想要 | 以前 | 现在 |
 |---|---|---|
 | 一场战斗 | sprite 站在一张平的背景图前面 | 用画搭起来的 3D 舞台，打上真的灯光；Boss 的手或脚会被打断，之后的打法也跟着变 |
 | 横向卷轴 | 几层平面的背景互相滑动 | 房子有真的深度：阳台、屋檐、灯笼会凸出来、投下影子，光也会照在走过的人身上 |
+| 一张俯视地图 | 一格格的图块，或一张什么都不会动的画 | 草、树、布和水在同一阵风里动，有人走过草会让开；夜里由灯照亮；人可以走到东西后面和树下 |
 | 一个攻击动作 | 视频给什么就用什么：实测 12 张里有 4 张破掉 | 自动找出破掉的那几张，只重画它们：12 张全部完整 |
 
 <table>
@@ -64,6 +68,116 @@ ASF 以前给你的是零件：sprite、地图、循环动画。现在你的 age
       <img src="./src/playable/boss.webp" alt="信差在老城门前的码头上对战巨大的鮟鱇鱼" width="410" />
       <br />
       <strong>街道尽头的 Boss</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/painter-grass.webp" alt="小画师在长草里追水獭，草往两旁让开；旁边有干草卷、羽扇豆，还有一棵卡着风筝的树" width="410" />
+      <br />
+      <strong>钻进长草</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/painter-home.webp" alt="夜里的村子：窗户和路灯亮着，大家围在井边，瀑布在黑暗里落下" width="410" />
+      <br />
+      <strong>同一个村子的夜晚</strong>
+    </td>
+  </tr>
+</table>
+
+**做出来的是你的世界，不是我们的。** 上面的游戏不是模板。ASF 没有自己的画风：指南里没有可以照抄的颜色和句子，只有要由你回答的问题；工具的起点是普通的白天、白光。所以 agent 做的第一件事，是把你游戏里的一个小地方，用三、四种差很远的画法各画一张。你挑一种，之后每一张图都跟着它走。
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/yours-manner-poster.webp" alt="船屋和吊臂用柔和的灰调画成，没有描边，奔跑的人穿藏红花色外套" width="410" />
+      <br />
+      <strong>广告颜料</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/yours-manner-linocut.webp" alt="同一个地方变成版画：黑色的接缝、刻痕、留白当雪，只有一件橙色外套" width="410" />
+      <br />
+      <strong>三色木刻版画</strong>
+      <br />
+      <sub>最后选的是这个</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/yours-manner-toy.webp" alt="同一个地方变成钴蓝底上的胖胖木头玩具" width="410" />
+      <br />
+      <strong>上色的木头玩具</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/yours-manner-wool.webp" alt="同一个地方用一排排毛线绣成" width="410" />
+      <br />
+      <strong>毛线刺绣</strong>
+    </td>
+  </tr>
+</table>
+
+真的不会都一样吗？我们找了三个全新的 agent，每个只给一句话和这些指南，过程没有人帮忙：
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="./src/playable/yours-desert.webp" alt="晒到发白的正午沙漠市集：穿石榴红长袍、头上停着白鸽的女孩，走过漂着西瓜的水渠、骆驼和西瓜摊" width="270" />
+      <br />
+      <strong>“正午的沙漠市集”</strong>
+      <br />
+      <sub>22 张图，36 分钟</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/playable/yours-snow.webp" alt="像木刻版画的雪中港口：穿橙色外套的女孩跑过翻过来当房子的旧船、冻在冰块里的灯和吊臂" width="270" />
+      <br />
+      <strong>“雪中的港口”</strong>
+      <br />
+      <sub>26 张图，35 分钟</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/playable/yours-sea.webp" alt="深蓝绿色的海底城市：背着朱红浮球的小潜水员，走在白灰房子、被海流推动的风车和沙地的水光之间" width="270" />
+      <br />
+      <strong>“海底的城市”</strong>
+      <br />
+      <sub>22 张图，37 分钟</sub>
+    </td>
+  </tr>
+</table>
+
+那同一句话给三次呢？第一轮，三个村子里有两个像同一款游戏。现在你没说的部分改用抽签决定，再做三次，三个完全不像。
+
+再换一句话：“做一座可以在浏览器里走的小岛”，同样给三个全新的 agent，一行是一个 agent。真正动手做之前，你就是从这样的四张图里挑一张：
+
+<p align="center">
+  <img src="./src/playable/yours-islands.webp" alt="十二张小图排成三行。第一行：海鸟的岛，木板小屋上盖着厚厚的干海草；第二行：整座用屋瓦盖的岛，有一座没盖完的桥；第三行：用拆船铁板盖的墓园岛。同一行的四张是同一个地方的四种画法" width="820" />
+</p>
+
+还是有一样的地方：风、水和灯在每个项目里都是同一套代码，画也来自同一个生图模型。每个 agent 收到什么要求、做了什么、挑出工具哪些毛病（都已修好），记在[这里](./docs/worlds-2026-12-24.md)。
+
+**从一张平面图，到可以走进去的地图。** 平面图不花钱，所以 agent 会先改到路线对了才开始画。接着生图模型一块一块画出地面，站着的、长着的东西都单独画。`top_down.py` 把它们全部读成真正的像素格，组成地图，指出哪些地方走不到，再做成网页；这条路不需要 Blender。同一张地图也能导出成 Tiled、Godot、LDtk 用的数据，只是那边没有风和光。
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/map-plan.png" alt="用五种纯色画的地图：小路、广场、崖壁、菜圃，小溪是纯蓝色" width="410" />
+      <br />
+      <strong>1. 平面图，由 agent 画</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/map-ground.webp" alt="同一张地图画成地面：草地、泥土路、石板广场、崖壁，小溪还是蓝色" width="410" />
+      <br />
+      <strong>2. 照着它画出地面</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/map-things.webp" alt="洋红色底上的十八样小东西：木桶、木箱、篮子、花盆、蜂箱、鸟屋、稻草人" width="410" />
+      <br />
+      <strong>3. 站在上面的东西，一样一样画</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/map-in-the-game.webp" alt="游戏画面：小画师走过木桥，桥下的水在流，阳光穿过树落在小路上" width="410" />
+      <br />
+      <strong>4. 在游戏里</strong>
     </td>
   </tr>
 </table>
@@ -105,12 +219,12 @@ ASF 以前给你的是零件：sprite、地图、循环动画。现在你的 age
   <em>同一个攻击的四帧。上排是视频模型给的，下排是重画之后读回 sprite 自己的像素网格。</em>
 </p>
 
-- **需要：** 一条生图路径、一条做动作用的视频路径、[Blender](https://www.blender.org/download/) 4.2 以上（免费），以及 Chrome 或 Edge。没有 Blender 就和以前一样，用平的背景图或平的分层。
-- **得到：** 一个 14 到 16 MB 的 HTML 文件和一段视频。它是网页，不是 Godot 或 Unity 项目：图可以搬过去，光影还不行。
-- **时间与花费：** 港口街景加 Boss 约 2 小时、136 张图、19 段视频；图书馆那场不到 3 小时。另一个全新的 agent 只看指南，用 29 分钟、12 张图做出第三条街（秋天的山村，没有 Boss）。没有 API 费用，用的是我们自己的 Codex 和 Grok 订阅。
-- **谁做了什么：** Claude Opus 5.6：设计、舞台、光影、游戏和音效。Codex CLI 背后的生图模型：所有的画（石灯笼巨人那场有七张由 Nano Banana 加上光影）。Grok：动作所依据的视频。GPT-6.3 Astra：配乐，ASF 本身不做音乐。
-- **只在一台 Windows 电脑（RTX 4090）的 Chrome 和 Edge 上试过，agent 是 Claude Opus 5.6。** 石灯笼巨人和信差先用各自的脚本做出来，工具再从中整理出来；图书馆那场接着就用这些工具做，港口街景也用工具重做过一次。
-- 详见 [English README](./README.md#new-from-a-sentence-to-a-game-you-can-play)、[hd2d-battle.md](./skills/generate2dmap/references/hd2d-battle.md) 与 [side-view.md](./skills/generate2dmap/references/side-view.md)。
+- **需要：** 一条生图路径、一条做动作用的视频路径、Chrome 或 Edge；战斗和横向卷轴另外需要 [Blender](https://www.blender.org/download/) 4.2 以上（免费），没有它这两种就和以前一样用平的背景图或平的分层。俯视地图不需要 Blender。
+- **得到：** 一个 14 到 21 MB 的 HTML 文件和一段视频。它是网页，不是 Godot 或 Unity 项目：图可以搬过去，俯视地图能以数据搬过去，光影和风还不行。
+- **时间与花费：** 港口街景加 Boss 约 2 小时、136 张图、19 段视频；图书馆那场不到 3 小时；小画师（四张地图加四分半钟的故事）4 小时 20 分、112 张图、15 段视频。另一个全新的 agent 只看指南，用 29 分钟、12 张图做出第三条街（秋天的山村，没有 Boss）。没有 API 费用，用的是我们自己的 Codex 和 Grok 订阅。
+- **谁做了什么：** Claude Opus 5.6：设计、舞台、光影、游戏和音效。Codex CLI 背后的生图模型：所有的画（石灯笼巨人那场有七张由 Nano Banana 加上光影）。Grok：动作所依据的视频。GPT-6.3 Astra：三个游戏的配乐和小画师的音效，ASF 本身不做这些。
+- **只在一台 Windows 电脑（RTX 4090）的 Chrome 和 Edge 上试过，agent 是 Claude Opus 5.6。** 石灯笼巨人、信差和小画师先用各自的脚本做出来，工具再从中整理出来；图书馆那场接着就用这些工具做，港口街景和小画师的村子也用工具重做过一次。敌人、Boss、对话和故事是每个游戏自己的脚本：ASF 做的是场景、光和动态。
+- 详见 [English README](./README.md#new-from-a-sentence-to-a-game-you-can-play)、[hd2d-battle.md](./skills/generate2dmap/references/hd2d-battle.md)、[side-view.md](./skills/generate2dmap/references/side-view.md)、[top-down.md](./skills/generate2dmap/references/top-down.md) 与 [own-look.md](./skills/generate2dmap/references/own-look.md)（找出自己的样子）。
 
 ## v0.7 新功能：AI 图转真像素，比 v0.6 更好
 

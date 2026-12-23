@@ -14,7 +14,10 @@
   <img src="./src/playable/giant.webp" alt="狐狸女劍士對石燈籠巨人射出三發狐火；巨人的手臂連同手上的柱子一起斷掉，於是改吐藍色火焰，她跳過火焰反擊" width="410" />
   <img src="./src/playable/street.webp" alt="穿黃色雨衣的少年信差在雨夜的港口街上奔跑，用雨傘對付青蛙和燈籠鬼，經過茶館和有條紋遮陽棚的商店" width="410" />
   <br />
-  <em>新功能：HD-2D Boss 戰，和一條可以跑過去的有光影的街道。都從畫做出來，用瀏覽器就能玩。<a href="#新功能說一句話做出可以玩的遊戲">看怎麼做的</a>。</em>
+  <img src="./src/playable/painter-day.webp" alt="戴草帽、揹大畫筆的小畫師走過瀑布下的木橋，在草原小路上邊走邊畫，再鑽進會往兩旁讓開的長草" width="410" />
+  <img src="./src/playable/painter-night.webp" alt="黑暗的森林裡，小畫師在燈籠花腳邊畫上光；花一朵朵打開發亮，周圍的顏色也回來了" width="410" />
+  <br />
+  <em>新功能：三種可以玩的遊戲，都從畫做出來，用瀏覽器就能玩：HD-2D Boss 戰、有真深度的橫向捲軸、可以走進去的俯視地圖。<a href="#新功能說一句話做出可以玩的遊戲">看怎麼做的</a>。</em>
 </p>
 
 ## 一張原畫 → 整套可進遊戲的 sprite
@@ -67,12 +70,13 @@
 
 ## 新功能：說一句話，做出可以玩的遊戲
 
-ASF 以前給你的是零件：sprite、地圖、循環動畫。現在你的 agent 還會做兩種完整的東西：**HD-2D Boss 戰**，以及**有光影的橫向街景**。成品是一個 HTML 檔，遊戲、聲音、標題都在裡面，用瀏覽器打開就能玩；要 PO 的影片也從同一頁直接錄下來。
+ASF 以前給你的是零件：sprite、地圖、循環動畫。現在你的 agent 還會做三種完整的東西：**HD-2D Boss 戰**、**有真深度的橫向捲軸關卡**，以及**會動的俯視地圖**。成品是一個 HTML 檔，用瀏覽器打開就能玩；要 PO 的影片也從同一頁直接錄下來。下面三個遊戲是我們自己做的，讓你看看這條路能走到哪裡；工具就是從它們整理出來的。
 
 | 你想要 | 以前 | 現在 |
 |---|---|---|
 | 一場戰鬥 | sprite 站在一張平的背景圖前面 | 用畫搭起來的 3D 舞台，打上真的燈光；Boss 的手或腳會被打斷，之後的打法也跟著變 |
 | 橫向捲軸 | 幾層平面的背景互相滑動 | 房子有真的深度：陽台、屋簷、燈籠會凸出來、投下影子，光也會照在走過的人身上 |
+| 一張俯視地圖 | 一格格的圖塊，或一張什麼都不會動的畫 | 草、樹、布和水在同一陣風裡動，有人走過草會讓開；夜裡由燈照亮；人可以走到東西後面和樹下 |
 | 一個攻擊動作 | 影片給什麼就用什麼：實測 12 張裡有 4 張破掉 | 自動找出破掉的那幾張，只重畫它們：12 張全部完整 |
 
 <table>
@@ -108,7 +112,125 @@ ASF 以前給你的是零件：sprite、地圖、循環動畫。現在你的 age
       <sub>牠的釣燈照亮碼頭；每次咬下來之前都有夠長的預備動作，看得出來、來得及躲。</sub>
     </td>
   </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/painter-grass.webp" alt="小畫師在長草裡追水獺，草往兩旁讓開；旁邊有乾草捲、羽扇豆，還有一棵卡著風箏的樹" width="410" />
+      <br />
+      <strong>鑽進長草</strong>
+      <br />
+      <sub>每一叢草都從自己的根彎，跟著風，也讓開走過的人。</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/painter-home.webp" alt="夜裡的村子：窗戶和路燈亮著，大家圍在井邊，瀑布在黑暗裡落下" width="410" />
+      <br />
+      <strong>同一個村子的夜晚</strong>
+      <br />
+      <sub>同一張地圖換一種光：太陽變成微弱的藍色天光，其他交給燈。</sub>
+    </td>
+  </tr>
 </table>
+
+### 做出來的是你的世界，不是我們的
+
+上面的遊戲不是範本。ASF 沒有自己的畫風：指南裡沒有可以照抄的顏色和句子，只有要由你回答的問題；工具的起點是普通的白天、白光。所以 agent 做的第一件事，是把你遊戲裡的一個小地方，用三、四種差很遠的畫法各畫一張。你挑一種，之後每一張圖都跟著它走。
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/yours-manner-poster.webp" alt="船屋和吊臂用柔和的灰調畫成，沒有描邊，奔跑的人穿番紅花色外套" width="410" />
+      <br />
+      <strong>廣告顏料</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/yours-manner-linocut.webp" alt="同一個地方變成版畫：黑色的接縫、刻痕、留白當雪，只有一件橘色外套" width="410" />
+      <br />
+      <strong>三色木刻版畫</strong>
+      <br />
+      <sub>最後選的是這個</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/yours-manner-toy.webp" alt="同一個地方變成鈷藍底上的胖胖木頭玩具" width="410" />
+      <br />
+      <strong>上色的木頭玩具</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/yours-manner-wool.webp" alt="同一個地方用一排排毛線繡成" width="410" />
+      <br />
+      <strong>毛線刺繡</strong>
+    </td>
+  </tr>
+</table>
+
+真的不會都一樣嗎？我們找了三個全新的 agent，每個只給一句話和這些指南，過程沒有人幫忙：
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="./src/playable/yours-desert.webp" alt="曬到發白的正午沙漠市集：穿石榴紅長袍、頭上停著白鴿的女孩，走過漂著西瓜的水渠、駱駝和西瓜攤" width="270" />
+      <br />
+      <strong>「正午的沙漠市集」</strong>
+      <br />
+      <sub>22 張圖，36 分鐘</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/playable/yours-snow.webp" alt="像木刻版畫的雪中港口：穿橘色外套的女孩跑過翻過來當房子的舊船、凍在冰塊裡的燈和吊臂" width="270" />
+      <br />
+      <strong>「雪中的港口」</strong>
+      <br />
+      <sub>26 張圖，35 分鐘</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/playable/yours-sea.webp" alt="深藍綠色的海底城市：背著朱紅浮球的小潛水員，走在白灰房子、被海流推動的風車和沙地的水光之間" width="270" />
+      <br />
+      <strong>「海底的城市」</strong>
+      <br />
+      <sub>22 張圖，37 分鐘</sub>
+    </td>
+  </tr>
+</table>
+
+那同一句話給三次呢？第一輪，三個村子裡有兩個像同一款遊戲。現在你沒說的部分改用抽籤決定，再做三次，三個完全不像。
+
+再換一句話：「做一座可以在瀏覽器裡走的小島」，一樣給三個全新的 agent，一列是一個 agent。真正動手做之前，你就是從這樣的四張圖裡挑一張：
+
+<p align="center">
+  <img src="./src/playable/yours-islands.webp" alt="十二張小圖排成三列。第一列：海鳥的島，木板小屋上蓋著厚厚的乾海草；第二列：整座用屋瓦蓋的島，有一座沒蓋完的橋；第三列：用拆船鐵板蓋的墓園島。同一列的四張是同一個地方的四種畫法" width="820" />
+</p>
+
+還是有一樣的地方：風、水和燈在每個專案裡都是同一套程式，畫也來自同一個生圖模型。每個 agent 收到什麼要求、做了什麼、挑出工具哪些毛病（都已修好），記在[這裡](./docs/worlds-2026-12-24.md)。
+
+### 從一張平面圖，到可以走進去的地圖
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/map-plan.png" alt="用五種純色畫的地圖：小路、廣場、崖壁、菜圃，小溪是純藍色" width="410" />
+      <br />
+      <strong>1. 平面圖，由 agent 畫</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/map-ground.webp" alt="同一張地圖畫成地面：草地、泥土路、石板廣場、崖壁，小溪還是藍色" width="410" />
+      <br />
+      <strong>2. 照著它畫出地面</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/map-things.webp" alt="洋紅色底上的十八樣小東西：木桶、木箱、籃子、花盆、蜂箱、鳥屋、稻草人" width="410" />
+      <br />
+      <strong>3. 站在上面的東西，一樣一樣畫</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/map-in-the-game.webp" alt="遊戲畫面：小畫師走過木橋，橋下的水在流，陽光穿過樹落在小路上" width="410" />
+      <br />
+      <strong>4. 在遊戲裡</strong>
+    </td>
+  </tr>
+</table>
+
+平面圖不花錢，所以 agent 會先改到路線對了才開始畫。接著生圖模型一塊一塊畫出地面，站著的、長著的東西都單獨畫。`top_down.py` 把它們全部讀成真正的像素格，組成地圖，指出哪些地方走不到，再做成網頁；這條路不需要 Blender。同一張地圖也能匯出成 Tiled、Godot、LDtk 用的資料，只是那邊沒有風和光。
 
 ### 一張畫，變出真的深度
 
@@ -161,15 +283,15 @@ ASF 以前給你的是零件：sprite、地圖、循環動畫。現在你的 age
 
 | | |
 |---|---|
-| 你需要 | 一條生圖路徑、一條做動作用的影片路徑、[Blender](https://www.blender.org/download/) 4.2 以上（免費），以及 Chrome 或 Edge。沒有 Blender 就跟以前一樣，用平的背景圖或平的分層 |
-| 你會拿到 | 一個 14 到 16 MB 的 HTML 檔，加上一支影片。它是網頁，不是 Godot 或 Unity 專案：圖可以搬過去，光影還不行 |
-| 時間 | 港口街景加 Boss，從第一個點子到影片：約 2 小時、136 張圖、19 支影片。圖書館那場：不到 3 小時。另一個全新的 agent 只看指南：第三條街（秋天的山村，沒有 Boss），29 分鐘、12 張圖 |
+| 你需要 | 一條生圖路徑、一條做動作用的影片路徑、Chrome 或 Edge；戰鬥和橫向捲軸另外需要 [Blender](https://www.blender.org/download/) 4.2 以上（免費）。沒有 Blender，這兩種就跟以前一樣用平的背景圖或平的分層；俯視地圖不需要它 |
+| 你會拿到 | 一個 14 到 21 MB 的 HTML 檔，加上一支影片。它是網頁，不是 Godot 或 Unity 專案：圖可以搬過去，俯視地圖能以資料搬過去，光影和風還不行 |
+| 時間 | 港口街景加 Boss，從第一個點子到影片：約 2 小時、136 張圖、19 支影片。圖書館那場：不到 3 小時。小畫師，四張地圖加上四分半鐘的故事：4 小時 20 分、112 張圖、15 支影片。另一個全新的 agent 只看指南：第三條街（秋天的山村，沒有 Boss），29 分鐘、12 張圖 |
 | 花費 | 沒有 API 費用，用的是我們自己的 Codex 和 Grok 訂閱 |
-| 誰做了什麼 | Claude Opus 5.6：設計、舞台、光影、遊戲和音效。Codex CLI 背後的生圖模型：所有的畫（石燈籠巨人那場有七張由 Nano Banana 加上光影）。Grok：動作所依據的影片。GPT-6.3 Astra：配樂，ASF 本身不做音樂 |
-| 工具怎麼來的 | 石燈籠巨人和信差是先用各自的腳本做出來的，工具再從裡面整理出來。圖書館那場接著就用這些工具做，港口街景也用工具重做過一次。敵人和 Boss 的行為是每個遊戲自己的腳本 |
+| 誰做了什麼 | Claude Opus 5.6：設計、舞台、光影、遊戲和音效。Codex CLI 背後的生圖模型：所有的畫（石燈籠巨人那場有七張由 Nano Banana 加上光影）。Grok：動作所依據的影片。GPT-6.3 Astra：三個遊戲的配樂和小畫師的音效，ASF 本身不做這些 |
+| 工具怎麼來的 | 石燈籠巨人、信差和小畫師是先用各自的腳本做出來的，工具再從裡面整理出來。圖書館那場接著就用這些工具做，港口街景和小畫師的村子也用工具重做過一次。敵人、Boss、對話和故事是每個遊戲自己的腳本：ASF 做的是場景、光和動態 |
 | 在哪裡試過 | 一台 Windows 電腦（RTX 4090），Chrome 和 Edge，agent 是 Claude Opus 5.6。還沒用別的模型試過，也沒在真的手機、Safari、Firefox、macOS 或 Linux 上試過 |
 
-過程中 agent 會停下來三次，拿圖給你看：這個世界的樣子、真正做出來的一角、一支短片。可以直接拿來用的 prompt 在[可以玩的遊戲](#可以玩的遊戲)。指南（英文）：[HD-2D 戰鬥](./skills/generate2dmap/references/hd2d-battle.md)、[橫向街景](./skills/generate2dmap/references/side-view.md)、[遊戲頁面、規則與聲音](./skills/generate2dmap/references/hd2d-game.md)、[戰鬥角色](./skills/generate2dsprite/references/battle-figures.md)、[破掉的格子](./skills/generate2dsprite/references/pixel-looks.md)。
+過程中 agent 會停下來三次，拿圖給你看：這個世界的樣子、真正做出來的一角、一支短片。可以直接拿來用的 prompt 在[可以玩的遊戲](#可以玩的遊戲)。指南（英文）：[HD-2D 戰鬥](./skills/generate2dmap/references/hd2d-battle.md)、[橫向捲軸](./skills/generate2dmap/references/side-view.md)、[俯視地圖](./skills/generate2dmap/references/top-down.md)、[找出自己的樣子](./skills/generate2dmap/references/own-look.md)、[遊戲頁面、規則與聲音](./skills/generate2dmap/references/hd2d-game.md)、[戰鬥角色](./skills/generate2dsprite/references/battle-figures.md)、[破掉的格子](./skills/generate2dsprite/references/pixel-looks.md)。
 
 ## v0.7 新功能：AI 圖轉真像素，比 v0.6 更好
 
@@ -977,7 +1099,9 @@ approve             gates, retakes, soft     --auto-oneshot          pixel, colo
 | | `build_motion_mask.py`、`scene_motion.py` | 靜態背景上的遮罩動態；GOP 對齊且解碼後檢查接縫的循環 |
 | | `hd2d_pictures.py`、`hd2d_stage.py` | HD-2D 戰鬥：把畫變成帶深度圖與光圖的真像素格；舞台腳本在 Blender 裡渲染、檢查破洞、拍成影片（`render`、`check`、`film`；`blender` 會說找到哪一個） |
 | | `hd2d_page.py`、`hd2d_boards.py` | 同一個舞台變成可以玩的戰鬥：`layers`、`figures`、`sounds`、`build` 做出一個 HTML 檔，`play` 不開視窗自動測試，`film` 錄影；介面的文字與面板 |
-| | `side_view.py` | 有光影的橫向街景：`ask`、`cut`、`bake`、`pack`、`build`、`play`、`film` |
+| | `side_view.py` | 有真深度和光影的橫向捲軸關卡：`ask`、`cut`、`bake`、`pack`、`build`、`play`、`film` |
+| | `top_down.py` | 會動的俯視地圖：`plan`、`things`、`ground`、`pack`、`build`、`play`、`film`；`bundle` 把同一張地圖交給 `map_bundle.py` 和匯出工具 |
+| | `scene_words.py` | 寫出這類場景每一張畫的指示：`draw`（你沒說的，從 agent 自己列的點子裡抽籤）、`manners`（同一個地方的幾種畫法）、`lay`（並排）、`ask`（視角、底色、均勻光線和格子由工具寫；畫什麼、怎麼畫由你說，沒說就停下來） |
 | generate2dmedia | `route_media.py` | `image`、`video`、`resolve`：先 API key，再本機 CLI，最後 `no-route` |
 | | `media_providers.py` | 五家 API adapter（OpenAI、Gemini、xAI、BytePlus、fal.ai）共用一個介面；`list` 列出模型 |
 | | `forge_doctor.py` | 能力檢查、已設定的 key（有／沒有）與路徑順序；`--verify-route` |
@@ -997,7 +1121,7 @@ approve             gates, retakes, soft     --auto-oneshot          pixel, colo
 | 影片、整套 sprite、打包與場景循環 | `PATH` 上的 ffmpeg 5.1+，需含 libvpx-vp9 與 libx264 |
 | 生圖與生影片（擇一） | OpenAI、Gemini、xAI、BytePlus 或 fal.ai 的 API key（見 [設定 API key](#設定-api-key)），或你自己已登入的 Codex CLI、Antigravity CLI（只生圖）或 Grok CLI |
 | codeart2d 的 SVG 圖 | `python -m pip install -r requirements-codeart.txt`（resvg-py>=0.5,<0.6），或 resvg-js CLI，或 Chrome/Edge。PixelSpec sprite 不需要額外安裝 |
-| HD-2D 戰鬥與有光影的橫向街景 | [Blender](https://www.blender.org/download/) 4.2 以上，免費，用來算光影（找不到時設 `FORGE_BLENDER`）；Chrome、Edge 或 Chromium（`FORGE_BROWSER`），用來測試與錄影 |
+| HD-2D 戰鬥與有真深度的橫向捲軸 | [Blender](https://www.blender.org/download/) 4.2 以上，免費，用來算光影（找不到時設 `FORGE_BLENDER`）；Chrome、Edge 或 Chromium（`FORGE_BROWSER`），用來測試與錄影。俯視地圖只需要瀏覽器 |
 | JS runtime、`fx_verify.mjs`、場景預覽檢查 | node 22（選用）；`build_scene_preview.py --verify` 有 playwright 時也會用到 |
 | hibit 特效 A 路徑（選用、推薦） | node 18+ 與你自己 clone 的 [pixelfx](https://github.com/patch-gg/pixelfx)（`git clone https://github.com/patch-gg/pixelfx`，再用 `--pixelfx <dir>` 或 `PIXELFX_DIR`）；沒有的話 hibit 特效走生圖路徑 |
 | 貢獻者 | `python -m pip install -r requirements-dev.txt`，再執行 `python -m pytest -q` 與 `node --test "tests/js/*.test.mjs"` |
@@ -1006,12 +1130,18 @@ approve             gates, retakes, soft     --auto-oneshot          pixel, colo
 
 ### 可以玩的遊戲
 
+把方括號換成你自己的世界；缺什麼 agent 會問，動工前會先給你看三、四種畫法。
+
 ```text
-Use $generate2dmap to make an HD-2D boss battle I can play in the browser: a fox swordswoman against a giant made of a stone lantern, at night in a forest shrine. Its arm and its leg can break off, and then it fights in another way.
+Use $generate2dmap to make an HD-2D boss battle I can play in the browser: [who] against [what], in [where and when]. [Which parts of it] can break off, and then it fights in another way. First show me four manners to choose from.
 ```
 
 ```text
-Use $generate2dmap to make a side-scrolling street I can run through in the browser: an old harbour town on a rainy night with paper lanterns, a few crates to jump on and a gap over the water. The hero is a courier with an umbrella.
+Use $generate2dmap to make a side-scrolling level with real depth that I can run through in the browser: [a place, and what people there live from], [season, hour, weather]. The hero is [who, and what everybody recognises them by].
+```
+
+```text
+Use $generate2dmap to make a living map from above that I can walk through in the browser: [a place], [when], made of [two or three materials]. Only there one finds [three things]. No [what you have seen too often].
 ```
 
 ```text
@@ -1075,7 +1205,7 @@ Use $generate2dsprite to create a 2D monster-collecting RPG. You only need to bu
 - 圖生影片模型在快速擺動的四肢與跳躍上會漂移。跑步與跳躍通常需要重拍；把關與修正條款就是為此存在，實機紀錄裡寫了實際花了幾次。
 - 已證明與未證明的事項見 [docs/known-limitations.md](./docs/known-limitations.md)；實機結果見 [docs/validation-2026-10-06.md](./docs/validation-2026-10-06.md)。
 - 0.4.0 匯出檔在引擎與編輯器中的匯入尚未驗證（見 [引擎匯出](#引擎匯出)）。
-- HD-2D 戰鬥與有光影的街景做出來的是網頁，不是引擎專案；目前只在一台 Windows 電腦的 Chrome 和 Edge 上試過（見[需要什麼](#需要什麼)）。
+- HD-2D 戰鬥、橫向捲軸關卡和會動的俯視地圖做出來的是網頁，不是引擎專案；目前只在一台 Windows 電腦的 Chrome 和 Edge 上試過（見[需要什麼](#需要什麼)）。
 - pixel looks：圖生影片是 720p，約 80x110、動作幅度大的 sprite 在影片裡每個 sprite 像素只有 4 px，暗部的色階比較容易跳動。限制寫在 [references/pixel-looks.md](./skills/generate2dsprite/references/pixel-looks.md)。
 
 ## 生成素材與授權
@@ -1101,7 +1231,7 @@ agent-sprite-forge/
   tools/                 install_skills.py, vendor_sync.py, check_links.py
   tests/                 pytest and node suites, fixtures with provenance
   docs/                  validation records, known limitations, audit
-  src/                   README media (src/playable: the two games; src/v040: the 0.4 showcase; src/hibit: the hibit showcase; src/pixel-looks: the pixel-looks showcase)
+  src/                   README media (src/playable: the three games; src/v040: the 0.4 showcase; src/hibit: the hibit showcase; src/pixel-looks: the pixel-looks showcase)
   CHANGELOG.md
 ```
 

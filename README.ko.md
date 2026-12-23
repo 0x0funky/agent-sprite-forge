@@ -14,7 +14,10 @@
   <img src="./src/playable/giant.webp" alt="여우 여검사가 석등 거인에게 여우불 세 발을 쏜다. 거인의 팔이 들고 있던 기둥과 함께 부러지자 거인은 대신 푸른 불을 뿜고, 그녀는 불을 뛰어넘어 반격한다" width="410" />
   <img src="./src/playable/street.webp" alt="노란 비옷을 입은 소년 배달부가 비 오는 밤의 항구 거리를 달리며 우산으로 개구리와 등불 귀신과 싸운다" width="410" />
   <br />
-  <em>새 기능: HD-2D 보스전과, 달려서 지나가는 빛과 그림자의 거리. 둘 다 그림으로 만들고 브라우저에서 플레이합니다.</em>
+  <img src="./src/playable/painter-day.webp" alt="밀짚모자를 쓰고 큰 붓을 멘 꼬마 화가가 폭포 아래 나무다리를 건너고, 초원 길에 그림을 그리며 걷다가, 양옆으로 갈라지는 키 큰 풀숲으로 들어간다" width="410" />
+  <img src="./src/playable/painter-night.webp" alt="어두운 숲에서 화가가 등불꽃 발치에 빛을 그리자 꽃이 열리며 빛나고 주변의 색이 돌아온다" width="410" />
+  <br />
+  <em>새 기능: 그림으로 만들고 브라우저에서 플레이하는 세 가지 게임. HD-2D 보스전, 진짜 깊이가 있는 횡스크롤, 걸어 들어갈 수 있는 탑다운 맵.</em>
 </p>
 
 > 이 페이지는 영어판과 동기화된 요약입니다. 자세한 설명은 [English README](./README.md)를 기준으로 합니다(繁體中文은 전체 번역).
@@ -33,12 +36,13 @@
 
 ## 새 기능: 말 한마디로, 플레이할 수 있는 게임까지
 
-ASF가 지금까지 주던 것은 부품이었습니다: 스프라이트, 맵, 루프. 이제 에이전트가 통째로 플레이할 수 있는 것 두 가지를 만들 수 있습니다: **HD-2D 보스전**과 **빛과 그림자가 있는 횡스크롤 거리**. 결과물은 게임, 소리, 타이틀이 모두 들어 있는 HTML 파일 하나이고, 브라우저로 열면 바로 플레이할 수 있습니다. 게시할 영상도 같은 페이지에서 녹화합니다.
+ASF가 지금까지 주던 것은 부품이었습니다: 스프라이트, 맵, 루프. 이제 에이전트가 통째로 플레이할 수 있는 것 세 가지를 만들 수 있습니다: **HD-2D 보스전**, **진짜 깊이가 있는 횡스크롤 스테이지**, 그리고 **살아 움직이는 탑다운 맵**. 결과물은 HTML 파일 하나이고, 브라우저로 열면 바로 플레이할 수 있습니다. 게시할 영상도 같은 페이지에서 녹화합니다. 아래 세 게임은 저희가 직접 만든 것으로, 이 방법으로 어디까지 되는지 보여 줍니다. 도구는 여기서 정리해 냈습니다.
 
 | 요청 | 이전 | 지금 |
 |---|---|---|
 | 전투 | 평평한 배경 그림 앞에 선 스프라이트 | 그림으로 지은 3D 무대에 진짜 조명. 보스는 팔이나 다리가 부서지고, 그 뒤로는 싸우는 방식이 달라짐 |
 | 횡스크롤 | 겹쳐서 흐르는 평평한 레이어 | 진짜 깊이가 있는 집들. 발코니, 처마, 등불이 앞으로 나와 그림자를 드리우고, 지나가는 사람에게도 빛이 닿음 |
+| 탑다운 맵 | 타일, 또는 아무것도 움직이지 않는 그림 한 장 | 풀, 나무, 천, 물이 한 줄기 바람에 움직이고, 사람이 지나가면 풀이 갈라짐. 밤은 등불이 비춤. 사물 뒤와 나무 아래로도 걸을 수 있음 |
 | 공격 동작 | 영상 프레임을 그대로 사용: 테스트에서 12장 중 4장이 깨짐 | 깨진 프레임을 스스로 찾아 그것만 다시 그림: 12장 모두 온전함 |
 
 <table>
@@ -64,6 +68,116 @@ ASF가 지금까지 주던 것은 부품이었습니다: 스프라이트, 맵, �
       <img src="./src/playable/boss.webp" alt="오래된 성문 앞 부두에서 배달부가 거대한 아귀와 싸운다" width="410" />
       <br />
       <strong>거리 끝의 보스</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/painter-grass.webp" alt="화가가 키 큰 풀숲에서 수달을 쫓고 풀이 양옆으로 갈라진다. 건초 더미, 루피너스, 연이 걸린 나무" width="410" />
+      <br />
+      <strong>키 큰 풀숲으로</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/painter-home.webp" alt="밤의 마을: 창문과 가로등이 빛나고, 모두가 우물가에 모여 있고, 어둠 속에서 폭포가 떨어진다" width="410" />
+      <br />
+      <strong>같은 마을의 밤</strong>
+    </td>
+  </tr>
+</table>
+
+**만들어지는 것은 여러분의 세계이지, 저희 것이 아닙니다.** 위의 게임은 템플릿이 아닙니다. ASF에는 정해진 화풍이 없습니다. 가이드에는 베낄 색도 문장도 없이 여러분이 답할 질문만 있고, 도구는 평범한 흰 낮빛에서 시작합니다. 그래서 에이전트가 가장 먼저 만드는 것은 게임 속 작은 장소 하나를 서로 아주 다른 서너 가지 그림체로 그린 그림입니다. 하나를 고르면 그 뒤의 모든 그림이 그것을 따릅니다.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/yours-manner-poster.webp" alt="윤곽선 없이 부드러운 회색으로 그린 배 집과 기중기, 사프란색 외투를 입고 달리는 사람" width="410" />
+      <br />
+      <strong>포스터 물감</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/yours-manner-linocut.webp" alt="같은 장소를 판화로: 검은 이음매, 새긴 자국, 종이의 흰색이 눈, 색은 주황 외투 하나" width="410" />
+      <br />
+      <strong>세 가지 색 판화</strong>
+      <br />
+      <sub>선택된 것</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/yours-manner-toy.webp" alt="같은 장소를 코발트 블루 위의 통통한 나무 장난감으로" width="410" />
+      <br />
+      <strong>색칠한 나무 장난감</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/yours-manner-wool.webp" alt="같은 장소를 줄지은 털실 땀으로" width="410" />
+      <br />
+      <strong>털실 자수</strong>
+    </td>
+  </tr>
+</table>
+
+정말 똑같아지지 않을까요? 새 에이전트 셋에게 한 문장씩과 이 가이드만 주었고, 아무도 돕지 않았습니다:
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="./src/playable/yours-desert.webp" alt="한낮의 사막 시장: 석류색 외투를 입고 머리에 흰 비둘기를 얹은 소녀가 수박이 떠 있는 수로와 낙타, 수박 좌판을 지나 걷는다" width="270" />
+      <br />
+      <strong>“한낮의 사막 시장”</strong>
+      <br />
+      <sub>그림 22장, 36분</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/playable/yours-snow.webp" alt="판화 같은 눈 내리는 항구: 주황 외투를 입은 소녀가 뒤집힌 배로 만든 집과 얼음 속에 언 등불, 기중기 앞을 달린다" width="270" />
+      <br />
+      <strong>“눈 내리는 항구”</strong>
+      <br />
+      <sub>그림 26장, 35분</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/playable/yours-sea.webp" alt="깊은 청록빛 바다 밑 도시: 주홍 부표를 멘 작은 잠수부가 회칠한 집과 해류로 도는 풍차, 모래 위 빛 그물 사이를 걷는다" width="270" />
+      <br />
+      <strong>“바다 밑 도시”</strong>
+      <br />
+      <sub>그림 22장, 37분</sub>
+    </td>
+  </tr>
+</table>
+
+같은 한 문장을 세 번 주면 어떨까요? 처음에는 세 마을 중 둘이 같은 게임처럼 보였습니다. 이제 말하지 않은 부분은 제비뽑기로 정합니다. 다시 세 번 해 보니 셋은 전혀 닮지 않았습니다.
+
+다른 문장 “브라우저에서 걸어 다닐 수 있는 작은 섬을 만들어 줘”도 새 에이전트 셋에게 주었습니다. 한 줄이 에이전트 하나입니다. 만들기 시작하기 전에 이런 그림 네 장 가운데 하나를 고르게 됩니다.
+
+<p align="center">
+  <img src="./src/playable/yours-islands.webp" alt="세 줄로 놓인 작은 그림 열두 장. 첫째 줄: 바닷새의 섬, 두꺼운 마른 해초 지붕을 얹은 판자 오두막. 둘째 줄: 기와로만 지은 섬과 짓다 만 다리. 셋째 줄: 배의 철판으로 만든 묘지 섬. 한 줄의 네 장은 같은 곳을 네 가지 그림체로 그린 것" width="820" />
+</p>
+
+그래도 같은 점은 있습니다. 바람, 물, 등불은 모든 프로젝트에서 같은 코드이고, 그림은 같은 이미지 모델에서 나옵니다. 무엇을 부탁받았고, 무엇을 만들었고, 도구의 어떤 결함을 찾았는지(모두 고쳤습니다)는 [여기](./docs/worlds-2026-12-24.md)에 적었습니다.
+
+**평면도 한 장에서, 걸어 들어갈 수 있는 맵까지.** 평면도에는 비용이 들지 않으므로 에이전트는 길이 맞을 때까지 고쳐 그립니다. 그다음 이미지 모델이 땅을 한 조각씩 덧그리고, 서 있거나 자라는 것은 하나씩 따로 그립니다. `top_down.py`가 모두를 진짜 픽셀로 읽어 조립하고, 갈 수 없는 곳을 알려 주고, 페이지로 만듭니다. Blender는 필요 없습니다. 같은 맵을 Tiled, Godot, LDtk용 데이터로도 내보낼 수 있지만, 그쪽에는 바람과 빛이 없습니다.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/map-plan.png" alt="다섯 가지 단색으로 그린 지도: 길, 광장, 절벽, 텃밭, 시냇물은 순수한 파랑" width="410" />
+      <br />
+      <strong>1. 평면도는 에이전트가 그림</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/map-ground.webp" alt="같은 지도를 땅으로 그린 것: 풀밭, 흙길, 돌바닥 광장, 절벽. 시냇물은 아직 파랑" width="410" />
+      <br />
+      <strong>2. 그 위에 땅을 그림</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/map-things.webp" alt="마젠타 바탕 위의 작은 물건 열여덟 개: 통, 상자, 바구니, 화분, 벌통, 새집, 허수아비" width="410" />
+      <br />
+      <strong>3. 그 위에 서는 것은 하나씩 그림</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/map-in-the-game.webp" alt="게임 화면: 화가가 다리를 건너고, 아래로 물이 흐르고, 나무 사이로 햇빛이 길에 떨어진다" width="410" />
+      <br />
+      <strong>4. 게임 속에서</strong>
     </td>
   </tr>
 </table>
@@ -105,12 +219,12 @@ ASF가 지금까지 주던 것은 부품이었습니다: 스프라이트, 맵, �
   <em>한 공격의 네 프레임. 위는 영상 모델이 만든 그대로, 아래는 다시 그린 뒤 스프라이트 자신의 픽셀 격자로 읽어 들인 것.</em>
 </p>
 
-- **필요한 것:** 이미지 생성 경로, 동작용 영상 생성 경로, [Blender](https://www.blender.org/download/) 4.2 이상(무료), Chrome 또는 Edge. Blender가 없으면 이전처럼 평평한 배경 그림이나 평평한 레이어가 됩니다.
-- **얻는 것:** 14~16 MB의 HTML 파일 하나와 영상. 웹 페이지이며 Godot나 Unity 프로젝트가 아닙니다. 그림은 옮길 수 있지만 빛은 아직입니다.
-- **시간과 비용:** 항구 거리와 보스는 약 2시간, 그림 136장, 영상 19개. 도서관 전투는 3시간 미만. 가이드만 받은 새 에이전트는 세 번째 거리(가을 산마을, 보스 없음)를 29분, 그림 12장으로 만들었습니다. API 비용은 없고, 저희의 Codex와 Grok 구독을 썼습니다.
-- **누가 무엇을 만들었나:** Claude Opus 5.6이 설계, 무대, 빛, 게임, 효과음. Codex CLI의 이미지 모델이 모든 그림(석등 거인 전투의 7장에는 Nano Banana가 빛을 입혔습니다). Grok이 동작의 바탕이 된 영상. GPT-6.3 Astra가 음악이며, ASF는 음악을 만들지 않습니다.
-- **Windows PC 한 대(RTX 4090)의 Chrome과 Edge에서, Claude Opus 5.6 에이전트로만 시험했습니다.** 석등 거인과 배달부는 먼저 각자의 스크립트로 만들었고 거기서 도구를 정리했습니다. 도서관 전투는 그 도구로 만들었고, 항구 거리도 도구로 다시 만들어 보았습니다.
-- 자세한 내용: [English README](./README.md#new-from-a-sentence-to-a-game-you-can-play), [hd2d-battle.md](./skills/generate2dmap/references/hd2d-battle.md), [side-view.md](./skills/generate2dmap/references/side-view.md).
+- **필요한 것:** 이미지 생성 경로, 동작용 영상 생성 경로, Chrome 또는 Edge. 전투와 횡스크롤에는 [Blender](https://www.blender.org/download/) 4.2 이상(무료)도 필요하며, 없으면 이 둘은 이전처럼 평평한 배경 그림이나 평평한 레이어가 됩니다. 탑다운 맵에는 Blender가 필요 없습니다.
+- **얻는 것:** 14~21 MB의 HTML 파일 하나와 영상. 웹 페이지이며 Godot나 Unity 프로젝트가 아닙니다. 그림은 옮길 수 있고 탑다운 맵은 데이터로 옮길 수 있지만, 빛과 바람은 아직입니다.
+- **시간과 비용:** 항구 거리와 보스는 약 2시간, 그림 136장, 영상 19개. 도서관 전투는 3시간 미만. 꼬마 화가(맵 네 장과 4분 반짜리 이야기)는 4시간 20분, 그림 112장, 영상 15개. 가이드만 받은 새 에이전트는 세 번째 거리(가을 산마을, 보스 없음)를 29분, 그림 12장으로 만들었습니다. API 비용은 없고, 저희의 Codex와 Grok 구독을 썼습니다.
+- **누가 무엇을 만들었나:** Claude Opus 5.6이 설계, 무대, 빛, 게임, 효과음. Codex CLI의 이미지 모델이 모든 그림(석등 거인 전투의 7장에는 Nano Banana가 빛을 입혔습니다). Grok이 동작의 바탕이 된 영상. GPT-6.3 Astra가 세 게임의 음악과 화가 게임의 효과음이며, 이것들은 ASF가 만들지 않습니다.
+- **Windows PC 한 대(RTX 4090)의 Chrome과 Edge에서, Claude Opus 5.6 에이전트로만 시험했습니다.** 석등 거인, 배달부, 화가는 먼저 각자의 스크립트로 만들었고 거기서 도구를 정리했습니다. 도서관 전투는 그 도구로 만들었고, 항구 거리와 화가의 마을도 도구로 다시 만들어 보았습니다. 적, 보스, 대화, 이야기는 게임마다의 스크립트이고, ASF가 만드는 것은 장소와 빛과 움직임입니다.
+- 자세한 내용: [English README](./README.md#new-from-a-sentence-to-a-game-you-can-play), [hd2d-battle.md](./skills/generate2dmap/references/hd2d-battle.md), [side-view.md](./skills/generate2dmap/references/side-view.md), [top-down.md](./skills/generate2dmap/references/top-down.md), [own-look.md](./skills/generate2dmap/references/own-look.md)(자기만의 모습 정하기).
 
 ## v0.7 새 기능: AI 그림을 진짜 픽셀로, v0.6보다 낫게
 

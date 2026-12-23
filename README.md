@@ -14,7 +14,10 @@ Languages: [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体�
   <img src="./src/playable/giant.webp" alt="A fox swordswoman sends three fox fires at a giant made of a stone lantern; its arm breaks off with the pillar it held, so it breathes blue fire instead, and she jumps over it and strikes back" width="410" />
   <img src="./src/playable/street.webp" alt="A courier boy in a yellow raincoat runs along a harbour street on a rainy night and fights frogs and a lantern ghost with his umbrella, past a tea house and a shop with a striped awning" width="410" />
   <br />
-  <em>New: an HD-2D boss battle and a lit street to run through, made from paintings and played in the browser. <a href="#new-from-a-sentence-to-a-game-you-can-play">See how</a>.</em>
+  <img src="./src/playable/painter-day.webp" alt="A little painter with a straw hat and a big brush crosses a wooden bridge below a waterfall, paints a trail along a meadow path and wades through tall grass that gives way to her" width="410" />
+  <img src="./src/playable/painter-night.webp" alt="In a dark forest the painter draws light at the feet of lantern flowers; they open and glow, and the colours come back round them" width="410" />
+  <br />
+  <em>New: three kinds of games made from paintings and played in the browser: an HD-2D boss battle, a side-scroller with real depth, a living map to walk through. <a href="#new-from-a-sentence-to-a-game-you-can-play">See how</a>.</em>
 </p>
 
 ## One still → a whole game-ready sprite set
@@ -67,12 +70,13 @@ Languages: [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体�
 
 ## New: from a sentence to a game you can play
 
-ASF used to hand you parts: sprites, maps, loops. Now your agent also knows the way to two whole things: **an HD-2D boss battle** and **a lit side-scrolling street**. Each comes out as one HTML file with the game, its sound and its title. Open it in a browser and play; a film to post is recorded from the same page.
+ASF used to hand you parts: sprites, maps, loops. Now your agent also knows the way to three whole things: **an HD-2D boss battle**, **a side-scrolling level with real depth** and **a living map seen from above**. Each comes out as one HTML file. Open it in a browser and play; a film to post is recorded from the same page. The three games below are ours; they show how far this way goes, and the tools were taken from them.
 
 | You ask for | Before | Now |
 |---|---|---|
 | A battle | sprites in front of a flat painted plate | a 3D stage built from paintings and lit with real lamps; the boss loses an arm or a leg and from then on fights in another way |
 | A side view | flat layers that slide past each other | houses with real depth: balconies, eaves and lanterns stand out and throw shadows, and the light falls on whoever walks past |
+| A map from above | tiles, or one painting on which nothing moves | grass, trees, cloth and water move in one wind, and the grass gives way to whoever walks through it; lamps light the night; you walk behind and below things |
 | A strike | the clip's frames as they come: 4 of 12 torn in our test | torn frames are found, and only those are painted again: 12 of 12 whole |
 
 <table>
@@ -108,7 +112,125 @@ ASF used to hand you parts: sprites, maps, loops. Now your agent also knows the 
       <sub>Its lure lights the pier, and it winds up long enough before every bite that you can read it.</sub>
     </td>
   </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/painter-grass.webp" alt="The painter hunts an otter through tall grass that bends away from her, past hay bales, lupins and a tree with a kite caught in it" width="410" />
+      <br />
+      <strong>Through the tall grass</strong>
+      <br />
+      <sub>Every clump bends from its own foot, in the wind and away from her.</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/painter-home.webp" alt="The village at night: windows and lamps glow, the people stand round the well, a waterfall falls in the dark" width="410" />
+      <br />
+      <strong>The same village at night</strong>
+      <br />
+      <sub>One map, another light: the sun becomes a weak blue sky, and the lamps do the rest.</sub>
+    </td>
+  </tr>
 </table>
+
+### Your world, not ours
+
+The games above are not templates. ASF has no look of its own: its guides hold no colours and no sentences to copy, only the questions that are yours to answer, and its tools start in plain white daylight. So the first thing your agent makes is one small place of your game in three or four manners, far apart. You choose, and every painting after that follows the one you picked.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/yours-manner-poster.webp" alt="The ship house and the crane in soft grey tones without any outline, a runner in a saffron coat" width="410" />
+      <br />
+      <strong>Poster paint</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/yours-manner-linocut.webp" alt="The same place as a print: black seams, cut notches, bare paper for snow, one orange coat" width="410" />
+      <br />
+      <strong>A linocut in three inks</strong>
+      <br />
+      <sub>the one that was chosen</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/yours-manner-toy.webp" alt="The same place as chunky painted toys on cobalt blue" width="410" />
+      <br />
+      <strong>Painted wooden toys</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/yours-manner-wool.webp" alt="The same place in rows of woollen stitches" width="410" />
+      <br />
+      <strong>Wool on cloth</strong>
+    </td>
+  </tr>
+</table>
+
+Does that hold? Three fresh agents got one sentence each and these guides, and nobody helped them:
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="./src/playable/yours-desert.webp" alt="A desert market at noon in bleached colours: a girl in a pomegranate-red coat with a white pigeon on her head walks past a channel with melons in it, a camel and a melon stall" width="270" />
+      <br />
+      <strong>“a desert market at noon”</strong>
+      <br />
+      <sub>22 pictures, 36 minutes</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/playable/yours-snow.webp" alt="A harbour in the snow drawn like a linocut: a runner in an orange coat passes houses that are ships turned over, lamps frozen into ice and a crane" width="270" />
+      <br />
+      <strong>“a harbour in the snow”</strong>
+      <br />
+      <sub>26 pictures, 35 minutes</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/playable/yours-sea.webp" alt="A city under the sea in deep blue-green: a small diver with a vermilion float on the back walks between lime-washed houses, a mill turned by the current and a net of light on the sand" width="270" />
+      <br />
+      <strong>“a city under the sea”</strong>
+      <br />
+      <sub>22 pictures, 37 minutes</sub>
+    </td>
+  </tr>
+</table>
+
+And one sentence, given three times? In the first round two of three villages could have been one game. Now whatever you leave open is drawn by lot, and the next three looked nothing alike.
+
+Another sentence, “Make me a small island that I can walk around on in the browser”, again to three fresh agents, one in each row. Before anything is built, you choose from four pictures like these:
+
+<p align="center">
+  <img src="./src/playable/yours-islands.webp" alt="Twelve small pictures in three rows. First row: an island of seabirds with a hut of planks under a thick roof of dried eelgrass. Second row: an island built of nothing but roof tiles, with the stump of a bridge. Third row: a burial island of riveted ship's plates. The four pictures of a row show the same place in four different manners" width="820" />
+</p>
+
+Something does stay alike: wind, water and lamps are the same code in every project, and the paintings come from the same image model. What the agents were asked, what they made and which faults they found in the tools (corrected since) is written down [here](./docs/worlds-2026-12-24.md).
+
+### From a plan to a map you can walk through
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/map-plan.png" alt="A map in five flat colours: ways, a square, a cliff, vegetable beds and a brook in pure blue" width="410" />
+      <br />
+      <strong>1. The plan, drawn by the agent</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/map-ground.webp" alt="The same map as painted ground: meadow, dirt ways, a paved square, a cliff; the brook still blue" width="410" />
+      <br />
+      <strong>2. The ground, painted over it</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/map-things.webp" alt="Eighteen small things on magenta: barrels, crates, baskets, flower pots, a beehive, a birdhouse, a scarecrow" width="410" />
+      <br />
+      <strong>3. What stands on it, painted one by one</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/map-in-the-game.webp" alt="The game: the painter walks over the bridge, the water runs below it, sun falls through the trees on the path" width="410" />
+      <br />
+      <strong>4. In the game</strong>
+    </td>
+  </tr>
+</table>
+
+The plan costs nothing, so the agent draws it until the ways are right. Then the image model paints the ground over it, piece by piece, and everything that stands or grows alone. `top_down.py` reads it all to true cells, puts it together, says which places nobody can reach, and makes the page; no Blender is needed. The same map also comes out as data for Tiled, Godot or LDtk, there without the wind and the light.
 
 ### One painting, real depth
 
@@ -161,15 +283,15 @@ The same image model paints all three, and they lie on each other exactly, so no
 
 | | |
 |---|---|
-| You need | an image route, a video route for the moves, [Blender](https://www.blender.org/download/) 4.2 or newer (free) and Chrome or Edge. Without Blender you get the flat plate or the flat layers, as before |
-| You get | one HTML file of 14 to 16 MB, and a film. It is a web page, not a Godot or Unity project: the drawings can go there, the light cannot yet |
-| Time | the harbour street with its boss, from the first idea to the film: about 2 hours, 136 pictures and 19 clips. The library battle: under 3 hours. A fresh agent with nothing but the guide: a third street, an autumn village without a boss, in 29 minutes with 12 pictures |
+| You need | an image route, a video route for the moves, Chrome or Edge, and for the battle and the side view [Blender](https://www.blender.org/download/) 4.2 or newer (free). Without Blender those two stay the flat plate or the flat layers, as before; the map from above needs none |
+| You get | one HTML file of 14 to 21 MB, and a film. It is a web page, not a Godot or Unity project: the drawings can go there, a map from above goes there as data, the light and the wind cannot yet |
+| Time | the harbour street with its boss, from the first idea to the film: about 2 hours, 136 pictures and 19 clips. The library battle: under 3 hours. The little painter, four maps and a story of four and a half minutes: 4 hours 20 minutes, 112 pictures and 15 clips. A fresh agent with nothing but the guide: a third street, an autumn village without a boss, in 29 minutes with 12 pictures |
 | Cost | no API cost: our own Codex and Grok subscriptions |
-| Who made what | Claude Opus 5.6: design, stages, light, games and sound effects. The image model behind Codex CLI: the paintings (on seven drawings of the giant's battle, Nano Banana laid the light). Grok: the clips the moves come from. GPT-6.3 Astra: the music, which ASF does not make |
-| How the tools came about | the giant and the courier were made first, with scripts of their own, and the tools were taken from them. The library battle was then made with the tools, and the harbour street was built again with them. Foes and bosses are each game's own script |
+| Who made what | Claude Opus 5.6: design, stages, light, games and sound effects. The image model behind Codex CLI: the paintings (on seven drawings of the giant's battle, Nano Banana laid the light). Grok: the clips the moves come from. GPT-6.3 Astra: the music of all three and the sounds of the painter's game, which ASF does not make |
+| How the tools came about | the giant, the courier and the painter were made first, with scripts of their own, and the tools were taken from them. The library battle was then made with the tools, and the harbour street and the painter's village were built again with them. Foes, bosses, talk and story are each game's own script: ASF makes the place, its light and its movement |
 | Tried on | one Windows PC with an RTX 4090, in Chrome and Edge, with Claude Opus 5.6 as the agent. Not with another model, and not on a real phone, Safari, Firefox, macOS or Linux |
 
-The agent stops and shows you a picture three times on the way: the world, one real corner of it, a short film. Prompts to start from are under [Games to play](#games-to-play). Guides: [HD-2D battle](./skills/generate2dmap/references/hd2d-battle.md), [side-scrolling street](./skills/generate2dmap/references/side-view.md), [the page, its rules and sounds](./skills/generate2dmap/references/hd2d-game.md), [battle figures](./skills/generate2dsprite/references/battle-figures.md), [torn frames](./skills/generate2dsprite/references/pixel-looks.md).
+The agent stops and shows you a picture three times on the way: the world, one real corner of it, a short film. Prompts to start from are under [Games to play](#games-to-play). Guides: [HD-2D battle](./skills/generate2dmap/references/hd2d-battle.md), [side view](./skills/generate2dmap/references/side-view.md), [map from above](./skills/generate2dmap/references/top-down.md), [a look of its own](./skills/generate2dmap/references/own-look.md), [the page, its rules and sounds](./skills/generate2dmap/references/hd2d-game.md), [battle figures](./skills/generate2dsprite/references/battle-figures.md), [torn frames](./skills/generate2dsprite/references/pixel-looks.md).
 
 ## New in v0.7: real pixels from AI pictures, better than v0.6
 
@@ -977,7 +1099,9 @@ Run from your project root as `python "<skill-dir>/scripts/<tool>.py" ...`. Ever
 | | `build_motion_mask.py`, `scene_motion.py` | Masked motion on a still plate; GOP-aligned loops with decoded-seam QA |
 | | `hd2d_pictures.py`, `hd2d_stage.py` | HD-2D battles: paintings to true cells with depth and light maps; a stage script rendered, checked for holes and filmed in Blender (`render`, `check`, `film`; `blender` says which one is there) |
 | | `hd2d_page.py`, `hd2d_boards.py` | The same stage as a battle to play: `layers`, `figures`, `sounds`, `build` make one HTML file, `play` tests it without a window, `film` records it; the words and boards of its interface |
-| | `side_view.py` | The lit side-scrolling street: `ask`, `cut`, `bake`, `pack`, `build`, `play`, `film` |
+| | `side_view.py` | The side-scrolling level with real depth and light: `ask`, `cut`, `bake`, `pack`, `build`, `play`, `film` |
+| | `top_down.py` | The living map from above: `plan`, `things`, `ground`, `pack`, `build`, `play`, `film`; `bundle` gives the same map to `map_bundle.py` and the exporters |
+| | `scene_words.py` | The words of every painting of such a scene: `draw` (lots among the agent's own ideas, for what you leave open), `manners` (one place in several manners), `lay` (side by side), `ask` (view, ground colour, even light and grid from the tool; what is seen and how it is drawn from you, or it stops) |
 | generate2dmedia | `route_media.py` | `image`, `video`, `resolve`: API key first, then the local CLIs, then `no-route` |
 | | `media_providers.py` | The five API adapters (OpenAI, Gemini, xAI, BytePlus, fal.ai) behind one interface; `list` prints the models |
 | | `forge_doctor.py` | Capability check, configured keys (yes/no) and the route order; `--verify-route` |
@@ -997,7 +1121,7 @@ Run from your project root as `python "<skill-dir>/scripts/<tool>.py" ...`. Ever
 | Video, sprite sets, packaging and scene loops | ffmpeg 5.1+ with libvpx-vp9 and libx264 on `PATH` |
 | Image and video generation (one of) | An API key for OpenAI, Gemini, xAI, BytePlus or fal.ai ([Setting API keys](#setting-api-keys)), or your own signed-in Codex CLI, Antigravity CLI (images only) or Grok CLI |
 | codeart2d SVG art | `python -m pip install -r requirements-codeart.txt` (resvg-py>=0.5,<0.6), or the resvg-js CLI, or Chrome/Edge. PixelSpec sprites need nothing extra |
-| HD-2D battles and lit side-scrolling streets | [Blender](https://www.blender.org/download/) 4.2 or newer, free (`FORGE_BLENDER` when it is not found), to work out the light; Chrome, Edge or Chromium (`FORGE_BROWSER`) to test and film the page |
+| HD-2D battles and side-scrolling levels with real depth | [Blender](https://www.blender.org/download/) 4.2 or newer, free (`FORGE_BLENDER` when it is not found), to work out the light; Chrome, Edge or Chromium (`FORGE_BROWSER`) to test and film the page. Living maps from above need the browser only |
 | JS runtimes, `fx_verify.mjs`, scene preview checks | node 22 (optional); `build_scene_preview.py --verify` also uses playwright when present |
 | Hibit FX route A (optional, recommended) | node 18+ and your own clone of [pixelfx](https://github.com/patch-gg/pixelfx) (`git clone https://github.com/patch-gg/pixelfx`, then `--pixelfx <dir>` or `PIXELFX_DIR`); without it hibit FX take the image route |
 | Contributors | `python -m pip install -r requirements-dev.txt`, then `python -m pytest -q` and `node --test "tests/js/*.test.mjs"` |
@@ -1006,12 +1130,18 @@ Run from your project root as `python "<skill-dir>/scripts/<tool>.py" ...`. Ever
 
 ### Games to play
 
+Fill in your own world; the agent asks for what is missing and shows you three or four ways to draw it before anything is built.
+
 ```text
-Use $generate2dmap to make an HD-2D boss battle I can play in the browser: a fox swordswoman against a giant made of a stone lantern, at night in a forest shrine. Its arm and its leg can break off, and then it fights in another way.
+Use $generate2dmap to make an HD-2D boss battle I can play in the browser: [who] against [what], in [where and when]. [Which parts of it] can break off, and then it fights in another way. First show me four manners to choose from.
 ```
 
 ```text
-Use $generate2dmap to make a side-scrolling street I can run through in the browser: an old harbour town on a rainy night with paper lanterns, a few crates to jump on and a gap over the water. The hero is a courier with an umbrella.
+Use $generate2dmap to make a side-scrolling level with real depth that I can run through in the browser: [a place, and what people there live from], [season, hour, weather]. The hero is [who, and what everybody recognises them by].
+```
+
+```text
+Use $generate2dmap to make a living map from above that I can walk through in the browser: [a place], [when], made of [two or three materials]. Only there one finds [three things]. No [what you have seen too often].
 ```
 
 ```text
@@ -1075,7 +1205,7 @@ Use $generate2dsprite to create a 2D monster-collecting RPG. You only need to bu
 - Image-to-video models drift on fast limbs and jumps. Expect retakes on run and jump; the gates and fix clauses exist for that, and the live record shows how many it took.
 - What is and is not proven is in [docs/known-limitations.md](./docs/known-limitations.md); live results are in [docs/validation-2026-10-06.md](./docs/validation-2026-10-06.md).
 - Engine and editor imports of the 0.4.0 exporters are not verified yet (see [Engine exports](#engine-exports)).
-- HD-2D battles and lit streets come out as web pages, not as projects of an engine, and were tried on one Windows PC in Chrome and Edge ([What it takes](#what-it-takes)).
+- HD-2D battles, side views and living maps come out as web pages, not as projects of an engine, and were tried on one Windows PC in Chrome and Edge ([What it takes](#what-it-takes)).
 - Pixel looks: an image-to-video clip is 720p, so a sprite of about 80x110 with a wide swing gets only 4 px a sprite pixel there and its dark shades flip more. The limits are in [references/pixel-looks.md](./skills/generate2dsprite/references/pixel-looks.md).
 
 ## Generated assets and licensing
@@ -1101,7 +1231,7 @@ agent-sprite-forge/
   tools/                 install_skills.py, vendor_sync.py, check_links.py
   tests/                 pytest and node suites, fixtures with provenance
   docs/                  validation records, known limitations, audit
-  src/                   README media (src/playable: the two games; src/v040: the 0.4 showcase; src/hibit: the hibit showcase; src/pixel-looks: the pixel-looks showcase)
+  src/                   README media (src/playable: the three games; src/v040: the 0.4 showcase; src/hibit: the hibit showcase; src/pixel-looks: the pixel-looks showcase)
   CHANGELOG.md
 ```
 
