@@ -11,9 +11,10 @@ Languages: [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体�
 </p>
 
 <p align="center">
-  <img src="./src/v040/asf-v040-teaser.gif" alt="Agent Sprite Forge 0.4 teaser" width="720" />
+  <img src="./src/playable/giant.webp" alt="A fox swordswoman sends three fox fires at a giant made of a stone lantern; its arm breaks off with the pillar it held, so it breathes blue fire instead, and she jumps over it and strikes back" width="410" />
+  <img src="./src/playable/street.webp" alt="A courier boy in a yellow raincoat runs along a harbour street on a rainy night and fights frogs and a lantern ghost with his umbrella, past a tea house and a shop with a striped awning" width="410" />
   <br />
-  <em>0.4 launch teaser: every frame is real ASF output.</em>
+  <em>New: an HD-2D boss battle and a lit street to run through, made from paintings and played in the browser. <a href="#new-from-a-sentence-to-a-game-you-can-play">See how</a>.</em>
 </p>
 
 ## One still → a whole game-ready sprite set
@@ -52,6 +53,7 @@ Languages: [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体�
 </p>
 
 <p align="center">
+  <a href="#new-from-a-sentence-to-a-game-you-can-play">Playable games</a> ·
   <a href="#new-pixel-looks-1x-sprites-that-follow-a-reference">Pixel looks</a> ·
   <a href="#new-hibit-real-pixel-art-from-flat-ai-art">Hibit style</a> ·
   <a href="#whats-new-in-04--the-big-upgrade">What's new</a> ·
@@ -62,6 +64,112 @@ Languages: [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体�
   <a href="#showcase-games-made-with-agent-sprite-forge">Showcase</a> ·
   <a href="#tools">Tools</a>
 </p>
+
+## New: from a sentence to a game you can play
+
+ASF used to hand you parts: sprites, maps, loops. Now your agent also knows the way to two whole things: **an HD-2D boss battle** and **a lit side-scrolling street**. Each comes out as one HTML file with the game, its sound and its title. Open it in a browser and play; a film to post is recorded from the same page.
+
+| You ask for | Before | Now |
+|---|---|---|
+| A battle | sprites in front of a flat painted plate | a 3D stage built from paintings and lit with real lamps; the boss loses an arm or a leg and from then on fights in another way |
+| A side view | flat layers that slide past each other | houses with real depth: balconies, eaves and lanterns stand out and throw shadows, and the light falls on whoever walks past |
+| A strike | the clip's frames as they come: 4 of 12 torn in our test | torn frames are found, and only those are painted again: 12 of 12 whole |
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/nine-tails.webp" alt="The fox swordswoman calls a great nine-tailed fox of fire that runs through the stone giant and brings it down" width="410" />
+      <br />
+      <strong>The finishing move</strong>
+      <br />
+      <sub>Every pose of a big move is painted on its own, after the moments of a video clip that hold the movement.</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/library.webp" alt="In a ruined desert library at sunset, fox fires blow open the bookcase doors on the back of a giant beetle" width="410" />
+      <br />
+      <strong>A second battle: the library in the desert</strong>
+      <br />
+      <sub>Made with the same tools in under three hours. Fire opens the bookcase on the beetle's back and lays its heart bare.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/rooftops.webp" alt="The courier glides on his open umbrella over dark water in front of a full moon, lands on a roof and strikes a lantern ghost" width="410" />
+      <br />
+      <strong>Across the water</strong>
+      <br />
+      <sub>Run, jump, glide on the open umbrella. The town, the hills, the moon and the clouds each move at their own distance.</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/boss.webp" alt="The courier fights a huge anglerfish on a pier in front of an old gate; a burst of light flashes when it bites into his umbrella" width="410" />
+      <br />
+      <strong>The boss at the end of the street</strong>
+      <br />
+      <sub>Its lure lights the pier, and it winds up long enough before every bite that you can read it.</sub>
+    </td>
+  </tr>
+</table>
+
+### One painting, real depth
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/front-painting.png" alt="A lantern maker's shop painted as a flat front in even light, on magenta" width="410" />
+      <br />
+      <strong>1. The front, painted in even light</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/front-depth.png" alt="The same shop in flat greys: the lanterns and the edges of the roofs nearly white, the room behind them nearly black" width="410" />
+      <br />
+      <strong>2. Its depth: the brighter, the nearer</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/front-light.png" alt="The same picture in black with only the window panes and the lanterns left" width="410" />
+      <br />
+      <strong>3. Its lamps and nothing else</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/front-in-the-game.webp" alt="The shop in the game at night: its lanterns glow in front of the dark room and shine on the wet boards, rain falls, crates and a jar of umbrellas stand before it" width="410" />
+      <br />
+      <strong>4. In the game</strong>
+    </td>
+  </tr>
+</table>
+
+The same image model paints all three, and they lie on each other exactly, so nothing is modelled by hand. `side_view.py` cuts the painting into true cells at those depths, Blender works out the light of the whole street once, and the page puts it together while you play (1.0 to 1.4 ms a picture at 1920x1080 on our PC). The walls of an HD-2D stage take their depth the same way.
+
+### Strikes without torn drawings
+
+<p align="center">
+  <img src="./src/playable/strike-torn.png" alt="Four frames of an umbrella strike, twice. Above: smeared faces, a coat dissolving into brown spots, white arcs. Below: the same four moments, whole and clean" width="820" />
+  <br />
+  <em>Four frames of one strike. Above, as the video model made them: smeared faces, a bag that dissolves, white arcs nobody asked for. Below, the same moments painted again and read back on the sprite's own pixel grid.</em>
+</p>
+
+<p align="center">
+  <img src="./src/playable/strike.webp" alt="The whole strike side by side: the clip alone on the left, repaired on the right" width="640" />
+  <br />
+  <em>The whole strike at half speed: the clip alone on the left, repaired on the right. The other eight frames are the clip's own.</em>
+</p>
+
+`pixel_motion.py` marks the torn frames by itself and writes the order for the painter; this strike took four pictures. It is the default for ordinary pixel characters now. It has been tried on strikes, not yet on walks and idles.
+
+### What it takes
+
+| | |
+|---|---|
+| You need | an image route, a video route for the moves, [Blender](https://www.blender.org/download/) 4.2 or newer (free) and Chrome or Edge. Without Blender you get the flat plate or the flat layers, as before |
+| You get | one HTML file of 14 to 16 MB, and a film. It is a web page, not a Godot or Unity project: the drawings can go there, the light cannot yet |
+| Time | the harbour street with its boss, from the first idea to the film: about 2 hours, 136 pictures and 19 clips. The library battle: under 3 hours |
+| Cost | no API cost: our own Codex and Grok subscriptions |
+| Who made what | Claude Opus 5.6: design, stages, light, games and sound effects. The image model behind Codex CLI: the paintings (on seven drawings of the giant's battle, Nano Banana laid the light). Grok: the clips the moves come from. GPT-6.3 Astra: the music, which ASF does not make |
+| How the tools came about | the giant and the courier were made first, with scripts of their own, and the tools were taken from them. The library battle was then made with the tools, and the harbour street was built again with them. Foes and bosses are each game's own script |
+| Tried on | one Windows PC with an RTX 4090, in Chrome and Edge, with Claude Opus 5.6 as the agent. Not with another model, and not on a real phone, Safari, Firefox, macOS or Linux |
+
+The agent stops and shows you a picture three times on the way: the world, one real corner of it, a short film. Prompts to start from are under [Games to play](#games-to-play). Guides: [HD-2D battle](./skills/generate2dmap/references/hd2d-battle.md), [side-scrolling street](./skills/generate2dmap/references/side-view.md), [the page, its rules and sounds](./skills/generate2dmap/references/hd2d-game.md), [battle figures](./skills/generate2dsprite/references/battle-figures.md), [torn frames](./skills/generate2dsprite/references/pixel-looks.md).
 
 ## New in v0.7: real pixels from AI pictures, better than v0.6
 
@@ -352,6 +460,12 @@ What's new:
 </p>
 
 ## What's new in 0.4 — the big upgrade
+
+<p align="center">
+  <img src="./src/v040/asf-v040-teaser.gif" alt="Agent Sprite Forge 0.4 teaser" width="720" />
+  <br />
+  <em>0.4 launch teaser: every frame is real ASF output.</em>
+</p>
 
 Before 0.4, character animation meant cutting frames out of an image-generated sheet, or keying a single clip by hand. 0.4 turns one approved still into the whole set: one image-to-video clip per action, and a measured pipeline from every clip to the engine. Before and after, measured on real outputs:
 
@@ -841,9 +955,11 @@ Run from your project root as `python "<skill-dir>/scripts/<tool>.py" ...`. Ever
 | | `export_engine.py` | Aseprite JSON, Godot SpriteFrames and AnimatedSprite3D (imports not yet verified) |
 | | `fx_pixelfx.py`, `hibit_fx.py` | Hibit FX: `check` picks route A (pixelfx installed) or B; `render` pixelfx effects with their credits; `pixelize` image-route FX sheets into hibit pixel art |
 | | `pixel_look.py` | Pixel looks (on request): `ask-master`/`master`, `ask-cast`/`cast`, `ask-pose`/`pose`, `ask-view`/`view`, `lineup`: 1x sprites that follow a reference, read on the picture's own grid; the cast, the poses and the views all come from one master |
+| | `key_poses.py` | Every pose of a move painted again beside the approved design and read on one grid: `design`, `sheet`, `ask`, `read`; `sway` lets hair, tails and cloth of a held pose bend from a still root |
+| | `breakable_parts.py`, `pixel_edit.py` | Parts of a boss that break off, in every combination; repairs cell by cell |
 | video2dsprite | `sprite_set.py` | `plan`, `run`, `review`, `accept`, `retake`, `report`: one clip per action from one master, gates, retakes, finish and packages |
 | | `finish_frames.py`, `colour_lock.py` | HD (default), pixel or hibit finish, shared palettes, cast line-up; colour lock to the master and its measurement |
-| | `pixel_motion.py` | Pixel looks motion: `prepare`, `frames`, `finish`, `measure`, `breath`: clip frames read back on the sprite's lattice and palette, sets packaged with nearest sampling |
+| | `pixel_motion.py` | Pixel looks motion: `prepare`, `frames`, `finish`, `measure`, `breath`: clip frames read back on the sprite's lattice and palette, sets packaged with nearest sampling; torn frames are marked, and `finish --again` puts the painted ones in their place |
 | | `video2dsprite.py` | `key-plan`, `triage`, soft-matte `process`/`clean`, `package`, `verify`, `doctor` |
 | | `prepare_i2v_input.py`, `register_clip.py` | Registration by construction: input on a recorded transform, one inverse transform back, take QC |
 | | `gait_loop.py`, `retime.py`, `animation_review.py` | Measured walk/run/idle loops and stride; one-shot auto retime and impact/hold timing on ticks; classified candidates |
@@ -859,6 +975,9 @@ Run from your project root as `python "<skill-dir>/scripts/<tool>.py" ...`. Ever
 | | `build_scene_preview.py`, `references/runtime/map-runtime.mjs` | Single-file walkable HTML preview with a route check; JS collision that mirrors map_nav |
 | | `scene_layout_guide.py`, `validate_stage.py`, `extract_scene_lights.py`, `edit_locality_check.py` | HD-2D stage guide, aspect-robust battle layout, lights and atmosphere, variant locality |
 | | `build_motion_mask.py`, `scene_motion.py` | Masked motion on a still plate; GOP-aligned loops with decoded-seam QA |
+| | `hd2d_pictures.py`, `hd2d_stage.py` | HD-2D battles: paintings to true cells with depth and light maps; a stage script rendered, checked for holes and filmed in Blender (`render`, `check`, `film`; `blender` says which one is there) |
+| | `hd2d_page.py`, `hd2d_boards.py` | The same stage as a battle to play: `layers`, `figures`, `sounds`, `build` make one HTML file, `play` tests it without a window, `film` records it; the words and boards of its interface |
+| | `side_view.py` | The lit side-scrolling street: `ask`, `cut`, `bake`, `pack`, `build`, `play`, `film` |
 | generate2dmedia | `route_media.py` | `image`, `video`, `resolve`: API key first, then the local CLIs, then `no-route` |
 | | `media_providers.py` | The five API adapters (OpenAI, Gemini, xAI, BytePlus, fal.ai) behind one interface; `list` prints the models |
 | | `forge_doctor.py` | Capability check, configured keys (yes/no) and the route order; `--verify-route` |
@@ -878,11 +997,26 @@ Run from your project root as `python "<skill-dir>/scripts/<tool>.py" ...`. Ever
 | Video, sprite sets, packaging and scene loops | ffmpeg 5.1+ with libvpx-vp9 and libx264 on `PATH` |
 | Image and video generation (one of) | An API key for OpenAI, Gemini, xAI, BytePlus or fal.ai ([Setting API keys](#setting-api-keys)), or your own signed-in Codex CLI, Antigravity CLI (images only) or Grok CLI |
 | codeart2d SVG art | `python -m pip install -r requirements-codeart.txt` (resvg-py>=0.5,<0.6), or the resvg-js CLI, or Chrome/Edge. PixelSpec sprites need nothing extra |
+| HD-2D battles and lit side-scrolling streets | [Blender](https://www.blender.org/download/) 4.2 or newer, free (`FORGE_BLENDER` when it is not found), to work out the light; Chrome, Edge or Chromium (`FORGE_BROWSER`) to test and film the page |
 | JS runtimes, `fx_verify.mjs`, scene preview checks | node 22 (optional); `build_scene_preview.py --verify` also uses playwright when present |
 | Hibit FX route A (optional, recommended) | node 18+ and your own clone of [pixelfx](https://github.com/patch-gg/pixelfx) (`git clone https://github.com/patch-gg/pixelfx`, then `--pixelfx <dir>` or `PIXELFX_DIR`); without it hibit FX take the image route |
 | Contributors | `python -m pip install -r requirements-dev.txt`, then `python -m pytest -q` and `node --test "tests/js/*.test.mjs"` |
 
 ## Suggested prompts
+
+### Games to play
+
+```text
+Use $generate2dmap to make an HD-2D boss battle I can play in the browser: a fox swordswoman against a giant made of a stone lantern, at night in a forest shrine. Its arm and its leg can break off, and then it fights in another way.
+```
+
+```text
+Use $generate2dmap to make a side-scrolling street I can run through in the browser: an old harbour town on a rainy night with paper lanterns, a few crates to jump on and a gap over the water. The hero is a courier with an umbrella.
+```
+
+```text
+Use $video2dsprite and $generate2dsprite on my strike: find the frames the video model tore and have only those painted again.
+```
 
 ### A character, start to finish
 
@@ -941,6 +1075,7 @@ Use $generate2dsprite to create a 2D monster-collecting RPG. You only need to bu
 - Image-to-video models drift on fast limbs and jumps. Expect retakes on run and jump; the gates and fix clauses exist for that, and the live record shows how many it took.
 - What is and is not proven is in [docs/known-limitations.md](./docs/known-limitations.md); live results are in [docs/validation-2026-10-06.md](./docs/validation-2026-10-06.md).
 - Engine and editor imports of the 0.4.0 exporters are not verified yet (see [Engine exports](#engine-exports)).
+- HD-2D battles and lit streets come out as web pages, not as projects of an engine, and were tried on one Windows PC in Chrome and Edge ([What it takes](#what-it-takes)).
 - Pixel looks: an image-to-video clip is 720p, so a sprite of about 80x110 with a wide swing gets only 4 px a sprite pixel there and its dark shades flip more. The limits are in [references/pixel-looks.md](./skills/generate2dsprite/references/pixel-looks.md).
 
 ## Generated assets and licensing
@@ -966,7 +1101,7 @@ agent-sprite-forge/
   tools/                 install_skills.py, vendor_sync.py, check_links.py
   tests/                 pytest and node suites, fixtures with provenance
   docs/                  validation records, known limitations, audit
-  src/                   README media (src/v040: the 0.4 showcase; src/hibit: the hibit showcase; src/pixel-looks: the pixel-looks showcase)
+  src/                   README media (src/playable: the two games; src/v040: the 0.4 showcase; src/hibit: the hibit showcase; src/pixel-looks: the pixel-looks showcase)
   CHANGELOG.md
 ```
 

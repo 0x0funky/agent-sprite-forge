@@ -11,9 +11,10 @@
 </p>
 
 <p align="center">
-  <img src="./src/v040/asf-v040-teaser.gif" alt="Agent Sprite Forge 0.4 teaser" width="720" />
+  <img src="./src/playable/giant.webp" alt="狐狸女剑士向石灯笼巨人射出三发狐火；巨人的手臂连同手上的柱子一起断掉，于是改吐蓝色火焰，她跳过火焰反击" width="410" />
+  <img src="./src/playable/street.webp" alt="穿黄色雨衣的少年信差在雨夜的港口街上奔跑，用雨伞对付青蛙和灯笼鬼" width="410" />
   <br />
-  <em>0.4 宣传预告：每一帧都是 ASF 的真实输出。</em>
+  <em>新功能：HD-2D Boss 战，和一条可以跑过去的有光影的街道。都从画做出来，用浏览器就能玩。</em>
 </p>
 
 > 本页是与英文版同步的摘要。完整说明以 [English README](./README.md) 为准（繁體中文为完整翻译）。
@@ -29,6 +30,87 @@
   <br />
   <em>一张原画（本机 Codex CLI 生成）→ 每个动作一段 Grok 图生视频 → 六个动作。每一帧都来自 2026-10-06 的实机运行。</em>
 </p>
+
+## 新功能：说一句话，做出可以玩的游戏
+
+ASF 以前给你的是零件：sprite、地图、循环动画。现在你的 agent 还会做两种完整的东西：**HD-2D Boss 战**，以及**有光影的横向街景**。成品是一个 HTML 文件，游戏、声音、标题都在里面，用浏览器打开就能玩；要发布的视频也从同一页直接录制。
+
+| 你想要 | 以前 | 现在 |
+|---|---|---|
+| 一场战斗 | sprite 站在一张平的背景图前面 | 用画搭起来的 3D 舞台，打上真的灯光；Boss 的手或脚会被打断，之后的打法也跟着变 |
+| 横向卷轴 | 几层平面的背景互相滑动 | 房子有真的深度：阳台、屋檐、灯笼会凸出来、投下影子，光也会照在走过的人身上 |
+| 一个攻击动作 | 视频给什么就用什么：实测 12 张里有 4 张破掉 | 自动找出破掉的那几张，只重画它们：12 张全部完整 |
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/nine-tails.webp" alt="狐狸女剑士召唤出全身是火的巨大九尾狐，冲过石头巨人，把它击倒" width="410" />
+      <br />
+      <strong>大招收尾</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/library.webp" alt="夕阳下的沙漠图书馆废墟里，狐火炸开巨大甲虫背上的书柜门" width="410" />
+      <br />
+      <strong>第二场战斗：沙漠里的图书馆</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/rooftops.webp" alt="信差撑开雨伞，在满月前滑翔过漆黑的水面，落在屋顶上，砍向灯笼鬼" width="410" />
+      <br />
+      <strong>越过水面</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/boss.webp" alt="信差在老城门前的码头上对战巨大的鮟鱇鱼" width="410" />
+      <br />
+      <strong>街道尽头的 Boss</strong>
+    </td>
+  </tr>
+</table>
+
+**一张画，变出真的深度。** 同一个生图模型画三张：房子的正面、它的深度图、只留下发光处的光图。三张完全对得上，不用手动建模：`side_view.py` 按深度把画切成真正的像素格，Blender 把整条街的光算一次，你玩的时候网页把结果组合起来。
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/front-painting.png" alt="灯笼店的正面，光线均匀，画在洋红色底上" width="410" />
+      <br />
+      <strong>1. 房子的正面，用均匀的光线画</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/front-depth.png" alt="同一间店的灰阶图：灯笼和屋檐边缘接近白色，后面的房间接近黑色" width="410" />
+      <br />
+      <strong>2. 它的深度：越亮越靠近你</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/front-light.png" alt="同一张图，全黑，只留下窗格和灯笼" width="410" />
+      <br />
+      <strong>3. 只留下会发光的地方</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/front-in-the-game.webp" alt="游戏里夜晚的灯笼店：灯笼在昏暗的店面前发光，照在湿木板上，下着雨" width="410" />
+      <br />
+      <strong>4. 在游戏里</strong>
+    </td>
+  </tr>
+</table>
+
+**攻击动作不再破图。** `pixel_motion.py` 会自己标出视频模型弄坏的帧，只重画那几张，其余仍是视频原本的。现在这是一般像素角色的默认做法；目前只在攻击动作上试过，走路和待机还没有。
+
+<p align="center">
+  <img src="./src/playable/strike-torn.png" alt="雨伞攻击的四帧，上下两排。上排脸糊掉、大衣烂成褐色块、多出白色弧线；下排是同样的四个瞬间，完整干净" width="820" />
+  <br />
+  <em>同一个攻击的四帧。上排是视频模型给的，下排是重画之后读回 sprite 自己的像素网格。</em>
+</p>
+
+- **需要：** 一条生图路径、一条做动作用的视频路径、[Blender](https://www.blender.org/download/) 4.2 以上（免费），以及 Chrome 或 Edge。没有 Blender 就和以前一样，用平的背景图或平的分层。
+- **得到：** 一个 14 到 16 MB 的 HTML 文件和一段视频。它是网页，不是 Godot 或 Unity 项目：图可以搬过去，光影还不行。
+- **时间与花费：** 港口街景加 Boss 约 2 小时、136 张图、19 段视频；图书馆那场不到 3 小时。没有 API 费用，用的是我们自己的 Codex 和 Grok 订阅。
+- **谁做了什么：** Claude Opus 5.6：设计、舞台、光影、游戏和音效。Codex CLI 背后的生图模型：所有的画（石灯笼巨人那场有七张由 Nano Banana 加上光影）。Grok：动作所依据的视频。GPT-6.3 Astra：配乐，ASF 本身不做音乐。
+- **只在一台 Windows 电脑（RTX 4090）的 Chrome 和 Edge 上试过，agent 是 Claude Opus 5.6。** 石灯笼巨人和信差先用各自的脚本做出来，工具再从中整理出来；图书馆那场接着就用这些工具做，港口街景也用工具重做过一次。
+- 详见 [English README](./README.md#new-from-a-sentence-to-a-game-you-can-play)、[hd2d-battle.md](./skills/generate2dmap/references/hd2d-battle.md) 与 [side-view.md](./skills/generate2dmap/references/side-view.md)。
 
 ## v0.7 新功能：AI 图转真像素，比 v0.6 更好
 
@@ -108,6 +190,12 @@ Google 的 Antigravity CLI（`agy`）和 Codex CLI 一样内置生图模型，�
 </p>
 
 ## 0.4 新功能：大升级
+
+<p align="center">
+  <img src="./src/v040/asf-v040-teaser.gif" alt="Agent Sprite Forge 0.4 teaser" width="720" />
+  <br />
+  <em>0.4 宣传预告：每一帧都是 ASF 的真实输出。</em>
+</p>
 
 | 实机测量 | 升级前 | 0.4 |
 |---|---:|---:|

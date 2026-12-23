@@ -11,9 +11,10 @@
 </p>
 
 <p align="center">
-  <img src="./src/v040/asf-v040-teaser.gif" alt="Agent Sprite Forge 0.4 teaser" width="720" />
+  <img src="./src/playable/giant.webp" alt="여우 여검사가 석등 거인에게 여우불 세 발을 쏜다. 거인의 팔이 들고 있던 기둥과 함께 부러지자 거인은 대신 푸른 불을 뿜고, 그녀는 불을 뛰어넘어 반격한다" width="410" />
+  <img src="./src/playable/street.webp" alt="노란 비옷을 입은 소년 배달부가 비 오는 밤의 항구 거리를 달리며 우산으로 개구리와 등불 귀신과 싸운다" width="410" />
   <br />
-  <em>0.4 티저: 모든 프레임이 ASF의 실제 출력입니다.</em>
+  <em>새 기능: HD-2D 보스전과, 달려서 지나가는 빛과 그림자의 거리. 둘 다 그림으로 만들고 브라우저에서 플레이합니다.</em>
 </p>
 
 > 이 페이지는 영어판과 동기화된 요약입니다. 자세한 설명은 [English README](./README.md)를 기준으로 합니다(繁體中文은 전체 번역).
@@ -29,6 +30,87 @@
   <br />
   <em>원화 한 장(로컬 Codex CLI로 생성) → 액션마다 Grok image-to-video → 여섯 액션. 모든 프레임은 2026-10-06 실제 실행의 출력입니다.</em>
 </p>
+
+## 새 기능: 말 한마디로, 플레이할 수 있는 게임까지
+
+ASF가 지금까지 주던 것은 부품이었습니다: 스프라이트, 맵, 루프. 이제 에이전트가 통째로 플레이할 수 있는 것 두 가지를 만들 수 있습니다: **HD-2D 보스전**과 **빛과 그림자가 있는 횡스크롤 거리**. 결과물은 게임, 소리, 타이틀이 모두 들어 있는 HTML 파일 하나이고, 브라우저로 열면 바로 플레이할 수 있습니다. 게시할 영상도 같은 페이지에서 녹화합니다.
+
+| 요청 | 이전 | 지금 |
+|---|---|---|
+| 전투 | 평평한 배경 그림 앞에 선 스프라이트 | 그림으로 지은 3D 무대에 진짜 조명. 보스는 팔이나 다리가 부서지고, 그 뒤로는 싸우는 방식이 달라짐 |
+| 횡스크롤 | 겹쳐서 흐르는 평평한 레이어 | 진짜 깊이가 있는 집들. 발코니, 처마, 등불이 앞으로 나와 그림자를 드리우고, 지나가는 사람에게도 빛이 닿음 |
+| 공격 동작 | 영상 프레임을 그대로 사용: 테스트에서 12장 중 4장이 깨짐 | 깨진 프레임을 스스로 찾아 그것만 다시 그림: 12장 모두 온전함 |
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/nine-tails.webp" alt="여우 여검사가 불꽃에 싸인 거대한 구미호를 불러내 돌 거인을 꿰뚫고 쓰러뜨린다" width="410" />
+      <br />
+      <strong>마무리 필살기</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/library.webp" alt="해 질 녘 사막의 무너진 도서관에서 여우불이 거대한 딱정벌레 등의 책장 문을 날려 버린다" width="410" />
+      <br />
+      <strong>두 번째 전투: 사막의 도서관</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/rooftops.webp" alt="배달부가 우산을 펴고 보름달 앞의 어두운 물 위를 활공해 지붕에 내려앉아 등불 귀신을 벤다" width="410" />
+      <br />
+      <strong>물 위를 건너서</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/boss.webp" alt="오래된 성문 앞 부두에서 배달부가 거대한 아귀와 싸운다" width="410" />
+      <br />
+      <strong>거리 끝의 보스</strong>
+    </td>
+  </tr>
+</table>
+
+**그림 한 장에서 진짜 깊이를.** 같은 이미지 모델이 세 장을 그립니다: 집의 정면, 그 깊이, 빛나는 곳만 남긴 그림. 세 장이 정확히 겹치기 때문에 손으로 모델링할 필요가 없습니다. `side_view.py`가 그림을 깊이대로 진짜 픽셀로 나누고, Blender가 거리 전체의 빛을 한 번 계산하고, 플레이하는 동안 페이지가 그것을 합칩니다.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/front-painting.png" alt="등불 가게의 정면. 고른 빛으로 마젠타 바탕에 그려져 있다" width="410" />
+      <br />
+      <strong>1. 집의 정면, 고른 빛으로</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/front-depth.png" alt="같은 가게의 회색 그림: 등불과 처마 끝은 거의 흰색, 안쪽 방은 거의 검은색" width="410" />
+      <br />
+      <strong>2. 깊이: 밝을수록 가까움</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/front-light.png" alt="같은 그림에서 창살과 등불만 남기고 모두 검게 한 것" width="410" />
+      <br />
+      <strong>3. 빛나는 곳만</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/front-in-the-game.webp" alt="게임 속 밤의 등불 가게: 어두운 가게 앞에서 등불이 빛나 젖은 판자를 비추고 비가 내린다" width="410" />
+      <br />
+      <strong>4. 게임 속에서</strong>
+    </td>
+  </tr>
+</table>
+
+**공격 동작의 그림이 깨지지 않습니다.** `pixel_motion.py`가 영상 모델이 망가뜨린 프레임을 스스로 표시하고, 그것만 다시 그립니다. 나머지는 영상의 프레임 그대로입니다. 보통의 픽셀 캐릭터에서는 이제 이것이 기본입니다. 공격 동작에서만 시험했고 걷기와 대기는 아직입니다.
+
+<p align="center">
+  <img src="./src/playable/strike-torn.png" alt="우산 공격의 네 프레임을 위아래 두 줄로. 위는 얼굴이 뭉개지고 코트가 갈색 덩어리로 부서지고 흰 호가 붙어 있다. 아래는 같은 네 순간이 온전하고 깨끗하다" width="820" />
+  <br />
+  <em>한 공격의 네 프레임. 위는 영상 모델이 만든 그대로, 아래는 다시 그린 뒤 스프라이트 자신의 픽셀 격자로 읽어 들인 것.</em>
+</p>
+
+- **필요한 것:** 이미지 생성 경로, 동작용 영상 생성 경로, [Blender](https://www.blender.org/download/) 4.2 이상(무료), Chrome 또는 Edge. Blender가 없으면 이전처럼 평평한 배경 그림이나 평평한 레이어가 됩니다.
+- **얻는 것:** 14~16 MB의 HTML 파일 하나와 영상. 웹 페이지이며 Godot나 Unity 프로젝트가 아닙니다. 그림은 옮길 수 있지만 빛은 아직입니다.
+- **시간과 비용:** 항구 거리와 보스는 약 2시간, 그림 136장, 영상 19개. 도서관 전투는 3시간 미만. API 비용은 없고, 저희의 Codex와 Grok 구독을 썼습니다.
+- **누가 무엇을 만들었나:** Claude Opus 5.6이 설계, 무대, 빛, 게임, 효과음. Codex CLI의 이미지 모델이 모든 그림(석등 거인 전투의 7장에는 Nano Banana가 빛을 입혔습니다). Grok이 동작의 바탕이 된 영상. GPT-6.3 Astra가 음악이며, ASF는 음악을 만들지 않습니다.
+- **Windows PC 한 대(RTX 4090)의 Chrome과 Edge에서, Claude Opus 5.6 에이전트로만 시험했습니다.** 석등 거인과 배달부는 먼저 각자의 스크립트로 만들었고 거기서 도구를 정리했습니다. 도서관 전투는 그 도구로 만들었고, 항구 거리도 도구로 다시 만들어 보았습니다.
+- 자세한 내용: [English README](./README.md#new-from-a-sentence-to-a-game-you-can-play), [hd2d-battle.md](./skills/generate2dmap/references/hd2d-battle.md), [side-view.md](./skills/generate2dmap/references/side-view.md).
 
 ## v0.7 새 기능: AI 그림을 진짜 픽셀로, v0.6보다 낫게
 
@@ -108,6 +190,12 @@ Google의 Antigravity CLI(`agy`)는 Codex CLI처럼 이미지 생성 모델을 �
 </p>
 
 ## 0.4 새 기능: 대규모 업그레이드
+
+<p align="center">
+  <img src="./src/v040/asf-v040-teaser.gif" alt="Agent Sprite Forge 0.4 teaser" width="720" />
+  <br />
+  <em>0.4 티저: 모든 프레임이 ASF의 실제 출력입니다.</em>
+</p>
 
 | 실제 실행에서 측정 | 이전 | 0.4 |
 |---|---:|---:|

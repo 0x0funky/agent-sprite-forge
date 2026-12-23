@@ -45,6 +45,16 @@ What the 0.4.0 tests and measurements do not prove. Consolidated from the module
 - Scene motion: a GOP-aligned encode alone does not pass the decoded-seam gate; the build uses a wrap-quality ladder. Thresholds rest on one project's loops. Loops are opaque H.264 only; provider zoom or rotation drift is not modelled.
 - If an asymmetric object footprint is written already mirrored, forge_nav mirrors it again; `layout_build.py` footprints are symmetric today, so no shipped output is affected.
 
+## HD-2D battles and lit side-scrolling streets (after 0.8.0)
+
+- **One machine.** Windows 11, an RTX 4090, Blender 5.2.5, Chrome and Edge. Blender 4.2 is the oldest version the kit accepts and has not been run; neither have macOS, Linux, Safari, Firefox or a real phone. Touch buttons were pressed in the browser's phone view only. A picture took 1.0 to 1.4 ms there at 1920x1080; on a weak graphics card the page lowers its own size, which was not measured on one.
+- **One kind of agent.** Claude Opus 5.6 made the scenes these tools come from and built two of them again with the tools. No other model has followed the guides from start to finish.
+- **A web page, not an engine project.** Drawings and pieces can be taken to Godot or Unity by hand; the light has no export.
+- **`play` is a test, not a player.** The three players of a battle and the runner of a street show that nothing is missing, that the battle ends and that the street can be walked. They say nothing about fun, fairness or whether a blow can be read.
+- **Painted depth and light maps** were read from one painter (the image model behind Codex CLI) on twelve paintings. Another image model may shade its greys or shift them; `cut` warns when a map does not lie on its painting.
+- **Torn frames** (`pixel_motion.py frames`): the limits come from seven recorded clips. The repair was carried through on one strike of an 80-row figure, not on a walk, an idle or a figure of more than 90 rows.
+- Sounds made by code are recognised by a listening model in most cases, not all ([the table](../skills/generate2dmap/references/hd2d-game.md)); nobody has compared them with recorded ones.
+
 ## Code art (codeart2d)
 
 - codeart2d is the last resort (used only on request or when no image route exists). Its envelope is a design limit: pixel sprites up to about 48 px visible height, with programmer-art shading.

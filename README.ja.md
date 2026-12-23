@@ -11,9 +11,10 @@
 </p>
 
 <p align="center">
-  <img src="./src/v040/asf-v040-teaser.gif" alt="Agent Sprite Forge 0.4 teaser" width="720" />
+  <img src="./src/playable/giant.webp" alt="狐の女剣士が石灯籠の巨人に狐火を三発放つ。巨人の腕は持っていた柱ごと折れ、代わりに青い炎を吐き、彼女はそれを跳び越えて反撃する" width="410" />
+  <img src="./src/playable/street.webp" alt="黄色いレインコートの少年配達人が雨の夜の港町を走り、傘でカエルや提灯のお化けと戦う" width="410" />
   <br />
-  <em>0.4 ティザー：すべてのフレームが ASF の実際の出力です。</em>
+  <em>新機能：HD-2D のボス戦と、駆け抜けられる光と影の街。どちらも絵から作り、ブラウザーで遊べます。</em>
 </p>
 
 > このページは英語版と同期した要約です。詳しい説明は [English README](./README.md) が正です（繁體中文は全訳）。
@@ -29,6 +30,87 @@
   <br />
   <em>原画一枚（ローカル Codex CLI で生成）→ アクションごとに Grok の image-to-video → 6 アクション。すべてのフレームは 2026-10-06 の実機実行の出力です。</em>
 </p>
+
+## 新機能：ひとことから、遊べるゲームへ
+
+ASF がこれまで渡してきたのは部品でした：スプライト、マップ、ループ。これからはエージェントが、まるごと遊べるものを二つ作れます：**HD-2D のボス戦**と、**光と影のある横スクロールの街**。できあがりは HTML ファイル 1 つで、ゲームも音もタイトルも入っていて、ブラウザーで開けばすぐ遊べます。投稿用の動画も同じページから録画します。
+
+| 頼むもの | これまで | これから |
+|---|---|---|
+| 戦闘 | 平らな背景画の前に立つスプライト | 絵から組み立てた 3D の舞台に本物の光源。ボスは腕や脚を壊され、その後は戦い方が変わる |
+| 横スクロール | 重なって流れる平らなレイヤー | 本当に奥行きのある家並み。バルコニー、軒、提灯が前に出て影を落とし、通る人にも光が当たる |
+| 攻撃の動き | 動画のコマをそのまま使う：テストでは 12 枚中 4 枚が崩れていた | 崩れたコマを自動で見つけ、そこだけ描き直す：12 枚すべて無傷 |
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/nine-tails.webp" alt="狐の女剣士が炎をまとった巨大な九尾の狐を呼び、石の巨人を駆け抜けて倒す" width="410" />
+      <br />
+      <strong>とどめの大技</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/library.webp" alt="夕暮れの砂漠の図書館跡で、狐火が巨大な甲虫の背中の本棚の扉を吹き飛ばす" width="410" />
+      <br />
+      <strong>二つ目の戦闘：砂漠の図書館</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/rooftops.webp" alt="配達人が開いた傘で満月の前の暗い水面を滑空し、屋根に降りて提灯のお化けに斬りかかる" width="410" />
+      <br />
+      <strong>水の上を越えて</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/boss.webp" alt="古い門の前の桟橋で、配達人が巨大なアンコウと戦う" width="410" />
+      <br />
+      <strong>街の終わりのボス</strong>
+    </td>
+  </tr>
+</table>
+
+**一枚の絵から、本当の奥行きを。** 同じ画像モデルが三枚を描きます：家の正面、その奥行き、光る所だけを残した絵。三枚はぴったり重なるので、手作業のモデリングは要りません。`side_view.py` が絵を奥行きどおりに本物のピクセルへ切り分け、Blender が街全体の光を一度だけ計算し、遊んでいる間はページがそれを組み合わせます。
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/front-painting.png" alt="提灯屋の正面。均一な光で、マゼンタの地に描かれている" width="410" />
+      <br />
+      <strong>1. 家の正面を、均一な光で描く</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/front-depth.png" alt="同じ店のグレーの絵：提灯と屋根の縁はほぼ白、奥の部屋はほぼ黒" width="410" />
+      <br />
+      <strong>2. 奥行き：明るいほど手前</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/front-light.png" alt="同じ絵を黒くし、窓と提灯だけを残したもの" width="410" />
+      <br />
+      <strong>3. 光る所だけ</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/front-in-the-game.webp" alt="ゲーム中の夜の提灯屋：暗い店先で提灯が光り、濡れた板を照らし、雨が降っている" width="410" />
+      <br />
+      <strong>4. ゲームの中で</strong>
+    </td>
+  </tr>
+</table>
+
+**攻撃の絵が崩れません。** `pixel_motion.py` が動画モデルの崩したコマに印を付け、その分だけ描き直します。残りは動画のコマのままです。普通のピクセルキャラクターではこれが既定になりました。試したのは攻撃だけで、歩きと待機はまだです。
+
+<p align="center">
+  <img src="./src/playable/strike-torn.png" alt="傘の攻撃の 4 コマを上下二段で。上は顔がぼやけ、コートが茶色い塊に崩れ、白い弧が付いている。下は同じ 4 つの瞬間がきれいに揃っている" width="820" />
+  <br />
+  <em>一つの攻撃の 4 コマ。上は動画モデルのまま、下は描き直してスプライト自身のピクセル格子に読み戻したもの。</em>
+</p>
+
+- **必要なもの：** 画像生成の経路、動き用の動画生成の経路、[Blender](https://www.blender.org/download/) 4.2 以降（無料）、Chrome または Edge。Blender がなければ、これまでどおり平らな背景画や平らなレイヤーになります。
+- **できるもの：** 14〜16 MB の HTML ファイル 1 つと動画。Web ページであり、Godot や Unity のプロジェクトではありません。絵は持っていけますが、光はまだです。
+- **時間と費用：** 港町とボスは約 2 時間、画像 136 枚、動画 19 本。図書館の戦闘は 3 時間未満。API の費用はかからず、自分たちの Codex と Grok のサブスクリプションを使いました。
+- **誰が何を作ったか：** Claude Opus 5.6 が設計、舞台、光、ゲーム、効果音。Codex CLI の画像モデルがすべての絵（石灯籠の巨人の戦闘では 7 枚に Nano Banana が光を付けました）。Grok が動きの元になる動画。GPT-6.3 Astra が音楽で、ASF は音楽を作りません。
+- **試したのは Windows PC 1 台（RTX 4090）の Chrome と Edge、エージェントは Claude Opus 5.6 だけです。** 石灯籠の巨人と配達人は先に専用のスクリプトで作り、そこからツールをまとめました。図書館の戦闘はそのツールで作り、港町もツールで作り直しています。
+- 詳しくは [English README](./README.md#new-from-a-sentence-to-a-game-you-can-play)、[hd2d-battle.md](./skills/generate2dmap/references/hd2d-battle.md)、[side-view.md](./skills/generate2dmap/references/side-view.md)。
 
 ## v0.7 の新機能：AI の絵を本物のピクセルに、v0.6 より良く
 
@@ -108,6 +190,12 @@ Google の Antigravity CLI（`agy`）は Codex CLI と同じく画像生成モ�
 </p>
 
 ## 0.4 の新機能：大型アップグレード
+
+<p align="center">
+  <img src="./src/v040/asf-v040-teaser.gif" alt="Agent Sprite Forge 0.4 teaser" width="720" />
+  <br />
+  <em>0.4 ティザー：すべてのフレームが ASF の実際の出力です。</em>
+</p>
 
 | 実機での計測 | 以前 | 0.4 |
 |---|---:|---:|

@@ -11,9 +11,10 @@
 </p>
 
 <p align="center">
-  <img src="./src/v040/asf-v040-teaser.gif" alt="Agent Sprite Forge 0.4 teaser" width="720" />
+  <img src="./src/playable/giant.webp" alt="狐狸女劍士對石燈籠巨人射出三發狐火；巨人的手臂連同手上的柱子一起斷掉，於是改吐藍色火焰，她跳過火焰反擊" width="410" />
+  <img src="./src/playable/street.webp" alt="穿黃色雨衣的少年信差在雨夜的港口街上奔跑，用雨傘對付青蛙和燈籠鬼，經過茶館和有條紋遮陽棚的商店" width="410" />
   <br />
-  <em>0.4 宣傳預告：每一幀都是 ASF 的真實輸出。</em>
+  <em>新功能：HD-2D Boss 戰，和一條可以跑過去的有光影的街道。都從畫做出來，用瀏覽器就能玩。<a href="#新功能說一句話做出可以玩的遊戲">看怎麼做的</a>。</em>
 </p>
 
 ## 一張原畫 → 整套可進遊戲的 sprite
@@ -52,6 +53,7 @@
 </p>
 
 <p align="center">
+  <a href="#新功能說一句話做出可以玩的遊戲">可以玩的遊戲</a> ·
   <a href="#新功能pixel-looks照著一張參考圖做出-1x-像素小人">Pixel looks</a> ·
   <a href="#新功能hibit把平塗-ai-圖變成真正的像素畫">Hibit 風格</a> ·
   <a href="#04-新功能大升級">新功能</a> ·
@@ -62,6 +64,112 @@
   <a href="#showcase用-agent-sprite-forge-做的遊戲">Showcase</a> ·
   <a href="#工具">工具</a>
 </p>
+
+## 新功能：說一句話，做出可以玩的遊戲
+
+ASF 以前給你的是零件：sprite、地圖、循環動畫。現在你的 agent 還會做兩種完整的東西：**HD-2D Boss 戰**，以及**有光影的橫向街景**。成品是一個 HTML 檔，遊戲、聲音、標題都在裡面，用瀏覽器打開就能玩；要 PO 的影片也從同一頁直接錄下來。
+
+| 你想要 | 以前 | 現在 |
+|---|---|---|
+| 一場戰鬥 | sprite 站在一張平的背景圖前面 | 用畫搭起來的 3D 舞台，打上真的燈光；Boss 的手或腳會被打斷，之後的打法也跟著變 |
+| 橫向捲軸 | 幾層平面的背景互相滑動 | 房子有真的深度：陽台、屋簷、燈籠會凸出來、投下影子，光也會照在走過的人身上 |
+| 一個攻擊動作 | 影片給什麼就用什麼：實測 12 張裡有 4 張破掉 | 自動找出破掉的那幾張，只重畫它們：12 張全部完整 |
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/nine-tails.webp" alt="狐狸女劍士召喚出全身是火的巨大九尾狐，衝過石頭巨人，把它擊倒" width="410" />
+      <br />
+      <strong>大招收尾</strong>
+      <br />
+      <sub>大動作的每個姿勢都單獨畫一張，依據是影片裡真正撐起動作的那幾格。</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/library.webp" alt="夕陽下的沙漠圖書館廢墟裡，狐火炸開巨大甲蟲背上的書櫃門" width="410" />
+      <br />
+      <strong>第二場戰鬥：沙漠裡的圖書館</strong>
+      <br />
+      <sub>用同一套工具做的，不到三小時。火把甲蟲背上的書櫃炸開，露出牠的心臟。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/rooftops.webp" alt="信差撐開雨傘，在滿月前滑翔過漆黑的水面，落在屋頂上，砍向燈籠鬼" width="410" />
+      <br />
+      <strong>越過水面</strong>
+      <br />
+      <sub>跑、跳、撐傘滑翔。城鎮、山丘、月亮和雲各有自己的遠近。</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/boss.webp" alt="信差在老城門前的碼頭上對戰巨大的鮟鱇魚；魚咬上雨傘時迸出一陣光" width="410" />
+      <br />
+      <strong>街道盡頭的 Boss</strong>
+      <br />
+      <sub>牠的釣燈照亮碼頭；每次咬下來之前都有夠長的預備動作，看得出來、來得及躲。</sub>
+    </td>
+  </tr>
+</table>
+
+### 一張畫，變出真的深度
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/front-painting.png" alt="燈籠店的正面，光線均勻，畫在洋紅色底上" width="410" />
+      <br />
+      <strong>1. 房子的正面，用均勻的光線畫</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/front-depth.png" alt="同一間店的灰階圖：燈籠和屋簷邊緣接近白色，後面的房間接近黑色" width="410" />
+      <br />
+      <strong>2. 它的深度：越亮越靠近你</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/playable/front-light.png" alt="同一張圖，全黑，只留下窗格和燈籠" width="410" />
+      <br />
+      <strong>3. 只留下會發光的地方</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/playable/front-in-the-game.webp" alt="遊戲裡夜晚的燈籠店：燈籠在昏暗的店面前發光，照在濕木板上，下著雨，前面擺著木箱和一缸雨傘" width="410" />
+      <br />
+      <strong>4. 在遊戲裡</strong>
+    </td>
+  </tr>
+</table>
+
+三張都由同一個生圖模型畫，而且完全對得上，所以不用手動建模。`side_view.py` 照這些深度把畫切成真正的像素格，Blender 把整條街的光算一次，遊玩時網頁只要把結果組起來（在我們的電腦上，1920x1080 每張 1.0 到 1.4 毫秒）。HD-2D 舞台的牆也是用同樣的方法得到深度。
+
+### 攻擊動作不再破圖
+
+<p align="center">
+  <img src="./src/playable/strike-torn.png" alt="雨傘攻擊的四格，上下兩排。上排臉糊掉、大衣爛成一塊塊褐色、多出白色弧線；下排是同樣的四個瞬間，完整乾淨" width="820" />
+  <br />
+  <em>同一個攻擊的四格。上排是影片模型給的：臉糊掉、包包融掉、多出沒人要的白色弧線。下排是同樣的瞬間，重畫之後讀回 sprite 自己的像素格。</em>
+</p>
+
+<p align="center">
+  <img src="./src/playable/strike.webp" alt="整個攻擊左右對照：左邊只用影片，右邊修好了" width="640" />
+  <br />
+  <em>整個攻擊，半速播放：左邊只用影片，右邊修好了。另外八格就是影片原本的。</em>
+</p>
+
+`pixel_motion.py` 會自己標出破掉的格子，並寫好要交給生圖模型的指示；這個攻擊用了四張圖。現在這是一般像素角色的預設做法。目前只在攻擊動作上試過，走路和待機還沒有。
+
+### 需要什麼
+
+| | |
+|---|---|
+| 你需要 | 一條生圖路徑、一條做動作用的影片路徑、[Blender](https://www.blender.org/download/) 4.2 以上（免費），以及 Chrome 或 Edge。沒有 Blender 就跟以前一樣，用平的背景圖或平的分層 |
+| 你會拿到 | 一個 14 到 16 MB 的 HTML 檔，加上一支影片。它是網頁，不是 Godot 或 Unity 專案：圖可以搬過去，光影還不行 |
+| 時間 | 港口街景加 Boss，從第一個點子到影片：約 2 小時、136 張圖、19 支影片。圖書館那場：不到 3 小時 |
+| 花費 | 沒有 API 費用，用的是我們自己的 Codex 和 Grok 訂閱 |
+| 誰做了什麼 | Claude Opus 5.6：設計、舞台、光影、遊戲和音效。Codex CLI 背後的生圖模型：所有的畫（石燈籠巨人那場有七張由 Nano Banana 加上光影）。Grok：動作所依據的影片。GPT-6.3 Astra：配樂，ASF 本身不做音樂 |
+| 工具怎麼來的 | 石燈籠巨人和信差是先用各自的腳本做出來的，工具再從裡面整理出來。圖書館那場接著就用這些工具做，港口街景也用工具重做過一次。敵人和 Boss 的行為是每個遊戲自己的腳本 |
+| 在哪裡試過 | 一台 Windows 電腦（RTX 4090），Chrome 和 Edge，agent 是 Claude Opus 5.6。還沒用別的模型試過，也沒在真的手機、Safari、Firefox、macOS 或 Linux 上試過 |
+
+過程中 agent 會停下來三次，拿圖給你看：這個世界的樣子、真正做出來的一角、一支短片。可以直接拿來用的 prompt 在[可以玩的遊戲](#可以玩的遊戲)。指南（英文）：[HD-2D 戰鬥](./skills/generate2dmap/references/hd2d-battle.md)、[橫向街景](./skills/generate2dmap/references/side-view.md)、[遊戲頁面、規則與聲音](./skills/generate2dmap/references/hd2d-game.md)、[戰鬥角色](./skills/generate2dsprite/references/battle-figures.md)、[破掉的格子](./skills/generate2dsprite/references/pixel-looks.md)。
 
 ## v0.7 新功能：AI 圖轉真像素，比 v0.6 更好
 
@@ -352,6 +460,12 @@ hibit 特效我們推薦 Patch 製作的 **[pixelfx](https://github.com/patch-gg
 </p>
 
 ## 0.4 新功能：大升級
+
+<p align="center">
+  <img src="./src/v040/asf-v040-teaser.gif" alt="Agent Sprite Forge 0.4 teaser" width="720" />
+  <br />
+  <em>0.4 宣傳預告：每一幀都是 ASF 的真實輸出。</em>
+</p>
 
 0.4 以前，角色動畫要從生圖產生的 sprite sheet 把幀切出來，或手動把單一支影片去背。0.4 把一張核准的原畫變成整套動作：每個動作一支圖生影片，再加上一條從每支影片到引擎、每一步都有量測的流程。用真實輸出量測的升級前後：
 
@@ -841,9 +955,11 @@ approve             gates, retakes, soft     --auto-oneshot          pixel, colo
 | | `export_engine.py` | Aseprite JSON、Godot SpriteFrames 與 AnimatedSprite3D（尚未在編輯器驗證匯入） |
 | | `fx_pixelfx.py`、`hibit_fx.py` | hibit 特效：`check` 選 A 路徑（有裝 pixelfx）或 B 路徑；`render` 產生 pixelfx 特效並附出處；`pixelize` 把生圖特效 sheet 轉成 hibit 像素 |
 | | `pixel_look.py` | pixel looks（需指定）：`ask-master`/`master`、`ask-cast`/`cast`、`ask-pose`/`pose`、`ask-view`/`view`、`lineup`：照著參考圖的 1x 像素小人，照圖裡自己的格線讀出來；整組角色、姿勢與視角都從一張母圖出發 |
+| | `key_poses.py` | 動作的每個姿勢都在核准的設計圖旁邊重畫，再讀到同一組格線上：`design`、`sheet`、`ask`、`read`；`sway` 讓定格姿勢的頭髮、尾巴、布料從不動的根部彎曲 |
+| | `breakable_parts.py`、`pixel_edit.py` | Boss 可以打斷的部位（每一種組合）；一格一格修圖 |
 | video2dsprite | `sprite_set.py` | `plan`、`run`、`review`、`accept`、`retake`、`report`：從一張原畫為每個動作做一支影片，把關、重拍、後製與打包 |
 | | `finish_frames.py`、`colour_lock.py` | HD（預設）、像素或 hibit 後製、共用調色盤、角色身高對照；顏色鎖定到原畫與其量測 |
-| | `pixel_motion.py` | pixel looks 的動作：`prepare`、`frames`、`finish`、`measure`、`breath`：影片每一格讀回 sprite 的格線與調色盤，以 nearest 取樣打包動作組 |
+| | `pixel_motion.py` | pixel looks 的動作：`prepare`、`frames`、`finish`、`measure`、`breath`：影片每一格讀回 sprite 的格線與調色盤，以 nearest 取樣打包動作組；標出破掉的格子，`finish --again` 把重畫的放回原位 |
 | | `video2dsprite.py` | `key-plan`、`triage`、soft matte `process`/`clean`、`package`、`verify`、`doctor` |
 | | `prepare_i2v_input.py`、`register_clip.py` | 建構式對位：以記錄的轉換放置輸入，再用一次反向轉換拉回，並做 take QC |
 | | `gait_loop.py`、`retime.py`、`animation_review.py` | 量測挑選走路／跑步／idle 循環與步幅；單次動作自動重新計時，以及 tick 上的 impact/hold 計時；分類候選 |
@@ -859,6 +975,9 @@ approve             gates, retakes, soft     --auto-oneshot          pixel, colo
 | | `build_scene_preview.py`、`references/runtime/map-runtime.mjs` | 含路線檢查的可走動單檔 HTML 預覽；與 map_nav 一致的 JS 碰撞 |
 | | `scene_layout_guide.py`、`validate_stage.py`、`extract_scene_lights.py`、`edit_locality_check.py` | HD-2D 舞台指引、可適應長寬比的戰鬥站位、光源與氛圍、變體局部修改檢查 |
 | | `build_motion_mask.py`、`scene_motion.py` | 靜態背景上的遮罩動態；GOP 對齊且解碼後檢查接縫的循環 |
+| | `hd2d_pictures.py`、`hd2d_stage.py` | HD-2D 戰鬥：把畫變成帶深度圖與光圖的真像素格；舞台腳本在 Blender 裡渲染、檢查破洞、拍成影片（`render`、`check`、`film`；`blender` 會說找到哪一個） |
+| | `hd2d_page.py`、`hd2d_boards.py` | 同一個舞台變成可以玩的戰鬥：`layers`、`figures`、`sounds`、`build` 做出一個 HTML 檔，`play` 不開視窗自動測試，`film` 錄影；介面的文字與面板 |
+| | `side_view.py` | 有光影的橫向街景：`ask`、`cut`、`bake`、`pack`、`build`、`play`、`film` |
 | generate2dmedia | `route_media.py` | `image`、`video`、`resolve`：先 API key，再本機 CLI，最後 `no-route` |
 | | `media_providers.py` | 五家 API adapter（OpenAI、Gemini、xAI、BytePlus、fal.ai）共用一個介面；`list` 列出模型 |
 | | `forge_doctor.py` | 能力檢查、已設定的 key（有／沒有）與路徑順序；`--verify-route` |
@@ -878,11 +997,26 @@ approve             gates, retakes, soft     --auto-oneshot          pixel, colo
 | 影片、整套 sprite、打包與場景循環 | `PATH` 上的 ffmpeg 5.1+，需含 libvpx-vp9 與 libx264 |
 | 生圖與生影片（擇一） | OpenAI、Gemini、xAI、BytePlus 或 fal.ai 的 API key（見 [設定 API key](#設定-api-key)），或你自己已登入的 Codex CLI、Antigravity CLI（只生圖）或 Grok CLI |
 | codeart2d 的 SVG 圖 | `python -m pip install -r requirements-codeart.txt`（resvg-py>=0.5,<0.6），或 resvg-js CLI，或 Chrome/Edge。PixelSpec sprite 不需要額外安裝 |
+| HD-2D 戰鬥與有光影的橫向街景 | [Blender](https://www.blender.org/download/) 4.2 以上，免費，用來算光影（找不到時設 `FORGE_BLENDER`）；Chrome、Edge 或 Chromium（`FORGE_BROWSER`），用來測試與錄影 |
 | JS runtime、`fx_verify.mjs`、場景預覽檢查 | node 22（選用）；`build_scene_preview.py --verify` 有 playwright 時也會用到 |
 | hibit 特效 A 路徑（選用、推薦） | node 18+ 與你自己 clone 的 [pixelfx](https://github.com/patch-gg/pixelfx)（`git clone https://github.com/patch-gg/pixelfx`，再用 `--pixelfx <dir>` 或 `PIXELFX_DIR`）；沒有的話 hibit 特效走生圖路徑 |
 | 貢獻者 | `python -m pip install -r requirements-dev.txt`，再執行 `python -m pytest -q` 與 `node --test "tests/js/*.test.mjs"` |
 
 ## 建議 prompt
+
+### 可以玩的遊戲
+
+```text
+Use $generate2dmap to make an HD-2D boss battle I can play in the browser: a fox swordswoman against a giant made of a stone lantern, at night in a forest shrine. Its arm and its leg can break off, and then it fights in another way.
+```
+
+```text
+Use $generate2dmap to make a side-scrolling street I can run through in the browser: an old harbour town on a rainy night with paper lanterns, a few crates to jump on and a gap over the water. The hero is a courier with an umbrella.
+```
+
+```text
+Use $video2dsprite and $generate2dsprite on my strike: find the frames the video model tore and have only those painted again.
+```
 
 ### 一個角色，從頭到尾
 
@@ -941,6 +1075,7 @@ Use $generate2dsprite to create a 2D monster-collecting RPG. You only need to bu
 - 圖生影片模型在快速擺動的四肢與跳躍上會漂移。跑步與跳躍通常需要重拍；把關與修正條款就是為此存在，實機紀錄裡寫了實際花了幾次。
 - 已證明與未證明的事項見 [docs/known-limitations.md](./docs/known-limitations.md)；實機結果見 [docs/validation-2026-10-06.md](./docs/validation-2026-10-06.md)。
 - 0.4.0 匯出檔在引擎與編輯器中的匯入尚未驗證（見 [引擎匯出](#引擎匯出)）。
+- HD-2D 戰鬥與有光影的街景做出來的是網頁，不是引擎專案；目前只在一台 Windows 電腦的 Chrome 和 Edge 上試過（見[需要什麼](#需要什麼)）。
 - pixel looks：圖生影片是 720p，約 80x110、動作幅度大的 sprite 在影片裡每個 sprite 像素只有 4 px，暗部的色階比較容易跳動。限制寫在 [references/pixel-looks.md](./skills/generate2dsprite/references/pixel-looks.md)。
 
 ## 生成素材與授權
@@ -966,7 +1101,7 @@ agent-sprite-forge/
   tools/                 install_skills.py, vendor_sync.py, check_links.py
   tests/                 pytest and node suites, fixtures with provenance
   docs/                  validation records, known limitations, audit
-  src/                   README media (src/v040: the 0.4 showcase; src/hibit: the hibit showcase; src/pixel-looks: the pixel-looks showcase)
+  src/                   README media (src/playable: the two games; src/v040: the 0.4 showcase; src/hibit: the hibit showcase; src/pixel-looks: the pixel-looks showcase)
   CHANGELOG.md
 ```
 
