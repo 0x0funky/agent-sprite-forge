@@ -2,7 +2,7 @@
   "schema": "generate2dmap.prop_snap.v1",
   "tool": {
     "name": "snap_prop_sheet",
-    "version": "0.8.0"
+    "version": "1.0.0"
   },
   "source": {
     "path": "../sheet.png",
@@ -495,7 +495,7 @@
     ],
     "tool": {
       "name": "snap_prop_sheet",
-      "version": "0.8.0"
+      "version": "1.0.0"
     }
   }
 }

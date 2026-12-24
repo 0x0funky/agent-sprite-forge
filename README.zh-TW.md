@@ -11,13 +11,34 @@
 </p>
 
 <p align="center">
+  <strong>讓 AI agent 做 2D 遊戲美術的 skills：角色、動作、地圖，現在連可以玩的遊戲也做得出來。</strong>
+  <br />
+  Claude Code、Codex、Grok 和 Antigravity 都能用。
+</p>
+
+<p align="center">
   <img src="./src/playable/giant.webp" alt="狐狸女劍士對石燈籠巨人射出三發狐火；巨人的手臂連同手上的柱子一起斷掉，於是改吐藍色火焰，她跳過火焰反擊" width="410" />
   <img src="./src/playable/street.webp" alt="穿黃色雨衣的少年信差在雨夜的港口街上奔跑，用雨傘對付青蛙和燈籠鬼，經過茶館和有條紋遮陽棚的商店" width="410" />
   <br />
   <img src="./src/playable/painter-day.webp" alt="戴草帽、揹大畫筆的小畫師走過瀑布下的木橋，在草原小路上邊走邊畫，再鑽進會往兩旁讓開的長草" width="410" />
   <img src="./src/playable/painter-night.webp" alt="黑暗的森林裡，小畫師在燈籠花腳邊畫上光；花一朵朵打開發亮，周圍的顏色也回來了" width="410" />
   <br />
-  <em>新功能：三種可以玩的遊戲，都從畫做出來，用瀏覽器就能玩：HD-2D Boss 戰、有真深度的橫向捲軸、可以走進去的俯視地圖。<a href="#新功能說一句話做出可以玩的遊戲">看怎麼做的</a>。</em>
+  <em><strong>v1.0 新功能：從一個角色，到能玩的遊戲。</strong>三種遊戲都從畫做出來，用瀏覽器就能玩：HD-2D Boss 戰、有真深度的橫向捲軸、可以走進去的俯視地圖。<a href="#v10-新功能從一個角色到能玩的遊戲">看怎麼做的</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">▶ 看影片</a></em>
+</p>
+
+<p align="center">
+  <a href="#快速開始">快速開始</a> ·
+  <a href="#v10-新功能從一個角色到能玩的遊戲">可以玩的遊戲</a> ·
+  <a href="#v07-新功能ai-圖轉真像素比-v06-更好">真像素</a> ·
+  <a href="#v06-新功能pixel-looks照著一張參考圖做出-1x-像素小人">Pixel looks</a> ·
+  <a href="#v05-新功能hibit把平塗-ai-圖變成真正的像素畫">Hibit 風格</a> ·
+  <a href="#建議-prompt">建議 prompt</a> ·
+  <a href="#生成路徑與供應商">生成路徑與供應商</a> ·
+  <a href="#流程原畫--整套動作--後製--匯出">流程</a> ·
+  <a href="#地圖">地圖</a> ·
+  <a href="#showcase用-agent-sprite-forge-做的遊戲">Showcase</a> ·
+  <a href="#工具">工具</a> ·
+  <a href="./CHANGELOG.md">更新紀錄</a>
 </p>
 
 ## 一張原畫 → 整套可進遊戲的 sprite
@@ -55,22 +76,15 @@
   <em>3. 放進場景：打包好的跑步、攻擊與 idle，疊在生成的背景上。跑速是從著地腳量出來的，所以腳不會滑。每一幀都來自 2026-10-06 的實機執行，沒有任何示意圖。</em>
 </p>
 
-<p align="center">
-  <a href="#新功能說一句話做出可以玩的遊戲">可以玩的遊戲</a> ·
-  <a href="#新功能pixel-looks照著一張參考圖做出-1x-像素小人">Pixel looks</a> ·
-  <a href="#新功能hibit把平塗-ai-圖變成真正的像素畫">Hibit 風格</a> ·
-  <a href="#04-新功能大升級">新功能</a> ·
-  <a href="#快速開始">快速開始</a> ·
-  <a href="#生成路徑與供應商">生成路徑與供應商</a> ·
-  <a href="#流程原畫--整套動作--後製--匯出">流程</a> ·
-  <a href="#地圖">地圖</a> ·
-  <a href="#showcase用-agent-sprite-forge-做的遊戲">Showcase</a> ·
-  <a href="#工具">工具</a>
-</p>
-
-## 新功能：說一句話，做出可以玩的遊戲
+## v1.0 新功能：從一個角色，到能玩的遊戲
 
 ASF 以前給你的是零件：sprite、地圖、循環動畫。現在你的 agent 還會做三種完整的東西：**HD-2D Boss 戰**、**有真深度的橫向捲軸關卡**，以及**會動的俯視地圖**。成品是一個 HTML 檔，用瀏覽器打開就能玩；要 PO 的影片也從同一頁直接錄下來。下面三個遊戲是我們自己做的，讓你看看這條路能走到哪裡；工具就是從它們整理出來的。
+
+<p align="center">
+  <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0"><img src="./src/playable/film-poster-zh.webp" alt="影片的最後一張：夜晚神社前金色的 1.0，兩旁是石燈籠巨人、長著樹的熊、三個遊戲的主角和機器人鐵匠" width="820" /></a>
+  <br />
+  <em>▶ <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">看 v1.0 影片</a>（1 分 43 秒）。裡面的遊戲畫面都是實機錄的。</em>
+</p>
 
 | 你想要 | 以前 | 現在 |
 |---|---|---|
@@ -163,7 +177,7 @@ ASF 以前給你的是零件：sprite、地圖、循環動畫。現在你的 age
   </tr>
 </table>
 
-真的不會都一樣嗎？我們找了三個全新的 agent，每個只給一句話和這些指南，過程沒有人幫忙：
+真的不會都一樣嗎？我們找了三個全新的 agent，每個只給一個簡短的要求和這些指南，過程沒有人幫忙：
 
 <table>
   <tr>
@@ -287,11 +301,17 @@ ASF 以前給你的是零件：sprite、地圖、循環動畫。現在你的 age
 | 你會拿到 | 一個 14 到 21 MB 的 HTML 檔，加上一支影片。它是網頁，不是 Godot 或 Unity 專案：圖可以搬過去，俯視地圖能以資料搬過去，光影和風還不行 |
 | 時間 | 港口街景加 Boss，從第一個點子到影片：約 2 小時、136 張圖、19 支影片。圖書館那場：不到 3 小時。小畫師，四張地圖加上四分半鐘的故事：4 小時 20 分、112 張圖、15 支影片。另一個全新的 agent 只看指南：第三條街（秋天的山村，沒有 Boss），29 分鐘、12 張圖 |
 | 花費 | 沒有 API 費用，用的是我們自己的 Codex 和 Grok 訂閱 |
-| 誰做了什麼 | Claude Opus 5.6：設計、舞台、光影、遊戲和音效。Codex CLI 背後的生圖模型：所有的畫（石燈籠巨人那場有七張由 Nano Banana 加上光影）。Grok：動作所依據的影片。GPT-6.3 Astra：三個遊戲的配樂和小畫師的音效，ASF 本身不做這些 |
+| 誰做了什麼 | Claude Opus 5.6：設計、舞台、光影、遊戲和音效。Codex CLI 背後的生圖模型：所有的畫。Grok：動作所依據的影片。GPT-6.3 Astra：三個遊戲的配樂和小畫師的音效，ASF 本身不做這些 |
 | 工具怎麼來的 | 石燈籠巨人、信差和小畫師是先用各自的腳本做出來的，工具再從裡面整理出來。圖書館那場接著就用這些工具做，港口街景和小畫師的村子也用工具重做過一次。敵人、Boss、對話和故事是每個遊戲自己的腳本：ASF 做的是場景、光和動態 |
 | 在哪裡試過 | 一台 Windows 電腦（RTX 4090），Chrome 和 Edge，agent 是 Claude Opus 5.6。還沒用別的模型試過，也沒在真的手機、Safari、Firefox、macOS 或 Linux 上試過 |
 
 過程中 agent 會停下來三次，拿圖給你看：這個世界的樣子、真正做出來的一角、一支短片。可以直接拿來用的 prompt 在[可以玩的遊戲](#可以玩的遊戲)。指南（英文）：[HD-2D 戰鬥](./skills/generate2dmap/references/hd2d-battle.md)、[橫向捲軸](./skills/generate2dmap/references/side-view.md)、[俯視地圖](./skills/generate2dmap/references/top-down.md)、[找出自己的樣子](./skills/generate2dmap/references/own-look.md)、[遊戲頁面、規則與聲音](./skills/generate2dmap/references/hd2d-game.md)、[戰鬥角色](./skills/generate2dsprite/references/battle-figures.md)、[破掉的格子](./skills/generate2dsprite/references/pixel-looks.md)。
+
+## v1.0 新功能：Antigravity CLI，能生圖，也能當 agent
+
+Google 的 Antigravity CLI（`agy`）跟 Codex CLI 一樣內建生圖模型，現在它是一條本機生圖路徑 `antigravity-cli`：用你自己的登入與訂閱額度，從不用 API key。它能生圖，也能吃參考圖改圖（原畫、用改圖修掉小問題），不做影片。沒有 API key 時，生圖依序試 Codex、Antigravity、Grok；用 `--route antigravity-cli` 可以直接指定。安裝 `agy` 後在你自己的終端機開一次 `agy` 登入，`forge_doctor.py` 就會列出這條路徑。細節見 [cli-routes.md](./skills/generate2dmedia/references/cli-routes.md#antigravity-local-cli)。
+
+它也能自己做完整件事。[裝好](#1-安裝) skills、給一個要求，Antigravity CLI 就自己規劃、生圖、去背、檢查，做出一座石燈籠（18x48 像素、15 色、邊緣俐落），大約七分鐘，一次就成。這是在一台 Windows 電腦上做的一個小物件；影片還是要靠 Grok 或 API key。
 
 ## v0.7 新功能：AI 圖轉真像素，比 v0.6 更好
 
@@ -424,13 +444,7 @@ v0.7 是 v0.6 pixel looks 的升級。同一張設計圖、同一個 AI，一次
 - **Forge Bot 也重做了。** 吉祥物用新做法照大小重畫，再用新的預設做了待機、攻擊和勝利。
 - 完整流程、每一步要確認什麼：[references/pixel-looks.md](./skills/generate2dsprite/references/pixel-looks.md)。
 
-## 新功能：Antigravity CLI，能生圖，也能當 agent
-
-Google 的 Antigravity CLI（`agy`）跟 Codex CLI 一樣內建生圖模型，現在它是一條本機生圖路徑 `antigravity-cli`：用你自己的登入與訂閱額度，從不用 API key。它能生圖，也能吃參考圖改圖（原畫、用改圖修掉小問題），不做影片。沒有 API key 時，生圖依序試 Codex、Antigravity、Grok；用 `--route antigravity-cli` 可以直接指定。安裝 `agy` 後在你自己的終端機開一次 `agy` 登入，`forge_doctor.py` 就會列出這條路徑。細節見 [cli-routes.md](./skills/generate2dmedia/references/cli-routes.md#antigravity-local-cli)。
-
-它也能自己做完整件事。[裝好](#1-安裝) skills、給一個要求，Antigravity CLI 就自己規劃、生圖、去背、檢查，做出一座石燈籠（18x48 像素、15 色、邊緣俐落），大約七分鐘，一次就成。這是在一台 Windows 電腦上做的一個小物件；影片還是要靠 Grok 或 API key。
-
-## 新功能：pixel looks，照著一張參考圖做出 1x 像素小人
+## v0.6 新功能：pixel looks，照著一張參考圖做出 1x 像素小人
 
 <p align="center">
   <img src="./src/pixel-looks/battle.gif" alt="384x216 背景上的一場戰鬥：劍士走進場被骷髏騎士砍中、反擊，法師施法後騎士倒下，冰龍咆哮、撲咬，最後一擊後冰龍倒下，劍士舉劍" width="768" />
@@ -501,7 +515,7 @@ Google 的 Antigravity CLI（`agy`）跟 Codex CLI 一樣內建生圖模型，�
 - **要你指定才會跑。**其他都不變：HD、像素、hibit 三種後製與它們的預設值完全沒動。
 - 參考圖只決定風格（像素大小、上色方式、描邊）；角色要是你自己的。完整流程、你在哪幾步點頭、以及限制：[references/pixel-looks.md](./skills/generate2dsprite/references/pixel-looks.md)。
 
-## 新功能：hibit，把平塗 AI 圖變成真正的像素畫
+## v0.5 新功能：hibit，把平塗 AI 圖變成真正的像素畫
 
 <p align="center">
   <img src="./src/hibit/hibit-gameplay.gif" alt="Pip's Star Grove：狐狸法師 Pip 對兩側爬來的岩漿史萊姆施放落星，金幣掉落" width="960" />

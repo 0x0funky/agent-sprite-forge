@@ -45,7 +45,7 @@ What the 0.4.0 tests and measurements do not prove. Consolidated from the module
 - Scene motion: a GOP-aligned encode alone does not pass the decoded-seam gate; the build uses a wrap-quality ladder. Thresholds rest on one project's loops. Loops are opaque H.264 only; provider zoom or rotation drift is not modelled.
 - If an asymmetric object footprint is written already mirrored, forge_nav mirrors it again; `layout_build.py` footprints are symmetric today, so no shipped output is affected.
 
-## Games out of paintings: battles, side views, maps from above (after 0.8.0)
+## Games out of paintings: battles, side views, maps from above (1.0.0)
 
 - **One machine.** Windows 11, an RTX 4090, Blender 5.2.5, Chrome and Edge. Blender 4.2 is the oldest version the kit accepts and has not been run; neither have macOS, Linux, Safari, Firefox or a real phone. Touch buttons were pressed in the browser's phone view only. A picture took 1.0 to 1.4 ms there at 1920x1080; on a weak graphics card the page lowers its own size, which was not measured on one.
 - **One kind of agent.** Claude Opus 5.6 made the scenes these tools come from and built two of them again with the tools. Four fresh Claude Opus 5.6 that were given only the guides made two streets and two maps from above, each in 29 to 37 minutes ([three of them](worlds-2026-12-24.md)); what they stumbled over is corrected in the guides and the tools, but no whole world has been made with the corrected ones. The guide of the battle has not been tried by a fresh agent. No other model has followed any of them.

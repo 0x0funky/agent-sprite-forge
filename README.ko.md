@@ -11,13 +11,19 @@
 </p>
 
 <p align="center">
+  <strong>AI 에이전트가 2D 게임 아트를 만들게 하는 skills. 캐릭터, 동작, 맵, 그리고 이제는 브라우저에서 플레이하는 게임까지.</strong>
+  <br />
+  Claude Code, Codex, Grok, Antigravity에서 쓸 수 있습니다.
+</p>
+
+<p align="center">
   <img src="./src/playable/giant.webp" alt="여우 여검사가 석등 거인에게 여우불 세 발을 쏜다. 거인의 팔이 들고 있던 기둥과 함께 부러지자 거인은 대신 푸른 불을 뿜고, 그녀는 불을 뛰어넘어 반격한다" width="410" />
   <img src="./src/playable/street.webp" alt="노란 비옷을 입은 소년 배달부가 비 오는 밤의 항구 거리를 달리며 우산으로 개구리와 등불 귀신과 싸운다" width="410" />
   <br />
   <img src="./src/playable/painter-day.webp" alt="밀짚모자를 쓰고 큰 붓을 멘 꼬마 화가가 폭포 아래 나무다리를 건너고, 초원 길에 그림을 그리며 걷다가, 양옆으로 갈라지는 키 큰 풀숲으로 들어간다" width="410" />
   <img src="./src/playable/painter-night.webp" alt="어두운 숲에서 화가가 등불꽃 발치에 빛을 그리자 꽃이 열리며 빛나고 주변의 색이 돌아온다" width="410" />
   <br />
-  <em>새 기능: 그림으로 만들고 브라우저에서 플레이하는 세 가지 게임. HD-2D 보스전, 진짜 깊이가 있는 횡스크롤, 걸어 들어갈 수 있는 탑다운 맵.</em>
+  <em><strong>v1.0 새 기능: 캐릭터 하나에서, 플레이할 수 있는 게임까지.</strong> 그림으로 만들고 브라우저에서 플레이하는 세 가지 게임. HD-2D 보스전, 진짜 깊이가 있는 횡스크롤, 걸어 들어갈 수 있는 탑다운 맵. <a href="#v10-새-기능-캐릭터-하나에서-플레이할-수-있는-게임까지">만드는 방법 보기</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">▶ 영상 보기</a></em>
 </p>
 
 > 이 페이지는 영어판과 동기화된 요약입니다. 자세한 설명은 [English README](./README.md)를 기준으로 합니다(繁體中文은 전체 번역).
@@ -34,9 +40,15 @@
   <em>원화 한 장(로컬 Codex CLI로 생성) → 액션마다 Grok image-to-video → 여섯 액션. 모든 프레임은 2026-10-06 실제 실행의 출력입니다.</em>
 </p>
 
-## 새 기능: 말 한마디로, 플레이할 수 있는 게임까지
+## v1.0 새 기능: 캐릭터 하나에서, 플레이할 수 있는 게임까지
 
 ASF가 지금까지 주던 것은 부품이었습니다: 스프라이트, 맵, 루프. 이제 에이전트가 통째로 플레이할 수 있는 것 세 가지를 만들 수 있습니다: **HD-2D 보스전**, **진짜 깊이가 있는 횡스크롤 스테이지**, 그리고 **살아 움직이는 탑다운 맵**. 결과물은 HTML 파일 하나이고, 브라우저로 열면 바로 플레이할 수 있습니다. 게시할 영상도 같은 페이지에서 녹화합니다. 아래 세 게임은 저희가 직접 만든 것으로, 이 방법으로 어디까지 되는지 보여 줍니다. 도구는 여기서 정리해 냈습니다.
+
+<p align="center">
+  <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0"><img src="./src/playable/film-poster-en.webp" alt="영상의 마지막 장면: 밤의 신사 앞 금색 1.0, 석등 거인, 나무가 자란 곰, 세 게임의 주인공과 대장장이 로봇" width="820" /></a>
+  <br />
+  <em>▶ <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">v1.0 영상 보기</a>(1분 43초, 영어판과 중국어판). 게임 장면은 모두 실제로 돌아가는 게임을 녹화한 것입니다.</em>
+</p>
 
 | 요청 | 이전 | 지금 |
 |---|---|---|
@@ -115,7 +127,7 @@ ASF가 지금까지 주던 것은 부품이었습니다: 스프라이트, 맵, �
   </tr>
 </table>
 
-정말 똑같아지지 않을까요? 새 에이전트 셋에게 한 문장씩과 이 가이드만 주었고, 아무도 돕지 않았습니다:
+정말 똑같아지지 않을까요? 새 에이전트 셋에게 짧은 요청 하나씩과 이 가이드만 주었고, 아무도 돕지 않았습니다:
 
 <table>
   <tr>
@@ -222,9 +234,15 @@ ASF가 지금까지 주던 것은 부품이었습니다: 스프라이트, 맵, �
 - **필요한 것:** 이미지 생성 경로, 동작용 영상 생성 경로, Chrome 또는 Edge. 전투와 횡스크롤에는 [Blender](https://www.blender.org/download/) 4.2 이상(무료)도 필요하며, 없으면 이 둘은 이전처럼 평평한 배경 그림이나 평평한 레이어가 됩니다. 탑다운 맵에는 Blender가 필요 없습니다.
 - **얻는 것:** 14~21 MB의 HTML 파일 하나와 영상. 웹 페이지이며 Godot나 Unity 프로젝트가 아닙니다. 그림은 옮길 수 있고 탑다운 맵은 데이터로 옮길 수 있지만, 빛과 바람은 아직입니다.
 - **시간과 비용:** 항구 거리와 보스는 약 2시간, 그림 136장, 영상 19개. 도서관 전투는 3시간 미만. 꼬마 화가(맵 네 장과 4분 반짜리 이야기)는 4시간 20분, 그림 112장, 영상 15개. 가이드만 받은 새 에이전트는 세 번째 거리(가을 산마을, 보스 없음)를 29분, 그림 12장으로 만들었습니다. API 비용은 없고, 저희의 Codex와 Grok 구독을 썼습니다.
-- **누가 무엇을 만들었나:** Claude Opus 5.6이 설계, 무대, 빛, 게임, 효과음. Codex CLI의 이미지 모델이 모든 그림(석등 거인 전투의 7장에는 Nano Banana가 빛을 입혔습니다). Grok이 동작의 바탕이 된 영상. GPT-6.3 Astra가 세 게임의 음악과 화가 게임의 효과음이며, 이것들은 ASF가 만들지 않습니다.
+- **누가 무엇을 만들었나:** Claude Opus 5.6이 설계, 무대, 빛, 게임, 효과음. Codex CLI의 이미지 모델이 모든 그림. Grok이 동작의 바탕이 된 영상. GPT-6.3 Astra가 세 게임의 음악과 화가 게임의 효과음이며, 이것들은 ASF가 만들지 않습니다.
 - **Windows PC 한 대(RTX 4090)의 Chrome과 Edge에서, Claude Opus 5.6 에이전트로만 시험했습니다.** 석등 거인, 배달부, 화가는 먼저 각자의 스크립트로 만들었고 거기서 도구를 정리했습니다. 도서관 전투는 그 도구로 만들었고, 항구 거리와 화가의 마을도 도구로 다시 만들어 보았습니다. 적, 보스, 대화, 이야기는 게임마다의 스크립트이고, ASF가 만드는 것은 장소와 빛과 움직임입니다.
-- 자세한 내용: [English README](./README.md#new-from-a-sentence-to-a-game-you-can-play), [hd2d-battle.md](./skills/generate2dmap/references/hd2d-battle.md), [side-view.md](./skills/generate2dmap/references/side-view.md), [top-down.md](./skills/generate2dmap/references/top-down.md), [own-look.md](./skills/generate2dmap/references/own-look.md)(자기만의 모습 정하기).
+- 자세한 내용: [English README](./README.md#new-in-v10-from-one-hero-to-a-playable-game), [hd2d-battle.md](./skills/generate2dmap/references/hd2d-battle.md), [side-view.md](./skills/generate2dmap/references/side-view.md), [top-down.md](./skills/generate2dmap/references/top-down.md), [own-look.md](./skills/generate2dmap/references/own-look.md)(자기만의 모습 정하기).
+
+## v1.0 새 기능: Antigravity CLI를 이미지 생성 경로로, 그리고 에이전트로
+
+Google의 Antigravity CLI(`agy`)는 Codex CLI처럼 이미지 생성 모델을 내장하고 있습니다. 이제 이것이 로컬 이미지 생성 경로 `antigravity-cli`가 되었습니다. 본인의 로그인과 구독 할당량으로 동작하며 API 키는 쓰지 않습니다. 이미지 생성과 참고 그림을 이용한 편집을 하고, 영상은 만들지 않습니다. API 키가 없으면 이미지는 Codex, Antigravity, Grok 순서로 시도합니다. `--route antigravity-cli`로 직접 지정할 수도 있습니다. `agy`를 설치하고 본인 터미널에서 `agy`를 한 번 열어 로그인하면 `forge_doctor.py`에 이 경로가 표시됩니다. 자세한 내용은 [cli-routes.md](./skills/generate2dmedia/references/cli-routes.md#antigravity-local-cli).
+
+작업 전체를 맡길 수도 있습니다. skills를 설치하고 한 번 부탁하자 Antigravity CLI가 스스로 계획하고, 그리고, 오려 내고, 검사해서 석등 하나(18x48 픽셀, 15색, 또렷한 가장자리)를 약 7분 만에 첫 시도에 완성했습니다. Windows PC 한 대에서 만든 작은 소품 하나의 예입니다. 영상은 여전히 Grok이나 API 키가 필요합니다.
 
 ## v0.7 새 기능: AI 그림을 진짜 픽셀로, v0.6보다 낫게
 
@@ -252,13 +270,7 @@ v0.7은 v0.6 pixel looks의 업그레이드입니다. 같은 디자인과 같은
 - **`pixel_motion.py`**(video2dsprite): 동작에 필요한 여유 공간을 자동으로 확보하고(60x57 공격: 머리 위 11칸 → 37칸), 잘리거나 흐린 프레임을 피해 고릅니다(칼이 잘린 프레임: 6장 중 3장 → 0장). 대기는 1초 이상, 몸을 스프라이트에 고정하고 자신의 픽셀로 숨 쉽니다(같은 캐릭터의 대기에서 원본과 다른 칸: v0.6.0 44% → v0.7.0 10%). Forge Bot도 새 방법으로 다시 만들었습니다.
 - 자세한 내용은 [English README](./README.md#new-in-v07-real-pixels-from-ai-pictures-better-than-v06)와 [references/pixel-looks.md](./skills/generate2dsprite/references/pixel-looks.md).
 
-## 새 기능: Antigravity CLI를 이미지 생성 경로로, 그리고 에이전트로
-
-Google의 Antigravity CLI(`agy`)는 Codex CLI처럼 이미지 생성 모델을 내장하고 있습니다. 이제 이것이 로컬 이미지 생성 경로 `antigravity-cli`가 되었습니다. 본인의 로그인과 구독 할당량으로 동작하며 API 키는 쓰지 않습니다. 이미지 생성과 참고 그림을 이용한 편집을 하고, 영상은 만들지 않습니다. API 키가 없으면 이미지는 Codex, Antigravity, Grok 순서로 시도합니다. `--route antigravity-cli`로 직접 지정할 수도 있습니다. `agy`를 설치하고 본인 터미널에서 `agy`를 한 번 열어 로그인하면 `forge_doctor.py`에 이 경로가 표시됩니다. 자세한 내용은 [cli-routes.md](./skills/generate2dmedia/references/cli-routes.md#antigravity-local-cli).
-
-작업 전체를 맡길 수도 있습니다. skills를 설치하고 한 번 부탁하자 Antigravity CLI가 스스로 계획하고, 그리고, 오려 내고, 검사해서 석등 하나(18x48 픽셀, 15색, 또렷한 가장자리)를 약 7분 만에 첫 시도에 완성했습니다. Windows PC 한 대에서 만든 작은 소품 하나의 예입니다. 영상은 여전히 Grok이나 API 키가 필요합니다.
-
-## 새 기능: pixel looks, 참고 그림을 따르는 1x 픽셀 스프라이트
+## v0.6 새 기능: pixel looks, 참고 그림을 따르는 1x 픽셀 스프라이트
 
 <p align="center">
   <img src="./src/pixel-looks/battle.gif" alt="384x216 배경 위의 전투: 검사가 등장해 스켈레톤 나이트에게 베이고 반격하며, 마법사의 마법에 나이트가 쓰러지고, 프로스트 드래곤이 포효하고 덮치다가 마지막 일격에 쓰러지고, 검사가 검을 들어 올린다" width="768" />
@@ -278,9 +290,9 @@ Google의 Antigravity CLI(`agy`)는 Codex CLI처럼 이미지 생성 모델을 �
 
 - **`pixel_look.py`**(generate2dsprite): `ask-master` / `master`로 1x 마스터 스프라이트를 만들고, `ask-cast` / `cast`로 다른 캐릭터를 마스터 옆에 그리게 해 픽셀 크기와 키를 맞추고, `ask-pose` / `pose`와 `ask-view` / `view`로 마스터에서 포즈와 옆·뒤 모습을 만들고, `lineup`으로 키를 확인합니다.
 - **`pixel_motion.py`**(video2dsprite): `prepare`, `frames`, `finish`, `measure`, `breath`. image-to-video의 모든 프레임을 스프라이트의 그리드와 팔레트로 다시 읽어(공격: 145프레임에서 21장) nearest 샘플링의 `animation.json` 3.0으로 내보냅니다.
-- **요청할 때만 실행됩니다.** 나머지는 그대로입니다: HD, 픽셀, hibit finish와 기본값은 바뀌지 않았습니다. 참고 그림은 룩만 정하며, 캐릭터는 자신의 것을 사용하세요. 자세한 내용은 [English README](./README.md#new-pixel-looks-1x-sprites-that-follow-a-reference)와 [references/pixel-looks.md](./skills/generate2dsprite/references/pixel-looks.md).
+- **요청할 때만 실행됩니다.** 나머지는 그대로입니다: HD, 픽셀, hibit finish와 기본값은 바뀌지 않았습니다. 참고 그림은 룩만 정하며, 캐릭터는 자신의 것을 사용하세요. 자세한 내용은 [English README](./README.md#new-in-v06-pixel-looks-1x-sprites-that-follow-a-reference)와 [references/pixel-looks.md](./skills/generate2dsprite/references/pixel-looks.md).
 
-## 새 기능: hibit, 플랫한 AI 그림을 진짜 픽셀 아트로
+## v0.5 새 기능: hibit, 플랫한 AI 그림을 진짜 픽셀 아트로
 
 <p align="center">
   <img src="./src/hibit/hibit-gameplay.gif" alt="Pip's Star Grove: 여우 마법사 Pip이 양쪽에서 기어오는 용암 슬라임에 별똥별을 떨어뜨리고 코인이 떨어진다" width="960" />
@@ -302,7 +314,7 @@ Google의 Antigravity CLI(`agy`)는 Codex CLI처럼 이미지 생성 모델을 �
   <img src="./src/hibit/hibit-fx-pixelfx.gif" alt="경로 A: pixelfx 이펙트" width="420" />
   <img src="./src/hibit/hibit-fx-imagegen.gif" alt="경로 B: 이미지 생성 이펙트" width="420" />
   <br />
-  <em>왼쪽: A(pixelfx), 오른쪽: B(이미지 생성). 50초 전체 플레이: <a href="./src/hibit/pip-star-grove-pixelfx.mp4">pixelfx 버전 MP4</a> · <a href="./src/hibit/pip-star-grove-imagegen.mp4">이미지 생성 버전 MP4</a>. 자세한 내용은 <a href="./README.md#new-hibit-real-pixel-art-from-flat-ai-art">English README</a>.</em>
+  <em>왼쪽: A(pixelfx), 오른쪽: B(이미지 생성). 50초 전체 플레이: <a href="./src/hibit/pip-star-grove-pixelfx.mp4">pixelfx 버전 MP4</a> · <a href="./src/hibit/pip-star-grove-imagegen.mp4">이미지 생성 버전 MP4</a>. 자세한 내용은 <a href="./README.md#new-in-v05-hibit-real-pixel-art-from-flat-ai-art">English README</a>.</em>
 </p>
 
 ## 0.4 새 기능: 대규모 업그레이드

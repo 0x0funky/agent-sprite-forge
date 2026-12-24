@@ -11,13 +11,19 @@
 </p>
 
 <p align="center">
+  <strong>AI エージェントに 2D ゲームの絵を作らせる skills。キャラクター、動き、マップ、そして今度は、ブラウザーで遊べるゲームまで。</strong>
+  <br />
+  Claude Code、Codex、Grok、Antigravity で使えます。
+</p>
+
+<p align="center">
   <img src="./src/playable/giant.webp" alt="狐の女剣士が石灯籠の巨人に狐火を三発放つ。巨人の腕は持っていた柱ごと折れ、代わりに青い炎を吐き、彼女はそれを跳び越えて反撃する" width="410" />
   <img src="./src/playable/street.webp" alt="黄色いレインコートの少年配達人が雨の夜の港町を走り、傘でカエルや提灯のお化けと戦う" width="410" />
   <br />
   <img src="./src/playable/painter-day.webp" alt="麦わら帽子に大きな絵筆を背負った小さな絵描きが、滝の下の木の橋を渡り、草原の道に絵を描きながら歩き、左右に分かれる背の高い草へ入っていく" width="410" />
   <img src="./src/playable/painter-night.webp" alt="暗い森で、絵描きがランタンの花の足元に光を描くと、花がひらいて灯り、まわりの色が戻ってくる" width="410" />
   <br />
-  <em>新機能：絵から作り、ブラウザーで遊べる三種類のゲーム。HD-2D のボス戦、本当の奥行きがある横スクロール、歩いて入れる見下ろしマップ。</em>
+  <em><strong>v1.0 の新機能：一人のキャラクターから、遊べるゲームへ。</strong>絵から作り、ブラウザーで遊べる三種類のゲーム。HD-2D のボス戦、本当の奥行きがある横スクロール、歩いて入れる見下ろしマップ。<a href="#v10-の新機能一人のキャラクターから遊べるゲームへ">作り方を見る</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">▶ 動画を見る</a></em>
 </p>
 
 > このページは英語版と同期した要約です。詳しい説明は [English README](./README.md) が正です（繁體中文は全訳）。
@@ -34,9 +40,15 @@
   <em>原画一枚（ローカル Codex CLI で生成）→ アクションごとに Grok の image-to-video → 6 アクション。すべてのフレームは 2026-10-06 の実機実行の出力です。</em>
 </p>
 
-## 新機能：ひとことから、遊べるゲームへ
+## v1.0 の新機能：一人のキャラクターから、遊べるゲームへ
 
 ASF がこれまで渡してきたのは部品でした：スプライト、マップ、ループ。これからはエージェントが、まるごと遊べるものを三つ作れます：**HD-2D のボス戦**、**本当の奥行きがある横スクロールのステージ**、そして**動きのある見下ろしマップ**。できあがりは HTML ファイル 1 つで、ブラウザーで開けばすぐ遊べます。投稿用の動画も同じページから録画します。下の三つのゲームは私たちが作ったもので、このやり方でどこまで行けるかを示します。ツールはここからまとめました。
+
+<p align="center">
+  <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0"><img src="./src/playable/film-poster-en.webp" alt="動画の最後の一枚：夜の神社の前に金色の 1.0。石灯籠の巨人、木の生えた熊、三つのゲームの主人公、鍛冶屋のロボット" width="820" /></a>
+  <br />
+  <em>▶ <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">v1.0 の動画を見る</a>（1 分 43 秒、英語版と中国語版）。ゲームの場面はすべて実際に動いているゲームの録画です。</em>
+</p>
 
 | 頼むもの | これまで | これから |
 |---|---|---|
@@ -115,7 +127,7 @@ ASF がこれまで渡してきたのは部品でした：スプライト、マ�
   </tr>
 </table>
 
-本当に同じにならないか。まっさらなエージェント三つに、一文ずつとこのガイドだけを渡し、誰も手伝いませんでした：
+本当に同じにならないか。まっさらなエージェント三つに、短い依頼を一つずつとこのガイドだけを渡し、誰も手伝いませんでした：
 
 <table>
   <tr>
@@ -222,9 +234,15 @@ ASF がこれまで渡してきたのは部品でした：スプライト、マ�
 - **必要なもの：** 画像生成の経路、動き用の動画生成の経路、Chrome または Edge。戦闘と横スクロールには [Blender](https://www.blender.org/download/) 4.2 以降（無料）も必要で、なければこの二つはこれまでどおり平らな背景画や平らなレイヤーになります。見下ろしマップに Blender は要りません。
 - **できるもの：** 14〜21 MB の HTML ファイル 1 つと動画。Web ページであり、Godot や Unity のプロジェクトではありません。絵は持っていけ、見下ろしマップはデータとして持っていけますが、光と風はまだです。
 - **時間と費用：** 港町とボスは約 2 時間、画像 136 枚、動画 19 本。図書館の戦闘は 3 時間未満。小さな絵描き（マップ 4 枚と 4 分半の物語）は 4 時間 20 分、画像 112 枚、動画 15 本。ガイドだけを渡した新しいエージェントは、3 つ目の通り（秋の山村、ボスなし）を 29 分、画像 12 枚で作りました。API の費用はかからず、自分たちの Codex と Grok のサブスクリプションを使いました。
-- **誰が何を作ったか：** Claude Opus 5.6 が設計、舞台、光、ゲーム、効果音。Codex CLI の画像モデルがすべての絵（石灯籠の巨人の戦闘では 7 枚に Nano Banana が光を付けました）。Grok が動きの元になる動画。GPT-6.3 Astra が三つのゲームの音楽と絵描きのゲームの効果音で、これらは ASF では作りません。
+- **誰が何を作ったか：** Claude Opus 5.6 が設計、舞台、光、ゲーム、効果音。Codex CLI の画像モデルがすべての絵。Grok が動きの元になる動画。GPT-6.3 Astra が三つのゲームの音楽と絵描きのゲームの効果音で、これらは ASF では作りません。
 - **試したのは Windows PC 1 台（RTX 4090）の Chrome と Edge、エージェントは Claude Opus 5.6 だけです。** 石灯籠の巨人、配達人、絵描きは先に専用のスクリプトで作り、そこからツールをまとめました。図書館の戦闘はそのツールで作り、港町と絵描きの村もツールで作り直しています。敵、ボス、会話、物語はゲームごとのスクリプトで、ASF が作るのは場所と光と動きです。
-- 詳しくは [English README](./README.md#new-from-a-sentence-to-a-game-you-can-play)、[hd2d-battle.md](./skills/generate2dmap/references/hd2d-battle.md)、[side-view.md](./skills/generate2dmap/references/side-view.md)、[top-down.md](./skills/generate2dmap/references/top-down.md)、[own-look.md](./skills/generate2dmap/references/own-look.md)（自分だけの見た目を決める）。
+- 詳しくは [English README](./README.md#new-in-v10-from-one-hero-to-a-playable-game)、[hd2d-battle.md](./skills/generate2dmap/references/hd2d-battle.md)、[side-view.md](./skills/generate2dmap/references/side-view.md)、[top-down.md](./skills/generate2dmap/references/top-down.md)、[own-look.md](./skills/generate2dmap/references/own-look.md)（自分だけの見た目を決める）。
+
+## v1.0 の新機能：Antigravity CLI を画像生成の経路に、そしてエージェントに
+
+Google の Antigravity CLI（`agy`）は Codex CLI と同じく画像生成モデルを内蔵しています。これがローカルの画像生成経路 `antigravity-cli` になりました。ご自身のサインインとサブスクリプションの枠で動き、API キーは使いません。画像の生成と参考画像による編集ができ、動画は作りません。API キーがない場合、画像は Codex、Antigravity、Grok の順に試します。`--route antigravity-cli` で直接指定することもできます。`agy` をインストールし、ご自身のターミナルで一度 `agy` を開いてサインインすると、`forge_doctor.py` にこの経路が表示されます。詳細は [cli-routes.md](./skills/generate2dmedia/references/cli-routes.md#antigravity-local-cli)。
+
+作業全体を任せることもできます。skills をインストールして一つ頼むだけで、Antigravity CLI は計画、描画、切り抜き、検査を自分で行い、石灯籠（18x48 ピクセル、15 色、くっきりした輪郭）を約 7 分、一度目で仕上げました。Windows PC 一台での小さな一点の例です。動画には引き続き Grok または API キーが必要です。
 
 ## v0.7 の新機能：AI の絵を本物のピクセルに、v0.6 より良く
 
@@ -252,13 +270,7 @@ v0.7 は v0.6 の pixel looks のアップグレードです。同じデザイ�
 - **`pixel_motion.py`**（video2dsprite）：アクションに必要な余白を自動で確保（60x57 の攻撃：頭上 11 セル → 37 セル）、切れたりぼやけたフレームを避けて選びます（刀が切れたフレーム：6 枚中 3 枚 → 0 枚）。待機は 1 秒以上、体をスプライトに固定して自分のピクセルで呼吸します（同じキャラクターの待機で元画像と違うマス：v0.6.0 44% → v0.7.0 10%）。Forge Bot も新しい方法で作り直しました。
 - 詳しくは [English README](./README.md#new-in-v07-real-pixels-from-ai-pictures-better-than-v06) と [references/pixel-looks.md](./skills/generate2dsprite/references/pixel-looks.md)。
 
-## 新機能：Antigravity CLI を画像生成の経路に、そしてエージェントに
-
-Google の Antigravity CLI（`agy`）は Codex CLI と同じく画像生成モデルを内蔵しています。これがローカルの画像生成経路 `antigravity-cli` になりました。ご自身のサインインとサブスクリプションの枠で動き、API キーは使いません。画像の生成と参考画像による編集ができ、動画は作りません。API キーがない場合、画像は Codex、Antigravity、Grok の順に試します。`--route antigravity-cli` で直接指定することもできます。`agy` をインストールし、ご自身のターミナルで一度 `agy` を開いてサインインすると、`forge_doctor.py` にこの経路が表示されます。詳細は [cli-routes.md](./skills/generate2dmedia/references/cli-routes.md#antigravity-local-cli)。
-
-作業全体を任せることもできます。skills をインストールして一つ頼むだけで、Antigravity CLI は計画、描画、切り抜き、検査を自分で行い、石灯籠（18x48 ピクセル、15 色、くっきりした輪郭）を約 7 分、一度目で仕上げました。Windows PC 一台での小さな一点の例です。動画には引き続き Grok または API キーが必要です。
-
-## 新機能：pixel looks、参考画像に沿った 1x ピクセルスプライト
+## v0.6 の新機能：pixel looks、参考画像に沿った 1x ピクセルスプライト
 
 <p align="center">
   <img src="./src/pixel-looks/battle.gif" alt="384x216 の背景での戦闘：剣士が登場してスケルトンナイトに斬られ、反撃し、魔法使いの魔法でナイトが倒れ、フロストドラゴンが吠えて飛びかかり、最後の一撃で倒れ、剣士が剣を掲げる" width="768" />
@@ -278,9 +290,9 @@ Google の Antigravity CLI（`agy`）は Codex CLI と同じく画像生成モ�
 
 - **`pixel_look.py`**（generate2dsprite）：`ask-master` / `master` で 1x のマスタースプライトを作り、`ask-cast` / `cast` で他のキャラクターをマスターの隣に描かせてピクセルサイズと身長を揃え、`ask-pose` / `pose` と `ask-view` / `view` でマスターからポーズと横・後ろ向きを作り、`lineup` で高さを確認します。
 - **`pixel_motion.py`**（video2dsprite）：`prepare`、`frames`、`finish`、`measure`、`breath`。image-to-video の各フレームをスプライトのグリッドとパレットに読み戻し（攻撃：145 フレームから 21 枚）、nearest サンプリングの `animation.json` 3.0 を出力します。
-- **指定したときだけ動きます。**他は何も変わりません：HD・ピクセル・hibit の各 finish と既定値はそのままです。参考画像が決めるのはルックだけで、キャラクターは自分のものを使ってください。詳細は [English README](./README.md#new-pixel-looks-1x-sprites-that-follow-a-reference) と [references/pixel-looks.md](./skills/generate2dsprite/references/pixel-looks.md)。
+- **指定したときだけ動きます。**他は何も変わりません：HD・ピクセル・hibit の各 finish と既定値はそのままです。参考画像が決めるのはルックだけで、キャラクターは自分のものを使ってください。詳細は [English README](./README.md#new-in-v06-pixel-looks-1x-sprites-that-follow-a-reference) と [references/pixel-looks.md](./skills/generate2dsprite/references/pixel-looks.md)。
 
-## 新機能：hibit、フラットな AI 画を本物のピクセルアートに
+## v0.5 の新機能：hibit、フラットな AI 画を本物のピクセルアートに
 
 <p align="center">
   <img src="./src/hibit/hibit-gameplay.gif" alt="Pip's Star Grove：キツネの魔法使い Pip が両側から這い寄る溶岩スライムに流れ星を落とし、コインが落ちる" width="960" />
@@ -302,7 +314,7 @@ Google の Antigravity CLI（`agy`）は Codex CLI と同じく画像生成モ�
   <img src="./src/hibit/hibit-fx-pixelfx.gif" alt="ルート A：pixelfx のエフェクト" width="420" />
   <img src="./src/hibit/hibit-fx-imagegen.gif" alt="ルート B：画像生成のエフェクト" width="420" />
   <br />
-  <em>左：A（pixelfx）、右：B（画像生成）。50 秒のフルプレイ：<a href="./src/hibit/pip-star-grove-pixelfx.mp4">pixelfx 版 MP4</a> · <a href="./src/hibit/pip-star-grove-imagegen.mp4">画像生成版 MP4</a>。詳細は <a href="./README.md#new-hibit-real-pixel-art-from-flat-ai-art">English README</a>。</em>
+  <em>左：A（pixelfx）、右：B（画像生成）。50 秒のフルプレイ：<a href="./src/hibit/pip-star-grove-pixelfx.mp4">pixelfx 版 MP4</a> · <a href="./src/hibit/pip-star-grove-imagegen.mp4">画像生成版 MP4</a>。詳細は <a href="./README.md#new-in-v05-hibit-real-pixel-art-from-flat-ai-art">English README</a>。</em>
 </p>
 
 ## 0.4 の新機能：大型アップグレード

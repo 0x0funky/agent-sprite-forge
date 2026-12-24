@@ -11,13 +11,19 @@
 </p>
 
 <p align="center">
+  <strong>让 AI agent 做 2D 游戏美术的 skills：角色、动作、地图，现在连可以玩的游戏也做得出来。</strong>
+  <br />
+  Claude Code、Codex、Grok 和 Antigravity 都能用。
+</p>
+
+<p align="center">
   <img src="./src/playable/giant.webp" alt="狐狸女剑士向石灯笼巨人射出三发狐火；巨人的手臂连同手上的柱子一起断掉，于是改吐蓝色火焰，她跳过火焰反击" width="410" />
   <img src="./src/playable/street.webp" alt="穿黄色雨衣的少年信差在雨夜的港口街上奔跑，用雨伞对付青蛙和灯笼鬼" width="410" />
   <br />
   <img src="./src/playable/painter-day.webp" alt="戴草帽、背大画笔的小画师走过瀑布下的木桥，在草原小路上边走边画，再钻进会往两旁让开的长草" width="410" />
   <img src="./src/playable/painter-night.webp" alt="黑暗的森林里，小画师在灯笼花脚边画上光；花一朵朵打开发亮，周围的颜色也回来了" width="410" />
   <br />
-  <em>新功能：三种可以玩的游戏，都从画做出来，用浏览器就能玩：HD-2D Boss 战、有真深度的横向卷轴、可以走进去的俯视地图。</em>
+  <em><strong>v1.0 新功能：从一个角色，到能玩的游戏。</strong>三种游戏都从画做出来，用浏览器就能玩：HD-2D Boss 战、有真深度的横向卷轴、可以走进去的俯视地图。<a href="#v10-新功能从一个角色到能玩的游戏">看怎么做的</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">▶ 看视频</a></em>
 </p>
 
 > 本页是与英文版同步的摘要。完整说明以 [English README](./README.md) 为准（繁體中文为完整翻译）。
@@ -34,9 +40,15 @@
   <em>一张原画（本机 Codex CLI 生成）→ 每个动作一段 Grok 图生视频 → 六个动作。每一帧都来自 2026-10-06 的实机运行。</em>
 </p>
 
-## 新功能：说一句话，做出可以玩的游戏
+## v1.0 新功能：从一个角色，到能玩的游戏
 
 ASF 以前给你的是零件：sprite、地图、循环动画。现在你的 agent 还会做三种完整的东西：**HD-2D Boss 战**、**有真深度的横向卷轴关卡**，以及**会动的俯视地图**。成品是一个 HTML 文件，用浏览器打开就能玩；要发布的视频也从同一页直接录制。下面三个游戏是我们自己做的，让你看看这条路能走到哪里；工具就是从它们整理出来的。
+
+<p align="center">
+  <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0"><img src="./src/playable/film-poster-zh.webp" alt="视频的最后一张：夜晚神社前金色的 1.0，两旁是石灯笼巨人、长着树的熊、三个游戏的主角和机器人铁匠" width="820" /></a>
+  <br />
+  <em>▶ <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">看 v1.0 视频</a>（1 分 43 秒，中文为繁体）。里面的游戏画面都是实机录制的。</em>
+</p>
 
 | 你想要 | 以前 | 现在 |
 |---|---|---|
@@ -115,7 +127,7 @@ ASF 以前给你的是零件：sprite、地图、循环动画。现在你的 age
   </tr>
 </table>
 
-真的不会都一样吗？我们找了三个全新的 agent，每个只给一句话和这些指南，过程没有人帮忙：
+真的不会都一样吗？我们找了三个全新的 agent，每个只给一个简短的要求和这些指南，过程没有人帮忙：
 
 <table>
   <tr>
@@ -222,9 +234,15 @@ ASF 以前给你的是零件：sprite、地图、循环动画。现在你的 age
 - **需要：** 一条生图路径、一条做动作用的视频路径、Chrome 或 Edge；战斗和横向卷轴另外需要 [Blender](https://www.blender.org/download/) 4.2 以上（免费），没有它这两种就和以前一样用平的背景图或平的分层。俯视地图不需要 Blender。
 - **得到：** 一个 14 到 21 MB 的 HTML 文件和一段视频。它是网页，不是 Godot 或 Unity 项目：图可以搬过去，俯视地图能以数据搬过去，光影和风还不行。
 - **时间与花费：** 港口街景加 Boss 约 2 小时、136 张图、19 段视频；图书馆那场不到 3 小时；小画师（四张地图加四分半钟的故事）4 小时 20 分、112 张图、15 段视频。另一个全新的 agent 只看指南，用 29 分钟、12 张图做出第三条街（秋天的山村，没有 Boss）。没有 API 费用，用的是我们自己的 Codex 和 Grok 订阅。
-- **谁做了什么：** Claude Opus 5.6：设计、舞台、光影、游戏和音效。Codex CLI 背后的生图模型：所有的画（石灯笼巨人那场有七张由 Nano Banana 加上光影）。Grok：动作所依据的视频。GPT-6.3 Astra：三个游戏的配乐和小画师的音效，ASF 本身不做这些。
+- **谁做了什么：** Claude Opus 5.6：设计、舞台、光影、游戏和音效。Codex CLI 背后的生图模型：所有的画。Grok：动作所依据的视频。GPT-6.3 Astra：三个游戏的配乐和小画师的音效，ASF 本身不做这些。
 - **只在一台 Windows 电脑（RTX 4090）的 Chrome 和 Edge 上试过，agent 是 Claude Opus 5.6。** 石灯笼巨人、信差和小画师先用各自的脚本做出来，工具再从中整理出来；图书馆那场接着就用这些工具做，港口街景和小画师的村子也用工具重做过一次。敌人、Boss、对话和故事是每个游戏自己的脚本：ASF 做的是场景、光和动态。
-- 详见 [English README](./README.md#new-from-a-sentence-to-a-game-you-can-play)、[hd2d-battle.md](./skills/generate2dmap/references/hd2d-battle.md)、[side-view.md](./skills/generate2dmap/references/side-view.md)、[top-down.md](./skills/generate2dmap/references/top-down.md) 与 [own-look.md](./skills/generate2dmap/references/own-look.md)（找出自己的样子）。
+- 详见 [English README](./README.md#new-in-v10-from-one-hero-to-a-playable-game)、[hd2d-battle.md](./skills/generate2dmap/references/hd2d-battle.md)、[side-view.md](./skills/generate2dmap/references/side-view.md)、[top-down.md](./skills/generate2dmap/references/top-down.md) 与 [own-look.md](./skills/generate2dmap/references/own-look.md)（找出自己的样子）。
+
+## v1.0 新功能：Antigravity CLI，能生图，也能当 agent
+
+Google 的 Antigravity CLI（`agy`）和 Codex CLI 一样内置生图模型，现在它是一条本机生图路径 `antigravity-cli`：使用你自己的登录和订阅额度，从不使用 API key。它能生图，也能用参考图改图，不生成视频。没有 API key 时，生图依次尝试 Codex、Antigravity、Grok；`--route antigravity-cli` 可以直接指定。安装 `agy` 后在你自己的终端里打开一次 `agy` 完成登录，`forge_doctor.py` 就会列出这条路径。详见 [cli-routes.md](./skills/generate2dmedia/references/cli-routes.md#antigravity-local-cli)。
+
+它也能自己做完整件事：装好 skills、给一个要求，Antigravity CLI 就自己规划、生图、抠图、检查，做出一座石灯笼（18x48 像素、15 色、边缘利落），大约七分钟，一次成功。这是在一台 Windows 电脑上做的一个小物件；视频仍然要靠 Grok 或 API key。
 
 ## v0.7 新功能：AI 图转真像素，比 v0.6 更好
 
@@ -252,13 +270,7 @@ v0.7 是 v0.6 pixel looks 的升级。同一张设计图、同一个 AI，用 v0
 - **`pixel_motion.py`**（video2dsprite）：动作自动留足空间（60x57 的攻击：头上 11 格 → 37 格），挑帧避开被切到或糊掉的帧（刀被切到：6 张中 3 张 → 0 张）；待机至少 1 秒、身体锁回 sprite、用自己的像素呼吸（同一个角色的待机和原图不一样的格子：v0.6.0 44% → v0.7.0 10%）。Forge Bot 也用新做法重做了。
 - 详见 [English README](./README.md#new-in-v07-real-pixels-from-ai-pictures-better-than-v06) 与 [references/pixel-looks.md](./skills/generate2dsprite/references/pixel-looks.md)。
 
-## 新功能：Antigravity CLI，能生图，也能当 agent
-
-Google 的 Antigravity CLI（`agy`）和 Codex CLI 一样内置生图模型，现在它是一条本机生图路径 `antigravity-cli`：使用你自己的登录和订阅额度，从不使用 API key。它能生图，也能用参考图改图，不生成视频。没有 API key 时，生图依次尝试 Codex、Antigravity、Grok；`--route antigravity-cli` 可以直接指定。安装 `agy` 后在你自己的终端里打开一次 `agy` 完成登录，`forge_doctor.py` 就会列出这条路径。详见 [cli-routes.md](./skills/generate2dmedia/references/cli-routes.md#antigravity-local-cli)。
-
-它也能自己做完整件事：装好 skills、给一个要求，Antigravity CLI 就自己规划、生图、抠图、检查，做出一座石灯笼（18x48 像素、15 色、边缘利落），大约七分钟，一次成功。这是在一台 Windows 电脑上做的一个小物件；视频仍然要靠 Grok 或 API key。
-
-## 新功能：pixel looks，照着一张参考图做出 1x 像素小人
+## v0.6 新功能：pixel looks，照着一张参考图做出 1x 像素小人
 
 <p align="center">
   <img src="./src/pixel-looks/battle.gif" alt="384x216 背景上的一场战斗：剑士进场被骷髅骑士砍中、反击，法师施法后骑士倒下，冰龙咆哮、扑咬，最后一击后冰龙倒下，剑士举剑" width="768" />
@@ -278,9 +290,9 @@ Google 的 Antigravity CLI（`agy`）和 Codex CLI 一样内置生图模型，�
 
 - **`pixel_look.py`**（generate2dsprite）：`ask-master` / `master` 做出 1x 母图；`ask-cast` / `cast` 让其他角色站在母图旁边画，像素大小与身高一致；`ask-pose` / `pose`、`ask-view` / `view` 从母图做出姿势与侧面、背面；`lineup` 核对身高。
 - **`pixel_motion.py`**（video2dsprite）：`prepare`、`frames`、`finish`、`measure`、`breath`：把图生视频的每一帧读回 sprite 的网格与调色板（攻击：从 145 帧视频挑出 21 张），导出 nearest 采样的 `animation.json` 3.0。
-- **需要你指定才会运行。**其他都不变：HD、像素、hibit 三种后期及其默认值没有改动。参考图只决定风格，角色必须是你自己的。详见 [English README](./README.md#new-pixel-looks-1x-sprites-that-follow-a-reference) 与 [references/pixel-looks.md](./skills/generate2dsprite/references/pixel-looks.md)。
+- **需要你指定才会运行。**其他都不变：HD、像素、hibit 三种后期及其默认值没有改动。参考图只决定风格，角色必须是你自己的。详见 [English README](./README.md#new-in-v06-pixel-looks-1x-sprites-that-follow-a-reference) 与 [references/pixel-looks.md](./skills/generate2dsprite/references/pixel-looks.md)。
 
-## 新功能：hibit，把平涂 AI 图变成真正的像素画
+## v0.5 新功能：hibit，把平涂 AI 图变成真正的像素画
 
 <p align="center">
   <img src="./src/hibit/hibit-gameplay.gif" alt="Pip's Star Grove：狐狸法师 Pip 对两侧爬来的熔岩史莱姆施放落星，金币掉落" width="960" />
@@ -302,7 +314,7 @@ Google 的 Antigravity CLI（`agy`）和 Codex CLI 一样内置生图模型，�
   <img src="./src/hibit/hibit-fx-pixelfx.gif" alt="A 路径：pixelfx 特效" width="420" />
   <img src="./src/hibit/hibit-fx-imagegen.gif" alt="B 路径：生图特效" width="420" />
   <br />
-  <em>左：A（pixelfx）；右：B（生图）。完整 50 秒游玩：<a href="./src/hibit/pip-star-grove-pixelfx.mp4">pixelfx 版 MP4</a> · <a href="./src/hibit/pip-star-grove-imagegen.mp4">生图版 MP4</a>。详见 <a href="./README.md#new-hibit-real-pixel-art-from-flat-ai-art">English README</a>。</em>
+  <em>左：A（pixelfx）；右：B（生图）。完整 50 秒游玩：<a href="./src/hibit/pip-star-grove-pixelfx.mp4">pixelfx 版 MP4</a> · <a href="./src/hibit/pip-star-grove-imagegen.mp4">生图版 MP4</a>。详见 <a href="./README.md#new-in-v05-hibit-real-pixel-art-from-flat-ai-art">English README</a>。</em>
 </p>
 
 ## 0.4 新功能：大升级
