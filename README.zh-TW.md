@@ -27,7 +27,7 @@
 </p>
 
 <p align="center">
-  給 <strong>Claude Code</strong>（plugin）、<strong>Codex</strong> 與 <strong>Grok</strong> 用的 agent skills。Agent 用你手上最好的生圖路徑做出一張原畫（master still），再從這張原畫為每個動作各生成一支圖生影片（image-to-video），接著由 deterministic Python 工具逐一把關、去背、對位、挑循環、重新計時、後製（finish）並打包，交給 Godot、Aseprite 或網頁遊戲。
+  給 <strong>Claude Code</strong>（plugin）、<strong>Codex</strong>、<strong>Grok</strong> 與 <strong>Antigravity</strong> 用的 agent skills。Agent 用你手上最好的生圖路徑做出一張原畫（master still），再從這張原畫為每個動作各生成一支圖生影片（image-to-video），接著由 deterministic Python 工具逐一把關、去背、對位、挑循環、重新計時、後製（finish）並打包，交給 Godot、Aseprite 或網頁遊戲。
 </p>
 
 <table>
@@ -424,9 +424,11 @@ v0.7 是 v0.6 pixel looks 的升級。同一張設計圖、同一個 AI，一次
 - **Forge Bot 也重做了。** 吉祥物用新做法照大小重畫，再用新的預設做了待機、攻擊和勝利。
 - 完整流程、每一步要確認什麼：[references/pixel-looks.md](./skills/generate2dsprite/references/pixel-looks.md)。
 
-## 新功能：Antigravity CLI 也能當生圖路徑
+## 新功能：Antigravity CLI，能生圖，也能當 agent
 
 Google 的 Antigravity CLI（`agy`）跟 Codex CLI 一樣內建生圖模型，現在它是一條本機生圖路徑 `antigravity-cli`：用你自己的登入與訂閱額度，從不用 API key。它能生圖，也能吃參考圖改圖（原畫、用改圖修掉小問題），不做影片。沒有 API key 時，生圖依序試 Codex、Antigravity、Grok；用 `--route antigravity-cli` 可以直接指定。安裝 `agy` 後在你自己的終端機開一次 `agy` 登入，`forge_doctor.py` 就會列出這條路徑。細節見 [cli-routes.md](./skills/generate2dmedia/references/cli-routes.md#antigravity-local-cli)。
+
+它也能自己做完整件事。[裝好](#1-安裝) skills、給一個要求，Antigravity CLI 就自己規劃、生圖、去背、檢查，做出一座石燈籠（18x48 像素、15 色、邊緣俐落），大約七分鐘，一次就成。這是在一台 Windows 電腦上做的一個小物件；影片還是要靠 Grok 或 API key。
 
 ## 新功能：pixel looks，照著一張參考圖做出 1x 像素小人
 
@@ -673,7 +675,11 @@ python -m pip install -r requirements.txt
 python tools/install_skills.py --apply --host codex
 ```
 
-**Grok**：在同一個 clone 裡執行 `python tools/install_skills.py --apply --host grok`（裝到 `~/.grok/skills`）。`--host agents` 裝到 `~/.agents/skills`，`--dest <資料夾>` 可裝到任何 skills 資料夾。
+**Grok**：在同一個 clone 裡執行 `python tools/install_skills.py --apply --host grok`（裝到 `~/.grok/skills`）。
+
+**Antigravity CLI**（1.5.16 以上）：在同一個 clone 裡執行 `python tools/install_skills.py --apply --host agents`（裝到 `~/.agents/skills`）。只給一個專案用：`--dest <你的專案>/.agents/skills`。
+
+`--dest <資料夾>` 可裝到任何其他的 skills 資料夾。
 
 `--apply` 會先備份已安裝的版本，再寫入 sha256 manifest；之後用 `python tools/install_skills.py --check --host codex` 檢查 drift。影片功能需要 `PATH` 上有 ffmpeg 5.1+。安裝後開一個新的 agent session，skills 才會載入。
 

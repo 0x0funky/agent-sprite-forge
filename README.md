@@ -27,7 +27,7 @@ Languages: [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体�
 </p>
 
 <p align="center">
-  Agent skills for <strong>Claude Code</strong> (plugin), <strong>Codex</strong> and <strong>Grok</strong>. The agent generates a master still with the best image route you have, makes one image-to-video clip per action from it, and deterministic Python tools gate, key, register, loop, retime, finish and package every action for Godot, Aseprite or a web game.
+  Agent skills for <strong>Claude Code</strong> (plugin), <strong>Codex</strong>, <strong>Grok</strong> and <strong>Antigravity</strong>. The agent generates a master still with the best image route you have, makes one image-to-video clip per action from it, and deterministic Python tools gate, key, register, loop, retime, finish and package every action for Godot, Aseprite or a web game.
 </p>
 
 <table>
@@ -424,9 +424,11 @@ What's new:
 - **Forge Bot, again.** The mascot was redrawn by size and animated with the new defaults.
 - The whole route, with what you accept and when: [references/pixel-looks.md](./skills/generate2dsprite/references/pixel-looks.md).
 
-## New: Antigravity CLI as an image route
+## New: Antigravity CLI, as an image route and as the agent
 
 Google's Antigravity CLI (`agy`) has an image generator built in, as the Codex CLI has. It is now a local image route, `antigravity-cli`: it runs on your own sign-in and your subscription quota, never on an API key. It makes images and reference edits (a master still, a fix by edit), not video. With no API key, images try Codex, then Antigravity, then Grok; `--route antigravity-cli` picks it by name. Install `agy` and open it once in your own terminal to sign in; `forge_doctor.py` then lists the route. Details: [cli-routes.md](./skills/generate2dmedia/references/cli-routes.md#antigravity-local-cli).
+
+It can also do the whole job itself. With the skills [installed](#1-install) and one request, Antigravity CLI planned, painted, cut out and checked a stone lantern on its own (18x48 pixels, 15 colours, hard edges) in about seven minutes, at the first try. That was one small thing on one Windows PC; its video still comes from Grok or an API key.
 
 ## New: pixel looks, 1x sprites that follow a reference
 
@@ -673,7 +675,11 @@ python -m pip install -r requirements.txt
 python tools/install_skills.py --apply --host codex
 ```
 
-**Grok**: from the same clone, `python tools/install_skills.py --apply --host grok` (`~/.grok/skills`). `--host agents` writes `~/.agents/skills` and `--dest <folder>` any skills folder.
+**Grok**: from the same clone, `python tools/install_skills.py --apply --host grok` (`~/.grok/skills`).
+
+**Antigravity CLI** (1.5.16 or later): from the same clone, `python tools/install_skills.py --apply --host agents` (`~/.agents/skills`). For one project only: `--dest <your project>/.agents/skills`.
+
+`--dest <folder>` writes to any other skills folder.
 
 `--apply` backs up an installed copy and writes a sha256 manifest; `python tools/install_skills.py --check --host codex` reports drift later. Video needs ffmpeg 5.1+ on `PATH`. Start a new agent session so the skills load.
 

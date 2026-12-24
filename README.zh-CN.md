@@ -24,7 +24,7 @@
 
 ## 一张原画 → 整套可进游戏的 sprite
 
-面向 **Claude Code**（插件）、**Codex** 与 **Grok** 的 agent 技能。Agent 用你手上最好的生图路径做出一张原画（master still），再从这张原画为每个动作各生成一段图生视频（image-to-video），然后由确定性的 Python 工具逐一把关、抠图、对位、挑循环、重新计时、后期处理（finish）并打包，交给 Godot、Aseprite 或网页游戏。
+面向 **Claude Code**（插件）、**Codex**、**Grok** 与 **Antigravity** 的 agent 技能。Agent 用你手上最好的生图路径做出一张原画（master still），再从这张原画为每个动作各生成一段图生视频（image-to-video），然后由确定性的 Python 工具逐一把关、抠图、对位、挑循环、重新计时、后期处理（finish）并打包，交给 Godot、Aseprite 或网页游戏。
 
 <p align="center">
   <img src="./src/v040/aria-set.gif" alt="Aria 的六个动作按真实时间播放：idle、走、跑循环，攻击、跳跃、受击单次动作" width="600" />
@@ -252,9 +252,11 @@ v0.7 是 v0.6 pixel looks 的升级。同一张设计图、同一个 AI，用 v0
 - **`pixel_motion.py`**（video2dsprite）：动作自动留足空间（60x57 的攻击：头上 11 格 → 37 格），挑帧避开被切到或糊掉的帧（刀被切到：6 张中 3 张 → 0 张）；待机至少 1 秒、身体锁回 sprite、用自己的像素呼吸（同一个角色的待机和原图不一样的格子：v0.6.0 44% → v0.7.0 10%）。Forge Bot 也用新做法重做了。
 - 详见 [English README](./README.md#new-in-v07-real-pixels-from-ai-pictures-better-than-v06) 与 [references/pixel-looks.md](./skills/generate2dsprite/references/pixel-looks.md)。
 
-## 新功能：Antigravity CLI 也能作为生图路径
+## 新功能：Antigravity CLI，能生图，也能当 agent
 
 Google 的 Antigravity CLI（`agy`）和 Codex CLI 一样内置生图模型，现在它是一条本机生图路径 `antigravity-cli`：使用你自己的登录和订阅额度，从不使用 API key。它能生图，也能用参考图改图，不生成视频。没有 API key 时，生图依次尝试 Codex、Antigravity、Grok；`--route antigravity-cli` 可以直接指定。安装 `agy` 后在你自己的终端里打开一次 `agy` 完成登录，`forge_doctor.py` 就会列出这条路径。详见 [cli-routes.md](./skills/generate2dmedia/references/cli-routes.md#antigravity-local-cli)。
+
+它也能自己做完整件事：装好 skills、给一个要求，Antigravity CLI 就自己规划、生图、抠图、检查，做出一座石灯笼（18x48 像素、15 色、边缘利落），大约七分钟，一次成功。这是在一台 Windows 电脑上做的一个小物件；视频仍然要靠 Grok 或 API key。
 
 ## 新功能：pixel looks，照着一张参考图做出 1x 像素小人
 
@@ -338,7 +340,7 @@ Google 的 Antigravity CLI（`agy`）和 Codex CLI 一样内置生图模型，�
    python -m pip install "numpy>=1.26" "Pillow>=10.1" "scipy>=1.11"
    ```
 
-   Codex / Grok：`git clone https://github.com/0x0funky/agent-sprite-forge.git`，`python -m pip install -r requirements.txt`，然后 `python tools/install_skills.py --apply --host codex`（Grok 用 `--host grok`）。视频需要 ffmpeg 5.1+。
+   Codex / Grok / Antigravity：`git clone https://github.com/0x0funky/agent-sprite-forge.git`，`python -m pip install -r requirements.txt`，然后 `python tools/install_skills.py --apply --host codex`（Grok 用 `--host grok`，Antigravity CLI 1.5.16 以上用 `--host agents`）。视频需要 ffmpeg 5.1+。
 2. **原画：** `Use $generate2dsprite to make a master still of <你的角色>, side view, facing right, HD.`
 3. **整套动作：** `Use $video2dsprite to animate the approved master: idle, walk, run, attack, jump and hurt.`
 

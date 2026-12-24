@@ -24,7 +24,7 @@
 
 ## 원화 한 장 → 게임에 바로 쓰는 스프라이트 한 세트
 
-**Claude Code**(플러그인), **Codex**, **Grok**용 에이전트 skills입니다. 에이전트가 가장 좋은 이미지 생성 경로로 원화(master still) 한 장을 만들고, 그 원화에서 액션마다 image-to-video 영상을 하나씩 생성합니다. 결정적인 Python 도구가 각 액션을 검사, 키잉, 정렬, 루프 선택, 리타임, 마무리(finish), 패키징해 Godot, Aseprite, 웹 게임으로 넘깁니다.
+**Claude Code**(플러그인), **Codex**, **Grok**, **Antigravity**용 에이전트 skills입니다. 에이전트가 가장 좋은 이미지 생성 경로로 원화(master still) 한 장을 만들고, 그 원화에서 액션마다 image-to-video 영상을 하나씩 생성합니다. 결정적인 Python 도구가 각 액션을 검사, 키잉, 정렬, 루프 선택, 리타임, 마무리(finish), 패키징해 Godot, Aseprite, 웹 게임으로 넘깁니다.
 
 <p align="center">
   <img src="./src/v040/aria-set.gif" alt="Aria의 여섯 액션을 실제 타이밍으로 재생: idle, 걷기, 달리기 루프와 공격, 점프, 피격 원샷" width="600" />
@@ -252,9 +252,11 @@ v0.7은 v0.6 pixel looks의 업그레이드입니다. 같은 디자인과 같은
 - **`pixel_motion.py`**(video2dsprite): 동작에 필요한 여유 공간을 자동으로 확보하고(60x57 공격: 머리 위 11칸 → 37칸), 잘리거나 흐린 프레임을 피해 고릅니다(칼이 잘린 프레임: 6장 중 3장 → 0장). 대기는 1초 이상, 몸을 스프라이트에 고정하고 자신의 픽셀로 숨 쉽니다(같은 캐릭터의 대기에서 원본과 다른 칸: v0.6.0 44% → v0.7.0 10%). Forge Bot도 새 방법으로 다시 만들었습니다.
 - 자세한 내용은 [English README](./README.md#new-in-v07-real-pixels-from-ai-pictures-better-than-v06)와 [references/pixel-looks.md](./skills/generate2dsprite/references/pixel-looks.md).
 
-## 새 기능: Antigravity CLI를 이미지 생성 경로로
+## 새 기능: Antigravity CLI를 이미지 생성 경로로, 그리고 에이전트로
 
 Google의 Antigravity CLI(`agy`)는 Codex CLI처럼 이미지 생성 모델을 내장하고 있습니다. 이제 이것이 로컬 이미지 생성 경로 `antigravity-cli`가 되었습니다. 본인의 로그인과 구독 할당량으로 동작하며 API 키는 쓰지 않습니다. 이미지 생성과 참고 그림을 이용한 편집을 하고, 영상은 만들지 않습니다. API 키가 없으면 이미지는 Codex, Antigravity, Grok 순서로 시도합니다. `--route antigravity-cli`로 직접 지정할 수도 있습니다. `agy`를 설치하고 본인 터미널에서 `agy`를 한 번 열어 로그인하면 `forge_doctor.py`에 이 경로가 표시됩니다. 자세한 내용은 [cli-routes.md](./skills/generate2dmedia/references/cli-routes.md#antigravity-local-cli).
+
+작업 전체를 맡길 수도 있습니다. skills를 설치하고 한 번 부탁하자 Antigravity CLI가 스스로 계획하고, 그리고, 오려 내고, 검사해서 석등 하나(18x48 픽셀, 15색, 또렷한 가장자리)를 약 7분 만에 첫 시도에 완성했습니다. Windows PC 한 대에서 만든 작은 소품 하나의 예입니다. 영상은 여전히 Grok이나 API 키가 필요합니다.
 
 ## 새 기능: pixel looks, 참고 그림을 따르는 1x 픽셀 스프라이트
 
@@ -338,7 +340,7 @@ Google의 Antigravity CLI(`agy`)는 Codex CLI처럼 이미지 생성 모델을 �
    python -m pip install "numpy>=1.26" "Pillow>=10.1" "scipy>=1.11"
    ```
 
-   Codex / Grok: `git clone https://github.com/0x0funky/agent-sprite-forge.git`, `python -m pip install -r requirements.txt`, 이어서 `python tools/install_skills.py --apply --host codex`(Grok은 `--host grok`). 영상에는 ffmpeg 5.1+가 필요합니다.
+   Codex / Grok / Antigravity: `git clone https://github.com/0x0funky/agent-sprite-forge.git`, `python -m pip install -r requirements.txt`, 이어서 `python tools/install_skills.py --apply --host codex`(Grok은 `--host grok`, Antigravity CLI 1.5.16 이상은 `--host agents`). 영상에는 ffmpeg 5.1+가 필요합니다.
 2. **원화:** `Use $generate2dsprite to make a master still of <당신의 캐릭터>, side view, facing right, HD.`
 3. **액션 한 세트:** `Use $video2dsprite to animate the approved master: idle, walk, run, attack, jump and hurt.`
 

@@ -24,7 +24,7 @@
 
 ## 一枚の原画 → ゲームで使えるスプライト一式
 
-**Claude Code**（プラグイン）、**Codex**、**Grok** 向けのエージェント skills です。エージェントが手元で最良の画像生成経路で原画（master still）を一枚作り、その原画からアクションごとに一本の image-to-video 動画を生成します。決定的な Python ツールが各アクションを検査、キー抜き、位置合わせ、ループ選択、リタイム、仕上げ（finish）、パッケージ化し、Godot、Aseprite、Web ゲームに渡します。
+**Claude Code**（プラグイン）、**Codex**、**Grok**、**Antigravity** 向けのエージェント skills です。エージェントが手元で最良の画像生成経路で原画（master still）を一枚作り、その原画からアクションごとに一本の image-to-video 動画を生成します。決定的な Python ツールが各アクションを検査、キー抜き、位置合わせ、ループ選択、リタイム、仕上げ（finish）、パッケージ化し、Godot、Aseprite、Web ゲームに渡します。
 
 <p align="center">
   <img src="./src/v040/aria-set.gif" alt="Aria の 6 アクションを実時間で再生：idle、歩き、走りのループと、攻撃、ジャンプ、被ダメージのワンショット" width="600" />
@@ -252,9 +252,11 @@ v0.7 は v0.6 の pixel looks のアップグレードです。同じデザイ�
 - **`pixel_motion.py`**（video2dsprite）：アクションに必要な余白を自動で確保（60x57 の攻撃：頭上 11 セル → 37 セル）、切れたりぼやけたフレームを避けて選びます（刀が切れたフレーム：6 枚中 3 枚 → 0 枚）。待機は 1 秒以上、体をスプライトに固定して自分のピクセルで呼吸します（同じキャラクターの待機で元画像と違うマス：v0.6.0 44% → v0.7.0 10%）。Forge Bot も新しい方法で作り直しました。
 - 詳しくは [English README](./README.md#new-in-v07-real-pixels-from-ai-pictures-better-than-v06) と [references/pixel-looks.md](./skills/generate2dsprite/references/pixel-looks.md)。
 
-## 新機能：Antigravity CLI を画像生成の経路に
+## 新機能：Antigravity CLI を画像生成の経路に、そしてエージェントに
 
 Google の Antigravity CLI（`agy`）は Codex CLI と同じく画像生成モデルを内蔵しています。これがローカルの画像生成経路 `antigravity-cli` になりました。ご自身のサインインとサブスクリプションの枠で動き、API キーは使いません。画像の生成と参考画像による編集ができ、動画は作りません。API キーがない場合、画像は Codex、Antigravity、Grok の順に試します。`--route antigravity-cli` で直接指定することもできます。`agy` をインストールし、ご自身のターミナルで一度 `agy` を開いてサインインすると、`forge_doctor.py` にこの経路が表示されます。詳細は [cli-routes.md](./skills/generate2dmedia/references/cli-routes.md#antigravity-local-cli)。
+
+作業全体を任せることもできます。skills をインストールして一つ頼むだけで、Antigravity CLI は計画、描画、切り抜き、検査を自分で行い、石灯籠（18x48 ピクセル、15 色、くっきりした輪郭）を約 7 分、一度目で仕上げました。Windows PC 一台での小さな一点の例です。動画には引き続き Grok または API キーが必要です。
 
 ## 新機能：pixel looks、参考画像に沿った 1x ピクセルスプライト
 
@@ -338,7 +340,7 @@ Google の Antigravity CLI（`agy`）は Codex CLI と同じく画像生成モ�
    python -m pip install "numpy>=1.26" "Pillow>=10.1" "scipy>=1.11"
    ```
 
-   Codex / Grok：`git clone https://github.com/0x0funky/agent-sprite-forge.git`、`python -m pip install -r requirements.txt`、続けて `python tools/install_skills.py --apply --host codex`（Grok は `--host grok`）。動画には ffmpeg 5.1+ が必要です。
+   Codex / Grok / Antigravity：`git clone https://github.com/0x0funky/agent-sprite-forge.git`、`python -m pip install -r requirements.txt`、続けて `python tools/install_skills.py --apply --host codex`（Grok は `--host grok`、Antigravity CLI 1.5.16 以降は `--host agents`）。動画には ffmpeg 5.1+ が必要です。
 2. **原画：** `Use $generate2dsprite to make a master still of <あなたのキャラクター>, side view, facing right, HD.`
 3. **アクション一式：** `Use $video2dsprite to animate the approved master: idle, walk, run, attack, jump and hurt.`
 
