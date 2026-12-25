@@ -266,8 +266,8 @@ def _legacy_sheet() -> np.ndarray:
 # --------------------------------------------------------------------------- API surface and vendoring
 
 def test_api_surface_matches_appendix_a():
-    """plan Appendix A: every frozen forge_matte name exists with its documented parameters (API 1.1 only adds)."""
-    assert fm.FORGE_MATTE_API_VERSION == "1.1"
+    """plan Appendix A: every frozen forge_matte name exists with its documented parameters (API 1.1 and 1.2 only add)."""
+    assert fm.FORGE_MATTE_API_VERSION == "1.2"
     assert fm.DECLARED_KEYS == {"magenta": (255, 0, 255), "green": (0, 255, 0), "blue": (0, 0, 255)}
     expected = {
         "estimate_key": ["rgb", "declared", "ring"],
@@ -287,6 +287,8 @@ def test_api_surface_matches_appendix_a():
         "flip_count": ["frames"],
         "matte_qa": ["rgba", "key"],
         "key_still": ["rgba", "quality", "key", "resampler_hint"],
+        "restore_key_ground": ["rgba", "reach"],
+        "settle_key": ["rgba", "declared", "soft"],
     }
     for name, parameters in expected.items():
         signature = inspect.signature(getattr(fm, name))

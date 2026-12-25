@@ -66,6 +66,8 @@ DIRECTION_NAMES = ("down", "down-left", "left", "up-left", "up", "up-right", "ri
 DEFAULT_DIRECTION_ORDER = ("down", "left", "right", "up")
 DESPILL_MARGIN = 12
 KEY_RING_SPILL_MAX = 0.01    # outer-ring key share that warns (video residue gate, report v2 P0-3)
+SOLID_BORDER_MAX = 0.5       # a keyed sheet whose border stays solid on more than this share still has its ground
+LIKE_PINK_MAX = 0.01         # share of the subject in the pink of its own ground that is worth a word
 ANCHOR_BAND_FRACTION = 0.12  # support band of the feet/stance anchor, as a share of the subject height
 FAINT_ATTACH_RADIUS = 2      # px: faint pixels this close to a kept component stay with it
 LOCOMOTION_MODES = frozenset({"walk", "run", "player_walk", "npc_walk", "player_sheet"})
@@ -563,6 +565,7 @@ def prepare_background(
         raise ValueError(f"Unknown background mode: {background_mode}")
     prepared = img.convert("RGBA")
     if background_mode == "chroma_key":
+        prepared = Image.fromarray(forge_matte.restore_key_ground(prepared, threshold)[0])
         keyed = remove_bg_magenta(prepared, threshold, edge_threshold)
         return despill_chroma_edges(keyed, despill_radius)
     _validate_alpha_mode(prepared, background_mode)
@@ -592,7 +595,9 @@ def key_sheet(img: Image.Image, *, quality: str = "auto", key: str = "magenta", 
     ``quality`` resolves as resolve_key_quality (``auto`` is the binary key for
     nearest/pixel art on magenta, soft otherwise). ``hard`` is the legacy
     binary #FF00FF key with the given thresholds (bit exact, S03): it never
-    estimates a backdrop, so the key and the QA key are #FF00FF. ``soft`` is
+    estimates a backdrop, so the key and the QA key are #FF00FF. A magenta
+    ground painted in a duller pink gets its pure key back before keying
+    (forge_matte.restore_key_ground; ``restored_ground`` in the info). ``soft`` is
     the still-image soft matte (forge_matte.STILL_KEY_PARAMS) against the
     backdrop key estimated from the border, with interior despill when the
     subject owns no key-coloured material; key_still mattes only the parts of
@@ -888,6 +893,27 @@ def prepare_sheet(img: Image.Image, options: GridOptions) -> tuple[Image.Image, 
     else:
         cleaned, report["hygiene"] = forge_core.alpha_hygiene(cleaned, options.hygiene_mode, floor=options.alpha_floor)
     return cleaned, report
+
+
+def ground_warnings(cleaned: Image.Image, matte: dict[str, Any] | None) -> list[str]:
+    """What to look at after keying: a ground painted in another pink than asked for, and one that is still there."""
+    if not matte or matte["quality"] == "native_alpha":
+        return []
+    warnings = []
+    mended = matte.get("restored_ground")
+    if mended:
+        text = f"the ground is painted {mended['ground_hex']}, not #FF00FF; it got its pure key back before keying"
+        if mended["subject_at_risk"] >= LIKE_PINK_MAX:
+            text += (f". {mended['subject_at_risk']:.0%} of the subject has a colour like it and was kept: look at small "
+                     "gaps in the subject, or paint the sheet again on green (--key green)")
+        warnings.append(text)
+    alpha = np.asarray(cleaned)[..., 3]
+    solid = float((np.concatenate([alpha[0], alpha[-1], alpha[:, 0], alpha[:, -1]]) >= 128).mean())
+    if solid > SOLID_BORDER_MAX:
+        warnings.append(f"{solid:.0%} of the sheet's border is still solid after keying: its ground was not taken out. "
+                        "Paint the sheet again on one flat key colour up to its edges, without lines or a frame, and "
+                        "name that colour with --key")
+    return warnings
 
 
 def _cell_boxes(width: int, height: int, options: GridOptions) -> list[tuple[int, int, int, int]]:
@@ -2359,12 +2385,15 @@ def cmd_process(args: argparse.Namespace) -> dict[str, Any]:
         print(plan.planning_warning, file=sys.stderr)
     source, source_info = forge_core.load_rgba(args.input)
     result = process_sheet(source, plan.options)
+    found = ground_warnings(result.cleaned, result.report["matte"])
+    for warning in found:
+        print(forge_core.ascii_text(f"warning: {warning}"), file=sys.stderr)
     destination = plan.destination
     raw_name = ("raw" if plan.single else "raw-sheet") + (Path(args.input).suffix.lower() or ".png")
     metadata = _base_metadata(args, plan, source_info, raw_name)
     _sheet_metadata(metadata, plan, result)
-    if plan.warnings:
-        metadata["warnings"] = plan.warnings
+    if plan.warnings or found:
+        metadata["warnings"] = [*plan.warnings, *found]
 
     scale_profile = plan.profile
     effective_profile_limit = args.max_profile_scale_drift

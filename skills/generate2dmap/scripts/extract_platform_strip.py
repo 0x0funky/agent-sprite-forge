@@ -121,9 +121,12 @@ def prepare_background(source: Any, args: argparse.Namespace) -> tuple[np.ndarra
         if alpha.min() != 255:
             raise ValueError("opaque mode cannot discard source transparency; use --background-mode native_alpha.")
         return pixels, report
+    pixels, restored = forge_matte.restore_key_ground(pixels, args.threshold)
     keyed = np.array(forge_matte.legacy_hard_key(pixels, args.threshold, args.edge_threshold))
     report.update({"keyer": "forge_matte.legacy_hard_key", "threshold": args.threshold,
                    "edge_threshold": args.edge_threshold})
+    if restored:
+        report["restored_ground"] = restored
     if args.despill_radius:
         keyed, despill = forge_matte.despill(keyed, "edge", args.despill_radius)
         report["despill_changed_px"] = despill["changed_px"]

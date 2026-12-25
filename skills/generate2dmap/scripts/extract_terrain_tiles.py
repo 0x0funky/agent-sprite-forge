@@ -287,9 +287,12 @@ def prepare_atlas(atlas: np.ndarray, args: argparse.Namespace, mode: str) -> tup
                          "shape_fill (flat corner colour around iso-diamond or hex cells) or chroma_key (magenta).")
     if mode != "chroma_key":
         return atlas, report
+    atlas, restored = forge_matte.restore_key_ground(atlas, args.threshold)
     keyed = np.array(forge_matte.legacy_hard_key(atlas, args.threshold, args.edge_threshold))
     report.update({"keyer": "forge_matte.legacy_hard_key", "threshold": args.threshold,
                    "edge_threshold": args.edge_threshold, "despill_radius": args.despill_radius})
+    if restored:
+        report["restored_ground"] = restored
     if args.despill_radius:
         keyed, despill = forge_matte.despill(keyed, "edge", args.despill_radius)
         report["despill_changed_px"] = despill["changed_px"]

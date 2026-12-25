@@ -455,7 +455,7 @@ def key_opaque_master(sheet: np.ndarray, requested: str, pixel_art: bool) -> tup
     if requested == "auto":
         best = None
         for name in forge_matte.DECLARED_KEYS:
-            _, estimate = forge_matte.estimate_key(sheet, name)
+            _, _, estimate, _ = forge_matte.settle_key(sheet, name)
             if estimate["valid"] and estimate["ring_share"] >= 0.5 and (
                     best is None or estimate["ring_share"] > best[1]["ring_share"]):
                 best = (name, estimate)

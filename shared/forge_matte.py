@@ -1,4 +1,4 @@
-"""Shared chroma keyer for the Agent Sprite Forge skills (API version 1.1).
+"""Shared chroma keyer for the Agent Sprite Forge skills (API version 1.2).
 
 One canonical keyer replaces the three diverged copies (S11, MAP-12):
 
@@ -20,6 +20,14 @@ as ``soft_matte`` on a sheet for a fraction of the work, which ``key_still``
 now uses (D15), and keyword-only ``threshold``/``edge_threshold`` for
 ``key_still(quality="hard")``. Distances and dilations come from forge_core
 1.1 (``distance_to``, ``dilate_square``); results are unchanged.
+
+API 1.2 adds ``restore_key_ground`` and ``settle_key``: image models asked for
+pure magenta sometimes paint a darker or redder ground (flat, more than 100 RGB
+away). The hard key leaves it standing, and a key measured from it takes the
+subject's own pinks along. Such a still gets its pure key back first:
+``key_still`` does so for ``hard`` and ``dominance``, and for ``soft`` where the
+estimated key fails or would eat the subject. Every other still is keyed as
+before, byte for byte.
 
 This file is vendored byte-for-byte into the sprite, map and video skills as
 listed in ``shared/VENDORED.json``; edit only ``shared/forge_matte.py`` and run
@@ -57,7 +65,7 @@ if _CORE_API[0] != "1" or len(_CORE_API) < 2 or not _CORE_API[1].isdigit() or in
                       "run tools/vendor_sync.py --write.")
 
 
-FORGE_MATTE_API_VERSION = "1.1"
+FORGE_MATTE_API_VERSION = "1.2"
 
 DECLARED_KEYS = {"magenta": (255, 0, 255), "green": (0, 255, 0), "blue": (0, 0, 255)}
 KEY_QUALITIES = ("hard", "soft", "dominance", "auto")
@@ -78,6 +86,22 @@ _MIN_KEY_SHARE = 0.12     # ... and they must be at least this share of the ring
 _MIN_KEY_DOMINANCE = 60.0  # an estimated key must still lean this far to its channels
 _MIN_COVERAGE = 0.01      # below this share of key pixels, an image with alpha keeps its own alpha
 _OPAQUE = 250             # ring pixels at or above this alpha count as opaque backdrop
+_GROUND_REACH = 100.0     # RGB distance from #FF00FF beyond which a painted ground is mended first
+_GROUND_FLAT = 24.0       # such a ground is one flat colour: this near its median ...
+_GROUND_SHARE = 0.8       # ... on at least this share of the border ring (measured: grounds 0.98, scenes 0.33) ...
+_GROUND_DOMINANCE = 40.0  # ... and it leans this far to magenta (white, grey and red do not)
+_GROUND_LEFT = 0.02       # nothing to mend while less of the ring's ground than this lies beyond the reach
+_GROUND_EXACT = 12.0      # a closed hole shows pixels this near the ground's colour (own pinks: none) ...
+_GROUND_HOLE_PX = 8       # ... at least this many ...
+_GROUND_HOLE_SHARE = 0.1  # ... and this share of the hole, or half of the hole within _GROUND_FLAT
+_GROUND_GAP_SHARE = 0.05  # a patch with this share within _GROUND_FLAT may be a small or tinted gap ...
+_GROUND_OWN_LEAN = 0.4    # ... unless the subject wears the ground's pink elsewhere: pixels that lean this much ...
+_GROUND_OWN_NEAR = 90.0   # ... of the ground's own lean, this near its colour ...
+_GROUND_OWN_SHARE = 0.01  # ... on this share of the subject (measured: 0.004 at most without, 0.018 and more with)
+_GROUND_RISK = 0.01       # a key of the painted colour serves while it would take less than this share of the subject
+                          # (measured: 0.007 at most without pinks of its own, 0.012 and more with them)
+_GROUND_STEP = 12.0       # shadows and glows on the ground change slower than this per px; the subject has edges
+_GROUND_EDGE = 3          # px around the ground whose colours are mixes with it (STILL_KEY_PARAMS.r_a)
 
 
 # --------------------------------------------------------------------------- parameters and keys
@@ -543,6 +567,133 @@ def choose_key_color(master_rgba: Any, candidates: Sequence[Any] = ("magenta", "
                              if name in DECLARED_KEYS else
                              f"perfectly uniform solid {_hex(best['rgb'])} background",
     }
+
+
+# --------------------------------------------------------------------------- grounds painted off the key
+
+def _painted_ground(pixels: np.ndarray, reach: float) -> dict[str, Any] | None:
+    """The flat, magenta-leaning border ground farther than ``reach`` from #FF00FF, or None."""
+    height, width = pixels.shape[:2]
+    if not height or not width:
+        return None
+    ring = _ring_mask(height, width, min(8, max(1, height // 2), max(1, width // 2)))
+    samples = pixels[ring & (pixels[..., 3] >= _OPAQUE)][:, :3].astype(np.float32)
+    if samples.shape[0] < 0.5 * int(ring.sum()):
+        return None  # a transparent border: no ground was painted there
+    ground = np.median(samples, axis=0).astype(np.float32)
+    for _ in range(2):  # the median of the ring, then of the pixels near it
+        near = np.sqrt(((samples - ground) ** 2).sum(-1)) <= KEY_TOLERANCE
+        if not near.any():
+            return None
+        ground = np.median(samples[near], axis=0).astype(np.float32)
+    near = np.sqrt(((samples - ground) ** 2).sum(-1)) <= _GROUND_FLAT
+    share = float(near.mean())
+    if share < _GROUND_SHARE or float(_dominance(ground, _key_model("magenta"))) < _GROUND_DOMINANCE:
+        return None
+    offset = np.sqrt(((samples[near] - _key_rgb("magenta")) ** 2).sum(-1))
+    if float((offset > reach).mean()) < _GROUND_LEFT:
+        return None
+    return {"ground": [round(float(v), 2) for v in ground], "ground_hex": _hex(ground), "ring_share": round(share, 6),
+            "distance_from_key": round(float(np.median(offset)), 2), "reach": float(reach)}
+
+
+def _joined(mask: np.ndarray, seed: np.ndarray) -> np.ndarray:
+    """The pixels of ``mask`` that are 4-connected to ``seed`` through ``mask``, without ``seed`` itself."""
+    labels, count = forge_core.label_components(mask | seed, 4)
+    keep = np.zeros(count + 1, bool)
+    keep[labels[seed]] = True
+    return keep[labels] & ~seed
+
+
+def restore_key_ground(rgba: Any, reach: float = _GROUND_REACH) -> tuple[np.ndarray, dict[str, Any] | None]:
+    """Give a still its #FF00FF ground back when the model painted a pink too far from it.
+
+    Models asked for pure magenta sometimes paint a darker or redder ground, such
+    as (190, 36, 107) or (190, 18, 73). A key measured from #FF00FF leaves it
+    standing, and a key set to that colour makes the subject's own pinks and
+    reddish browns see-through. ``reach`` is the RGB distance from #FF00FF up to
+    which nothing happens: the still comes back as it is, with ``None``. Beyond
+    it a ground counts as painted when one flat colour that leans to magenta
+    fills at least 80% of the opaque border ring, so scenes and white, grey,
+    black or red borders are left alone.
+
+    The ground that touches the border becomes #FF00FF, and so do closed holes that
+    show its exact colour. A small hole, or one tinted by a lamp, only comes near
+    that colour, as a pink jacket may: it counts as a hole when the rest of the
+    subject wears none of this pink. What is mixed with the ground is taken apart
+    with soft_matte against the painted colour and mixed again with #FF00FF: the rim
+    within 3 px, and shadows or glows that fade out into it. Everything else keeps
+    its bytes. Alpha never changes. Returns ``(rgba, report)``; the report names the
+    painted ground, its distance from #FF00FF, the pixels changed and
+    ``subject_at_risk``: the share of the subject, away from the ground, that a key
+    of the painted colour would make see-through.
+    """
+    pixels = _rgba(rgba)
+    found = _painted_ground(pixels, reach)
+    if found is None:
+        return pixels, None
+    pure = _key_rgb("magenta")
+    ground = np.array(found["ground"], np.float32)
+    colour = pixels[..., :3].astype(np.float32)
+    visible = pixels[..., 3] > 0
+    distance = np.sqrt(((colour - ground) ** 2).sum(-1))
+    near = visible & (distance <= KEY_TOLERANCE)
+    flat = _border_connected(near, 8)
+    labels, count = forge_core.label_components(near & ~flat, 8)
+    size, close, exact = (np.bincount(labels[mask], minlength=count + 1) for mask in (
+        labels > 0, distance <= _GROUND_FLAT, distance <= _GROUND_EXACT))
+    hole = (exact >= _GROUND_HOLE_PX) & ((exact >= _GROUND_HOLE_SHARE * size) | (close >= 0.5 * size))
+    gap = ~hole & (close >= _GROUND_GAP_SHARE * size)
+    hole[0] = gap[0] = False
+    flat |= hole[labels]
+
+    matte = soft_matte_regions(pixels[..., :3], STILL_KEY_PARAMS, ground)
+    step = np.zeros(distance.shape, np.float32)  # the largest colour step to a direct neighbour
+    for axis in (0, 1):
+        change = np.sqrt((np.diff(colour, axis=axis) ** 2).sum(-1))
+        for part in (slice(None, -1), slice(1, None)):
+            side = (part,) if axis == 0 else (slice(None), part)
+            step[side] = np.maximum(step[side], change)
+    slow = visible & (matte[..., 3] < _OPAQUE) & (step <= _GROUND_STEP)
+    mixed = _joined(slow, flat)
+    if gap.any():
+        ground_like = flat | mixed | gap[labels]
+        rest = visible & ~(forge_core.distance_to(ground_like, _GROUND_EDGE + 1) <= _GROUND_EDGE + 1)
+        model = _key_model("magenta")
+        own = (rest & (distance <= _GROUND_OWN_NEAR)
+               & (_dominance(colour, model) >= _GROUND_OWN_LEAN * _dominance(ground, model)))
+        if own.sum() < _GROUND_OWN_SHARE * rest.sum():
+            hole |= gap
+            flat |= gap[labels]
+            mixed = _joined(slow, flat)
+    mixed |= visible & ~flat & (forge_core.distance_to(flat | mixed, _GROUND_EDGE) <= _GROUND_EDGE)
+    rest = visible & ~(forge_core.distance_to(flat | mixed, 2) <= 2)
+    risk = float((rest & (matte[..., 3] < _OPAQUE)).sum() / max(1, int(rest.sum())))
+    cover = matte[mixed][:, 3:].astype(np.float32) / 255.0
+    pixels[mixed, :3] = np.round(matte[mixed][:, :3] * cover + pure * (1.0 - cover)).astype(np.uint8)
+    pixels[flat, :3] = pure.astype(np.uint8)
+    return pixels, {**found, "ground_px": int(flat.sum()), "mixed_px": int(mixed.sum()), "holes": int(hole.sum()),
+                    "subject_at_risk": round(risk, 6)}
+
+
+def settle_key(rgba: Any, declared: Any = "magenta", soft: bool = True) -> tuple[
+        np.ndarray, np.ndarray, dict[str, Any], dict[str, Any] | None]:
+    """What a key of a still works on: ``(rgba, key, key_estimate, restored_ground)``.
+
+    A magenta still whose ground was painted too far from #FF00FF is mended first
+    (restore_key_ground). For the ``soft`` matte that is done only in the two cases where
+    the key estimated from the border (estimate_key) does not serve: the painted ground is
+    too far from #FF00FF to be recognised, or the subject wears a pink that a key of the
+    painted colour would make see-through. Any other still comes back as it is, with ``None``.
+    """
+    pixels = _rgba(rgba)
+    key, estimate = estimate_key(pixels, declared)
+    if np.array_equal(_key_model(declared).rgb, _key_rgb("magenta")):
+        mended, report = restore_key_ground(pixels)
+        serves = soft and estimate["valid"]
+        if report is not None and not (serves and report["subject_at_risk"] < _GROUND_RISK):
+            return mended, *estimate_key(mended, declared), report
+    return pixels, key, estimate, None
 
 
 # --------------------------------------------------------------------------- legacy keyers (bit-exact)
@@ -1381,12 +1532,16 @@ def key_still(rgba: Any, quality: str = "auto", key: Any = "auto", resampler_hin
     ``key``: ``auto`` estimates a magenta backdrop, a declared name estimates
     that key, ``#rrggbb`` or RGB is used as given. An image with real
     transparency and no key backdrop is returned unchanged (quality
-    ``native_alpha``). RGBA input keeps its alpha as an upper bound.
+    ``native_alpha``). RGBA input keeps its alpha as an upper bound. A ground
+    painted too far from #FF00FF is mended first (restore_key_ground): for
+    ``hard`` whenever ``threshold`` would leave it standing, for ``soft`` only
+    where a key estimated from the border does not serve (settle_key).
 
     Returns ``(image, info)``: ``info`` holds ``quality``,
     ``requested_quality``, ``key``, ``key_estimate``, the soft-matte
     ``params``, ``interior_despill``, ``key_material_share``, ``thresholds``
-    (hard only) and ``qa`` (matte_qa of the result).
+    (hard only), ``restored_ground`` (only when a ground was mended: the
+    restore_key_ground report) and ``qa`` (matte_qa of the result).
     """
     if quality not in KEY_QUALITIES:
         raise ValueError(f"Unknown key quality {quality!r}; use one of {', '.join(KEY_QUALITIES)}.")
@@ -1395,14 +1550,19 @@ def key_still(rgba: Any, quality: str = "auto", key: Any = "auto", resampler_hin
     pixels = _rgba(rgba)
     resolved = quality if quality != "auto" else ("hard" if resampler_hint == "nearest" else "soft")
     named = isinstance(key, str) and key.strip().lower() in (*DECLARED_KEYS, "auto")
-    estimate = None
-    if named:
-        declared = "magenta" if key.strip().lower() == "auto" else key.strip().lower()
-        key_rgb, estimate = estimate_key(pixels, declared)
+    declared = None if not named else "magenta" if key.strip().lower() == "auto" else key.strip().lower()
+    estimate = restored = None
+    if resolved == "hard":  # always a #FF00FF key: ``threshold`` is what it clears wherever it finds it
+        pixels, restored = restore_key_ground(pixels, threshold)
+        key_rgb, estimate = estimate_key(pixels, declared) if named else (_key_rgb(key), None)
+    elif named:
+        pixels, key_rgb, estimate, restored = settle_key(pixels, declared, resolved == "soft")
     else:
         key_rgb = _key_rgb(key)
     info: dict[str, Any] = {"quality": resolved, "requested_quality": quality, "resampler_hint": resampler_hint,
                             "key": [round(float(v), 2) for v in key_rgb], "key_estimate": estimate}
+    if restored is not None:
+        info["restored_ground"] = restored
     if estimate is not None and estimate["use_native_alpha"]:
         info["quality"] = "native_alpha"
         info["qa"] = matte_qa(pixels, key_rgb)

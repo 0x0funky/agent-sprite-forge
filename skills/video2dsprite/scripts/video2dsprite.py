@@ -1489,7 +1489,7 @@ def _keyed_master(pixels: np.ndarray) -> tuple[np.ndarray | None, dict]:
         return pixels, {"method": "alpha"}
     best = None
     for name in fm.DECLARED_KEYS:
-        _, estimate = fm.estimate_key(pixels, name)
+        _, _, estimate, _ = fm.settle_key(pixels, name)
         if estimate["valid"] and estimate["ring_share"] >= 0.5 and (
                 best is None or estimate["ring_share"] > best[1]["ring_share"]):
             best = (name, estimate)

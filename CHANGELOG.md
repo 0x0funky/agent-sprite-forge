@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.0.1 — 2026-12-25 — the pink that would not go away
+
+Some image models, asked for a figure on flat #FF00FF, paint a darker or redder pink. The Forge then left that ground standing behind the finished sprite, or took it out together with the pink parts of the figure. Both are fixed. Pictures that came out right before come out the same: none of 1,879 pictures that Codex painted on a pink ground on one computer is touched by the change, and 150 of them, cut out in three ways each, gave the same bytes as with 1.0.0.
+
+### Fixed
+
+- **A ground painted in another pink is taken out, and the figure keeps its own reds and pinks.** When the border of a picture shows one flat pink more than 100 RGB away from #FF00FF, that ground gets its pure key back first; then the picture is keyed as always. This holds for sprite sheets, single images and pixel finish (`generate2dsprite.py process`), master stills, assembled frames, anchor layouts, prop packs, props on cells, platform strips, terrain overlays, the things and effects of a stage, and the opaque references of a clip. Of 42 real sheets that had kept their whole ground with the version of July, 40 now come out clean.
+- `--key-quality dominance` left such a ground half see-through; it is now taken out as well.
+
+### Added
+
+- `process` says so when a ground was mended: a warning with the painted colour, and `matte.restored_ground` in `pipeline-meta.json`. If the figure wears a pink like it, the warning says what to look at. It also warns when the border of a sheet is still solid after keying, which means that its ground was not taken out.
+- `forge_matte` API 1.2: `restore_key_ground` and `settle_key`.
+
+### What still needs a new picture
+
+- A frame or white lines between the cells hide the ground from the border (`process` warns), and shadows painted on the ground leave a pink rim. For a figure with much pink ask for a green ground and pass `--key green`.
+
 ## 1.0.0 — 2026-12-24 — from one hero to a playable game
 
 Until now the Forge made parts: sprites, maps, loops. Now it can also build three complete things you play, each found by making one for a single user first and written down afterwards. **An HD-2D battle**: paintings become true cells, a stage is built from them in 3D and lit with real lamps, large pixel figures move with their whole body, a boss loses its horn or its arm, and the fight comes out as a film or as a page that is played in a browser (two scenes: a stone-lantern giant at night, an ink beetle in a desert library). **A side-scrolling street with real depth and light**: every house is one painting, its depth map and its light map are painted by the same painter, and the street is run through in the browser, in the rain, with lamps that shine on whoever passes (three streets: a harbour at night, a ruined library at evening, an autumn village by a fresh agent that had only the guide). **A living map seen from above**: the ground is painted over a flat plan, everything that stands or grows is painted alone, and in the browser grass, trees, cloth and water move in one wind, grass gives way to whoever walks through it, lamps light the night (first a game of four maps with its own scripts, then the tool taken from them). **And ordinary pixel characters** get attacks without broken frames: the clip's own frames stay, and only the ones the video model broke are repainted. Battle and side view need Blender 4.2 or newer (free); without it a scene stays a flat painted plate and a side view its flat layers, as before; the map from above needs a browser only. Plugin version `1.0.0`; QA envelopes record `tool.version` 1.0.0. Nothing is removed: the tools, flags and routes of v0.7 are all still there.

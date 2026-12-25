@@ -44,6 +44,7 @@ _HERE = str(Path(__file__).resolve().parent)
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 import forge_core  # noqa: E402  (this skill's vendored copies)
+import forge_matte  # noqa: E402
 import forge_pixelgrid as pg  # noqa: E402
 import extract_prop_pack  # noqa: E402  (the label rules and the crop-box format of the prop pack, same skill)
 
@@ -280,6 +281,11 @@ def cmd_snap(args: argparse.Namespace) -> dict[str, Any]:
     ground = np.asarray(key or KEYS["magenta"], np.float32)
     rgb = np.clip(rgba[..., :3] * alpha + ground * (1.0 - alpha) + 0.5, 0, 255).astype(np.uint8)
     warnings: list[str] = []
+    if key == KEYS["magenta"]:
+        mended, restored = forge_matte.restore_key_ground(rgb)
+        if restored:
+            rgb = mended[..., :3]
+            warnings.append(f"the ground is painted {restored['ground_hex']}, not #FF00FF; it got its pure key back")
     if (rgba[..., 3] < 255).any():
         warnings.append("the sheet has transparent pixels; they are read over the key colour")
     items: list[dict[str, Any]] = []

@@ -447,7 +447,7 @@
           }
         },
         "matte": {
-          "description": "forge_matte.key_still info for a keyed sheet: the quality used and requested, the key as floats, key_estimate (forge_matte.estimate_key info, null for an explicit key), the soft-matte params (KeyParams.to_dict()), interior_despill, key_material_share, qa (forge_matte.matte_qa metrics of the result, not a QA envelope), resampler_hint, thresholds (the hard key's), despill (the forge_matte.despill report) and, only when a despill ran (--despill-radius), qa_after_despill: the same matte_qa metrics measured again on the despilled sheet. The process QA checks key_residue and key_ring_spill (outer-ring key share, warn above 0.01) judge what is published: qa_after_despill when present, else qa.",
+          "description": "forge_matte.key_still info for a keyed sheet: the quality used and requested, the key as floats, key_estimate (forge_matte.estimate_key info, null for an explicit key), the soft-matte params (KeyParams.to_dict()), interior_despill, key_material_share, qa (forge_matte.matte_qa metrics of the result, not a QA envelope), resampler_hint, thresholds (the hard key's), despill (the forge_matte.despill report) and, only when a despill ran (--despill-radius), qa_after_despill: the same matte_qa metrics measured again on the despilled sheet. restored_ground is there only when the ground was painted too far from #FF00FF and got its pure key back before keying. The process QA checks key_residue and key_ring_spill (outer-ring key share, warn above 0.01) judge what is published: qa_after_despill when present, else qa.",
           "type": "object",
           "properties": {
             "quality": {"enum": ["hard", "soft", "dominance", "native_alpha"]},
@@ -461,7 +461,17 @@
             "resampler_hint": {"type": "string", "minLength": 1},
             "thresholds": {"type": "object"},
             "despill": {"type": "object"},
-            "qa_after_despill": {"type": "object"}
+            "qa_after_despill": {"type": "object"},
+            "restored_ground": {
+              "description": "forge_matte.restore_key_ground report: the painted colour (ground, ground_hex), its share of the border ring and its distance from #FF00FF, the pixels given back to the key (ground_px, mixed_px, holes) and subject_at_risk, the share of the subject that a key of the painted colour would make see-through.",
+              "type": "object",
+              "required": ["ground_hex", "distance_from_key", "subject_at_risk"],
+              "properties": {
+                "ground_hex": {"type": "string", "pattern": "^#[0-9a-f]{6}$"},
+                "distance_from_key": {"type": "number", "minimum": 0},
+                "subject_at_risk": {"type": "number", "minimum": 0, "maximum": 1}
+              }
+            }
           }
         },
         "qa": {"$ref": "common.schema.json#/$defs/qaEnvelope"},

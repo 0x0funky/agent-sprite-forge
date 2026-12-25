@@ -19,6 +19,7 @@ What the 0.4.0 tests and measurements do not prove. Consolidated from the module
 
 - Real-art evidence is one sheet (the fox fixture). Spill, near-duplicate, NCC drift and telegraph thresholds come from that sheet, synthetic tests and one game.
 - The soft still key was tuned on one video clip and verified for stills on synthetic edges only.
+- A ground painted in the wrong pink is mended (1.0.1) where it is one flat colour along the border. It is not where a frame or white lines hide it (`process` warns), in the painted walls and house fronts of `hd2d_pictures.py` and `side_view.py`, and in the frames of a clip. Shadows painted on such a ground leave a pink rim, and a part of the figure in the very colour of the ground is taken for a gap. `top_down.py`, `hd2d_boards.py` and, for the reddest grounds, `key_poses.py` and `breakable_parts.py` refuse the picture and ask for a new one.
 - `preserve` keeps whole-pixel offsets, so the same subject at a different sub-pixel position in another cell samples differently; use `registered` or `--anchor-px` for registered art.
 - Auto NEAR/FAR leg detection relies on the far leg being one shade darker; otherwise declare the colours. `plan_guide.py` is opt-in and not A/B tested with an image model.
 - Palette hysteresis loses effectiveness under heavy noise (24-41% fewer flips at sigma 8); `pixel_reduce.py` handles integer grid periods only.

@@ -1084,6 +1084,9 @@ def extract(args: argparse.Namespace) -> dict[str, Any]:
     auto = options.layout == "auto_boxes"
     specs = [] if auto else _specs_before_keying(args, options, (width, height))
 
+    restored = None
+    if chroma:                          # a ground painted in a duller pink gets its pure key back first
+        pixels, restored = forge_matte.restore_key_ground(pixels, args.threshold)
     keyed, despill_report = key_sheet(pixels, mode, args.threshold, args.edge_threshold, despill_radius)
     cleaned_image, hygiene_report = forge_core.alpha_hygiene(keyed, options.hygiene_mode, options.hygiene_floor)
     cleaned = np.array(cleaned_image)
@@ -1141,6 +1144,7 @@ def extract(args: argparse.Namespace) -> dict[str, Any]:
         "edge_threshold": args.edge_threshold,
         "despill_radius": despill_radius,
         "despill": despill_report,
+        **({"restored_ground": restored} if restored else {}),
         "hygiene": hygiene_report,
         "alpha_floor": hygiene_report["floor"] if options.hygiene_mode in ("floor", "both") else 0,
         "alpha_floor_pixels_removed": hygiene_report["floor_px"],

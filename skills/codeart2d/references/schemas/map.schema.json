@@ -71,7 +71,7 @@
       }
     },
     "prop_pack_v2": {
-      "description": "prop-pack.json from extract_prop_pack.py. v1 manifests (no schema key) stay readable; with schema generate2dmap.prop_pack.v2 every accepted item is fully registered. layout_mode says how the cells were found (a grid, explicit boxes or auto boxes) and qa is the extraction's QA envelope. Producers also record the tool, input, source mode, the grid and keying settings, the despill and hygiene reports, the geometry settings, the auto-box settings, edge-touching props and warnings.",
+      "description": "prop-pack.json from extract_prop_pack.py. v1 manifests (no schema key) stay readable; with schema generate2dmap.prop_pack.v2 every accepted item is fully registered. layout_mode says how the cells were found (a grid, explicit boxes or auto boxes) and qa is the extraction's QA envelope. Producers also record the tool, input, source mode, the grid and keying settings, the despill and hygiene reports, restored_ground (forge_matte.restore_key_ground: only when the ground was painted too far from #FF00FF and got its pure key back), the geometry settings, the auto-box settings, edge-touching props and warnings.",
       "type": "object",
       "required": ["accepted", "rejected"],
       "properties": {

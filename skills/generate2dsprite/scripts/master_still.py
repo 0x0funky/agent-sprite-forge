@@ -644,10 +644,12 @@ def framing_for(klass: str, args: argparse.Namespace | None = None) -> Framing:
 def key_subject(pixels: np.ndarray, key_hex: str, matte: str) -> tuple[np.ndarray, dict[str, Any]]:
     """Key a still with forge_matte against its estimated backdrop; native alpha is kept as it is."""
     declared = KEY_NAMES.get(key_hex) or key_hex.lower()
-    estimate_rgb, estimate = forge_matte.estimate_key(pixels, declared)
+    pixels, estimate_rgb, estimate, restored = forge_matte.settle_key(pixels, declared, matte == "soft")
     record: dict[str, Any] = {"requested": matte, "key_estimate": {
         name: estimate.get(name) for name in ("key", "source", "valid", "ring_share", "coverage",
                                               "distance_from_declared")}}
+    if restored:
+        record["restored_ground"] = restored
     if estimate["use_native_alpha"]:  # real transparency and no key backdrop: keep the image's own alpha
         keyed = np.array(pixels, dtype=np.uint8)
         record.update(quality="native_alpha", qa=forge_matte.matte_qa(keyed, key_rgb(key_hex)))

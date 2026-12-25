@@ -65,7 +65,8 @@ from PIL import Image, ImageDraw
 _HERE = str(Path(__file__).resolve().parent)
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
-import forge_core  # noqa: E402  (this skill's vendored copy)
+import forge_core  # noqa: E402  (this skill's vendored copies)
+import forge_matte  # noqa: E402
 
 SCHEMA = "generate2dmap.hd2d_pictures.v1"
 TOOL = {"name": "hd2d_pictures", "version": forge_core.FORGE_PACKAGE_VERSION}
@@ -513,6 +514,8 @@ def off_ground(image: Image.Image, cell: int, colours: int, key: str = "magenta"
     if image.size != (columns * cell, rows * cell):
         image = image.resize((columns * cell, rows * cell), Image.Resampling.LANCZOS)
     pixels = np.array(image.convert("RGB"))
+    if key == "magenta":                                                            # painted in a duller pink: it gets its pure key back first
+        pixels = forge_matte.restore_key_ground(pixels)[0][..., :3]
     pixels, empty = without_spill(pixels, is_ground(pixels, key, 70), key)
     solid = empty.reshape(rows, cell, columns, cell).mean((1, 3)) < .5
     blocks = pixels.reshape(rows, cell, columns, cell, 3).transpose(0, 2, 1, 3, 4).reshape(rows, columns, -1, 3)
