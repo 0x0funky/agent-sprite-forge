@@ -17,6 +17,12 @@ Languages: [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体�
 </p>
 
 <p align="center">
+  <strong>Want it without the setup?</strong> We're thinking about a browser version: describe a character, get it back with all its moves. <a href="https://asf.suixu.ai/?from=readme-en"><strong>Would you use it? 3 questions →</strong></a>
+  <br />
+  <strong>Using ASF in your product?</strong> We can adapt and maintain it for you. <a href="https://x.com/0x0funky"><strong>Talk to us on X →</strong></a>
+</p>
+
+<p align="center">
   <img src="./src/playable/giant.webp" alt="A fox swordswoman sends three fox fires at a giant made of a stone lantern; its arm breaks off with the pillar it held, so it breathes blue fire instead, and she jumps over it and strikes back" width="410" />
   <img src="./src/playable/street.webp" alt="A courier boy in a yellow raincoat runs along a harbour street on a rainy night and fights frogs and a lantern ghost with his umbrella, past a tea house and a shop with a striped awning" width="410" />
   <br />

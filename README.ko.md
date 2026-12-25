@@ -17,6 +17,12 @@
 </p>
 
 <p align="center">
+  <strong>설치 없이 쓰고 싶다면?</strong> 브라우저 버전을 고민하고 있습니다. 한 문장으로 캐릭터를 부탁하면 동작을 모두 갖춰 돌려드립니다. <a href="https://asf.suixu.ai/?from=readme-ko"><strong>써 보시겠어요? 질문 3개 →</strong></a>
+  <br />
+  <strong>제품에 ASF를 넣고 싶다면?</strong> 맞춤 조정과 유지보수를 해 드립니다. <a href="https://x.com/0x0funky"><strong>X에서 이야기하기 →</strong></a>
+</p>
+
+<p align="center">
   <img src="./src/playable/giant.webp" alt="여우 여검사가 석등 거인에게 여우불 세 발을 쏜다. 거인의 팔이 들고 있던 기둥과 함께 부러지자 거인은 대신 푸른 불을 뿜고, 그녀는 불을 뛰어넘어 반격한다" width="410" />
   <img src="./src/playable/street.webp" alt="노란 비옷을 입은 소년 배달부가 비 오는 밤의 항구 거리를 달리며 우산으로 개구리와 등불 귀신과 싸운다" width="410" />
   <br />

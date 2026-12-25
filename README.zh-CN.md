@@ -17,6 +17,12 @@
 </p>
 
 <p align="center">
+  <strong>不想装东西？</strong>我们在考虑做网页版：打一句话，拿到一个动作齐全的角色。<a href="https://asf.suixu.ai/?lang=zh&amp;from=readme-zh-cn"><strong>你会用吗？3 个问题 →</strong></a>
+  <br />
+  <strong>想把 ASF 放进你的产品？</strong>我们可以帮你调整和维护。<a href="https://x.com/0x0funky"><strong>在 X 上找我们聊 →</strong></a>
+</p>
+
+<p align="center">
   <img src="./src/playable/giant.webp" alt="狐狸女剑士向石灯笼巨人射出三发狐火；巨人的手臂连同手上的柱子一起断掉，于是改吐蓝色火焰，她跳过火焰反击" width="410" />
   <img src="./src/playable/street.webp" alt="穿黄色雨衣的少年信差在雨夜的港口街上奔跑，用雨伞对付青蛙和灯笼鬼" width="410" />
   <br />

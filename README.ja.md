@@ -17,6 +17,12 @@
 </p>
 
 <p align="center">
+  <strong>インストールせずに使いたい方へ。</strong>ブラウザー版を検討中です。キャラクターを一文で頼むと、動きがそろった状態で届きます。<a href="https://asf.suixu.ai/?from=readme-ja"><strong>使ってみたいですか？ 質問は 3 つ →</strong></a>
+  <br />
+  <strong>製品に ASF を組み込みたい方へ。</strong>調整と保守を引き受けます。<a href="https://x.com/0x0funky"><strong>X で相談する →</strong></a>
+</p>
+
+<p align="center">
   <img src="./src/playable/giant.webp" alt="狐の女剣士が石灯籠の巨人に狐火を三発放つ。巨人の腕は持っていた柱ごと折れ、代わりに青い炎を吐き、彼女はそれを跳び越えて反撃する" width="410" />
   <img src="./src/playable/street.webp" alt="黄色いレインコートの少年配達人が雨の夜の港町を走り、傘でカエルや提灯のお化けと戦う" width="410" />
   <br />
