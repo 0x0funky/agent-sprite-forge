@@ -142,12 +142,13 @@ Sounds: `hd2d_page.py sounds`, its folder as a second `--data`. The example call
 | A row of thin things (blades, rails) looks torn | too fine for its cells: ask for parts "two or three pixels wide" |
 | Empty from far, crowded from near | big shapes first (one that rises, one that is missing), small things in groups of three |
 | Cells of an effect are coarser than the figure's | `"twice": true`, or ask for smaller cells |
+| Every house is black on an iPhone or in Safari | packed with 1.0.0 or 1.0.1: `pack` and `build` again. In code of your own never keep numbers in the transparency of a picture: Safari turns the colour of a fully clear dot to black |
 | The runner does not get past x | a gap over 5 units, a step over 3, or a `stands` that is missing |
 
 ## 7. Time, cost, and what nobody has proven
 
 Measured on one PC (RTX 4090, Windows, Blender 5.2.5, one agent, 2026-12-23): a picture 45 to 60 s, four side by side; for a level of 39 places `cut` 17 s, `bake` 53 s with three Blenders, `pack` 9 s, `build` 1 s, `play` 6 s; 20 seconds of film at 1280x720 in 22 s; the page 8.8 MB without sounds, 1.3 ms a picture at 1920x1080. A whole small game on it (a hero, three kinds of foes, a boss, music) took 2 hours, 136 pictures and 19 clips; on subscriptions that is quota, with API keys tell the user the price first.
 
-Levels were made this way by day, at evening and in the rain at night, one of them by a fresh agent that had only this guide (12 pictures, 29 minutes to the finished page, 60 units). **Not proven:** a real phone, Safari, a weak graphics card, a real pad, that the level is fun. Ask the user to play it with keys and with a finger.
+Levels were made this way by day, at evening and in the rain at night, one of them by a fresh agent that had only this guide (12 pictures, 29 minutes to the finished page, 60 units). **Not proven:** a real phone, Safari itself (its engine, WebKit, drew the page on Windows), a weak graphics card, a real pad, that the level is fun. Ask the user to play it with keys and with a finger.
 
 When it is published say what is true: an image model painted fronts, maps, things and figures, a video model gave the movement, the agent built the level, the light and the game and chose the moves. It is not "drawn by hand". The page holds all drawings; put it nowhere public without the user's word.

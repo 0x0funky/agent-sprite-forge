@@ -14,7 +14,7 @@ import pytest
 from PIL import Image
 
 import top_sample
-from forge_testutils import SKILLS_DIR, assert_cli_help, load_script, require_ffmpeg, require_node, run_cli, script_path
+from forge_testutils import SKILLS_DIR, assert_cli_help, load_script, numbers_in_alpha, require_ffmpeg, require_node, run_cli, script_path
 
 SKILL = "generate2dmap"
 TOP, PICTURES, PAGE = (load_script(SKILL, name) for name in ("top_down", "hd2d_pictures", "hd2d_page"))
@@ -268,6 +268,7 @@ def test_a_piece_of_another_shape_is_refused(shore, tmp_path):
 # ------------------------------------------------------------------ what stands where, and who can walk there
 def test_everything_the_page_needs_is_packed(shore):
     names = {file.name for file in (shore / "data").iterdir()}
+    assert numbers_in_alpha(shore / "data") == []
     assert {"atlas.webp", "atlas_n.webp", "atlas_m.webp", "sprites.json", "noise.webp", "maps.json", "pack.report"} <= names
     for name in ("shore", "yard"):
         assert {f"{name}-{part}" for part in ("ground.webp", "ground_n.webp", "ground_k.webp", "flow.webp", "water.webp", "shade.webp", "map.json", "walk.z", "kinds.z", "map.png", "walk.png")} <= names

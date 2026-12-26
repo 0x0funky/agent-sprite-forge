@@ -14,7 +14,7 @@ import pytest
 from PIL import Image
 
 import side_sample
-from forge_testutils import SKILLS_DIR, assert_cli_help, load_script, require_ffmpeg, require_node, run_cli, script_path
+from forge_testutils import SKILLS_DIR, assert_cli_help, load_script, numbers_in_alpha, require_ffmpeg, require_node, run_cli, script_path
 
 SKILL = "generate2dmap"
 SIDE, PICTURES, PAGE = (load_script(SKILL, name) for name in ("side_view", "hd2d_pictures", "hd2d_page"))
@@ -274,6 +274,21 @@ def test_everything_the_page_needs_is_packed(street):
     assert town["air"]["sky"] == [96, 54] and len(town["air"]["things"]) == 1 and len(town["air"]["lines"]) == 1 and town["air"]["far"][0]["cells"] == 12
 
 
+def test_what_shines_is_a_picture_of_its_own(street):
+    """In the alpha of the colours it made every house black on an iPhone (1.0.0 and 1.0.1)."""
+    data = street / "data"
+    with Image.open(data / "town_colour.webp") as colour, Image.open(data / "town_glow.webp") as glow:
+        assert colour.mode == glow.mode == "RGB" and colour.size == glow.size
+        colours, shines = np.asarray(colour), np.asarray(glow)[..., 0]
+    for name, record in json.loads((data / "town.json").read_text(encoding="utf-8"))["pieces"].items():
+        own, (x, y), (wide, high) = piece(street, name), record["at"], record["size"]
+        there = (slice(y, y + high), slice(x, x + wide))
+        assert np.array_equal(colours[there], own["colour"]) and np.array_equal(shines[there], own["glow"]), name
+    assert shines.any() and not shines.all() and numbers_in_alpha(data) == []
+    draw = (ASSETS / "draw.js").read_text(encoding="utf-8")
+    assert "textureGrad(tGlow," in draw and "data.town_glow" in draw
+
+
 def test_a_figure_may_come_from_several_files(tmp_path):
     for folder, names in (("run", ["run1", "run2"]), ("leap", ["top"])):
         (tmp_path / folder).mkdir()
@@ -306,7 +321,7 @@ def test_the_page_is_one_file_with_its_game_inside(street, tmp_path):
     assert again.returncode == 1 and "Refusing to replace" in again.stderr
     (tmp_path / "town.json").write_text("{}", encoding="utf-8")
     lost = run_cli([SCRIPT, "build", "--data", tmp_path, "--output", tmp_path / "x.html"])
-    assert lost.returncode == 1 and "lack town_colour, town_light, town_faces.z, lane.z, cast.json, figures, figures_maps (pack)" in lost.stderr
+    assert lost.returncode == 1 and "lack town_colour, town_glow, town_light, town_faces.z, lane.z, cast.json, figures, figures_maps (pack)" in lost.stderr
     driven = SIDE.with_pilot(page).decode("utf-8")
     assert 'data-driven="1"' in driven and driven.index("const Record") < driven.index("Who plays") < driven.index("</body>")
     with pytest.raises(ValueError, match="not a page of side_view.py build"):

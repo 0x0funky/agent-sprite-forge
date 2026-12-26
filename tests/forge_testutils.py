@@ -287,6 +287,17 @@ def contract_validator(domain: str, name: str, *, skill: str | None = None):
     return Draft202012Validator({"$ref": f"{schemas[domain]['$id']}#/$defs/{name}"}, registry=registry)
 
 
+def numbers_in_alpha(folder: Path) -> list[str]:
+    """The pictures of a page whose transparency says more than "there" or "not there". None may: Safari, so every browser of an iPhone,
+    turns the colour of a fully clear dot to black, and what an alpha was meant to carry comes with a black picture (1.0.2)."""
+    wrong = []
+    for file in sorted(Path(folder).glob("*.webp")):
+        with Image.open(file) as opened:
+            if opened.mode in ("RGBA", "LA") and set(np.unique(np.asarray(opened)[..., -1])) - {0, 255}:
+                wrong.append(file.name)
+    return wrong
+
+
 def contract_errors(instance: Any, domain: str, name: str, *, skill: str | None = None) -> list[str]:
     """Return readable validation errors (``$.json.path: message``), empty when valid."""
     validator = contract_validator(domain, name, skill=skill)

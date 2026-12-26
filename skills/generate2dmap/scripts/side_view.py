@@ -628,7 +628,9 @@ def pack_town(level: dict[str, Any], pieces: Path, light: Path, folder: Path, la
     cells = level["cells"]
     own = {name: dict(np.load(pieces / f"{name}.npz")) for name in dict.fromkeys(entry["piece"] for entry in level["put"])}
     sheet, at = _lay([np.dstack([piece["colour"], piece["glow"]]) for piece in own.values()], 2048)
-    later(_picture, sheet, folder / "town_colour.webp")
+    # what shines has a picture of its own, never the alpha of the colours: Safari, so every browser of an iPhone, turns the colour of a fully clear dot to black
+    later(_picture, sheet[..., :3], folder / "town_colour.webp")
+    later(_picture, np.repeat(sheet[..., 3:], 3, 2), folder / "town_glow.webp")
     where = dict(zip(own, at))
     names, rest, flash = [], [], []
     for entry in level["put"]:
@@ -882,7 +884,7 @@ def pack(level_file: Path, pieces: Path, light: Path, output_dir: Path) -> dict[
 PAGE = ASSETS / "side-page"
 SHARED = ASSETS / "hd2d-page"
 SCRIPTS = (SHARED / "load.js", PAGE / "draw.js", PAGE / "world.js", SHARED / "sound.js", "GAME", PAGE / "main.js")
-NEEDED = ("town.json", "town_colour", "town_light", "town_faces.z", "lane.z", "cast.json", "figures", "figures_maps")
+NEEDED = ("town.json", "town_colour", "town_glow", "town_light", "town_faces.z", "lane.z", "cast.json", "figures", "figures_maps")
 
 
 def page_files(folders: Sequence[Path]) -> dict[str, bytes]:

@@ -16,7 +16,7 @@ import pytest
 from PIL import Image
 
 import hd2d_sample
-from forge_testutils import REPO_ROOT, SKILLS_DIR, assert_cli_help, load_script, require_ffmpeg, require_node, run_cli, script_path
+from forge_testutils import REPO_ROOT, SKILLS_DIR, assert_cli_help, load_script, numbers_in_alpha, require_ffmpeg, require_node, run_cli, script_path
 
 SKILL = "generate2dmap"
 PAGE, STAGE, BOARDS = (load_script(SKILL, name) for name in ("hd2d_page", "hd2d_stage", "hd2d_boards"))
@@ -116,6 +116,7 @@ def test_things_are_cut_out_with_their_light(data):
 
 def test_every_drawing_lies_on_a_sheet(data):
     art = json.loads((data / "figures" / "art.json").read_text(encoding="utf-8"))
+    assert numbers_in_alpha(data / "figures") == []
     assert [own["name"] for own in art["sets"]] == ["hero", "guard", "spark", "dust"]
     assert "power" in art["sets"][2] and art["sets"][1]["light"]["glow_power"] == 3.0
     records = json.loads((data / "pictures" / "pictures.json").read_text(encoding="utf-8"))["pictures"]

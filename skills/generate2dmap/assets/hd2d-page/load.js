@@ -9,6 +9,7 @@ const Load = (() => {
   const inflate = async b => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
   async function one(name) {
     const b = bytes(name), kind = name.split('.').pop();
+    /* a transparency only says "there" or "not there": Safari turns the colour of a fully clear dot to black, so numbers have pictures of their own */
     if (KIND[kind]) return createImageBitmap(new Blob([b], { type: KIND[kind] }), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
     if (kind === 'json') return JSON.parse(new TextDecoder().decode(b));
     return kind === 'z' ? inflate(b) : b;

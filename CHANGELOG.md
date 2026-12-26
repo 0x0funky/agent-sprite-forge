@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.0.2 — 2026-12-26 — houses that were black on an iPhone
+
+In a side view made with 1.0.0 or 1.0.1 every house was black in Safari, and so in every browser of an iPhone. Computers with Chrome or Edge showed it right. The page kept two things in one picture: the colours of the houses, and in its transparency how much each dot shines. Safari turns the colour of a fully transparent dot to black, and most dots of a house do not shine.
+
+### Fixed
+
+- **What shines is a picture of its own.** `side_view.py pack` now writes `town_colour.webp` without transparency and `town_glow.webp` beside it; the page reads both. Dot for dot the numbers are the same as before, so Chrome and Edge show the same street.
+- The HD-2D battle and the map from above never kept numbers in a transparency and needed no change. A test now watches all three kinds of pages for it.
+
+### What to do with a page you already have
+
+- Run `side_view.py pack` and `build` again. The paintings, `cut` and `bake` stay as they are. `build` refuses a folder packed before 1.0.2 and says what it lacks.
+- A page with a `draw.js` of its own, copied from the older one, needs the same four lines: look for `tGlow` in `assets/side-page/draw.js`.
+
+### How it was checked
+
+- In WebKit, the engine of Safari, on Windows: one page of each kind. This WebKit cannot read AVIF, so for that look the light of the page was given to it as WebP. Not yet on a real iPhone.
+
 ## 1.0.1 — 2026-12-25 — the pink that would not go away
 
 Some image models, asked for a figure on flat #FF00FF, paint a darker or redder pink. The Forge then left that ground standing behind the finished sprite, or took it out together with the pink parts of the figure. Both are fixed. Pictures that came out right before come out the same: none of 1,879 pictures that Codex painted on a pink ground on one computer is touched by the change, and 150 of them, cut out in three ways each, gave the same bytes as with 1.0.0.
