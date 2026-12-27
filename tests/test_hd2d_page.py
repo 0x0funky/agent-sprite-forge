@@ -8,6 +8,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import zlib
 from pathlib import Path
 
@@ -212,6 +213,13 @@ def test_places_shows_a_grid_and_names_what_is_there(data, tmp_path):
 
 # ------------------------------------------------------------------ what a run of the page says
 RUN = {"states": [[.5, "title"], [40, "choose"], [900, "win"]], "time": 1000.0, "stats": {}, "hp": 50, "missing": [], "pictures": [], "quiet": [], "past": {}, "errors": [], "sounded": True}
+
+
+def test_a_browser_that_may_not_start_says_what_to_do():
+    """As in the sandbox of a coding agent: the program ends before it ever asks for the page. (Python stands for the browser.)"""
+    with PAGE.Running(b"<!doctype html>", {}, Path(sys.executable)) as running:
+        with pytest.raises(ValueError, match="before it opened the page; .* outside the sandbox"):
+            list(running.messages(30))
 
 
 def test_judgement():

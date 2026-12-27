@@ -75,6 +75,7 @@ def env(tmp_path, monkeypatch):
         return cli_media.RouteCli([sys.executable, str(path)], forge_doctor.CliInfo(cli, path=path, source="test"))
 
     monkeypatch.setattr(cli_media, "resolve_route_cli", fake)
+    monkeypatch.setattr(cli_media, "_agy_notes", lambda: tmp_path / "agy-notes")
     (project / "prompt.txt").write_text("One square 1024x1024 image of a small red gem on flat #FF00FF.", encoding="utf-8")
     (project / "first.png").write_bytes(png())
     (project / "peer.png").write_bytes(png(colour=(10, 200, 10)))
@@ -298,6 +299,35 @@ def test_the_runs_own_conversation_wins_over_a_newer_stranger(env, capsys, monke
     assert len(list(env.brain.glob("*/*.jpg"))) == 2
 
 
+def test_two_runs_at_once_never_take_each_others_image(env, capsys, monkeypatch):
+    """The stream never named the subagent's conversation, and another agy painted at the same time. As long as nobody
+    knows whose the second image is, nothing is taken; when another run has noted it as its own, the right one is."""
+    other = "0199bb22-3333-7444-8555-966667777888"
+    monkeypatch.setenv("FAKE_CLI_MODE", "unreported")
+    monkeypatch.setenv("FAKE_AGY_STRANGER", other)
+    code, _, err = run_cli_media(capsys, *agy_args(), "--execute")
+    assert code == 1 and "ARTIFACT_COUNT" in err and not (env.project / "out" / "gem").exists()
+    for old in env.brain.glob("*/*.jpg"):
+        old.unlink()
+    cli_media.note_agy_conversation(env.tmp / "another-run", other)
+    code, summary, err = run_cli_media(capsys, *agy_args(), "--execute")
+    assert code == 0, err
+    job = json.loads(Path(summary["metadata"]).read_text(encoding="utf-8"))
+    assert job["adoption"]["source"].startswith(f"AGY_HOME/brain/{SUBAGENT}/") and job["adoption"]["locatedBy"] == "brain"
+    assert cli_media.strange_agy_conversations(env.tmp / "another-run") == {CONVERSATION}  # and this run has noted its own
+
+
+def test_an_answer_that_names_another_runs_image_is_not_believed(env, capsys, monkeypatch):
+    cli_media.note_agy_conversation(env.tmp / "another-run", CONVERSATION)  # as if the agent had looked into a strange folder
+    state = cli_media.RunState(cli_id=SUBAGENT, exposed=True)
+    strange = env.brain / CONVERSATION / "gem.jpg"
+    strange.parent.mkdir(parents=True)
+    strange.write_bytes(png((64, 48), kind="JPEG"))
+    state.final_text = str(strange)
+    with pytest.raises(cli_media.CliMediaError, match="ARTIFACT_MISSING|no image of this run"):
+        cli_media.locate_agy(state, env.tmp / "run", [], set(), time.time() - 5)
+
+
 def test_an_image_in_the_run_folder_named_by_the_answer(env, capsys, monkeypatch):
     monkeypatch.setenv("FAKE_CLI_MODE", "workspace")
     code, summary, err = run_cli_media(capsys, *agy_args(), "--execute")
@@ -349,6 +379,7 @@ def test_the_agent_may_wait_for_its_subagent(env, capsys, monkeypatch):
     ("error_status", "GENERATION_FAILED", "failed",
      "the Antigravity CLI reported an error: the model returned an internal error (finished error)"),
     ("no_image", "ARTIFACT_MISSING", "failed", "the agent answered: The image generator did not return an image."),
+    ("busy", "RATE_LIMIT", "failed", "No capacity available for the image model"),
     ("refuse", "GENERATION_FAILED", "failed", "the agent did not call its image generator"),
     ("unavailable", "TOOL_UNAVAILABLE", "failed", "does not offer its image generator"),
     ("denied", "GENERATION_FAILED", "failed", "headless mode denied command (Bash)"),

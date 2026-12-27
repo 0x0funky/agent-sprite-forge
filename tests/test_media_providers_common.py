@@ -339,6 +339,9 @@ def test_strip_audio_on_a_real_clip(tmp_path):
 
 # --------------------------------------------------------------------------- capabilities.json and prices.json
 
+CHECKED = ("2026-10-06", "2026-12-27")   # the days on which rows were read off the vendors' pages
+
+
 def test_capabilities_are_complete_dated_and_consistent():
     caps = json.loads(CAPABILITIES.read_text(encoding="utf-8"))
     assert caps["schema"] == "generate2dmedia.capabilities.v1" and caps["verifiedAt"] == "2026-10-06"
@@ -354,7 +357,7 @@ def test_capabilities_are_complete_dated_and_consistent():
                 model = tiers[tier]["model"]
                 assert record["models"][model]["kind"] == kind, (name, kind, tier)
         for model, entry in record["models"].items():
-            assert entry["verifiedAt"] == "2026-10-06" and entry["docs"][0].startswith("https://"), model
+            assert entry["verifiedAt"] in CHECKED and entry["docs"][0].startswith("https://"), model
             assert entry["async"] in ("sync", "poll") and entry["cost_unit"] in ("image", "second"), model
             if entry["kind"] == "video":
                 assert {"i2v", "last_frame", "durations", "resolutions", "fps", "aspect_1_1", "audio_off"} <= set(entry["video"])
@@ -368,15 +371,16 @@ def test_capabilities_are_complete_dated_and_consistent():
         assert caps["providers"][provider]["tiers"][kind]["standard"]["model"] == model
     shutdowns = {row["model"]: row["shutdown"] for row in caps["retired"]}
     assert shutdowns["gpt-image-1"] == "2026-10-23" and shutdowns["veo-3.1-generate-preview"] == "2026-10-22"
+    assert shutdowns["gpt-image-2"] == "2027-02-10"
     assert shutdowns["gemini-2.5-flash-image"] == "2026-10-02" and shutdowns["grok-imagine-image-quality"] == "2026-11-02"
 
 
 def test_every_price_row_names_a_capability_record():
     prices = media_ledger.load_prices()
-    assert prices["version"] == "2026-10-06"
+    assert prices["version"] == CHECKED[-1]
     for row in prices["rows"]:
         assert row["model"] in media_providers.adapter(row["provider"]).models(), row
-        assert row["verifiedAt"] == "2026-10-06" and row["source"].startswith("https://")
+        assert row["verifiedAt"] in CHECKED and row["source"].startswith("https://")
 
 
 def test_retirement_follows_the_calendar(monkeypatch):

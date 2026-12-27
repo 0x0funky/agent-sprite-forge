@@ -1,4 +1,4 @@
-"""Shared core for the Agent Sprite Forge skills (API version 1.1).
+"""Shared core for the Agent Sprite Forge skills (API version 1.2).
 
 Canonical home of the helpers every skill needs: no-replace publication, image
 I/O, connected components, alpha hygiene, anchors and grids, premultiplied
@@ -29,6 +29,9 @@ The host API (0.6.0) adds, again without changing a 1.x name:
 * ``replace_file`` and ``json_bytes``: write_json's atomic replace now waits (up to
   ``REPLACE_RETRY_S``) for a Windows reader that holds the target open, instead of
   failing with WinError 5; json_bytes gives the exact bytes write_json writes.
+
+API 1.2 (1.1.0) adds ``worker_pool``: other processes for heavy work, or threads
+where a sandbox lets a program start none.
 
 This file is vendored byte-for-byte into each skill's ``scripts/`` directory as
 listed in ``shared/VENDORED.json``. Edit only ``shared/forge_core.py``, then run
@@ -81,8 +84,8 @@ import numpy as np
 from PIL import Image
 
 
-FORGE_CORE_API_VERSION = "1.1"
-FORGE_PACKAGE_VERSION = "1.0.2"  # the integrated release; QA envelopes record it as tool.version (D29)
+FORGE_CORE_API_VERSION = "1.2"
+FORGE_PACKAGE_VERSION = "1.1.0"  # the integrated release; QA envelopes record it as tool.version (D29)
 ALPHA_GEOMETRY_THRESHOLD = 16
 BODY_ALPHA_THRESHOLD = 32
 
@@ -211,6 +214,27 @@ def run_cli(main: Callable[..., Any], argv: Sequence[str] | None = None, *,
             message = f"internal error ({type(error).__name__}: {error})"
         print(ascii_text(f"error: {message}"), file=sys.stderr)
         return 1
+
+
+def worker_pool(count: int) -> Any:
+    """Up to ``count`` other processes for heavy work: an executor with ``map`` and ``submit``, for a ``with`` block.
+
+    Some sandboxes let a program start none: the one Codex uses on Windows without administrator rights refuses the pipe
+    they talk through (WinError 5), some on Linux their locks. Threads of this process then do the work: slower, with the
+    same results. So a function given to it keeps nothing between two calls.
+    """
+    from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+    count = max(1, int(count))
+    try:
+        return ProcessPoolExecutor(count)
+    except (OSError, NotImplementedError, ImportError) as error:
+        _no_processes(type(error).__name__)
+        return ThreadPoolExecutor(count)
+
+
+@functools.lru_cache(maxsize=1)
+def _no_processes(why: str) -> None:
+    print(f"warning: no other process may be started here ({why}); this one does all of the work, only slower: nothing has to be run again", file=sys.stderr, flush=True)
 
 
 def utc_timestamp(moment: datetime | None = None) -> str:
@@ -1048,13 +1072,13 @@ _dilate_square = dilate_square  # the 1.0 private name, used by alpha_hygiene
 
 def _grow8(mask: np.ndarray) -> np.ndarray:
     """One 3 x 3 (8-neighbour) dilation step; the canvas exterior never counts."""
-    grown = mask.copy()
-    grown[:, 1:] |= mask[:, :-1]
-    grown[:, :-1] |= mask[:, 1:]
-    result = grown.copy()
-    result[1:] |= grown[:-1]
-    result[:-1] |= grown[1:]
-    return result
+    out = mask.copy()
+    for axis in (0, 1):  # a pair of neighbours that touches the mask reaches both of its members
+        line = out.swapaxes(0, axis)
+        pair = line[1:] | line[:-1]
+        line[1:] |= pair
+        line[:-1] |= pair
+    return out
 
 
 def distance_to(mask: Any, cap: int) -> np.ndarray:

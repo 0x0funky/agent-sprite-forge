@@ -1,8 +1,11 @@
-# Provider survey: last verified 2026-10-06
+# Provider survey: 2026-10-06, image models of OpenAI and Google again on 2026-12-27
 
 This survey is about integration, **not** a benchmark of quality or latency. Each request shape was
-checked against the vendor's official documentation on 2026-10-06. No API call was made: the owner
-has no keys, so the community reports real-world differences. Machine-readable limits live in
+checked against the vendor's official documentation on 2026-10-06; on 2026-12-27 the image pages of
+OpenAI and Google were read again and `gpt-image-2.6-sunburst`, `gpt-image-2.6-flare` and
+`gemini-nano-banana-3` were added. The defaults were not changed: choose a newer model with `--model` or
+in the [user config](route-media.md). None of these routes was proven by a paid call, so the community
+reports real-world differences. Machine-readable limits live in
 [capabilities.json](capabilities.json) (one record per model, with `verifiedAt` and doc URLs) and
 list prices in [prices.json](prices.json).
 
@@ -20,7 +23,8 @@ list prices in [prices.json](prices.json).
 | **2026-10-23** | OpenAI `gpt-image-1` ends | Dropped now (refused); the default is `gpt-image-2.5-sunburst` |
 | 2026-10-26 | LTX v1 ends | ASF sends LTX-2.5 through fal.ai |
 | 2026-11-02 | xAI `grok-imagine-image-quality` retired (then served by `grok-imagine-image-2.0` at quality low) | Works with a warning until then |
-| 2026-12-01 | OpenAI `gpt-image-1.5`, `gpt-image-1-mini`, `chatgpt-image-latest` end | Work with a warning until then |
+| 2026-12-01 | OpenAI `gpt-image-1.5`, `gpt-image-1-mini`, `chatgpt-image-latest` ended | Refused |
+| **2027-02-10** | OpenAI `gpt-image-2` ends | Works with a warning until then; use `gpt-image-2.6-sunburst` |
 
 Runway's own gen4.x models cannot pin a last frame, and Midjourney still has no official API.
 
@@ -28,8 +32,8 @@ Runway's own gen4.x models cannot pin a last frame, and Midjourney still has no 
 
 | Provider | Key | Images | Video (image to video) | How it answers |
 |---|---|---|---|---|
-| OpenAI | `OPENAI_API_KEY` | `gpt-image-2.5-sunburst` (default), `gpt-image-2.5-flare`, `gpt-image-2`; until 12-01 `gpt-image-1.5`, `gpt-image-1-mini` | none | Synchronous base64 |
-| Google Gemini | `GOOGLE_API_KEY` or `GEMINI_API_KEY` (GOOGLE wins) | `gemini-3.1-flash-image` (default), `gemini-3-pro-image` (hero), `gemini-3.1-flash-lite-image` (draft) | none (no Veo here) | Synchronous inline base64 |
+| OpenAI | `OPENAI_API_KEY` | `gpt-image-2.5-sunburst` (default), `gpt-image-2.5-flare`, `gpt-image-2.6-sunburst`, `gpt-image-2.6-flare`, `gpt-image-2` | none | Synchronous base64 |
+| Google Gemini | `GOOGLE_API_KEY` or `GEMINI_API_KEY` (GOOGLE wins) | `gemini-3.1-flash-image` (default), `gemini-3-pro-image` (hero), `gemini-3.1-flash-lite-image` (draft), `gemini-nano-banana-3` | none (no Veo here) | Synchronous inline base64 |
 | xAI | `XAI_API_KEY` | `grok-imagine-image-2.0` (default), `grok-imagine-image` | `grok-imagine-video-1.5` (default), `grok-imagine-video-1.5-lite` (draft), `grok-imagine-video` | Images synchronous; video job, then poll |
 | BytePlus ModelArk | `ARK_API_KEY` | `dola-seedream-5-0-pro-260628` (default), `dola-seedream-5-0-flash-260915` (draft) | `dreamina-seedance-2-0-260128` (default), `-mini-260615` (draft), `-fast-260128`, `dreamina-seedance-2-5-260628` (hero) | Images synchronous; video task, then poll |
 | fal.ai | `FAL_KEY` | reference edits: `fal-ai/nano-banana-2/edit` (default), `fal-ai/nano-banana-pro/edit` (hero), `bytedance/seedream/v5/pro/edit`, `openai/gpt-image-2/edit` | `fal-ai/kling-video/v3/pro/image-to-video` (default), `.../v3/standard/...`, `fal-ai/veo3.1/first-last-frame-to-video` and `.../fast/...`, `luma/agent/ray/v3.2/image-to-video`, `minimax/h3/image-to-video`, `alibaba/wan-3.0/image-to-video` (draft), `fal-ai/vidu/q3/image-to-video`, `lightricks/ltx-2.5/image-to-video/pro` and `/fast` | Queue: submit, status, result |
@@ -39,7 +43,7 @@ What each provider can do for a sprite pipeline:
 | Provider | References | Native alpha | Last frame | Keyframes | Audio off | 1:1 |
 |---|---|---|---|---|---|---|
 | OpenAI | 16 (multipart `image[]`) | **yes** (`background: transparent`, PNG) | n/a | n/a | n/a | yes |
-| Gemini | 14 inline parts (Flash: 10 objects + 4 characters; Pro: 6 + 5 + 3 style) | no | n/a | n/a | n/a | yes (`imageConfig.aspectRatio`) |
+| Gemini | 14 inline parts (Flash: 10 objects + 4 characters; Pro: 6 + 5 + 3 style) | `gemini-nano-banana-3` only (`imageConfig.background`) | n/a | n/a | n/a | yes (`imageConfig.aspectRatio`) |
 | xAI | images 5 on 2.0 (`images`), 1 on classic | no | `last_frame` on 1.5 at 480p or 720p | up to 4 (`keyframes` with `timestamp_s`), 1.5 only | `generate_audio: false` on 1.5 | follows the still |
 | BytePlus | Seedream 10 | only from one RGBA input | Seedance `role: last_frame` (identical frames allowed) | no | `generate_audio: false` | `ratio: "1:1"` (2.0); 2.5 is `adaptive` only |
 | fal.ai | Nano Banana 14, Seedream 10, GPT Image 2 16 | GPT Image 2 edit only | every curated video model | no | per model | per model; Veo and LTX are 16:9 only (padded) |
@@ -51,10 +55,10 @@ byte-identical; the download is kept as `provider-download.mp4`).
 ### Request details worth knowing
 
 - **OpenAI**: generations are JSON, edits multipart with repeated `image[]` (a JSON `images`
-  array also exists). `response_format` is legacy and never sent. For GPT Image 2 and 2.5, width
+  array also exists). `response_format` is legacy and never sent. For GPT Image 2, 2.5 and 2.6, width
   and height are multiples of 16, the aspect lies between 1:3 and 3:1, the image has 655,360 to
   8,294,400 pixels and no edge above 3840. Quality is `low`, `medium`, `high`, `auto`, plus `xhigh`
-  and `max` on 2.5. A moderation block is a 400 with `code: moderation_blocked`.
+  and `max` on 2.5 and 2.6. A moderation block is a 400 with `code: moderation_blocked`.
 - **Gemini**: `POST /v1beta/models/{model}:generateContent` with the key in `x-goog-api-key`; one
   user turn with the text part, then one `inlineData` part per reference, in order;
   `generationConfig.responseModalities: ["IMAGE"]` and `imageConfig {aspectRatio, imageSize}`

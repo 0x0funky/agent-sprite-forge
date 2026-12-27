@@ -23,3 +23,14 @@ route runs an external project that you install yourself.
   frames. Keep `CREDITS.txt` with the frames you ship and credit pixelfx in your game's credits.
 - **Disclosure:** rendered effects are code-drawn art by pixelfx, not image-model output; say so when you show
   or ship them.
+
+## Ideas that are older than the Forge
+
+Nothing of anybody else is inside these tools: no code, no words of an order, no picture. The ideas they stand on
+are common property, and we do not call them ours:
+
+- **Key drawings first, the drawings between them afterwards** (`painted_motion.py`) is how animation has been drawn
+  for about a hundred years, and many projects ask an image model for a sheet of key drawings.
+- **A thing as a pile of flat slices that is turned slice by slice**, often called sprite stacking
+  (`solid_forms.py slices`), is an old trick of 2D games with many free libraries.
+- **A plain posed figure as a guide for an image model** (`eight_ways.py`) is common practice as well.

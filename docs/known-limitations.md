@@ -1,17 +1,18 @@
-# Known limitations (0.4.0)
+# Known limitations
 
-What the 0.4.0 tests and measurements do not prove. Consolidated from the module handoffs at release; each skill's references hold the detail for its tools.
+What the tests and measurements do not prove. A section that names a version was written with that version; the others go back to 0.4.0 and were corrected since. Each skill's references hold the detail for its tools.
 
 ## Everywhere
 
 - **Platforms.** Development and every measurement ran on Windows 11 (Python 3.13, numpy 2.5, Pillow 12.3, scipy 1.18, ffmpeg 8.0.1, node 22). The release check also ran the suite at the Python 3.10 floor and without scipy ([validation](./validation-2026-10-06.md)). The tests run locally only; Linux, macOS and the Pillow 10.1 / numpy 1.26 floors have not been run.
 - **Determinism is per build.** PNG, GIF, WebP and video bytes repeat for one Pillow/zlib/libwebp/ffmpeg build; across builds, compare decoded pixels. Float32 math (soft matte, palettes, autotile noise) can differ in the last bit on other CPUs.
 - **Numeric QA is not visual approval.** No check approves anatomy, identity, motion quality or appeal; every QA envelope lists these under `notProven`.
+- **Sandboxes of coding agents.** Codex's sandbox on Windows, set up without administrator rights, lets a program start neither a second process nor a browser. The tools then do their work in one process (since 1.1.0; slower, same results); `play` and `film` of a page stop and say so: run them outside the sandbox. Sandboxes of other agents and on other systems have not been tried.
 - **Publication fallback.** On filesystems without an atomic no-replace rename (WSL drvfs, some network mounts) a new output folder appears through an exclusive mkdir plus moves and can be seen half-populated. An existing destination is never replaced.
 
 ## Engines and players
 
-- **Editor imports are not verified.** Godot 4.3+ (`export_godot.py`, `export_engine.py`), LDtk 1.5.3, Aseprite, Phaser, PixiJS and Unity outputs are verified at parse level only. Tiled output is verified by re-rendering the files (built-in reader and pytiled-parser), not in the Tiled GUI. Some Godot property names come from the Godot 4 source as remembered; LDtk required fields come from a hand-transcribed snapshot.
+- **Editor imports are mostly not verified.** (1.1.0: five sets of `export_engine.py`, 149 drawings in 20 clips, were loaded in Godot 4.5.1 without a window; number, times and loops were right, nobody has looked at them in a scene.) Godot 4.3+ (`export_godot.py`, `export_engine.py`), LDtk 1.5.3, Aseprite, Phaser, PixiJS and Unity outputs are verified at parse level only. Tiled output is verified by re-rendering the files (built-in reader and pytiled-parser), not in the Tiled GUI. Some Godot property names come from the Godot 4 source as remembered; LDtk required fields come from a hand-transcribed snapshot.
 - **Not exported:** to Godot, material maps, nav grid, camera, stage, lights and animated parts; to LDtk, additionally walk regions and collision. Non-circular ellipse footprints become 32-gons.
 - **Playback.** Only offline ffmpeg decoding is checked. The WebGL compositor ran in headless Edge/Chrome on SwiftShader only; no hardware GPU, Safari or iPhone run. Packed MP4 is not a transparent MP4.
 
@@ -58,6 +59,17 @@ What the 0.4.0 tests and measurements do not prove. Consolidated from the module
 - **Torn frames** (`pixel_motion.py frames`): the limits come from seven recorded clips. The repair was carried through on one strike of an 80-row figure, not on a walk, an idle or a figure of more than 90 rows.
 - Sounds made by code are recognised by a listening model in most cases, not all ([the table](../skills/generate2dmap/references/hd2d-game.md)); nobody has compared them with recorded ones.
 
+## Key drawings, turning things, eight directions (1.1.0)
+
+- **Few agents.** Claude Opus 5.6 made most of the test figures. Nine fresh agents had one request each and only the guides, and their results have faults that are written down ([validation](./validation-2026-12-27.md)): three Claude Sonnet 5.6, a Claude Opus 5.6, four Codex with GPT-6.3 Astra and an Antigravity with Gemini 4 Neon. Claude and Codex have made all three kinds, Antigravity a painted move only. Grok has not been tried as the agent for any of the three.
+- **One painter.** Of the 101 pictures of the test figures and things, trials included, 99 were painted through Codex CLI. The other two are key drawings of a robot by Nano Banana 3 through Antigravity; then the quota was empty, so no drawing between, no repair and no hand has been painted by it. In an earlier trial of turning things Nano Banana 3 (through Antigravity) followed the picture of a form as well; Grok did not, so `solid_forms.py` and `eight_ways.py` are not for a Grok-only setup. `painted_motion.py` has not been tried with Grok, nor any of the three tools through a paid API. Figures from one clip an action ([video2dsprite](../skills/video2dsprite/SKILL.md)) stay the way for whoever has Grok only.
+- **Few figures.** Key drawings: figures of 57 to 98 rows seen from the side - people who run, strike, guard and leap, a wolf that gallops and pounces, a stone lion that walks and stamps. All of them have a dark outline. Not made this way: falling, climbing, swimming, wings, two figures that touch, figures of more than 100 rows, art without a line (hibit). Being hit and howling were tried once, for the wolf in the film of 1.1, from one key sheet each. (The film shows that wolf at 154 rows: there every drawing was painted once more, one a picture, over the small one. The tools do not do that.) Eight directions: three figures of 53 to 56 rows (a smith, a beekeeper, an astronaut), each with a stand and a walk; other moves are possible in their files and were not painted. Turning things: a cart, a well, a rowing boat, a mailbox and a cannon with this tool; in the trial before it a cart, a barrel, a chest, a stone fox, a gate, a stone lantern and a giant put together from stones.
+- **The checks see measures, not drawings.** Sliding feet, trembling, a wrong size, a limb that is missing or there twice by its colour, and dots of a foreign colour are reported. Whether a hand grips, a face is whole or a weapon keeps its length has to be looked at, enlarged, in every drawing. In the test of the guard three of six drawings between the keys had let go of the handle and were painted again; in the leap of the fox girl one had three hands.
+- **Painters drift.** The first key drawings of the fox girl had longer legs than her sprite, and one clean sheet came back on other squares than the order's. Both are reported with what to do; either way one more picture is painted.
+- **Leaning legs** (`"legs"`) move by whole dots from the knee down, up to 5 dots at 90 rows; a leg that has to lean further shows a kink.
+- **Light on them** is read from the form, not from the painting: a fold or a rivet that only the painter drew has no relief of its own. The normal maps were looked at on ASF's own pages; they have not been loaded in Godot, Unity or another engine.
+- **Speed.** The pages ran at 60 frames a second in Chrome with a graphics card and at 23 to 25 in WebKit on Windows, which draws them on the processor. No phone was measured.
+
 ## Code art (codeart2d)
 
 - codeart2d is the last resort (used only on request or when no image route exists). Its envelope is a design limit: pixel sprites up to about 48 px visible height, with programmer-art shading.
@@ -70,6 +82,6 @@ What the 0.4.0 tests and measurements do not prove. Consolidated from the module
 
 - No live provider call or live CLI run was made by the automated tests; the CLI recipes copy the owner's verified runs, and a route becomes usable only after its own verification on the installed version. Live results are recorded in the [validation](./validation-2026-10-06.md) document.
 - Grok has no read-only sign-in status command, so its AUTH_MODE step stays UNKNOWN until a verified run.
-- `prices.json` rows were transcribed, not re-fetched; OpenAI image models have no verified price row, so `--budget-usd` refuses them. The xAI `upload_url` field name is unverified.
+- `prices.json` rows were read off the vendors' pages on the day in each row, never compared with a bill; a request without a row (OpenAI at quality `auto`, for example) is unpriced and `--budget-usd` refuses it. The xAI `upload_url` field name is unverified.
 - There are no default quota caps. `--budget-usd`, `--max-calls` and `FORGE_MAX_PAID_REQUESTS` are opt-in and cumulative over the project ledger.
 - `install_skills.py` copies every non-dot file of a skill folder, untracked files included; install from a clean checkout.

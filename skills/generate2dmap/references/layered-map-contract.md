@@ -40,7 +40,7 @@ A fixed scene without independent behavior can remain a complete picture. Do not
 
 ### Where an object's art comes from (D6)
 
-Every reader of bundle objects (`map_bundle.py render`, `export_tiled.py`, the Godot and LDtk exporters, the scene preview and the runtime) looks an object's art up in this order; the first step that names an image decides:
+Every reader of bundle objects (`map_bundle.py`, `export_tiled.py`, the Godot and LDtk exporters, `build_scene_preview.py` and the runtime) looks an object's art up in this order; the first step that names an image decides:
 
 1. `objects[].image`: the object's own art, relative to the bundle.
 2. `props[prop]`: the registry entry's `image`, or, for an entry with `pack` and `label`, that accepted prop-pack item's image.
@@ -89,7 +89,7 @@ Any other value is reported by `map_bundle.py validate` as a warning.
 3. `static_front` and `foreground` props after every actor; `static_back` props before them.
 4. Effects, UI and debug overlays.
 
-Rule 3 is a runtime duty: no tool here reorders objects by policy. `map_bundle.py render` draws each objects layer in rule 2 order (it proves what the data says, not how an engine sorts), and `export_tiled.py` writes the objects in that order with `occlusion`, `occupantPolicy` and `sortY` properties for the engine to split into its passes. A composed preview gets rule 3 from the placements' `foreground` array.
+Rule 3 is a runtime duty: no tool here reorders objects by policy. The page of `build_scene_preview.py` and the `preview.png` of `export_tiled.py` draw the objects in rule 2 order (they prove what the data says, not how an engine sorts), and `export_tiled.py` writes the objects in that order with `occlusion`, `occupantPolicy` and `sortY` properties for the engine to split into its passes. A composed preview gets rule 3 from the placements' `foreground` array.
 
 Tiled's own `topdown` object order sorts by the image bottom, which differs from the ground line whenever the anchor is not on the image's bottom row. `export_tiled.py` therefore writes prop objects already sorted with `draworder: index` and a `sortY` property; engines should sort by `sortY` at run time. Platformers usually need stable render bands rather than sort changes while jumping (see [side-scroll-scenes.md](side-scroll-scenes.md)).
 

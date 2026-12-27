@@ -174,6 +174,10 @@ class Turn:
             self.say("The image generator did not return an image.")
             self.result("The image generator did not return an image.\n")
             return 0
+        if mode == "busy":
+            self.say("The image generator answered HTTP 503: No capacity available for the image model.")
+            self.result("The image generator answered HTTP 503: No capacity available for the image model.\n")
+            return 0
         if mode == "hang_after_image":  # the picture exists, but the turn never ends
             self.save(self.sub_id)
             time.sleep(60)
@@ -187,7 +191,7 @@ class Turn:
             target = self.save(self.conversation, "PNG" if mode == "png" else "JPEG")
         if os.environ.get("FAKE_AGY_STRANGER"):
             time.sleep(0.05)
-            self.save(str(uuid.uuid4()))
+            self.save(os.environ["FAKE_AGY_STRANGER"] if len(os.environ["FAKE_AGY_STRANGER"]) > 1 else str(uuid.uuid4()))
         if mode in ("subagent_folder", "unreported"):  # as measured with a reference: the named file is not there
             answer = str(self.brain / self.conversation / target.name)
         elif mode == "echo_reference":

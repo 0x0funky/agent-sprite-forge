@@ -72,6 +72,19 @@ def test_request_shape_key_header_and_the_final_image(project, http, key, capsys
     assert_no_secret(*surfaces(project, "out/master", json.dumps(result), err))
 
 
+def test_the_newest_model_takes_a_transparent_ground(project, http, key, capsys):
+    """The request of the vendor's page for this model: text and image as answers, the ground named in imageConfig."""
+    http.on("POST", BASE + "gemini-nano-banana-3:generateContent", reply({"text": "Here it is"}, image_part()))
+    code, result, err = run_route(capsys, "image", "--prompt-file", "prompt.txt", "--model", "gemini-nano-banana-3",
+                                  "--size", "1536x1024", "--transparent", "--out-dir", "out/clear")
+    assert code == 0, err
+    assert (result["route"], result["model"]) == ("api:gemini", "gemini-nano-banana-3")
+    assert http.requests[-1].json()["generationConfig"] == {
+        "responseModalities": ["TEXT", "IMAGE"],
+        "imageConfig": {"aspectRatio": "3:2", "imageSize": "2K", "background": "TRANSPARENT"}}
+    assert result["estimateUsd"] == 0.0504
+
+
 def test_google_api_key_wins_and_the_environment_beats_the_file(project, http, monkeypatch, capsys):
     http.on("POST", FLASH, reply(image_part()))
     monkeypatch.setenv("GEMINI_API_KEY", KEYS["GEMINI_API_KEY"])

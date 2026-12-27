@@ -40,7 +40,6 @@ import sys
 import tempfile
 import threading
 import time
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -311,7 +310,7 @@ def film(script: Path, pictures: Path, output_dir: Path, *, size=(1920, 1080), s
             jobs = [{"script": str(script.resolve()), "pictures": str(pictures.resolve()), "out": work, "width": size[0],
                      "height": size[1], "samples": samples, "fps": fps, "frames": frames[k::count]} for k in range(count)]
             facts, seconds, waiting = {}, [], []
-            with ProcessPoolExecutor(max(2, min(8, (os.cpu_count() or 4) // 3))) as pool:
+            with forge_core.worker_pool(max(2, min(8, (os.cpu_count() or 4) // 3))) as pool:
                 for part in many_blenders(program, jobs, Path(work), timeout):
                     if "frame" not in part:
                         facts.update(part)

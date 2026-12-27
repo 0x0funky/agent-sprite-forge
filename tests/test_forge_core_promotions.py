@@ -37,8 +37,8 @@ EPSILON = 1e-6
 
 def test_api_version_and_package_version():
     """D29, D30: API 1.1 is additive; the package version is the integrated release."""
-    assert fc.FORGE_CORE_API_VERSION == "1.1"
-    assert fc.FORGE_PACKAGE_VERSION == "1.0.2"
+    assert fc.FORGE_CORE_API_VERSION == "1.2"
+    assert fc.FORGE_PACKAGE_VERSION == "1.1.0"
     assert fc.EDGE_SEAM_VERDICTS == ("continuous", "seam", "duplicate_edge", "flat", "too_small")
     assert fc.EDGE_SEAM_DEFECTS == ("seam", "duplicate_edge") and fc.EDGE_SEAM_NOMINAL_RATIO == 1.25
     assert fc.HAZE_POLICIES == ("keep", "drop")
@@ -558,14 +558,12 @@ def test_cover_window_equals_imageops_fit():
 # --------------------------------------------------------------------------- dilate_square and distance_to
 
 def _oracle_grow(mask):
-    """forge_matte._grow (A2), verbatim."""
-    grown = mask.copy()
-    grown[:, 1:] |= mask[:, :-1]
-    grown[:, :-1] |= mask[:, 1:]
-    result = grown.copy()
-    result[1:] |= grown[:-1]
-    result[:-1] |= grown[1:]
-    return result
+    """One 3 x 3 step dot by dot, written apart from the code under test."""
+    height, width = mask.shape
+    out = np.zeros_like(mask)
+    for y, x in zip(*np.nonzero(mask)):
+        out[max(0, y - 1):min(height, y + 2), max(0, x - 1):min(width, x + 2)] = True
+    return out
 
 
 def _oracle_distance_to(mask, cap):
@@ -1171,3 +1169,36 @@ def test_ownership_slice_boxes_count_and_validation():
         fc.ownership_slice(keyed, boxes=[(0, 0, 200, 48)], alpha_threshold=16, min_area=4, haze="keep")
     with pytest.raises(TypeError):
         fc.ownership_slice(keyed, 1, 3, alpha_threshold=16, min_area=4)  # the policy is always explicit (D14)
+
+
+def _square(value):
+    return value * value
+
+
+def test_worker_pool_does_the_work_where_no_process_may_be_started(monkeypatch, capsys):
+    """Codex's sandbox on Windows without administrator rights refuses the pipe between processes (WinError 5)."""
+    import concurrent.futures
+
+    def refused(*_, **__):
+        raise PermissionError(13, "no pipe in this sandbox")
+
+    with fc.worker_pool(3) as pool:
+        assert isinstance(pool, concurrent.futures.ProcessPoolExecutor)
+    fc._no_processes.cache_clear()
+    for problem in (refused, lambda *_: (_ for _ in ()).throw(NotImplementedError("no locks here"))):
+        monkeypatch.setattr(concurrent.futures, "ProcessPoolExecutor", problem)
+        with fc.worker_pool(0) as pool:                       # no job is no reason to fall
+            assert list(pool.map(_square, range(5))) == [0, 1, 4, 9, 16] and pool.submit(_square, 7).result() == 49
+        with fc.worker_pool(4) as pool, pytest.raises(TypeError):
+            list(pool.map(_square, ["not a number"]))          # what goes wrong in the work is still told
+    said = capsys.readouterr().err.splitlines()
+    assert said == [f"warning: no other process may be started here ({why}); this one does all of the work, only slower: nothing has to be run again"
+                    for why in ("PermissionError", "NotImplementedError")]                       # once for each, not at every call
+    fc._no_processes.cache_clear()
+
+
+def test_no_tool_starts_processes_past_the_pool():
+    root = Path(__file__).resolve().parents[1]
+    found = [path.relative_to(root).as_posix() for path in sorted(root.glob("skills/*/scripts/*.py"))
+             if path.name != "forge_core.py" and re.search(r"ProcessPoolExecutor|multiprocessing", path.read_text(encoding="utf-8"))]
+    assert not found, "use forge_core.worker_pool"

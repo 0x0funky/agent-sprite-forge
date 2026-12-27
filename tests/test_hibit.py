@@ -15,7 +15,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from forge_testutils import assert_cli_help, load_script, load_shared, run_cli, script_path
+from forge_testutils import assert_cli_help, load_script, load_shared, require_node, run_cli, script_path
 
 FH = load_shared("forge_hibit")
 FF = load_script("video2dsprite", "finish_frames")
@@ -328,6 +328,36 @@ def fake_render(root, script, args, timeout=0):
                         "pivot": [4, 5], "columns": 2}}
     (folder / f"{name}.json").write_text(json.dumps({"frames": frames, "meta": meta}), encoding="utf-8")
     return f"{effect}  4 frames"
+
+
+def multiplied(sheet: np.ndarray) -> np.ndarray:
+    out = sheet.copy()
+    out[..., :3] = np.round(sheet[..., :3] * (sheet[..., 3:] / 255.))
+    return out
+
+
+def test_fx_pixelfx_soft_light_keeps_its_colour(tmp_path):
+    """pixelfx 0.3.1 multiplies the colours of its sheets by their alpha; engines do it once more, and glows came out dark."""
+    sheet = np.zeros((4, 6, 4), np.uint8)
+    sheet[1, 1:5] = [(255, 200, 80, 255), (255, 200, 80, 200), (255, 120, 40, 130), (120, 40, 20, 90)]
+    root = fake_checkout(tmp_path / "pixelfx")
+    assert not PFX.is_premultiplied(root, sheet) and PFX.is_premultiplied(root, multiplied(sheet))         # judged by the sheet
+    assert np.abs(PFX.straight_alpha(multiplied(sheet)).astype(int) - sheet).max() <= 2
+    hard = sheet.copy()
+    hard[..., 3] = np.where(hard[..., 3] > 0, 255, 0)
+    assert not PFX.is_premultiplied(root, hard)
+
+
+@pytest.mark.parametrize("line, wrong", [("src[s] * a", True), ("src[s]", False)])
+def test_fx_pixelfx_asks_the_checkout_how_it_pastes(tmp_path, line, wrong):
+    require_node()
+    root = fake_checkout(tmp_path / "pixelfx")
+    (root / "tools" / "lib").mkdir()
+    (root / "tools" / "lib" / "fxlib.mjs").write_text(
+        "export function canvas(w, h, fill) { const data = new Uint8ClampedArray(w * h * 4); return { data, paste(src) { "
+        f"for (let s = 0; s < 3; s++) {{ const a = src[3] / 255; data[s] = {line}; }} data[3] = src[3]; }} }}; }}\n", encoding="utf-8")
+    dark = np.full((2, 2, 4), (30, 20, 10, 100), np.uint8)                                                  # by itself it could be either
+    assert PFX.is_premultiplied(root, dark) is wrong
 
 
 def test_fx_pixelfx_needs_a_checkout_and_says_where_to_get_it(tmp_path, monkeypatch):

@@ -55,7 +55,6 @@ import argparse
 import json
 import math
 import sys
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -742,7 +741,7 @@ def build(plan: Path, output_dir: Path, workers: int = 0) -> dict[str, Any]:
         records: dict[str, dict] = {}
         count = workers or min(8, len(work))
         if count > 1 and len(work) > 1:
-            with ProcessPoolExecutor(count) as pool:
+            with forge_core.worker_pool(count) as pool:
                 results = list(pool.map(make, work))
         else:
             results = [make(job) for job in work]

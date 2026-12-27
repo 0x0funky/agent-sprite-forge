@@ -49,7 +49,7 @@ import sys
 import tempfile
 import time
 import zlib
-from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -540,7 +540,7 @@ def cut(level_file: Path, output_dir: Path, workers: int = 0) -> dict[str, Any]:
         jobs = [(level, name, str(folder)) for name in names]
         count = min(workers or 8, len(jobs))
         if count > 1:
-            with ProcessPoolExecutor(count) as pool:
+            with forge_core.worker_pool(count) as pool:
                 results = list(pool.map(_cut, jobs))
         else:
             results = [_cut(job) for job in jobs]

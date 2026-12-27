@@ -137,6 +137,36 @@ def run_node(root: Path, script: str, args: Sequence[str], timeout: float = NODE
     return done.stdout
 
 
+# one grey dot of alpha 100 pasted on an empty canvas the way the sheet is made: 200 = its colour, 78 = its colour times its alpha
+PASTE_PROBE = ("const { canvas } = await import(process.argv[1]); const page = canvas(1, 1, [0, 0, 0, 0]); "
+               "page.paste(new Uint8ClampedArray([200, 200, 200, 100]), 1, 1, 0, 0); console.log(page.data[0]);")
+
+
+def is_premultiplied(root: Path, sheet: np.ndarray) -> bool:
+    """Whether this pixelfx writes colours already multiplied by alpha into its sheets (0.3.1 does, its issue 4). The
+    checkout itself is asked with one dot; where it cannot answer, the sheet decides: multiplied colours are never
+    brighter than their alpha."""
+    library = root / "tools" / "lib" / "fxlib.mjs"
+    if library.is_file():
+        try:
+            done = subprocess.run([node_executable(), "--input-type=module", "-e", PASTE_PROBE, library.resolve().as_uri()],
+                                  cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
+            if done.returncode == 0 and done.stdout.strip().isdigit():
+                return int(done.stdout) < 140
+        except (ValueError, OSError, subprocess.SubprocessError):
+            pass
+    soft = sheet[(sheet[..., 3] > 0) & (sheet[..., 3] < 255)].astype(int)
+    return len(soft) > 0 and bool((soft[:, :3].max(1) <= soft[:, 3] + 1).all())
+
+
+def straight_alpha(sheet: np.ndarray) -> np.ndarray:
+    """Colours divided by their alpha again: every engine multiplies once more, and soft light would come out dark."""
+    out, alpha = sheet.copy(), sheet[..., 3:].astype(float)
+    soft = (sheet[..., 3] > 0) & (sheet[..., 3] < 255)
+    out[soft, :3] = np.clip(np.round(sheet[soft, :3] * 255. / alpha[soft]), 0, 255).astype(np.uint8)
+    return out
+
+
 # --------------------------------------------------------------------------- list
 
 def list_effects(root: Path, words: Sequence[str] = ()) -> list[dict[str, Any]]:
@@ -347,6 +377,9 @@ def cmd_render(args: argparse.Namespace) -> dict[str, Any]:
             raise ValueError(f"pixelfx did not write {name}.png and {name}.json; is {args.id} an effect id?")
         document = forge_core.read_json(sheet_json)
         sheet = np.asarray(forge_core.load_rgba(sheet_png)[0])
+    premultiplied = is_premultiplied(root, sheet)
+    if premultiplied:
+        sheet = straight_alpha(sheet)
     meta = (document.get("meta") or {}).get("pixelfx") or {}
     frames = slice_sheet(sheet, document)
     if args.alpha == "binary":
@@ -402,6 +435,7 @@ def cmd_render(args: argparse.Namespace) -> dict[str, Any]:
             "recolour": {"ramp": options.get("palette") if args.ramp else None,
                          "snap": None if palette is None else {**inputs[0], "colors": int(len(palette))}},
             "alpha": args.alpha,
+            "colours": "divided by their alpha: this pixelfx writes them multiplied (its issue 4)" if premultiplied else "as pixelfx wrote them",
             "engine": {"sampling": "nearest", "pixelArt": True, "pivot": meta.get("pivot"),
                        "note": "pivot is the effect's origin in frame px (pixelfx meta.origin): place it on the "
                                "caster's hand, the target or the floor point the effect is drawn around"},

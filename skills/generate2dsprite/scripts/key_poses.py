@@ -35,8 +35,8 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import sys
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -76,6 +76,19 @@ def lead(picture: np.ndarray, key: Sequence[int]) -> np.ndarray:
     low = [c for c in range(3) if not key[c]]
     pixels = picture[..., :3].astype(int)
     return pixels[..., high].min(-1) - pixels[..., low].max(-1)
+
+
+def call(script: str) -> str:
+    """How a script of the skills is called from any folder: what a tool prints under `next` can then be run as it stands."""
+    here = Path(__file__).resolve().parent
+    path = here / script if (here / script).is_file() else here.parents[1] / "generate2dmedia" / "scripts" / script
+    return f'python "{path.as_posix()}"'
+
+
+def place(path: Path | str) -> str:
+    """A path in such a command, between quotes when a shell would stop inside it."""
+    text = path.as_posix() if isinstance(path, Path) else path
+    return text if text.startswith("<") or re.fullmatch(r"[\w./:~+=-]+", text) else f'"{text}"'
 
 
 def ground_key(picture: np.ndarray) -> str:
@@ -515,7 +528,7 @@ def cmd_read(o: argparse.Namespace) -> dict:
     palette = set_palette([o.plan.parent / p for p in plan.get("palette") or [plan["design"]]], o.colors)
     jobs = [(name, ask["poses"][name], str(o.ask / name / "pose.png"), file, palette, ask["key"], o.line)
             for name, file in images.items()]
-    with ProcessPoolExecutor(min(8, len(jobs))) as pool:
+    with forge_core.worker_pool(min(8, len(jobs))) as pool:
         done = list(pool.map(drawing_of, jobs))
     drawings, places = {name: d for name, d, _ in done}, {name: p for name, _, p in done}
     for name, file in dict(item.split("=", 1) for item in o.sprite).items():

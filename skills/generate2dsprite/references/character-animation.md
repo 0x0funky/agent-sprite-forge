@@ -6,6 +6,8 @@ Use these references when a character needs convincing movement at gameplay size
 |---|---|---|
 | Before generating | [animation-planning.md](animation-planning.md) | A readable master, pose counts, NEAR/FAR leg phases, padding for the whole action, timing in ticks, loop policy per action, keys and events, hit-stop and enemy telegraphs (at least 28 ticks) |
 | Packaging frames | [frames-and-clips.md](frames-and-clips.md) | `build_animation_clips.py` (clips v1 and v2, tick-grid report, events, transitions, reviews, lints) and `assemble_frames.py` (complete frames, keying, crop boxes, spill-safe slicing, loop tools) |
+| Drawing a move without a clip | [painted-motion.md](painted-motion.md) | Six key drawings from the finished pixel sprite and words, drawings between them, dyed limbs, feet, hands |
+| Four to eight directions | [eight-directions.md](eight-directions.md) | A small figure on a map: one body, painted poses, the same head and trunk in every drawing of a side |
 | In the game | [runtime-integration.md](runtime-integration.md) | The root and source coordinates, walk phase driven by distance travelled, entry frames, single-draw dissolves, fixed-step clocks and hit-stop, time-warp onto hits, pixel snapping, states, stutter diagnosis, engine notes |
 
 Generation prompts are in [prompt-rules.md](prompt-rules.md). Processing generated sheets (keying, scale and anchors) is in [processing.md](processing.md). Fluid image-to-video motion is handed to the video skill as described in [video-handoff.md](video-handoff.md).

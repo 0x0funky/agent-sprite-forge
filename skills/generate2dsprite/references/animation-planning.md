@@ -18,7 +18,7 @@ For a new run or walk, **8 to 12 useful poses per action and direction** is a pr
 
 ### Name legs NEAR and FAR, not left and right
 
-A side view cannot show which leg is anatomically left. In the 2026-10-05 fox trial, a run sheet prompted with left and right came back with the near (brighter) leg forward in all eight frames, so its two half-cycles looked alike. Name legs by depth instead: **NEAR** is the leg closer to the camera, **FAR** the one behind it. Arms swing opposite to the leading leg.
+A side view cannot show which leg is anatomically left. In the 2026-10-05 fox trial, a run sheet prompted with left and right came back with the near (brighter) leg forward in all eight frames, so its two half-cycles looked alike. Name legs by depth instead: **NEAR** is the leg closer to the camera, **FAR** the one behind it. Arms swing opposite to the leading leg. When the image model paints a move from a finished sprite, dye the legs as well: a colour is understood where a word is not ([painted-motion.md](painted-motion.md), section 3).
 
 Row-major, zero-based plan for a side-view run:
 

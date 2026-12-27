@@ -39,6 +39,8 @@ What a broken part changes in the fight belongs to the choreography: the attack 
 
 ## 3. Moves
 
+Two ways lead to the poses. **From a clip**, as below: good for heavy creatures and long movement, where nobody knows the poses beforehand. **From words** ([painted-motion.md](painted-motion.md)): the painter designs six moments from the finished sprite; no clip, hands and weapon stay in your hand; tried with figures up to about 130 dots.
+
 1. **The clip.** video2dsprite `prepare_i2v_input.py prepare --master PAINTING --action attack --facing right --output-dir ...` makes the first frame with room for the move; replace its words where the action is special (`--prompt-file`). Then `route_media.py video`, six seconds. What worked: the figure described again in full, the action in three beats (how it gathers, the highest point, how it lands), each with what the weight does; that style, colours, proportions and the number of limbs stay as in the still; no dust, no sparks; a locked camera, no zoom, constant size. One clip an action; a struck, staggering clip starts from the broken state.
 2. **The key poses.** `key_poses.py sheet --clip` numbers the frames. Choose by eye what holds the movement: the wind-up, the moment before the blow, the blow, the follow-through, the recovery; 6 to 10 for a great attack, 3 to 5 for a small one. A pose must read as a black shape.
 3. **The paintings.** `key_poses.py ask --plan` writes for each pose a picture and a prompt: the pose, the approved design beside it, one scale. Send them through `route_media.py image` with both references, up to four side by side. Say in "say" what the body does (which feet stand, where the weight is, where the weapon points), never what it should feel like.

@@ -260,13 +260,13 @@ def _mask(mask: Any, shape: tuple[int, int], name: str) -> np.ndarray | None:
 
 def _grow(mask: np.ndarray) -> np.ndarray:
     """One 8-neighbour (3 x 3) dilation step; the canvas exterior never counts."""
-    grown = mask.copy()
-    grown[:, 1:] |= mask[:, :-1]
-    grown[:, :-1] |= mask[:, 1:]
-    result = grown.copy()
-    result[1:] |= grown[:-1]
-    result[:-1] |= grown[1:]
-    return result
+    out = mask.copy()
+    for axis in (0, 1):  # a pair of neighbours that touches the mask reaches both of its members
+        line = out.swapaxes(0, axis)
+        pair = line[1:] | line[:-1]
+        line[1:] |= pair
+        line[:-1] |= pair
+    return out
 
 
 # Distances and dilations: forge_core.distance_to(mask, cap) (Chebyshev, capped at cap + 1, uint8 here) and
@@ -293,14 +293,15 @@ def _box_sum(image: np.ndarray, radius: int) -> np.ndarray:
     The integral image accumulates in the input's dtype (float32 in v13);
     pass float64 when whole-image sums can exceed 2**24.
     """
-    height, width = image.shape
-    integral = np.zeros((height + 1, width + 1), np.float64)
-    integral[1:, 1:] = image.cumsum(0).cumsum(1)
-    y0 = np.clip(np.arange(height) - radius, 0, height)
-    y1 = np.clip(np.arange(height) + radius + 1, 0, height)
-    x0 = np.clip(np.arange(width) - radius, 0, width)
-    x1 = np.clip(np.arange(width) + radius + 1, 0, width)
-    return (integral[y1][:, x1] - integral[y0][:, x1] - integral[y1][:, x0] + integral[y0][:, x0]).astype(np.float32)
+    def window(length: int) -> tuple[np.ndarray, np.ndarray]:
+        """Where the window round each place of an axis begins and ends."""
+        middle = np.arange(length)
+        return np.maximum(middle - radius, 0), np.minimum(middle + radius + 1, length)
+
+    table = np.pad(image.cumsum(0).cumsum(1).astype(np.float64), ((1, 0), (1, 0)))
+    (top, bottom), (left, right) = (window(length) for length in image.shape)
+    above, down_to = table[top], table[bottom]
+    return (down_to[:, right] - above[:, right] - down_to[:, left] + above[:, left]).astype(np.float32)
 
 
 def _guided_filter(guide: np.ndarray, source: np.ndarray, radius: int, eps: float) -> np.ndarray:

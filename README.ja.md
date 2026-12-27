@@ -29,6 +29,8 @@
   <img src="./src/playable/painter-day.webp" alt="麦わら帽子に大きな絵筆を背負った小さな絵描きが、滝の下の木の橋を渡り、草原の道に絵を描きながら歩き、左右に分かれる背の高い草へ入っていく" width="410" />
   <img src="./src/playable/painter-night.webp" alt="暗い森で、絵描きがランタンの花の足元に光を描くと、花がひらいて灯り、まわりの色が戻ってくる" width="410" />
   <br />
+  <em><strong>v1.1 の新機能：言葉から作る動き、回る物、八方向。</strong>何が起きるかを伝えれば、画像モデルが動きを設計します。動画は要りません。<a href="#v11-の新機能言葉から作る動き回る物八方向">作り方を見る</a></em>
+  <br />
   <em><strong>v1.0 の新機能：一人のキャラクターから、遊べるゲームへ。</strong>絵から作り、ブラウザーで遊べる三種類のゲーム。HD-2D のボス戦、本当の奥行きがある横スクロール、歩いて入れる見下ろしマップ。<a href="#v10-の新機能一人のキャラクターから遊べるゲームへ">作り方を見る</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">▶ 動画を見る</a></em>
 </p>
 
@@ -45,6 +47,200 @@
   <br />
   <em>原画一枚（ローカル Codex CLI で生成）→ アクションごとに Grok の image-to-video → 6 アクション。すべてのフレームは 2026-10-06 の実機実行の出力です。</em>
 </p>
+
+## v1.1 の新機能：言葉から作る動き、回る物、八方向
+
+これまでキャラクターの動きは、どれも一本の動画から始まっていました。これからは**画像モデルが動きそのものを設計**できます。何が起きるかを言葉で伝えると、まずキーになる絵を描き、次にその間の絵を描きます。ツールはそのすべてを、あなたのスプライトの大きさ、色、ピクセルに合わせます。動画もスケルトンも要りません。絵だけでは苦手だった二つのものには、専用のツールができました：**回って、光を受けて、壊れる荷車や井戸や宝箱**と、**八方向に歩く小さなキャラクター**です。
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/motion/lion.webp" alt="苔むした石の獅子が赤い首輪と金の鈴をつけ、夕暮れの神社の庭に歩いて入り、前脚を上げて踏みつけ、土ぼこりが上がる" width="410" />
+      <br />
+      <strong>入れ替わらない四本の脚</strong>
+      <br />
+      <sub>歩きを描くあいだ、脚は一本ずつ別の目印の色になり、あとで元の色に戻ります。手前の脚と奥の脚が入れ替わりません。</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/motion/fox.webp" alt="白い髪に狐の耳の女剣士が、満月の竹林の木道で身を沈め、跳び上がって刀を振り下ろす。続けて同じ動きをゆっくりもう一度" width="410" />
+      <br />
+      <strong>13 枚で跳んで斬る</strong>
+      <br />
+      <sub>最初はゲームの速さ、次は四倍ゆっくり。手はまず色付きの手袋で描き、そのあと一つずつ大きく描き直しました。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/motion/things.webp" alt="縞の日よけの屋台と赤い屋根の井戸が石畳の広場で回り、灯りがまわりを巡る。二つともばらばらに壊れ、また元に戻る" width="410" />
+      <br />
+      <strong>回って、光を受けて、壊れる</strong>
+      <br />
+      <sub>二つで絵は一枚だけ。どの向きも、光も、破片も、形から計算します。</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/motion/ways.webp" alt="赤い頭巾の小さな鍛冶屋が八人、輪になって同時に八方向へ歩き、一つの灯りがその中を回る" width="410" />
+      <br />
+      <strong>一人を、八方向に</strong>
+      <br />
+      <sub>描くのは五方向、残り三つは左右反転。頭と顔はどの一歩でも同じです。</sub>
+    </td>
+  </tr>
+</table>
+
+<sub>うしろの場所はそれぞれ一枚の絵です。土ぼこり、灯り、影は、この紹介用にスクリプトで加えました。</sub>
+
+▶ [v1.1 の映像を見る](https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0)（56 秒、音あり）
+
+| 頼むもの | これまで | これから |
+|---|---|---|
+| 攻撃やジャンプ | 動画を作り、崩れたコマを描き直す | 言葉からキーの絵を六枚、それから間の絵。動画は不要 |
+| 四本脚のモンスター | 脚は動画まかせ | 描くあいだ脚ごとに色があり、手前の脚は最後まで手前のまま |
+| 荷車、井戸、宝箱 | 一方向から見た絵が一枚 | 一枚の絵から 32 方向。ゲームの灯りを受け、ばらばらに壊れる |
+| マップの上の人 | 正面、背中、横 | 八方向。v1.0 の動きのある見下ろしマップでも使える |
+
+<p align="center">
+  <img src="./src/motion/map.webp" alt="小さな鍛冶屋が、石灰を塗った家と光る水の灯りのあいだを抜け、海底の町を上下左右と斜めに歩く" width="640" />
+  <br />
+  <em>v1.0 のときに別のエージェントが作った海底の町を歩く鍛冶屋。マップのファイルを一行変えるだけです。</em>
+</p>
+
+### 動きはこう描かれる
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="./src/motion/move-1.webp" alt="緑の地に描かれた六つのポーズ：身を沈めてから着地するまでの狐の女剣士。袖は青と黄、手袋は紫と水色" width="270" />
+      <br />
+      <strong>1. 言葉から、キーの絵を六枚</strong>
+      <br />
+      <sub>画像モデルは完成したスプライトを見ながら、何が起きるかを読みます。手袋と袖を目印の色にして、両手を見分けます。</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/motion/move-2.webp" alt="同じ六つのポーズをもう一度、少し大きく、四角いピクセルできれいに" width="270" />
+      <br />
+      <strong>2. 同じ六枚を、スプライトのマス目で</strong>
+      <br />
+      <sub>ツールが大きさを合わせ、画像モデルがきれいに描き直します。</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/motion/move-3.webp" alt="二十四の小さな窓に手が一つずつ。ほとんどが刀の柄を握っている" width="270" />
+      <br />
+      <strong>3. 手を一つずつ、大きくもう一度</strong>
+      <br />
+      <sub>手袋が、物を握る手になります。</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="./src/motion/move-4.webp" alt="完成した跳び斬りの十三枚：立ち、沈み、踏み切り、刀を頭上に構えた空中、振り下ろし、低い着地、立ち直り。服は赤に戻っている" width="820" />
+  <br />
+  <em><strong>4. できあがり：13 枚。</strong> ツールが目印の色を元に戻し、足を地面にそろえ、一枚ごとの時間を決めました。</em>
+</p>
+
+エージェントはすべての絵を拡大して見て、おかしいものだけを描き直させます。ツールは目が見落とすものを測ります：足のすべり、15 % 大きくなった体、二つある腕。
+
+### 物はこう作られる
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="./src/motion/thing-1.webp" alt="荷車と井戸の素の形：正面、横、上から" width="270" />
+      <br />
+      <strong>1. 形はエージェントが組む</strong>
+      <br />
+      <sub>単純な立体だけです。荷車は 22 個、井戸は 8 個。</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/motion/thing-2.webp" alt="同じ向きを描いた絵：板、釘、縞の日よけ、屋根板、苔のついた石、銅のやかん" width="270" />
+      <br />
+      <strong>2. その上に絵を一枚</strong>
+      <br />
+      <sub>板も縞も苔も、画像モデルが描きます。</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/motion/thing-3.webp" alt="完成した荷車と井戸を、それぞれ四つの向きから" width="270" />
+      <br />
+      <strong>3. どの向きからでも</strong>
+      <br />
+      <sub>どのマスも自分の向きを知っているので、一つの灯りが全体を照らします。</sub>
+    </td>
+  </tr>
+</table>
+
+八方向のキャラクターも同じやり方です。関節のある単純な体を作り、立つ姿と歩く姿を描いてもらい、体の部位ごとに読み戻します。
+
+### 同じロボットを三通りの組み合わせで
+
+同じスプライト、同じ依頼（両手でハンマーを振り上げ、一撃でたたきつける）を、ガイドだけを渡した三つのエージェントに一回ずつ。違いを見るためのもので、順位ではありません。
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="./src/motion/robot-1.webp" alt="さびたロボットが両手で大きなハンマーを振り上げ、地面にたたきつける" width="270" />
+      <br />
+      <strong>指揮は Claude Opus 5.6、絵は Codex</strong>
+      <br />
+      <sub>17 コマ、10 枚、64 分。動きはいちばん大きく、時間の多くは修正に使いました。</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/motion/robot-2.webp" alt="さびたロボットが両手で大きなハンマーを振り上げ、地面にたたきつける" width="270" />
+      <br />
+      <strong>Codex だけ</strong>
+      <br />
+      <sub>10 コマ、4 枚、8 分。きれいで、両足はずっと地面についています。</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/motion/robot-3.webp" alt="さびたロボットが両手で大きなハンマーを振り上げ、地面にたたきつける" width="270" />
+      <br />
+      <strong>Antigravity だけ</strong>
+      <br />
+      <sub>8 コマ、2 枚、23 分。そこで画像の利用枠がなくなり、キーポーズの間の絵はありません。</sub>
+    </td>
+  </tr>
+</table>
+
+### Codex だけで、三つの新しいやり方すべて
+
+さらに三つの新しいエージェントで試しました。どれも Codex（GPT-6.3 Astra）で、渡したのはガイドと依頼一つだけ、一回ずつです。指揮も絵も Codex なので、このサブスクリプション一つで三つとも作れます。
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="./src/motion/codex-1.webp" alt="魔女がほうきを帽子の上まで振りかぶり、大きく踏み込んで右へ打ち込む" width="270" />
+      <br />
+      <strong>魔女のほうき</strong>
+      <br />
+      <sub>13 コマ、5 枚、11 分。戻りの動きで、ほうきが少し短くなります。</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/motion/codex-2.webp" alt="真ちゅうの帯が付いた船の大砲が一回転し、ばらばらに砕けて、また元に戻る" width="270" />
+      <br />
+      <strong>船の大砲</strong>
+      <br />
+      <sub>一枚の絵から 32 方向と 16 個の破片、6 分。砲身に小さな黒い点が残っています。</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/motion/codex-3.webp" alt="オレンジ色のバイザーの宇宙飛行士が二列に八人、同時に八方向へ歩く" width="270" />
+      <br />
+      <strong>宇宙飛行士</strong>
+      <br />
+      <sub>八方向、立ちと歩き、6 枚、8 分。ヘルメットの光は左右で入れ替わります。</sub>
+    </td>
+  </tr>
+</table>
+
+### 新しいやり方に必要なもの
+
+- **必要なもの**：画像の経路。私たちは Codex CLI（サブスクリプション）を使いました。動画の経路も Blender も不要です。
+- **枚数と時間**：石の獅子、歩きと踏みつけ：17 枚。跳び斬り：13 枚、うち 7 枚を使用。荷車と井戸：合わせて 3 枚。鍛冶屋：7 枚。捨てた絵や試しの絵も数えています。一枚は約一分で描けました。
+- **手に入るもの**：一枚ずつの絵と、動画のやり方と同じ `clips.json`（時間とイベント）。だから後の工程はこれまで通りです：確認ページ、Aseprite、Godot（こうして作った五組を Godot 4.5.1 で読み込んで確認）、Web ゲーム、v1.0 の遊べるページ。回る物と八方向のキャラクターには法線マップも付きます。
+- **変わらないもの**：アクション一式は、これまで通り一アクション一動画が既定です。Grok だけを使う方も動画のままにしてください。試したところ、形の絵に従いませんでした。Pixel looks、hibit、HD はそのままです。
+- **起きる失敗**：画像モデルはずれます：最初のキーの絵は脚が長すぎ、手が三本の絵が一枚あり、一段まるごと小さく描かれたこともありました。大きさ、マス目、足のすべりはツールが知らせます。手と顔は目で見てください。[数字のすべて](./docs/validation-2026-12-27.md)、[制限](./docs/known-limitations.md)（英語）。
+- **私たちの発明ではないもの**：キーの絵から描くのはアニメーションと同じくらい古い方法、物を薄切りにして重ねるのも昔からの技、ポーズを付けた人形を手本に渡すのもよくあるやり方です（[説明](./THIRD_PARTY_NOTICES.md)）。ここにあるコード、文章、キャラクターは私たちのものです。
+- **試した環境**：Windows PC 一台、エージェントは Claude Opus 5.6。そのあと、ガイドだけを渡した新しいエージェント九つで試しました。Claude Sonnet 5.6 三つが料理人、養蜂家、小舟と郵便受けを、残りの六つが上のロボット、魔女、大砲、宇宙飛行士を作っています。つまずいた箇所は直してあります。
+
+そのまま使えるプロンプトは [English README](./README.md#painted-moves-turning-things-eight-directions) に。ガイド（英語）：[描いて作る動き](./skills/generate2dsprite/references/painted-motion.md)、[回る物](./skills/generate2dsprite/references/turning-things.md)、[八方向](./skills/generate2dsprite/references/eight-directions.md)。ついでに直した小さな不具合は[変更履歴](./CHANGELOG.md)にあります。
 
 ## v1.0 の新機能：一人のキャラクターから、遊べるゲームへ
 
@@ -296,7 +492,7 @@ v0.7 は v0.6 の pixel looks のアップグレードです。同じデザイ�
 
 - **`pixel_look.py`**（generate2dsprite）：`ask-master` / `master` で 1x のマスタースプライトを作り、`ask-cast` / `cast` で他のキャラクターをマスターの隣に描かせてピクセルサイズと身長を揃え、`ask-pose` / `pose` と `ask-view` / `view` でマスターからポーズと横・後ろ向きを作り、`lineup` で高さを確認します。
 - **`pixel_motion.py`**（video2dsprite）：`prepare`、`frames`、`finish`、`measure`、`breath`。image-to-video の各フレームをスプライトのグリッドとパレットに読み戻し（攻撃：145 フレームから 21 枚）、nearest サンプリングの `animation.json` 3.0 を出力します。
-- **指定したときだけ動きます。**他は何も変わりません：HD・ピクセル・hibit の各 finish と既定値はそのままです。参考画像が決めるのはルックだけで、キャラクターは自分のものを使ってください。詳細は [English README](./README.md#new-in-v06-pixel-looks-1x-sprites-that-follow-a-reference) と [references/pixel-looks.md](./skills/generate2dsprite/references/pixel-looks.md)。
+- **指定したときだけ動きます**。他は何も変わりません：HD・ピクセル・hibit の各 finish と既定値はそのままです。参考画像が決めるのはルックだけで、キャラクターは自分のものを使ってください。詳細は [English README](./README.md#new-in-v06-pixel-looks-1x-sprites-that-follow-a-reference) と [references/pixel-looks.md](./skills/generate2dsprite/references/pixel-looks.md)。
 
 ## v0.5 の新機能：hibit、フラットな AI 画を本物のピクセルアートに
 

@@ -638,8 +638,8 @@ class GeminiAdapter(Adapter):
 
     def _check_image(self, req, record, warnings):
         super()._check_image(req, record, warnings)
-        if req.transparent:
-            raise refuse("Gemini has no transparent background; prompt a flat key colour and key it")
+        if req.transparent and record is None:
+            raise refuse(f"nothing is known about a transparent background of {req.model}; prompt a flat key colour and key it")
         if req.size and not SIZE.fullmatch(req.size):
             raise refuse("Size must be auto or WIDTHxHEIGHT")
         if req.quality:
@@ -660,8 +660,10 @@ class GeminiAdapter(Adapter):
         parts = [{"text": req.prompt}]
         parts += [{"inlineData": {"mimeType": meta["mime"], "data": base64.b64encode(data).decode("ascii")}}
                   for meta, data in req.references]
-        generation = {"responseModalities": ["IMAGE"]}
+        generation = {"responseModalities": (record or {}).get("response_modalities", ["IMAGE"])}
         config = self._image_config(req, record)
+        if req.transparent:
+            config["background"] = "TRANSPARENT"
         if config:
             generation["imageConfig"] = config
         fields = {"contents": [{"role": "user", "parts": parts}], "generationConfig": generation}

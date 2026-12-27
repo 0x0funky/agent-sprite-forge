@@ -178,9 +178,11 @@ of Google's Antigravity CLI:
 - **The image** is the file the agent's answer names, when it is a new image in
   `AGY_HOME/brain/<conversation>/` (`AGY_HOME` is `~/.gemini/antigravity-cli`) or in the run
   folder; else the newest image written after the run started at the top level of the run's own
-  conversation folders (its conversation and its image-generator subagents'), else of any
-  conversation folder (`.system_generated`, `.user_uploaded` and `scratch` are never looked at,
-  and a reference copy is never the output). `job.json` says which (`adoption.locatedBy`:
+  conversation folders (its conversation and its image-generator subagents'), else of the only
+  other conversation folder with a new image (`.system_generated`, `.user_uploaded` and `scratch`
+  are never looked at, and a reference copy is never the output). Every run notes its
+  conversations in the temp folder (`forge-agy-runs`, ids only), so runs side by side never take
+  each other's image; if nobody can tell whose an image is, the run fails with `ARTIFACT_COUNT`. `job.json` says which (`adoption.locatedBy`:
   `answer`, `run-conversation` or `brain`). agy saves a JPEG: it is published as
   `generated.png`, with the JPEG's hash as `adoption.sourceSha256` and `adoption.converted`. A
   flat key comes back close to the colour asked for, not exactly (`#FF00FF` came back about
@@ -188,6 +190,14 @@ of Google's Antigravity CLI:
 - **The result** (and the run record) name agy's conversation (`conversationId`, with its
   subagents' in `conversations`) and the model its agent ran on (`agentModel`). A run that timed
   out can still be adopted with `resume --run <id> --adopt`, from its own conversation folders.
+- **Pictures have a quota of their own**, apart from the one for text, and it can be small: in a test
+  of December 2026 it was empty after two pictures and came back after 41 hours (which plan you have
+  decides). Look hard at every picture before you ask for the next. "No capacity" is another matter:
+  the server is busy, try again in a few minutes. Both end as `RATE_LIMIT`; the message says which.
+- **When Antigravity itself is the agent**, its own image generator is the shorter way: one call with
+  the words of `prompt.txt` as they are and the numbered pictures as files in their order, one image a
+  call. It saves a JPEG in the folder of the conversation; copy it into the project and hand it to the
+  tool that reads it (`--painting`, `--input`). It and this route share the same quota.
 - **Configuration**: `FORGE_AGY_EXE` names the agy executable (else `agy` on PATH);
   `FORGE_AGY_HOME` names agy's own folder (default `~/.gemini/antigravity-cli`), where its images
   are looked for; `FORGE_AGY_MODEL`, or `"models": {"antigravity-cli": "<id>"}` in the user config

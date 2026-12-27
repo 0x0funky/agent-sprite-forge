@@ -15,9 +15,9 @@ const World = (() => {
   const under = (x, y) => map.kinds[kinds[(clamp(y | 0, 0, H - 1) >> 2) * kw + (clamp(x | 0, 0, W - 1) >> 2)]] || { step: '' };                    /* the kind of ground under a place: {step: its name for the sound, dust: a colour or nothing} */
 
   function start(all) { files = all; noise = read(files.noise); }
-  /* somebody of map.figures at a place; face: front, back, left, right */
+  /* somebody of map.figures at a place; face: front, back, left, right, and front_left, front_right, back_left, back_right (a figure without such drawings shows its side) */
   function body(figure, x, y, face = 'front') { const b = { figure, x, y, face: 'front', flip: false, going: false, phase: 0, rest: 0, dx: 0, dy: 0, hidden: false }; look(b, face); return b; }
-  function look(b, face) { const sideways = face === 'left' || face === 'right'; b.face = sideways ? 'side' : face; b.flip = sideways && (figures()[b.figure].sideLooks === 'left') !== (face === 'left'); }
+  function look(b, face) { const to = /left|right/.exec(face)?.[0], deep = /front|back/.exec(face)?.[0]; b.face = !to ? face : deep ? deep + '_side' : 'side'; b.flip = !!to && (figures()[b.figure].sideLooks === 'left') !== (to === 'left'); b.late = 0; }
   function enter(which, at, face) {
     name = which; map = files[which + '-map']; walk = files[which + '-walk']; kinds = files[which + '-kinds']; [W, H] = map.size; [half, deep] = map.body; ww = Math.ceil(Math.ceil(W / 2) / 8); kw = Math.ceil(W / 4); steps = []; puffs = []; walls = []; feet = []; events = [];
     Draw.land(which); Draw.rows = map.view; const [x, y] = at || map.start; hero = who = body('hero', x, y, face || map.face); people = map.people.map(([figure, x, y, face], i) => ({ ...body(figure, x, y, face), rest: i * 37 })); settle(); return map;
@@ -32,17 +32,19 @@ const World = (() => {
 
   /* ---- walking. The drawings follow the clock of the figure's own motion; a foot that comes down is told to the caller */
   function at(ms, t, once) { let all = 0; for (const m of ms) all += m; let left = once ? Math.min(t, all - 1) : t % all, k = 0; while (left >= ms[k]) left -= ms[k++]; return k; }
-  const MS = 1000 / 60, either = (set, side) => set[side] ? side : ['front', 'side', 'back'].find(n => set[n]);
-  function picture(b) { const f = figures()[b.figure], set = b.going || !Object.keys(f.stand).length ? 'walk' : 'stand', use = Object.keys(f[set]).length ? set : 'stand', side = either(f[use], b.face), k = b.going || use === 'stand' ? at(f[use][side].ms, (b.going ? b.phase : b.rest) * MS) : 0; return `${b.figure}.${use}_${side}.${k}`; }
+  const MS = 1000 / 60, either = (set, b) => [b.flip ? b.face + '_left' : b.face, b.face, b.face.endsWith('_side') ? 'side' : b.face, 'front', 'side', 'back'].find(n => set[n]);      /* its own drawings of the left side where it has them, else the mirrored ones */
+  function picture(b) { const f = figures()[b.figure], set = b.going || !Object.keys(f.stand).length ? 'walk' : 'stand', use = Object.keys(f[set]).length ? set : 'stand', side = either(f[use], b), k = b.going || use === 'stand' ? at(f[use][side].ms, (b.going ? b.phase : b.rest) * MS) : 0; return `${b.figure}.${use}_${side}.${k}`; }
+  /* which way it looks when it goes there. Two keys are never let go in the same moment: who walked on a slant and wants to go on straight turns a few steps later, so that he can also stop on a slant */
+  function turn(b, dx, dy) { const to = dx < 0 ? 'left' : dx ? 'right' : '', deep = dy < 0 ? 'back' : dy ? 'front' : '', w = figures()[b.figure].walk, slant = w.front_side || w.back_side; if (slant && b.face.endsWith('_side') && !(to && deep) && b.late++ < 5) return; look(b, slant && to && deep ? deep + '_' + to : to || deep); }
   /* stopped along a: to which side along b is the nearest opening, at most 11 cells away */
   function aside(b, ax, ay, bx, by) { let side = 0, near = 12; for (const s of [1, -1]) for (let n = 1; n < near; n++) { const x = b.x + bx * s * n, y = b.y + by * s * n; if (!stand(x, y)) break; if (stand(x + ax * 3, y + ay * 3)) { side = s; near = n; break; } } return side; }
   function go(b, dx, dy) { who = b; const came = go_(b, dx, dy); who = hero; return came; }
   function go_(b, dx, dy) {
-    const f = figures()[b.figure], fast = f.speed / 60, v = dx && dy ? fast * 2 / 3 : fast, ox = b.x, oy = b.y; b.dx = dx; b.dy = dy; if (dx) look(b, dx < 0 ? 'left' : 'right'); else if (dy) look(b, dy < 0 ? 'back' : 'front');
+    const f = figures()[b.figure], fast = f.speed / 60, v = dx && dy ? fast * 2 / 3 : fast, ox = b.x, oy = b.y; b.dx = dx; b.dy = dy; if (dx || dy) turn(b, dx, dy);
     if (dx) { if (stand(b.x + dx * v, b.y)) b.x += dx * v; else if (!dy) b.y += aside(b, dx, 0, 0, 1); }
     if (dy) { if (stand(b.x, b.y + dy * v)) b.y += dy * v; else if (!dx) b.x += aside(b, 0, dy, 1, 0); }
     const gone = Math.hypot(b.x - ox, b.y - oy) > .3; if (gone !== b.going) { b.going = gone; b.phase = 0; b.rest = 0; } if (!gone) { b.rest++; return -1; }
-    const set = f.walk[either(f.walk, b.face)]; if (!set) return -1; const before = b.phase ? at(set.ms, (b.phase - 1) * MS) : -1, now = at(set.ms, b.phase * MS); b.phase++; return now !== before && set.feet.includes(now) ? now : -1;
+    const set = f.walk[either(f.walk, b)]; if (!set) return -1; const before = b.phase ? at(set.ms, (b.phase - 1) * MS) : -1, now = at(set.ms, b.phase * MS); b.phase++; return now !== before && set.feet.includes(now) ? now : -1;
   }
   function step_(b) { const g = under(b.x, b.y); events.push(['sound', 'step.' + g.step, .5, clamp((b.x - cam.x) / 300, -.8, .8)]); if (g.dust) for (let i = 0; i < 2; i++) puff({ x: b.x - b.dx * 5 + rnd() * 6 - 3, y: b.y - 1 + rnd() * 2, z: 1, r: 1.5, c: g.dust, a: .3, life: 24, vx: -b.dx * .15 + rnd() * .1, vz: .12, grow: .07 }); }
 
@@ -84,14 +86,14 @@ const World = (() => {
   function step(how = {}) {
     tick++; events = []; const [dx, dy] = how.held ? [0, 0] : wish(), foot = go(hero, dx, dy); if (foot >= 0) step_(hero); for (const p of people) p.rest++;
     for (const s of steps) s[4]++; steps = steps.filter(s => s[4] < 95); if (hero.going && tick % 5 === 0) steps.push([hero.x, hero.y, 0, 0, 0]); if (steps.length > 23) steps.shift();
-    const lead = hero.going ? 26 : 8, right = hero.face === 'side' && (hero.flip === (figures().hero.sideLooks === 'left')), aim = how.eye || [hero.x + (hero.face === 'side' ? (right ? lead : -lead) : 0), hero.y - 22 + (hero.going ? hero.dy * 16 : 0)], k = how.eye?.[2] || .045; let ex = (aim[0] - cam.x) * k, ey = (aim[1] - cam.y) * (how.eye?.[2] || .05); const far = Math.hypot(ex, ey), v = Math.min(far, cam.v + .11, 5.5); if (far > v) { ex *= v / far; ey *= v / far; } cam.v = v; cam.x += ex; cam.y += ey; hold_(); air();              /* it sets off gently and never races */
+    const lead = hero.going ? 26 : 8, sideways = hero.face.endsWith('side'), right = sideways && (hero.flip === (figures().hero.sideLooks === 'left')), aim = how.eye || [hero.x + (sideways ? (right ? lead : -lead) : 0), hero.y - 22 + (hero.going ? hero.dy * 16 : 0)], k = how.eye?.[2] || .045; let ex = (aim[0] - cam.x) * k, ey = (aim[1] - cam.y) * (how.eye?.[2] || .05); const far = Math.hypot(ex, ey), v = Math.min(far, cam.v + .11, 5.5); if (far > v) { ex *= v / far; ey *= v / far; } cam.v = v; cam.x += ex; cam.y += ey; hold_(); air();              /* it sets off gently and never races */
     return events;
   }
   function lamps() { const [vw, vh] = Draw.view, t = tick / 60, far = l => Math.hypot(l.x - cam.x, l.y - cam.y); return map.lamps.filter(l => Math.abs(l.x - cam.x) < vw / 2 + l.reach && Math.abs(l.y - cam.y) < vh / 2 + l.reach + l.z).sort((a, b) => far(a) - far(b)).slice(0, 24).map((l, i) => ({ x: l.x, y: l.y, z: l.z, r: l.reach, c: l.colour, k: (l.power ?? 1) * (1 - (l.flicker ?? 0) * (.5 + .5 * Math.sin(t * 7.3 + l.x) * Math.sin(t * 11.9 + l.y))) })); }
   /* what Draw.draw shows; a game may add to things, lamps, steps, bits and puffs before it hands it on */
   function view(more = {}) {
     const t = tick / 60, [vw, vh] = Draw.view, sx = Math.round(hero.x) - hero.x, sy = Math.round(hero.y) - hero.y, p = [cam.x, cam.y]; if (hero.going) { if (p[0] > vw / 2 + .6 && p[0] < W - vw / 2 - .6) p[0] += sx; if (p[1] > vh / 2 + .6 && p[1] < H - vh / 2 - .6) p[1] += sy; }                                 /* the hero stands still on the screen while the land goes by */
-    const seen = b => ({ s: picture(b), x: b.x, y: b.y, flip: b.flip, up: b.up, extra: 0, wet: true, bend: 0 }), flying = [];
+    const seen = b => ({ s: picture(b), x: b.x, y: b.y, flip: b.flip && !picture(b).includes('_left.'), up: b.up, extra: 0, wet: true, bend: 0 }), flying = [];
     for (const b of bits) { const a = b.a, k = a.frames[((tick / (a.every ?? 7) | 0) + b.k) % a.frames.length], glow = (a.glow || 0) * (b.on ?? 1); if (b.on === undefined || b.on > .06) flying.push({ x: b.x, y: b.y, z: b.z, w: k[0], h: k[1], bits: k[2], c: b.c, id: 5, glow }); }
     return { x: p[0], y: p[1], t, things: [...hero.hidden ? [] : [{ ...seen(hero), id: 2 }], ...people.map(q => ({ ...seen(q), id: 7 }))], ghost: hero.hidden ? -1 : 0, bits: flying, steps: [...hero.hidden ? [] : [[hero.x, hero.y, 1, 1]], ...feet, ...steps.map(s => { const q = s[4] / 60; return [s[0], s[1], Math.exp(-2.6 * q) * Math.cos(8.5 * q), Math.exp(-3 * q)]; })], puffs: puffs.map(p => ({ ...p, old: p.age / p.life, a: p.a * Math.min(1, (p.life - p.age) / (p.life * .45)) })), lamps: lamps(), ...more };
   }

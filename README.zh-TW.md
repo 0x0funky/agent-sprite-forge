@@ -29,11 +29,14 @@
   <img src="./src/playable/painter-day.webp" alt="戴草帽、揹大畫筆的小畫師走過瀑布下的木橋，在草原小路上邊走邊畫，再鑽進會往兩旁讓開的長草" width="410" />
   <img src="./src/playable/painter-night.webp" alt="黑暗的森林裡，小畫師在燈籠花腳邊畫上光；花一朵朵打開發亮，周圍的顏色也回來了" width="410" />
   <br />
+  <em><strong>v1.1 新功能：用說的做動作、會轉的東西、八個方向。</strong>說出會發生什麼事，生圖模型就把動作設計出來，不用影片。<a href="#v11-新功能用說的做動作會轉的東西八個方向">看怎麼做的</a></em>
+  <br />
   <em><strong>v1.0 新功能：從一個角色，到能玩的遊戲。</strong>三種遊戲都從畫做出來，用瀏覽器就能玩：HD-2D Boss 戰、有真深度的橫向捲軸、可以走進去的俯視地圖。<a href="#v10-新功能從一個角色到能玩的遊戲">看怎麼做的</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">▶ 看影片</a></em>
 </p>
 
 <p align="center">
   <a href="#快速開始">快速開始</a> ·
+  <a href="#v11-新功能用說的做動作會轉的東西八個方向">畫出來的動作</a> ·
   <a href="#v10-新功能從一個角色到能玩的遊戲">可以玩的遊戲</a> ·
   <a href="#v07-新功能ai-圖轉真像素比-v06-更好">真像素</a> ·
   <a href="#v06-新功能pixel-looks照著一張參考圖做出-1x-像素小人">Pixel looks</a> ·
@@ -81,6 +84,200 @@
   <br />
   <em>3. 放進場景：打包好的跑步、攻擊與 idle，疊在生成的背景上。跑速是從著地腳量出來的，所以腳不會滑。每一幀都來自 2026-10-06 的實機執行，沒有任何示意圖。</em>
 </p>
+
+## v1.1 新功能：用說的做動作、會轉的東西、八個方向
+
+以前角色的每個動作都從一支影片開始。現在可以讓**生圖模型自己設計動作**：你說會發生什麼事，它先畫幾個關鍵姿勢，再補上中間的畫，工具把這些全部變成你的 sprite 自己的大小、顏色和像素。不用影片，也不用骨架。另外有兩種東西光靠畫做不好，現在各有自己的工具：**會轉、會受光、會散架的推車、水井或寶箱**，以及**能走八個方向的小角色**。
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/motion/lion.webp" alt="一隻長了青苔、戴紅項圈和金鈴鐺的石獅，黃昏時走進神社的院子，抬起前腳用力踏下，揚起塵土" width="410" />
+      <br />
+      <strong>四條腿，永遠是那四條</strong>
+      <br />
+      <sub>畫走路的時候，每條腿各塗一種記號色，畫完再換回原本的顏色，所以近的腿和遠的腿不會換來換去。</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/motion/fox.webp" alt="白髮狐耳的女劍士在滿月下的竹林棧道上蹲低、躍起、揮刀劈下；接著同一個跳劈再慢慢放一次" width="410" />
+      <br />
+      <strong>13 張畫的跳劈</strong>
+      <br />
+      <sub>先看遊戲裡的速度，再看慢四倍的。畫的時候手先戴上彩色手套，之後每隻手再放大重畫一次。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/motion/things.webp" alt="條紋棚子的小吃推車和紅屋頂的水井在石板廣場上旋轉，一盞燈繞著它們走；兩樣東西都散成碎片，又合起來" width="410" />
+      <br />
+      <strong>會轉、會受光、會散架</strong>
+      <br />
+      <sub>兩樣東西只用了一張圖。每一個角度、光影和碎片都從形狀算出來。</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/motion/ways.webp" alt="同一個戴紅頭巾的小鐵匠圍成一圈，同時往八個方向走，一盞燈在中間繞" width="410" />
+      <br />
+      <strong>一個角色，八個方向</strong>
+      <br />
+      <sub>畫五面，另外三面左右翻轉。每一步的頭和臉都是同一個。</sub>
+    </td>
+  </tr>
+</table>
+
+<sub>後面的場景各是一張圖；塵土、燈和影子是為了這幾張展示圖用腳本加上去的。</sub>
+
+▶ [看 v1.1 影片](https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0)（56 秒，有聲音）
+
+| 你想要 | 以前 | 現在 |
+|---|---|---|
+| 一個攻擊或跳躍 | 一支影片，破掉的幾張再重畫 | 你用文字說，先畫六個關鍵姿勢，再補中間的；不用影片 |
+| 四隻腳的怪物 | 影片把腿畫成怎樣就是怎樣 | 畫的時候每條腿有自己的顏色，近的那條從頭到尾都是近的 |
+| 推車、水井、寶箱 | 從一個角度看的一張圖 | 一張圖變成 32 個角度，遊戲裡的燈照得到，還會碎成一塊塊 |
+| 地圖上的人 | 正面、背面和側面 | 八個方向，v1.0 會動的俯視地圖也能用 |
+
+<p align="center">
+  <img src="./src/motion/map.webp" alt="小鐵匠在海底小鎮裡上下左右斜著走，旁邊是刷了石灰的房子和裝著發光海水的燈" width="640" />
+  <br />
+  <em>把小鐵匠放進 v1.0 時另一個 agent 做的海底小鎮，地圖檔只要改一行。</em>
+</p>
+
+### 一個動作是怎麼畫出來的
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="./src/motion/move-1.webp" alt="綠底上的一張圖：狐狸女劍士從蹲低到落地的六個姿勢，袖子一藍一黃，手套一紫一青" width="270" />
+      <br />
+      <strong>1. 照文字畫出六個關鍵姿勢</strong>
+      <br />
+      <sub>生圖模型看著做好的 sprite，讀你寫的動作。手套和袖子塗上記號色，兩隻手就不會搞混。</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/motion/move-2.webp" alt="同樣六個姿勢再畫一次，比較大，像素方正乾淨" width="270" />
+      <br />
+      <strong>2. 同樣六張，畫在 sprite 自己的格子上</strong>
+      <br />
+      <sub>工具先調到正確的大小，生圖模型再畫乾淨。</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/motion/move-3.webp" alt="二十四個小窗格，每格一隻手，大多握著刀柄" width="270" />
+      <br />
+      <strong>3. 每隻手放大，再畫一次</strong>
+      <br />
+      <sub>手套變成真的握住東西的手。</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="./src/motion/move-4.webp" alt="完成的跳劈共十三張：站著、蹲低、起跳、在半空把刀舉過頭、劈下、低身落地、再站起來；衣服也變回紅色" width="820" />
+  <br />
+  <em><strong>4. 完成：13 張畫。</strong> 工具把記號色換回原本的顏色、讓腳踩在地上，也排好每張停多久。</em>
+</p>
+
+agent 會把每張畫放大來看，有問題的只重畫那一張。工具負責量眼睛容易漏掉的：腳有沒有滑、角色是不是大了 15%、是不是多出一隻手。
+
+### 一個東西是怎麼做出來的
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="./src/motion/thing-1.webp" alt="推車和水井的素面形狀：正面、側面和上面" width="270" />
+      <br />
+      <strong>1. 形狀由 agent 搭出來</strong>
+      <br />
+      <sub>都是簡單的立體：推車 22 個，水井 8 個。</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/motion/thing-2.webp" alt="同樣幾個角度畫好的樣子：木板、鐵釘、條紋棚子、屋瓦、長青苔的石頭、銅壺" width="270" />
+      <br />
+      <strong>2. 生圖模型畫上一張</strong>
+      <br />
+      <sub>木板、條紋和青苔都是它畫的。</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/motion/thing-3.webp" alt="完成的推車和水井，各從四個方向看" width="270" />
+      <br />
+      <strong>3. 想看哪一面都行</strong>
+      <br />
+      <sub>每一格都知道自己朝哪個方向，所以一盞燈就照得到全部。</sub>
+    </td>
+  </tr>
+</table>
+
+八個方向的角色也是同樣的做法：先搭一個有關節的簡單身體，請生圖模型畫站著和走路的樣子，再照身體的部位一格一格讀回來。
+
+### 同一台機器人，三種組合
+
+同一張 sprite、同一個需求（雙手舉起鐵鎚，一鎚砸下），交給三個只拿到說明書的 agent，各做一次。只是讓你看看差別，不是排名。
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="./src/motion/robot-1.webp" alt="生鏽的機器人雙手舉起大鐵鎚，砸在地上" width="270" />
+      <br />
+      <strong>Claude Opus 5.6 指揮，Codex 畫</strong>
+      <br />
+      <sub>17 格，10 張圖，64 分鐘。動作最大，時間大多花在修圖。</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/motion/robot-2.webp" alt="生鏽的機器人雙手舉起大鐵鎚，砸在地上" width="270" />
+      <br />
+      <strong>只用 Codex</strong>
+      <br />
+      <sub>10 格，4 張圖，8 分鐘。畫面乾淨，兩腳一直踩在地上。</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/motion/robot-3.webp" alt="生鏽的機器人雙手舉起大鐵鎚，砸在地上" width="270" />
+      <br />
+      <strong>只用 Antigravity</strong>
+      <br />
+      <sub>8 格，2 張圖，23 分鐘。之後它的生圖額度用完，關鍵姿勢之間沒有補畫。</sub>
+    </td>
+  </tr>
+</table>
+
+### 只用 Codex，三種新做法都做得出來
+
+再找三個新的 agent，都是 Codex（GPT-6.3 Astra），只給說明書和一個需求，各做一次。指揮和畫圖都是 Codex，所以只有這一個訂閱，三種都做得到。
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="./src/motion/codex-1.webp" alt="女巫把掃把往後舉過帽子，跨步向右用力揮出去" width="270" />
+      <br />
+      <strong>女巫的掃把</strong>
+      <br />
+      <sub>13 格，5 張圖，11 分鐘。收招時掃把會短一點。</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/motion/codex-2.webp" alt="有黃銅箍的船用大砲轉了一圈，碎成一塊塊，又合起來" width="270" />
+      <br />
+      <strong>船上的大砲</strong>
+      <br />
+      <sub>一張圖變成 32 個角度和 16 塊碎片，6 分鐘。砲管上留了幾個小黑點。</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/motion/codex-3.webp" alt="橘色面罩的太空人排成兩排共八個，同時往八個方向走" width="270" />
+      <br />
+      <strong>太空人</strong>
+      <br />
+      <sub>八個方向，站著和走路，6 張圖，8 分鐘。頭盔的反光左右會換邊。</sub>
+    </td>
+  </tr>
+</table>
+
+### 新做法需要什麼
+
+- **你需要**：一條生圖路徑，我們用的是 Codex CLI（訂閱）。不用影片路徑，也不用 Blender。
+- **圖和時間**：石獅，走路加踏地：17 張。跳劈：13 張，成品用了其中 7 張。推車加水井：3 張。小鐵匠：7 張。丟掉的和試畫的都算進去了。每張大約畫一分鐘。
+- **你會拿到**：一張張的畫，時間和事件寫在跟影片做法一樣的 `clips.json`，所以後面全部照舊：檢查頁、Aseprite、Godot（這樣做出來的五組實際在 Godot 4.5.1 讀進去過）、網頁遊戲、v1.0 的可玩頁面。會轉的東西和八方向角色還附法線貼圖。
+- **沒有變的**：要一整套動作，預設還是一個動作一支影片；只有 Grok 的人也請用影片：我們試過，它不會照著形狀圖畫。Pixel looks、hibit 和 HD 都照舊。
+- **會出什麼錯**：生圖模型會走樣：第一版關鍵姿勢的腿比 sprite 長，有一張多了一隻手，有一排整個畫小了。大小、格線和滑步，工具會講；手和臉要自己看。[所有數字](./docs/validation-2026-12-27.md)、[限制](./docs/known-limitations.md)（英文）。
+- **不是我們發明的**：先畫關鍵姿勢再補中間，跟動畫一樣老；把東西切成一片片疊起來是老技巧；拿擺好姿勢的人偶給生圖模型照著畫也是常見做法（[說明](./THIRD_PARTY_NOTICES.md)）。這裡的程式、文字和角色都是我們自己做的。
+- **在哪裡試過**：一台 Windows 電腦，agent 是 Claude Opus 5.6。之後找了九個新的 agent，只給說明書：三個 Claude Sonnet 5.6 做出廚師、養蜂人、小船加信箱，另外六個做的就是上面的機器人、女巫、大砲和太空人。他們卡住的地方都改過了。
+
+可以直接拿來用的 prompt 在[畫出來的動作、會轉的東西、八個方向](#畫出來的動作會轉的東西八個方向)。指南（英文）：[畫出來的動作](./skills/generate2dsprite/references/painted-motion.md)、[會轉的東西](./skills/generate2dsprite/references/turning-things.md)、[八個方向](./skills/generate2dsprite/references/eight-directions.md)。順手修好的小毛病寫在[更新紀錄](./CHANGELOG.md)。
 
 ## v1.0 新功能：從一個角色，到能玩的遊戲
 
@@ -370,7 +567,7 @@ v0.7 是 v0.6 pixel looks 的升級。同一張設計圖、同一個 AI，一次
 | 攻擊時頭上的空間（60x57 的 sprite） | 11 格：刀跑出畫面 | 37 格 |
 | 挑到的攻擊格裡刀被切到的 | 6 張中 3 張 | 6 張中 0 張 |
 
-**為什麼比較好：AI 畫不出真正的像素。**把 AI 的圖直接縮小，邊緣會糊、顏色上千種、小小的眼睛會不見；請 AI 直接畫「像素圖」，看起來像，放大後格子大小不一、一格裡混著好幾種顏色。v0.7 讓 AI 在**你的角色自己的像素格上**重畫一次（旁邊放一把用你的設計圖做的尺規），再一格一格讀回來：每一格只有一種顏色，臉和細節照你的設計圖留下來，大小就是你規劃的。
+**為什麼比較好：AI 畫不出真正的像素**。把 AI 的圖直接縮小，邊緣會糊、顏色上千種、小小的眼睛會不見；請 AI 直接畫「像素圖」，看起來像，放大後格子大小不一、一格裡混著好幾種顏色。v0.7 讓 AI 在**你的角色自己的像素格上**重畫一次（旁邊放一把用你的設計圖做的尺規），再一格一格讀回來：每一格只有一種顏色，臉和細節照你的設計圖留下來，大小就是你規劃的。
 
 <table>
   <tr>
@@ -518,7 +715,7 @@ v0.7 是 v0.6 pixel looks 的升級。同一張設計圖、同一個 AI，一次
 
 - **`pixel_look.py`**（generate2dsprite）：`ask-master` 與 `master` 把你喜歡的角色單獨、放大重畫一次，再讀成 1x 母圖；`ask-cast` 與 `cast` 讓之後的角色都站在母圖旁邊畫；`ask-pose`、`pose`、`ask-view`、`view` 從母圖做出姿勢與側面、背面；`lineup` 把所有圖排在同一條地平線上並回報身高。
 - **`pixel_motion.py`**（video2dsprite）：`prepare`、`frames`、`finish`、`measure`、`breath`：把圖生影片的每一格讀回 sprite 的格線與調色盤，從中挑出循環或動作，輸出 nearest 取樣的 `animation.json` 3.0。
-- **要你指定才會跑。**其他都不變：HD、像素、hibit 三種後製與它們的預設值完全沒動。
+- **要你指定才會跑**。其他都不變：HD、像素、hibit 三種後製與它們的預設值完全沒動。
 - 參考圖只決定風格（像素大小、上色方式、描邊）；角色要是你自己的。完整流程、你在哪幾步點頭、以及限制：[references/pixel-looks.md](./skills/generate2dsprite/references/pixel-looks.md)。
 
 ## v0.5 新功能：hibit，把平塗 AI 圖變成真正的像素畫
@@ -821,7 +1018,7 @@ approve             gates, retakes, soft     --auto-oneshot          pixel, colo
   <em>像素狐狸的實際交付：8 幀、每格 48x64、每幀 80 ms，附 Godot、Aseprite 與網頁 package（sheet 以 4 倍顯示）。</em>
 </p>
 
-> **尚未在編輯器裡驗證匯入。** 匯出工具證明的是解析層級的來回一致，Tiled 匯出會重新算繪並比對到 0 px 差異；還沒有人在編輯器裡開過 0.4.0 的 Godot、LDtk 或 Aseprite 匯出檔。
+> **尚未在編輯器裡驗證匯入。** 匯出工具證明的是解析層級的來回一致，Tiled 匯出會重新算繪並比對到 0 px 差異；還沒有人在編輯器裡開過 0.4.0 的 Godot、LDtk 或 Aseprite 匯出檔。做 1.1 時，有五組 Godot SpriteFrames 在沒有視窗的 Godot 4.5.1 裡讀進去過：張數、時間和循環都對。
 
 ## 地圖
 
@@ -1104,6 +1301,9 @@ approve             gates, retakes, soft     --auto-oneshot          pixel, colo
 | | `fx_pixelfx.py`、`hibit_fx.py` | hibit 特效：`check` 選 A 路徑（有裝 pixelfx）或 B 路徑；`render` 產生 pixelfx 特效並附出處；`pixelize` 把生圖特效 sheet 轉成 hibit 像素 |
 | | `pixel_look.py` | pixel looks（需指定）：`ask-master`/`master`、`ask-cast`/`cast`、`ask-pose`/`pose`、`ask-view`/`view`、`lineup`：照著參考圖的 1x 像素小人，照圖裡自己的格線讀出來；整組角色、姿勢與視角都從一張母圖出發 |
 | | `key_poses.py` | 動作的每個姿勢都在核准的設計圖旁邊重畫，再讀到同一組格線上：`design`、`sheet`、`ask`、`read`；`sway` 讓定格姿勢的頭髮、尾巴、布料從不動的根部彎曲 |
+| | `painted_motion.py` | 由生圖模型設計動作，不用影片：`ask`、`read`、`check`、`hands`、`join`；關鍵姿勢、畫在 sprite 自己格子上的乾淨版、中間的畫、單張修補、手、時間和事件 |
+| | `solid_forms.py` | 會轉、會受光、會散架的東西：`show`、`ask`、`read`、`turn`、`slices`、`break`、`page` |
+| | `eight_ways.py` | 八個方向的小角色，附法線貼圖：`show`、`ask`、`read`、`join`；`top_down.py` 可以把整組放上地圖 |
 | | `breakable_parts.py`、`pixel_edit.py` | Boss 可以打斷的部位（每一種組合）；一格一格修圖 |
 | video2dsprite | `sprite_set.py` | `plan`、`run`、`review`、`accept`、`retake`、`report`：從一張原畫為每個動作做一支影片，把關、重拍、後製與打包 |
 | | `finish_frames.py`、`colour_lock.py` | HD（預設）、像素或 hibit 後製、共用調色盤、角色身高對照；顏色鎖定到原畫與其量測 |
@@ -1143,7 +1343,7 @@ approve             gates, retakes, soft     --auto-oneshot          pixel, colo
 
 | 需要 | 安裝 |
 | --- | --- |
-| 所有 skills | Python 3.10+，`python -m pip install -r requirements.txt`（numpy>=1.26、Pillow>=10.1、scipy>=1.11；scipy 只是加速，有完全一致的 numpy 備援） |
+| 所有 skills | Python 3.10+，`python -m pip install -r requirements.txt`（numpy>=1.26、Pillow>=10.1、scipy>=1.11；大部分工具沒有 scipy 也能跑；可以玩的頁面、關鍵姿勢、可打斷的部位、畫出來的動作、會轉的東西和八方向角色一定要有） |
 | 影片、整套 sprite、打包與場景循環 | `PATH` 上的 ffmpeg 5.1+，需含 libvpx-vp9 與 libx264 |
 | 生圖與生影片（擇一） | OpenAI、Gemini、xAI、BytePlus 或 fal.ai 的 API key（見 [設定 API key](#設定-api-key)），或你自己已登入的 Codex CLI、Antigravity CLI（只生圖）或 Grok CLI |
 | codeart2d 的 SVG 圖 | `python -m pip install -r requirements-codeart.txt`（resvg-py>=0.5,<0.6），或 resvg-js CLI，或 Chrome/Edge。PixelSpec sprite 不需要額外安裝 |
@@ -1172,6 +1372,20 @@ Use $generate2dmap to make a living map from above that I can walk through in th
 
 ```text
 Use $video2dsprite and $generate2dsprite on my strike: find the frames the video model tore and have only those painted again.
+```
+
+### 畫出來的動作、會轉的東西、八個方向
+
+```text
+Use $generate2dsprite on my finished sprite hero.png and let the image model design an attack from key drawings, no video clip: [what happens, from the wind-up to the way back to standing, and what each hand does]. Show me the six key drawings before you go on.
+```
+
+```text
+Use $generate2dsprite to make [two or three things] that turn, take light and break, in the manner of style.png, as my game sees them from above at a slant. Give me the page where I can turn them and move the lamp.
+```
+
+```text
+Use $generate2dsprite to make [who, and what one sees of them from behind] for a map seen from above, about [50] pixels tall, standing and walking in eight directions. Show me the design from the front, the side and the back first.
 ```
 
 ### 一個角色，從頭到尾
@@ -1229,8 +1443,8 @@ Use $generate2dsprite to create a 2D monster-collecting RPG. You only need to bu
 
 - 腳本不是創意大腦，數字型 QA 也從不單獨核准解剖結構或動作：agent 會看 review sheet，原畫由你核准。
 - 圖生影片模型在快速擺動的四肢與跳躍上會漂移。跑步與跳躍通常需要重拍；把關與修正條款就是為此存在，實機紀錄裡寫了實際花了幾次。
-- 已證明與未證明的事項見 [docs/known-limitations.md](./docs/known-limitations.md)；實機結果見 [docs/validation-2026-10-06.md](./docs/validation-2026-10-06.md)。
-- 0.4.0 匯出檔在引擎與編輯器中的匯入尚未驗證（見 [引擎匯出](#引擎匯出)）。
+- 已證明與未證明的事項見 [docs/known-limitations.md](./docs/known-limitations.md)；實機結果見 [docs/validation-2026-10-06.md](./docs/validation-2026-10-06.md)，1.1 的新做法見 [docs/validation-2026-12-27.md](./docs/validation-2026-12-27.md)。
+- 引擎與編輯器的匯入，目前只試過 Godot 4 的 SpriteFrames，而且沒有開視窗（見 [引擎匯出](#引擎匯出)）。
 - HD-2D 戰鬥、橫向捲軸關卡和會動的俯視地圖做出來的是網頁，不是引擎專案；目前只在一台 Windows 電腦的 Chrome 和 Edge 上試過（見[需要什麼](#需要什麼)）。
 - pixel looks：圖生影片是 720p，約 80x110、動作幅度大的 sprite 在影片裡每個 sprite 像素只有 4 px，暗部的色階比較容易跳動。限制寫在 [references/pixel-looks.md](./skills/generate2dsprite/references/pixel-looks.md)。
 
@@ -1257,7 +1471,7 @@ agent-sprite-forge/
   tools/                 install_skills.py, vendor_sync.py, check_links.py
   tests/                 pytest and node suites, fixtures with provenance
   docs/                  validation records, known limitations, audit
-  src/                   README media (src/playable: the three games; src/v040: the 0.4 showcase; src/hibit: the hibit showcase; src/pixel-looks: the pixel-looks showcase)
+  src/                   README media (src/motion: the moves and things of 1.1; src/playable: the three games; src/v040: the 0.4 showcase; src/hibit: the hibit showcase; src/pixel-looks: the pixel-looks showcase)
   CHANGELOG.md
 ```
 

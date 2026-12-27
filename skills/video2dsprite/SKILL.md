@@ -16,7 +16,7 @@ tools prepare it for the engine. Video is not promised to be smaller, seamless o
 
 ## Do not use when
 
-- FX, icon or prop sheets: [generate2dsprite](../generate2dsprite/SKILL.md). A large pixel figure for a battle (about 90 rows and more): the clip gives only the poses there, and each is painted again ([battle-figures.md](../generate2dsprite/references/battle-figures.md)).
+- FX, icon or prop sheets: [generate2dsprite](../generate2dsprite/SKILL.md). A large pixel figure for a battle (about 90 rows and more): the clip gives only the poses there, and each is painted again ([battle-figures.md](../generate2dsprite/references/battle-figures.md)). No video model at hand, or a blow in which hands and weapon must not change: a finished pixel sprite also moves without a clip ([painted-motion.md](../generate2dsprite/references/painted-motion.md)).
 - Water, fire or mist inside a still scene plate: [generate2dmap](../generate2dmap/SKILL.md). Only an API or CLI call: [generate2dmedia](../generate2dmedia/SKILL.md).
 - Code-drawn animation the user asked for: [codeart2d](../codeart2d/SKILL.md).
 

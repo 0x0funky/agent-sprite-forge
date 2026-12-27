@@ -191,7 +191,8 @@ ORDINALS = ("FIRST", "SECOND", "THIRD", "FOURTH", "FIFTH", "SIXTH", "SEVENTH", "
 
 AUTH_RE = re.compile(r"(?i)unauthori[sz]ed|unauthenticated|not (?:logged|signed) in|(?:log|sign) ?in (?:required|again)|"
                      r"please (?:log|sign) ?in|authentication (?:required|failed)|\b401\b|token (?:has )?expired")
-RATE_RE = re.compile(r"(?i)rate.?limit|quota|\b429\b|usage.?limit|insufficient|out of credits")
+RATE_RE = re.compile(r"(?i)rate.?limit|quota|\b429\b|usage.?limit|insufficient|out of credits|resource.?exhausted|"
+                     r"no capacity|at capacity|overloaded|\bHTTP 503\b")
 MODERATION_RE = re.compile(r"(?i)moderation|content.?policy|safety system|flagged")
 # The blob pattern stops at "/": a token or key is one run of these characters, while a long relative
 # path (a job folder in a DUPLICATE message) is several short runs and stays readable.
@@ -306,7 +307,7 @@ def _failure_message(code: str, cli: str, text: str = "") -> str:
     """A user-facing reason. An unclassified failure carries a short scrubbed tail of the CLI's
     own message: after a CLI update changes its flags this is the only clue."""
     known = {"AUTH_REQUIRED": f"the {CLI_NAME[cli]} is not signed in; {SIGN_IN[cli]}",
-             "RATE_LIMIT": f"the {CLI_NAME[cli]} reports a quota or rate limit",
+             "RATE_LIMIT": f"the {CLI_NAME[cli]} reports a quota or rate limit, or that nothing is free right now",
              "MODERATION": "the request was refused by the provider's content policy"}
     if code in known:
         return known[code]
@@ -1200,6 +1201,7 @@ def drive_agy(cli: RouteCli, req: Request, run_dir: Path, state: RunState, persi
                 and conversation not in state.conversations:
             state.conversations.append(conversation)
             persist(conversations=list(state.conversations))
+            note_agy_conversation(run_dir, conversation)
 
     def on_line(text: str) -> None:
         event = _json_object(text)
@@ -1213,6 +1215,7 @@ def drive_agy(cli: RouteCli, req: Request, run_dir: Path, state: RunState, persi
             if state.cli_id is None:
                 state.cli_id = conversation
                 persist(conversationId=conversation)
+                note_agy_conversation(run_dir, conversation)
             init = event.get("init") if isinstance(event.get("init"), dict) else {}
             if isinstance(init.get("model"), str) and init["model"].strip():
                 state.model = scrub(init["model"], 80)
@@ -1497,21 +1500,51 @@ def _agy_missing(state: RunState, outside: bool) -> CliMediaError:
     return CliMediaError(classify_failure(state.final_text, fallback), message)
 
 
+def _agy_notes() -> Path:
+    return Path(tempfile.gettempdir()) / "forge-agy-runs"
+
+
+def _agy_note(run_dir: Path) -> str:
+    return sha256_bytes(os.path.normcase(os.path.abspath(run_dir)).encode("utf-8"))[:16]
+
+
+def note_agy_conversation(run_dir: Path, conversation: str) -> None:
+    """An empty file named after a conversation and the run that owns it: agy keeps the images of all its runs in one
+    place, and two runs at once must not take each other's. Notes of the day before yesterday go."""
+    folder = _agy_notes()
+    with contextlib.suppress(OSError):
+        folder.mkdir(exist_ok=True)
+        (folder / f"{conversation}.{_agy_note(run_dir)}").touch()
+        for old in folder.iterdir():
+            if time.time() - old.stat().st_mtime > 2 * 86400:
+                old.unlink()
+
+
+def strange_agy_conversations(run_dir: Path) -> set[str]:
+    """The conversations another run on this computer has noted as its own."""
+    with contextlib.suppress(OSError):
+        parts = [path.name.rpartition(".") for path in _agy_notes().iterdir()]
+        return {conversation for conversation, _, run in parts if run != _agy_note(run_dir)}
+    return set()
+
+
 def locate_agy(state: RunState, run_dir: Path, references: list[Path], reference_hashes: set,
                fresh_after: float) -> tuple[bytes, dict, str]:
     """The image of an agy run: the last fresh image file the agent's answer names (in AGY_HOME/brain/<conversation>/
     or the run folder, never a reference copy), else the newest image written after the run started at the top
-    level of the run's own brain/<conversation>/ folders, else of any brain/<conversation>/ folder. Then the scoped
-    checks of read_artifact. Returns (bytes, meta, how): how is answer, run-conversation or brain."""
+    level of the run's own brain/<conversation>/ folders, else of the only other brain/<conversation>/ folder with a
+    fresh image. The conversation of another run is never touched. Then the scoped checks of read_artifact. Returns
+    (bytes, meta, how): how is answer, run-conversation or brain."""
     copies = {os.path.normcase(os.path.abspath(path)) for path in references}
     chosen = how = None
     outside = False
+    strange = strange_agy_conversations(run_dir)
     for text in reversed(_agy_named(state.final_text)):
         path = Path(os.path.normpath(text.strip()))
         if not path.is_absolute() or os.path.normcase(str(path)) in copies:
             continue
         root = _agy_root(path, run_dir)
-        if root is None:
+        if root is None or path.parent.name in strange:
             outside = True
             continue
         try:
@@ -1526,9 +1559,13 @@ def locate_agy(state: RunState, run_dir: Path, references: list[Path], reference
         images = agy_images(fresh_after, own) if own else []
         how = "run-conversation"
         if not images:
-            images, how = agy_images(fresh_after), "brain"
+            images, how = [item for item in agy_images(fresh_after) if item[1].parent.name not in strange], "brain"
         if not images:
             raise _agy_missing(state, outside)
+        if (folders := len({path.parent for _, path in images})) > 1:
+            raise CliMediaError("ARTIFACT_COUNT", f"{folders} other Antigravity conversations saved an image during this run "
+                                "and its answer names none that is there: nobody can tell which one is this run's. Run it "
+                                "again while no other agy paints")
         chosen = (images[-1][1], agy_brain())
     path, root = chosen
     data, meta = read_artifact(path, root, "image", fresh_after)

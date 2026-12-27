@@ -29,11 +29,14 @@ Languages: [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体�
   <img src="./src/playable/painter-day.webp" alt="A little painter with a straw hat and a big brush crosses a wooden bridge below a waterfall, paints a trail along a meadow path and wades through tall grass that gives way to her" width="410" />
   <img src="./src/playable/painter-night.webp" alt="In a dark forest the painter draws light at the feet of lantern flowers; they open and glow, and the colours come back round them" width="410" />
   <br />
+  <em><strong>New in v1.1: moves from words, things that turn, eight directions.</strong> Say what happens and the image model designs the move, without a video clip. <a href="#new-in-v11-moves-from-words-things-that-turn-eight-directions">See how</a></em>
+  <br />
   <em><strong>New in v1.0: from one hero to a playable game.</strong> Three kinds of games, made from paintings and played in the browser: an HD-2D boss battle, a side-scroller with real depth, a living map to walk through. <a href="#new-in-v10-from-one-hero-to-a-playable-game">See how</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">▶ Watch the film</a></em>
 </p>
 
 <p align="center">
   <a href="#quickstart">Quickstart</a> ·
+  <a href="#new-in-v11-moves-from-words-things-that-turn-eight-directions">Painted moves</a> ·
   <a href="#new-in-v10-from-one-hero-to-a-playable-game">Playable games</a> ·
   <a href="#new-in-v07-real-pixels-from-ai-pictures-better-than-v06">Real pixels</a> ·
   <a href="#new-in-v06-pixel-looks-1x-sprites-that-follow-a-reference">Pixel looks</a> ·
@@ -81,6 +84,200 @@ Languages: [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体�
   <br />
   <em>3. In a scene: the packaged run, attack and idle over a generated background. The run speed is measured from the contact foot, so the feet do not slide. Every frame comes from the 2026-10-06 live run; nothing is mocked up.</em>
 </p>
+
+## New in v1.1: moves from words, things that turn, eight directions
+
+Until now every move of a character began with a video clip. Now the image model can **design the move itself**: you say what happens, it paints the key drawings and then the drawings between them, and the tools bring all of it to your sprite's own size, colours and pixels. No clip, no skeleton. Two things that drawings alone do badly got tools of their own: **a cart, a well or a chest that turns, takes light and breaks**, and **a small figure that walks in eight directions**.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/motion/lion.webp" alt="A mossy stone lion with a red collar and a golden bell walks into a shrine yard at dusk, lifts a paw and stamps so that dust flies up" width="410" />
+      <br />
+      <strong>Four legs that stay four legs</strong>
+      <br />
+      <sub>While the walk was painted every leg had a signal colour of its own, and got its own colour back afterwards. So near and far never change places.</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/motion/fox.webp" alt="A white-haired swordswoman with fox ears crouches on a wooden walkway in a bamboo wood under a full moon, leaps and brings her sword down; then the same leap again, slower" width="410" />
+      <br />
+      <strong>A leap in 13 drawings</strong>
+      <br />
+      <sub>First at game speed, then four times slower. Her hands were painted in coloured gloves, and then each hand once more, large.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./src/motion/things.webp" alt="A food cart with a striped awning and a well with a red roof turn on a paved square while a lamp circles them; both burst into pieces and come together again" width="410" />
+      <br />
+      <strong>Things that turn, take light and break</strong>
+      <br />
+      <sub>One painting holds both of them. Every side, the light and the pieces come from their form.</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./src/motion/ways.webp" alt="The same young smith in a red headscarf eight times in a ring, walking in eight directions at once, while one lamp goes round among them" width="410" />
+      <br />
+      <strong>One figure, eight directions</strong>
+      <br />
+      <sub>Five sides are painted, three are mirrored. Head and face are the same in every step.</sub>
+    </td>
+  </tr>
+</table>
+
+<sub>The places behind them are one painting each; dust, lamps and shadows were added by a script for these pictures.</sub>
+
+▶ [Watch the v1.1 film](https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0) (56 s, with sound)
+
+| You ask for | Before | Now |
+|---|---|---|
+| An attack or a leap | a video clip, and its torn frames painted again | six key drawings from your words, then the ones between; no clip |
+| A monster on four legs | whatever the clip did with its legs | each leg has a colour of its own while it is painted, so the near one stays the near one |
+| A cart, a well, a chest | one picture from one side | 32 sides from one painting, lit by the lamps of the game; it breaks into pieces |
+| Somebody on a map | front, back and side | eight directions, also on the living maps of v1.0 |
+
+<p align="center">
+  <img src="./src/motion/map.webp" alt="The young smith walks up, down, sideways and on a slant through a town on the sea floor, between lime-washed houses and lamps of glowing water" width="640" />
+  <br />
+  <em>The smith in the town under the sea that another agent had built for v1.0. One line in the map file is enough.</em>
+</p>
+
+### How a move is painted
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="./src/motion/move-1.webp" alt="The painter's sheet on green: six poses of the fox swordswoman from the crouch to the landing, with a blue and a yellow sleeve and a violet and a cyan glove" width="270" />
+      <br />
+      <strong>1. Six key drawings, from words</strong>
+      <br />
+      <sub>The painter sees the finished sprite and reads what happens. Gloves and sleeves in signal colours tell the hands apart.</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/motion/move-2.webp" alt="The same six poses once more, larger and with clean square pixels" width="270" />
+      <br />
+      <strong>2. The same six on the sprite's own dots</strong>
+      <br />
+      <sub>A tool brings them to the right size, the painter draws them clean.</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/motion/move-3.webp" alt="Twenty-four small windows, in each of them one hand, most of them closed round a sword handle" width="270" />
+      <br />
+      <strong>3. Every hand once more, large</strong>
+      <br />
+      <sub>The gloves become hands that grip.</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="./src/motion/move-4.webp" alt="The finished leap in thirteen drawings: standing, crouching, taking off, high in the air with the sword above her head, striking, landing low, standing up again; she wears red again" width="820" />
+  <br />
+  <em><strong>4. The finished move: 13 drawings.</strong> The tools took the signal colours back, put the feet on the ground and gave every drawing its time.</em>
+</p>
+
+The agent looks at every drawing enlarged and has single ones painted again. The tools measure what an eye misses: a foot that slides, a figure that came out 15 % too large, an arm that is there twice.
+
+### How a thing is made
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="./src/motion/thing-1.webp" alt="Flat plain forms of a cart and a well, from the front, the side and above" width="270" />
+      <br />
+      <strong>1. The form, built by the agent</strong>
+      <br />
+      <sub>Plain solids: 22 for the cart, 8 for the well.</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/motion/thing-2.webp" alt="The same views painted: planks, iron nails, a striped awning, shingles, mossy stones, a copper kettle" width="270" />
+      <br />
+      <strong>2. One painting over it</strong>
+      <br />
+      <sub>Planks, stripes and moss are the painter's.</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/motion/thing-3.webp" alt="The finished cart and the finished well from four sides each" width="270" />
+      <br />
+      <strong>3. Any side you like</strong>
+      <br />
+      <sub>Every dot knows which way it faces, so one lamp lights them all.</sub>
+    </td>
+  </tr>
+</table>
+
+The figure of eight directions is made the same way: a plain body with joints is painted standing and walking, and read back limb by limb.
+
+### The same robot, three set-ups
+
+The same sprite and the same request, one heavy blow with both hands, for three agents that had only the guides. One run each: a look, not a ranking.
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="./src/motion/robot-1.webp" alt="A rusty robot lifts a heavy hammer with both hands and brings it down on the ground" width="270" />
+      <br />
+      <strong>Claude Opus 5.6, Codex paints</strong>
+      <br />
+      <sub>17 drawings, 10 pictures, 64 minutes. The largest move; most of the time went into repairs.</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/motion/robot-2.webp" alt="A rusty robot lifts a heavy hammer with both hands and brings it down on the ground" width="270" />
+      <br />
+      <strong>Codex alone</strong>
+      <br />
+      <sub>10 drawings, 4 pictures, 8 minutes. Clean; both feet stay on the ground.</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/motion/robot-3.webp" alt="A rusty robot lifts a heavy hammer with both hands and brings it down on the ground" width="270" />
+      <br />
+      <strong>Antigravity alone</strong>
+      <br />
+      <sub>8 drawings, 2 pictures, 23 minutes. Then its quota for pictures was empty, so nothing lies between the key drawings.</sub>
+    </td>
+  </tr>
+</table>
+
+### Codex alone, all three new ways
+
+Three more agents, each of them Codex with GPT-6.3 Astra, the guides and one request, one try each. Codex steered and Codex painted, so that one subscription is enough for all three.
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="./src/motion/codex-1.webp" alt="A witch swings her broom back over her hat, lunges and strikes far to the right" width="270" />
+      <br />
+      <strong>A witch and her broom</strong>
+      <br />
+      <sub>13 drawings, 5 pictures, 11 minutes. On the way back the broom gets a little shorter.</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/motion/codex-2.webp" alt="A ship's cannon with brass bands turns once round, bursts into pieces and comes together again" width="270" />
+      <br />
+      <strong>A ship's cannon</strong>
+      <br />
+      <sub>32 sides and 16 pieces from one picture, 6 minutes. A few black dots stay on the barrel.</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./src/motion/codex-3.webp" alt="An astronaut with an orange visor, eight times in two rows, walks in eight directions at once" width="270" />
+      <br />
+      <strong>An astronaut</strong>
+      <br />
+      <sub>Eight directions, standing and walking, 6 pictures, 8 minutes. The gleam on the helmet changes sides.</sub>
+    </td>
+  </tr>
+</table>
+
+### What the new ways take
+
+- **You need**: an image route; ours was Codex CLI on a subscription. No video route and no Blender.
+- **Pictures and time**: the lion with its walk and its stamp: 17. The leap: 13, seven of them in the result. The cart and the well together: 3. The smith: 7. Rejected ones and trials are counted. Each took the painter about a minute.
+- **You get**: single drawings, with times and events in the same `clips.json` as from a clip, so everything behind it works as before: review pages, Aseprite, Godot (five sets made this way were loaded in Godot 4.5.1), web games, the playable pages of v1.0. Turning things and figures of eight directions bring normal maps as well.
+- **What stays**: for a whole set of actions one clip an action is still the default, and for whoever has only Grok it is the way: in our trial Grok did not follow the picture of a form. Pixel looks, hibit and HD stay as they are.
+- **What goes wrong**: painters drift: the first key drawings had longer legs than the sprite, one drawing had three hands, one row came out smaller. The tools report sizes, squares and sliding feet; hands and faces have to be looked at. [Every number](./docs/validation-2026-12-27.md), [the limits](./docs/known-limitations.md).
+- **Older than the Forge**: key drawings are as old as animation, a thing as a pile of slices is an old trick, and a posed guide figure is common practice ([notices](./THIRD_PARTY_NOTICES.md)). The code, the words and the figures here are our own.
+- **Tried on**: one Windows PC, with Claude Opus 5.6 as the agent. Then nine fresh agents that had only the guides: three Claude Sonnet 5.6 made a cook, a beekeeper and a boat with a mailbox, the other six what stands above, from the robot to the astronaut. The places where they stumbled were changed.
+
+Prompts to start from are under [Painted moves, turning things, eight directions](#painted-moves-turning-things-eight-directions). Guides: [painted moves](./skills/generate2dsprite/references/painted-motion.md), [things that turn](./skills/generate2dsprite/references/turning-things.md), [eight directions](./skills/generate2dsprite/references/eight-directions.md). Small faults that were fixed on the way are in the [changelog](./CHANGELOG.md).
 
 ## New in v1.0: from one hero to a playable game
 
@@ -821,7 +1018,7 @@ approve             gates, retakes, soft     --auto-oneshot          pixel, colo
   <em>The pixel fox as shipped: 8 frames, 48x64 cells, 80 ms each, with Godot, Aseprite and web packages (sheet shown at 4x).</em>
 </p>
 
-> **Editor imports are not verified yet.** The exporters prove parse-level round trips, and Tiled exports are re-rendered at 0 px difference; nobody has opened the 0.4.0 Godot, LDtk or Aseprite exports in the editors.
+> **Editor imports are not verified yet.** The exporters prove parse-level round trips, and Tiled exports are re-rendered at 0 px difference; nobody has opened the 0.4.0 Godot, LDtk or Aseprite exports in the editors. For 1.1 five sets of Godot sprite frames were loaded in Godot 4.5.1 without a window: drawings, times and loops were right.
 
 ## Maps
 
@@ -1104,6 +1301,9 @@ Run from your project root as `python "<skill-dir>/scripts/<tool>.py" ...`. Ever
 | | `fx_pixelfx.py`, `hibit_fx.py` | Hibit FX: `check` picks route A (pixelfx installed) or B; `render` pixelfx effects with their credits; `pixelize` image-route FX sheets into hibit pixel art |
 | | `pixel_look.py` | Pixel looks (on request): `ask-master`/`master`, `ask-cast`/`cast`, `ask-pose`/`pose`, `ask-view`/`view`, `lineup`: 1x sprites that follow a reference, read on the picture's own grid; the cast, the poses and the views all come from one master |
 | | `key_poses.py` | Every pose of a move painted again beside the approved design and read on one grid: `design`, `sheet`, `ask`, `read`; `sway` lets hair, tails and cloth of a held pose bend from a still root |
+| | `painted_motion.py` | A move designed by the image model, without a clip: `ask`, `read`, `check`, `hands`, `join`; key drawings, clean ones on the sprite's own dots, the drawings between, single repairs, hands, times and events |
+| | `solid_forms.py` | Things that turn, take light and break: `show`, `ask`, `read`, `turn`, `slices`, `break`, `page` |
+| | `eight_ways.py` | Small figures in eight directions, with normal maps: `show`, `ask`, `read`, `join`; `top_down.py` puts the set on a map |
 | | `breakable_parts.py`, `pixel_edit.py` | Parts of a boss that break off, in every combination; repairs cell by cell |
 | video2dsprite | `sprite_set.py` | `plan`, `run`, `review`, `accept`, `retake`, `report`: one clip per action from one master, gates, retakes, finish and packages |
 | | `finish_frames.py`, `colour_lock.py` | HD (default), pixel or hibit finish, shared palettes, cast line-up; colour lock to the master and its measurement |
@@ -1143,7 +1343,7 @@ Run from your project root as `python "<skill-dir>/scripts/<tool>.py" ...`. Ever
 
 | Need | Install |
 | --- | --- |
-| Every skill | Python 3.10+, `python -m pip install -r requirements.txt` (numpy>=1.26, Pillow>=10.1, scipy>=1.11; scipy is an accelerator with an identical numpy fallback) |
+| Every skill | Python 3.10+, `python -m pip install -r requirements.txt` (numpy>=1.26, Pillow>=10.1, scipy>=1.11; most tools also run without scipy; the playable pages, key poses, breakable parts, painted moves, turning things and eight directions need it) |
 | Video, sprite sets, packaging and scene loops | ffmpeg 5.1+ with libvpx-vp9 and libx264 on `PATH` |
 | Image and video generation (one of) | An API key for OpenAI, Gemini, xAI, BytePlus or fal.ai ([Setting API keys](#setting-api-keys)), or your own signed-in Codex CLI, Antigravity CLI (images only) or Grok CLI |
 | codeart2d SVG art | `python -m pip install -r requirements-codeart.txt` (resvg-py>=0.5,<0.6), or the resvg-js CLI, or Chrome/Edge. PixelSpec sprites need nothing extra |
@@ -1172,6 +1372,20 @@ Use $generate2dmap to make a living map from above that I can walk through in th
 
 ```text
 Use $video2dsprite and $generate2dsprite on my strike: find the frames the video model tore and have only those painted again.
+```
+
+### Painted moves, turning things, eight directions
+
+```text
+Use $generate2dsprite on my finished sprite hero.png and let the image model design an attack from key drawings, no video clip: [what happens, from the wind-up to the way back to standing, and what each hand does]. Show me the six key drawings before you go on.
+```
+
+```text
+Use $generate2dsprite to make [two or three things] that turn, take light and break, in the manner of style.png, as my game sees them from above at a slant. Give me the page where I can turn them and move the lamp.
+```
+
+```text
+Use $generate2dsprite to make [who, and what one sees of them from behind] for a map seen from above, about [50] pixels tall, standing and walking in eight directions. Show me the design from the front, the side and the back first.
 ```
 
 ### A character, start to finish
@@ -1229,8 +1443,8 @@ Use $generate2dsprite to create a 2D monster-collecting RPG. You only need to bu
 
 - The scripts are not the creative brain, and numeric QA never approves anatomy or motion by itself: the agent looks at the review sheets, and you approve the master.
 - Image-to-video models drift on fast limbs and jumps. Expect retakes on run and jump; the gates and fix clauses exist for that, and the live record shows how many it took.
-- What is and is not proven is in [docs/known-limitations.md](./docs/known-limitations.md); live results are in [docs/validation-2026-10-06.md](./docs/validation-2026-10-06.md).
-- Engine and editor imports of the 0.4.0 exporters are not verified yet (see [Engine exports](#engine-exports)).
+- What is and is not proven is in [docs/known-limitations.md](./docs/known-limitations.md); live results are in [docs/validation-2026-10-06.md](./docs/validation-2026-10-06.md) and, for the new ways of 1.1, in [docs/validation-2026-12-27.md](./docs/validation-2026-12-27.md).
+- Of the engine and editor imports only the Godot 4 sprite frames were tried, without a window (see [Engine exports](#engine-exports)).
 - HD-2D battles, side views and living maps come out as web pages, not as projects of an engine, and were tried on one Windows PC in Chrome and Edge ([What it takes](#what-it-takes)).
 - Pixel looks: an image-to-video clip is 720p, so a sprite of about 80x110 with a wide swing gets only 4 px a sprite pixel there and its dark shades flip more. The limits are in [references/pixel-looks.md](./skills/generate2dsprite/references/pixel-looks.md).
 
@@ -1257,7 +1471,7 @@ agent-sprite-forge/
   tools/                 install_skills.py, vendor_sync.py, check_links.py
   tests/                 pytest and node suites, fixtures with provenance
   docs/                  validation records, known limitations, audit
-  src/                   README media (src/playable: the three games; src/v040: the 0.4 showcase; src/hibit: the hibit showcase; src/pixel-looks: the pixel-looks showcase)
+  src/                   README media (src/motion: the moves and things of 1.1; src/playable: the three games; src/v040: the 0.4 showcase; src/hibit: the hibit showcase; src/pixel-looks: the pixel-looks showcase)
   CHANGELOG.md
 ```
 

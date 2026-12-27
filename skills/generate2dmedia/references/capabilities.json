@@ -7,6 +7,7 @@
     {"provider": "openai", "model": "gpt-image-1.5", "shutdown": "2026-12-01", "use": "gpt-image-2.5-sunburst", "source": "https://developers.openai.com/api/docs/deprecations"},
     {"provider": "openai", "model": "gpt-image-1-mini", "shutdown": "2026-12-01", "use": "gpt-image-2.5-sunburst", "source": "https://developers.openai.com/api/docs/deprecations"},
     {"provider": "openai", "model": "chatgpt-image-latest", "shutdown": "2026-12-01", "use": "gpt-image-2.5-sunburst", "source": "https://developers.openai.com/api/docs/deprecations"},
+    {"provider": "openai", "model": "gpt-image-2", "shutdown": "2027-02-10", "use": "gpt-image-2.6-sunburst", "source": "https://developers.openai.com/api/docs/deprecations"},
     {"provider": "openai", "model": "dall-e-3", "shutdown": "2026-05-12", "use": "gpt-image-2.5-sunburst", "source": "https://developers.openai.com/api/docs/deprecations"},
     {"provider": "openai", "model": "dall-e-2", "shutdown": "2026-05-12", "use": "gpt-image-2.5-sunburst", "source": "https://developers.openai.com/api/docs/deprecations"},
     {"provider": "openai", "model": "sora-2", "shutdown": "2026-09-24", "dropped": true, "use": "an image-to-video route of xai, byteplus or fal", "source": "https://developers.openai.com/api/docs/deprecations"},
@@ -33,6 +34,20 @@
       "tiers": {"image": {"draft": {"model": "gpt-image-2.5-sunburst", "quality": "low"}, "standard": {"model": "gpt-image-2.5-sunburst"}, "hero": {"model": "gpt-image-2.5-sunburst", "quality": "high"}}},
       "unknownModels": "image",
       "models": {
+        "gpt-image-2.6-sunburst": {
+          "kind": "image", "verifiedAt": "2026-12-27", "docs": ["https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst", "https://developers.openai.com/api/docs/guides/image-generation"],
+          "image": {"generate": true, "edit": "mask", "refs_max": 16, "transparent_bg": "native", "sizes": ["auto", "WxH: both divisible by 16, aspect 1:3 to 3:1, 655,360 to 8,294,400 pixels, no edge above 3840"]},
+          "size_rule": {"multiple": 16, "max_edge": 3840, "min_pixels": 655360, "max_pixels": 8294400, "max_ratio": 3},
+          "qualities": ["auto", "low", "medium", "high", "xhigh", "max"],
+          "async": "sync", "cost_unit": "image"
+        },
+        "gpt-image-2.6-flare": {
+          "kind": "image", "verifiedAt": "2026-12-27", "docs": ["https://developers.openai.com/api/docs/models/gpt-image-2.6-flare", "https://developers.openai.com/api/docs/guides/image-generation"],
+          "image": {"generate": true, "edit": "mask", "refs_max": 16, "transparent_bg": "native", "sizes": ["auto", "WxH: both divisible by 16, aspect 1:3 to 3:1, 655,360 to 8,294,400 pixels, no edge above 3840"]},
+          "size_rule": {"multiple": 16, "max_edge": 3840, "min_pixels": 655360, "max_pixels": 8294400, "max_ratio": 3},
+          "qualities": ["auto", "low", "medium", "high", "xhigh", "max"],
+          "async": "sync", "cost_unit": "image"
+        },
         "gpt-image-2.5-sunburst": {
           "kind": "image", "verifiedAt": "2026-10-06", "docs": ["https://developers.openai.com/api/docs/models/gpt-image-2.5-sunburst"],
           "image": {"generate": true, "edit": "mask", "refs_max": 16, "transparent_bg": "native", "sizes": ["auto", "WxH: both divisible by 16, aspect 1:3 to 3:1, 655,360 to 8,294,400 pixels, no edge above 3840"]},
@@ -80,6 +95,17 @@
       "tiers": {"image": {"draft": {"model": "gemini-3.1-flash-lite-image"}, "standard": {"model": "gemini-3.1-flash-image"}, "hero": {"model": "gemini-3-pro-image"}}},
       "unknownModels": "image",
       "models": {
+        "gemini-nano-banana-3": {
+          "kind": "image", "verifiedAt": "2026-12-27", "docs": ["https://aistudio.google.com/docs/models/gemini-nano-banana-3", "https://aistudio.google.com/docs/image-generation?generate-content=true"],
+          "image": {"generate": true, "edit": "instruct", "refs_max": 14, "transparent_bg": "native", "sizes": ["1K", "2K", "4K"]},
+          "refs_note": "up to 14 reference images",
+          "image_sizes": ["1K", "2K", "4K"],
+          "aspect_ratios": ["1:1", "1:4", "1:8", "2:3", "3:2", "3:4", "4:1", "4:3", "4:5", "5:4", "8:1", "9:16", "16:9", "21:9"],
+          "response_modalities": ["TEXT", "IMAGE"],
+          "watermark_default": "SynthID",
+          "note": "it also renders 8K (the client has to wait 300 s or longer) and edits inside a mask; neither is offered here",
+          "async": "sync", "cost_unit": "image"
+        },
         "gemini-3.1-flash-image": {
           "kind": "image", "verifiedAt": "2026-10-06", "docs": ["https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-image"],
           "image": {"generate": true, "edit": "instruct", "refs_max": 14, "transparent_bg": "none", "sizes": ["512", "1K", "2K", "4K"]},

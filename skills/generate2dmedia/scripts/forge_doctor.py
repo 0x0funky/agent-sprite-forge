@@ -68,7 +68,7 @@ import zlib
 TOOL_NAME = "forge_doctor"
 # The package release (D29). The doctor imports no sibling at start-up (it must report a damaged
 # install), so it carries the constant itself; a test keeps it equal to media_ledger's and forge_core's.
-FORGE_PACKAGE_VERSION = "1.0.2"
+FORGE_PACKAGE_VERSION = "1.1.0"
 TOOL_VERSION = FORGE_PACKAGE_VERSION
 DOCTOR_SCHEMA = "generate2dmedia.doctor.v1"
 PROOFS_SCHEMA = "generate2dmedia.route_proofs.v1"
@@ -1310,9 +1310,9 @@ def verify_route(route: str, project: Path, execute: bool) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--host-tools", metavar="LIST",
-                        help="comma list of the media tools in YOUR tool list (image_gen, image_edit, image_to_video) "
-                             "or none; scripts cannot see them")
+    parser.add_argument("--host-tools", metavar="TOOL", nargs="+",
+                        help="the media tools in YOUR tool list, with commas or spaces between them (image_gen, image_edit, "
+                             "image_to_video), or none; scripts cannot see them")
     parser.add_argument("--json", action="store_true", help="print the report as one line of ASCII JSON")
     parser.add_argument("--save", type=Path, metavar="FILE", help="also write the report to this new JSON file "
                         "(refuses an existing file), for example beside your outputs")
@@ -1346,7 +1346,7 @@ def main(argv: list[str] | None = None) -> int:
             return verify_route(args.verify_route, args.project_dir, args.execute)
         if args.execute:
             raise DoctorError("--execute only applies to --verify-route")
-        report = diagnose(host_tools=args.host_tools, project_dir=args.project_dir, skills_root=args.skills_root,
+        report = diagnose(host_tools=",".join(args.host_tools) if args.host_tools else None, project_dir=args.project_dir, skills_root=args.skills_root,
                           run_versions=not args.no_exec, probe_auth=args.probe_auth and not args.no_exec,
                           console_encoding=console, started=started)
         validate_report(report)

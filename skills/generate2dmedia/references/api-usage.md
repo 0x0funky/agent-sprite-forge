@@ -32,8 +32,8 @@ or load `.env` files, and a provider never uses another provider's key.
 Each adapter lives in `scripts/media_providers.py` behind one interface: capability
 gating, request building, the submit answer, the status poll, the media download and
 error mapping. Each model's limits and doc URLs are in
-[capabilities.json](capabilities.json) (verified 2026-10-06 against the vendors'
-documentation, not by a live call). `python "<skill-dir>/scripts/media_providers.py" list`
+[capabilities.json](capabilities.json) (read off the vendors' documentation on the day in
+`verifiedAt`, not proven by a live call). `python "<skill-dir>/scripts/media_providers.py" list`
 prints them.
 
 Console output is one line of ASCII JSON (non-ASCII text is `\u` escaped), and errors
@@ -75,13 +75,16 @@ python "<skill-dir>/scripts/generate_media.py" image --provider fal --model fal-
 - **OpenAI**: up to 16 references (multipart `image[]` edits); generations are JSON.
   Output is PNG. `--transparent` asks for a native transparent background. Sizes are
   `auto` or `WIDTHxHEIGHT` with both sides multiples of 16, an aspect of 1:3 to 3:1
-  and 655,360 to 8,294,400 pixels. `--quality low|medium|high|auto` (2.5 adds
-  `xhigh` and `max`). `gpt-image-1` is refused (it ends 2026-10-23).
+  and 655,360 to 8,294,400 pixels. `--quality low|medium|high|auto` (2.5 and 2.6 add
+  `xhigh` and `max`). The newest models are `gpt-image-2.6-sunburst` and
+  `gpt-image-2.6-flare`; the default stays `gpt-image-2.5-sunburst`. `gpt-image-1`, `1.5`
+  and `1-mini` have ended and are refused; `gpt-image-2` ends 2027-02-10.
 - **Gemini**: up to 14 references, sent as inline parts after the prompt, in order;
   `--size` becomes the nearest aspect ratio and `1K`/`2K`/`4K` (or pass
-  `--aspect-ratio` and `--resolution 512|1k|2k|4k`). No transparency and no quality
-  switch: choose the model instead (`gemini-3.1-flash-lite-image`,
-  `gemini-3.1-flash-image`, `gemini-3-pro-image`). Interim "thought" images are
+  `--aspect-ratio` and `--resolution 512|1k|2k|4k`). No quality switch: choose the
+  model instead (`gemini-3.1-flash-lite-image`, `gemini-3.1-flash-image`,
+  `gemini-3-pro-image`, and the newest, `gemini-nano-banana-3`). `--transparent` works
+  with `gemini-nano-banana-3` only. Interim "thought" images are
   skipped; a safety block is a `moderation` failure. Images carry SynthID.
 - **xAI**: JSON edits, never OpenAI's multipart; `grok-imagine-image-2.0` takes up to
   5 references, the classic model 1. `--resolution 1k|1.5k|2k`, optional

@@ -48,7 +48,7 @@ import sys
 import tempfile
 import time
 import zlib
-from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -137,7 +137,7 @@ PARTS = {
     "sheets": ({"what", "names"}, {"rows", "size", "px", "key", "colors", "cell", "pitch", "high", "painting", "like"}),
     "things": (set(), {"kind", "foot", "ax", "bend", "nod", "clump", "leaves", "round", "thick", "deep", "shade", "glow", "glowIn", "stops", "box", "wet", "turn", "deck",
                        "front", "tone", "file"}),
-    "figures": (set(), {"walk", "stand", "speed", "feet", "sideLooks"}),
+    "figures": (set(), {"walk", "stand", "speed", "feet", "sideLooks", "set"}),
 }
 LISTS = {
     "land": ({"kind"}, {"line", "area", "below", "smooth", "rough", "size", "bank", "high", "name", "fall"}),
@@ -718,7 +718,7 @@ def things(map_files: Sequence[Path], output_dir: Path, *, only: Sequence[str] =
         raise ValueError("no sheet is painted yet: plan says what to paint" if missing else "the map has no such sheet")
     if missing:
         warnings.append(f"not painted yet: {', '.join(dict.fromkeys(missing))}")
-    with ProcessPoolExecutor(min(len(jobs), workers or 8)) as pool:
+    with forge_core.worker_pool(min(len(jobs), workers or 8)) as pool:
         sheets = list(pool.map(read_sheet, jobs.values()))
     all_things = {name: (thing, sheet["name"]) for sheet in sheets for name, thing in sheet["things"].items()}
     if not all_things:
@@ -1033,9 +1033,11 @@ def footprint(drawing: np.ndarray, how: dict[str, Any], sun: Sequence[float]) ->
 # ------------------------------------------------------------------ figures
 def _frames(data: dict[str, Any], what: str, source: Any) -> tuple[list[tuple[np.ndarray, float, int]], list[int]]:
     """The drawings of one walk or stand, each with the column and the row of its foot, and how long each is seen (ms)."""
-    paths = [data["home"] / one for one in ([source] if isinstance(source, str) else source)]
     ms: list[int] = []
     anchor = None
+    if isinstance(source, dict):
+        source, anchor, ms = source["files"], source["anchor"], source["ms"]
+    paths = [data["home"] / one for one in ([source] if isinstance(source, str) else source)]
     if len(paths) == 1 and paths[0].is_dir():
         if not (paths[0] / "motion.json").is_file():
             raise ValueError(f"{what}: no motion.json in {source} (pixel_motion.py finish, walk4 or breath writes such a folder)")
@@ -1064,19 +1066,48 @@ def _frames(data: dict[str, Any], what: str, source: Any) -> tuple[list[tuple[np
     return frames, ms if len(ms) == len(frames) else [600 if "stand" in what else 125] * len(frames)
 
 
+LOOKS = ("front", "back", "left", "right", "front_left", "front_right", "back_left", "back_right")
+FACES = ("front", "back", "side", "front_side", "back_side")                                # "side" and the two slanting ones look right (sideLooks), mirrored they look left
+OF_SET = {"front": "s", "front_side": "se", "side": "e", "back_side": "ne", "back": "n"}
+OF_SET_LEFT = {"front_side_left": "sw", "side_left": "w", "back_side_left": "nw"}
+
+
+def _ways_of(data: dict[str, Any], name: str, folder: str, speed: float | None = None) -> dict[str, Any]:
+    """Stand, walk and speed of a figure that eight_ways.py of generate2dsprite joined, as this file writes them. With a speed of
+    the map's own the drawings follow each other faster or slower, so that the feet still do not slide."""
+    home = data["home"] / folder
+    try:
+        made = forge_core.read_json(home / "set.json", strict=True)
+        moves, sides = made["moves"], dict(OF_SET if made.get("mirrored", True) else {**OF_SET, **OF_SET_LEFT})
+        out = {action: {face: {"files": [f"{folder}/frames/{action}_{side}_{k}.png" for k in range(moves[action]["columns"])], "anchor": made["anchor"],
+                               "ms": [round(t * 1000 / 60) for t in moves[action]["ticks"]]} for face, side in sides.items()} for action in ("stand", "walk") if action in moves}
+    except (OSError, KeyError, TypeError, ValueError) as error:
+        raise ValueError(f"figures {name!r}: {folder} is no folder of eight_ways.py join ({type(error).__name__} {error})") from None
+    if "walk" in moves and moves["walk"].get("step"):
+        own = moves["walk"]["step"] * 60 * len(moves["walk"]["ticks"]) / sum(moves["walk"]["ticks"])
+        out["speed"] = speed or own
+        for face in sides:
+            out["walk"][face]["ms"] = [max(17, round(t * 1000 / 60 * own / out["speed"])) for t in moves["walk"]["ticks"]]
+        steps = sorted({at for event, at in moves["walk"].get("events", {}).items() if event.startswith("step")})
+        out["feet"] = {face: steps for face in sides} if steps else {}
+    return out
+
+
 def figure_drawings(data: dict[str, Any], name: str) -> tuple[dict[str, tuple[np.ndarray, float, int]], dict[str, Any]]:
     how, drawings = data["figures"][name], {}
+    if how.get("set"):
+        how = {**_ways_of(data, name, how["set"], how.get("speed")), **{key: value for key, value in how.items() if key != "set"}}
     record: dict[str, Any] = {"speed": float(how.get("speed", 90)), "sideLooks": how.get("sideLooks", "right"), "walk": {}, "stand": {}}
     for action in ("walk", "stand"):
         ways = how.get(action, {})
         for side, source in (ways if isinstance(ways, dict) else {"front": ways}).items():
-            if side not in ("front", "back", "side"):
-                raise ValueError(f"figures {name!r}: {action} has front, back and side, not {side!r}")
+            if side not in FACES and side not in OF_SET_LEFT:
+                raise ValueError(f"figures {name!r}: {action} has {', '.join(FACES)} (and _left for a side with drawings of its own), not {side!r}")
             frames, ms = _frames(data, f"figures {name!r} {action} {side}", source)
             drawings.update({f"{name}.{action}_{side}.{k}": frame for k, frame in enumerate(frames)})
             record[action][side] = {"ms": ms, "feet": how.get("feet", {}).get(side) or [0, len(frames) // 2]}
     if not drawings:
-        raise ValueError(f"figures {name!r}: needs walk or stand: {{\"front\": FOLDER, \"back\": FOLDER, \"side\": FOLDER}}")
+        raise ValueError(f"figures {name!r}: needs walk or stand: {{\"front\": FOLDER, \"back\": FOLDER, \"side\": FOLDER}}, or set: a folder of eight_ways.py join")
     return drawings, record
 
 
@@ -1787,8 +1818,8 @@ def course(text: str | None, places: Sequence[str] = ()) -> dict[str, Any]:
     for goal in how.get("go", []):
         two = goal if isinstance(goal, list) and len(goal) == 2 else [None, None]
         number = [isinstance(value, (int, float)) and not isinstance(value, bool) for value in two]
-        if not (isinstance(goal, str) or all(number) or two[0] == "wait" and number[1] or two[0] == "look" and two[1] in ("front", "back", "left", "right")):
-            raise ValueError(f'--go: {json.dumps(goal)} is not a place\'s name, [x, y], ["wait", seconds] or ["look", "front", "back", "left" or "right"]')
+        if not (isinstance(goal, str) or all(number) or two[0] == "wait" and number[1] or two[0] == "look" and two[1] in LOOKS):
+            raise ValueError(f'--go: {json.dumps(goal)} is not a place\'s name, [x, y], ["wait", seconds] or ["look", {", ".join(LOOKS)}]')
         if isinstance(goal, str) and places and goal not in places:
             raise ValueError(f"--go: no place {goal!r}; the maps have {', '.join(sorted(places))}")
     return how

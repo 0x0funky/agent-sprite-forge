@@ -496,6 +496,7 @@ class Running:
         self.page, self.job, self.browser, self.size, self.headers = page, job, browser, size, headers or {}
         self.heard: queue.Queue = queue.Queue()
         self.sign = time.monotonic()                                         # when the page last let hear of itself
+        self.asked = False                                                   # the browser came for the page
         self.on_frame: Any = None
 
     def __enter__(self) -> "Running":
@@ -516,7 +517,7 @@ class Running:
                 self.wfile.write(body)
 
             def do_GET(self) -> None:
-                running.sign = time.monotonic()
+                running.sign, running.asked = time.monotonic(), True
                 if self.path == "/":
                     self.answer(running.page, "text/html; charset=utf-8")
                 elif self.path == "/job.json":
@@ -565,7 +566,8 @@ class Running:
                 message = self.heard.get(timeout=max(.1, min(5, end - time.monotonic())))
             except queue.Empty:
                 if self.process.poll() is not None and self.heard.empty():
-                    raise ValueError(f"{self.browser.name} stopped by itself (exit {self.process.returncode})")
+                    raise ValueError(f"{self.browser.name} stopped by itself (exit {self.process.returncode})" + ("" if self.asked else
+                                     " before it opened the page; an agent's sandbox may forbid it: run this command outside the sandbox, or open the page by hand"))
                 if time.monotonic() > end:
                     raise ValueError(f"the page was not done in {timeout:.0f} s (--timeout)")
                 if time.monotonic() - self.sign > SILENT:

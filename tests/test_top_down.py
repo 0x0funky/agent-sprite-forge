@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import subprocess
 import zlib
 
@@ -456,6 +457,58 @@ def test_keys_come_when_they_are_due(shore, tmp_path):
     assert seen["played"]["hero"][1] > 300                                                                                        # but round somebody who stands in the way
     seen, _ = walk(shore, tmp_path, {"place": [570, 150], "keys": [[1, "right", 1]], "to": 90})
     assert seen["played"]["hero"][0] == "yard" and seen["played"]["hero"][1] >= 20                                                # out at the east, in at the west
+
+
+def eight_sided(folder, mirrored=True):
+    """A folder as eight_ways.py join of generate2dsprite writes it: a block that stands (1 drawing) and walks (4), another colour for every side."""
+    (folder / "frames").mkdir(parents=True)
+    for number, side in enumerate(("s", "se", "e", "ne", "n", "nw", "w", "sw")):
+        for move, count in (("stand", 1), ("walk", 4)):
+            for k in range(count):
+                drawing = np.zeros((28, 16, 4), np.uint8)
+                drawing[2:24, 4:12] = (30 * number, 90 + 20 * k, 60, 255)
+                Image.fromarray(drawing).save(folder / "frames" / f"{move}_{side}_{k}.png")
+    moves = {"stand": {"columns": 1, "ticks": [60]}, "walk": {"columns": 4, "ticks": [6, 6, 6, 6], "step": 5, "events": {"step_l": 1, "step_r": 3}}}
+    (folder / "set.json").write_text(json.dumps({"anchor": [8, 24], "mirrored": mirrored, "moves": moves}), encoding="utf-8")
+
+
+def test_a_figure_of_eight_directions(shore, tmp_path):
+    eight_sided(tmp_path / "kid"), eight_sided(tmp_path / "guard", mirrored=False)
+    top_sample.paint_sheets(tmp_path), top_sample.figures(tmp_path)
+    data = TOP.read_map(top_sample.level(tmp_path, figures={"hero": {"set": "kid"}, "guard": {"set": "guard", "speed": 60, "sideLooks": "right"}, "half": {"set": "hero"}}))
+    drawings, hero = TOP.figure_drawings(data, "hero")
+    assert set(hero["walk"]) == set(hero["stand"]) == set(TOP.FACES) and hero["speed"] == 50 and hero["walk"]["back_side"] == {"ms": [100] * 4, "feet": [1, 3]}
+    assert len(drawings) == 25 and drawings["hero.walk_front_side.2"][1:] == (8., 4) and tuple(drawings["hero.walk_front_side.2"][0][9, 8]) == (30, 130, 60, 255)
+    own, guard = TOP.figure_drawings(data, "guard")
+    assert len(guard["walk"]) == 8 and guard["speed"] == 60 and guard["walk"]["side"]["ms"] == [83] * 4 and own["guard.stand_front_side_left.0"][0][9, 8, 0] == 210      # a figure that was painted from all eight sides is not mirrored
+    with pytest.raises(ValueError, match="no folder of eight_ways.py join"):
+        TOP.figure_drawings(data, "half")
+
+    shutil.copytree(shore / "data", tmp_path / "data")
+    for file, more in (("maps.json", {"hero": hero, "guard": guard}), ("sprites.json", dict.fromkeys([*drawings, *own], packed(shore, "sprites.json")["hero.walk_front.0"]))):
+        known = packed(shore, file)
+        (known["figures"] if "figures" in known else known).update(more)
+        (tmp_path / "data" / file).write_text(json.dumps(known), encoding="utf-8")
+    game = tmp_path / "tells.js"                                                                                                      # says in every step what is drawn of him, and whether it is mirrored
+    game.write_text((ASSETS / "example-walk.js").read_text(encoding="utf-8") + """
+{ const step = Game.step; Object.defineProperty(Game, 'step', { value: () => { step(); const me = Game.view().things[0]; Game.G.events.push(['sound', me.s.replace(/\\.\\d+$/, '') + (me.flip ? ' mirrored' : ''), 1, 0]); } }); }
+""", encoding="utf-8")
+
+    def shows(keys, **job):
+        return {word for word in walk(tmp_path, tmp_path, {"map": "yard", "place": [200, 130], "to": 60, "keys": keys, **job}, game)[0]["shown"]["heard"] if word.startswith("hero.")}
+    assert "hero.walk_front_side" in shows([[1, "right", 1], [1, "down", 1]]) and "hero.walk_back_side mirrored" in shows([[1, "left", 1], [1, "up", 1]])
+    assert "hero.walk_side mirrored" in shows([[1, "left", 1]]) and "hero.walk_back" in shows([[1, "up", 1]])
+    let_go = shows([[1, "right", 1], [1, "down", 1], [30, "right", 0], [33, "down", 0]])                                                  # two keys are never let go at once: he stays on the slant
+    assert "hero.stand_front_side" in let_go and not let_go & {"hero.walk_front", "hero.stand_front mirrored", "hero.stand_front_side mirrored"}
+    assert "hero.walk_front" in shows([[1, "right", 1], [1, "down", 1], [30, "right", 0]])                                               # but who goes on straight turns
+    assert "hero.stand_back_side mirrored" in shows([], place=[200, 130], face="back_left")
+
+
+def test_a_figure_of_three_sides_shows_its_side_on_a_slant(shore, tmp_path):
+    seen, _ = walk(shore, tmp_path, {"map": "yard", "place": [200, 130], "to": 40, "every": 10, "keys": [[1, "right", 1], [1, "down", 1]]})
+    assert "hero.walk_side.1" in seen["shown"]["shown"] and seen["played"]["missing"] == [] and TOP.course('{"go": [["look", "back_left"]]}')["go"]
+    with pytest.raises(ValueError, match="front_right"):
+        TOP.course('{"go": [["look", "up"]]}')
 
 
 def test_who_goes_away_leaves_his_place_free(shore, tmp_path):

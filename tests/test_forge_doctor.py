@@ -147,6 +147,8 @@ def test_host_tools_add_routes(tmp_path):
     assert report["host"] == {"declared": True, "tools": ["image_gen", "image_to_video"], "unrecognised": ["warp_drive"]}
     assert report["routes"]["video"]["route"] == "host_video"
     assert check(report, "media.host-tools.names")["status"] == "WARN"
+    _, report = doctor_json(tmp_path, "--host-tools", "image_gen", "image_edit")                # words instead of commas are understood as well
+    assert check(report, "media.host-tools")["detail"] == "declared: image_gen, image_edit"
     _, report = doctor_json(tmp_path, "--host-tools", "none")
     assert check(report, "media.host-tools")["status"] == "OK" and report["routes"]["image"]["route"] == "none"
 
@@ -602,9 +604,9 @@ def test_one_package_version_and_clean_internal_errors(cold, monkeypatch, capsys
     from forge_testutils import load_shared
 
     assert forge_doctor.FORGE_PACKAGE_VERSION == media_ledger.FORGE_PACKAGE_VERSION \
-        == load_shared("forge_core").FORGE_PACKAGE_VERSION == "1.0.2"
+        == load_shared("forge_core").FORGE_PACKAGE_VERSION == "1.1.0"
     report = forge_doctor.diagnose(project_dir=cold, run_versions=False, console_encoding="utf-8")
-    assert report["tool"] == {"name": "forge_doctor", "version": "1.0.2"}
+    assert report["tool"] == {"name": "forge_doctor", "version": "1.1.0"}
 
     def broken(**kwargs):
         raise RuntimeError("unexpected state")

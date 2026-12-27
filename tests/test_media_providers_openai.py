@@ -96,6 +96,14 @@ def test_capability_gating_refuses_before_any_request(project, http, key, capsys
     assert not http.requests and not (project / "out").exists() and not (project / ".forge").exists()
 
 
+@pytest.mark.parametrize("model", ["gpt-image-2.6-sunburst", "gpt-image-2.6-flare"])
+def test_the_newest_models_are_known_and_priced(project, key, capsys, model):
+    code, plan, err = run_media(capsys, *media_argv("--model", model, "--size", "1536x1024", "--quality", "max", "--transparent"))
+    assert code == 0, err
+    assert plan["options"]["model"] == model and plan["options"]["background"] == "transparent"
+    assert plan["estimate"]["usd"] == 0.16464 and plan["capability"]["verifiedAt"] == "2026-12-27"
+
+
 def test_a_retiring_model_still_works_with_a_warning(project, key, capsys):
     code, plan, err = run_media(capsys, *media_argv("--model", "gpt-image-1.5", "--size", "1024x1024"))
     assert code == 0, err

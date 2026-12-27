@@ -91,7 +91,7 @@ def stand_in(tmp_path, monkeypatch):
         path.write_text(json.dumps(job), encoding="utf-8")
         return [sys.executable, str(tmp_path / "blender.py"), str(path), str(tmp_path / "faults.json")]
     monkeypatch.setattr(STAGE, "blender_command", command)
-    monkeypatch.setattr(STAGE, "ProcessPoolExecutor", ThreadPoolExecutor)    # a test's module name is unknown to a new process
+    monkeypatch.setattr(STAGE.forge_core, "worker_pool", ThreadPoolExecutor)    # a test's module name is unknown to a new process
     monkeypatch.setattr(STAGE, "find_blender", lambda asked: (tmp_path / "blender.py", "Blender 9.9 stand-in"))
     return tmp_path
 
