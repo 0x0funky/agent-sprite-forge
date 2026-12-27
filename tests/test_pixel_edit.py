@@ -124,6 +124,14 @@ def test_command_line_shows_and_repairs(tmp_path, picture):
     assert (tmp_path / "out" / "before_after.png").is_file()
 
 
+def test_edits_file_may_start_with_a_byte_order_mark(tmp_path, picture):
+    edits = tmp_path / "edits.json"  # as Windows PowerShell 5.1 writes it (D28)
+    edits.write_text(json.dumps({"edits": [{"erase": [18, 14, 19, 15]}]}), encoding="utf-8-sig")
+    done = run_cli([SCRIPT, "apply", "--input", picture, "--edits", edits, "--output-dir", tmp_path / "out"])
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout)["changed"] == 1
+
+
 def test_half_transparent_pictures_are_refused(tmp_path):
     cells = drawing()
     cells[5, 5, 3] = 120
