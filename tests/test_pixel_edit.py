@@ -131,3 +131,17 @@ def test_half_transparent_pictures_are_refused(tmp_path):
     Image.fromarray(cells, "RGBA").save(path)
     done = run_cli([SCRIPT, "show", "--input", path, "--output-dir", tmp_path / "part"])
     assert done.returncode == 1 and "half transparent" in done.stderr and not (tmp_path / "part").exists()
+
+
+@pytest.mark.parametrize("suffix, how", [(".webp", {"lossless": True}), (".jpg", {"quality": 95})])
+def test_the_repaired_drawing_is_a_png_whatever_came_in(tmp_path, suffix, how):
+    """Saved under the input's own name, a WebP was written lossy (every cell changed) and a JPEG stopped the tool."""
+    path = tmp_path / f"block{suffix}"
+    Image.fromarray(drawing(), "RGBA").convert("RGB" if suffix == ".jpg" else "RGBA").save(path, **how)
+    before = EDIT.load_cells(path)
+    edits = tmp_path / "edits.json"
+    edits.write_text(json.dumps({"edits": [{"erase": [18, 14, 19, 15]}]}), encoding="utf-8")
+    done = run_cli([SCRIPT, "apply", "--input", path, "--edits", edits, "--output-dir", tmp_path / "out"])
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout)["file"] == "block.png"
+    assert changed(before, EDIT.load_cells(tmp_path / "out" / "block.png")) == {(18, 14)}
