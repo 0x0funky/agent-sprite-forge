@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.1.2 — 2026-12-28 — a README one can read, and what each AI can do
+
+The README had grown to 1,490 lines. It is one page again, in all five languages; what stood in it is kept on pages by subject in `docs/`. New is a comparison: what Codex, Grok, Antigravity and Claude Code each make of the same request, with numbers and weak spots. Words and pictures only: no tool, no default, no route works differently.
+
+### Added
+
+- **[Which AI do you have?](docs/which-ai.md)** One fighter by four set-ups, one robot by four, two otters from one sentence. One subscription is enough; Claude Code needs a painter beside it.
+- **The movement from a clip, every drawing painted** (`painted-motion.md`, section 7): the way behind the set-up we liked best. A video model shows how body, hair and cloth move, the agent brings the chosen moments to the sprite's own dots, the painter paints every drawing clean. With it the short record that lets `painted_motion.py` read roughs you made yourself.
+- An address for whoever wants ASF in a product: hello@suixu.ai.
+
+### Changed
+
+- The long README is now nine pages in English and Traditional Chinese (`docs/`, `docs/zh-TW/`) and one page each in Simplified Chinese, Japanese and Korean (`docs/zh-CN/more.md`, `docs/ja/more.md`, `docs/ko/more.md`). The words were taken over as they were; only links and the list of folders were brought up to date.
+- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) gives dates for the posed guide figures.
+
+### How it was checked
+
+- Every link, picture and heading that 98 pages point to exists (`tools/check_links.py`).
+- The short record of section 7 was read by the tools as they are: the order to the painter and the finished drawings came out the same, byte for byte, as in the run it was taken from.
+- The comparison is one run each, on one Windows PC, on 2026-12-27.
+
 ## 1.1.1 — 2026-12-27 — whole moves with Grok alone
 
 Whoever has only Grok now gets a whole move without another subscription. The guides of 1.1.0 did not say which way to take then; now they do. Only guides changed: no tool, no default, no other route works differently.

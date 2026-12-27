@@ -9,10 +9,11 @@ For figures seen from the side, on two legs or four, about 50 to 130 dots tall. 
 | a blow, a leap, a stamp, a guard, a gallop; no video model at hand; a clip tore the weapon or changed the hands | this page |
 | only Grok paints here, no Codex, no Antigravity, no image API | a clip ([pixel-looks.md](pixel-looks.md) section 5): its video model keeps the body's size and the hands on the handle better than its painted key drawings do |
 | long soft motion, HD figures, a clip that is there already | a clip ([pixel-looks.md](pixel-looks.md) section 5, [battle-figures.md](battle-figures.md)) |
+| a move that is worth two models, with a painter and a video model at hand: a hero's leap, long hair, a cape | the movement from a clip, every drawing painted (section 7) |
 | a figure that only breathes | `pixel_motion.py breath`, no picture |
 | a small figure on a map, seen from above, four to eight directions | [eight-directions.md](eight-directions.md) |
 
-Both ways end in the same set, so one character can have moves of both kinds.
+All of them end in the same kind of set, so one character can have moves of every kind.
 
 Everything about a move stands in one file, `plan.json`: the sprite, what the figure is, the sentences, the sheets, the order. `painted_motion.py --help` prints a whole one; start from it.
 
@@ -112,11 +113,30 @@ Every verb prints what comes next under `next`, as a command that runs as it sta
 
 Hands come last, when the order and the places are final: the windows belong to exactly this set. Look at every hand on its own arm, before and after.
 
-## 7. What you tell the user
+## 7. The movement from a clip, every drawing painted
+
+For a move that is worth two models: a hero's leap, long hair or a cape that has to follow through. A video model knows how a body and all that hangs on it move together, but tears the quick moments; a painter draws clean. So the movement comes from the clip and every dot from the painter. It takes a video route and a painter that keeps to a rough: Codex, Antigravity or an image API. A battle figure of 90 rows and more can also be painted one pose a picture ([battle-figures.md](battle-figures.md)).
+
+1. **The clip** ([pixel-looks.md](pixel-looks.md) section 5): `pixel_motion.py prepare`, the video route, `frames`. The words of `prepare` fit a blow on the spot and a jump straight up; for a flying kick or a leap forward write them anew. A braid or a cape that streams behind a runner needs more room than the standing sprite: widen the work region in `prompt.txt` and give `frames` the same with `--room`.
+2. **The moments.** Choose them by their pose, on `frames-sheet.png`: the lowest point, the take-off, the longest line, the landing; for a run the landing, the passing and the push-off of each leg, so that the toe that stands goes back in even steps. A frame with a smeared fist still gives its pose. What the clip does not show comes from a `keys` sheet (section 2).
+3. **The roughs.** `finish --pick` gives the chosen frames, one point a dot. Repair only what the painter cannot guess: a hand that is gone, a leg that ran into the other one. Dye the parts of `"marks"` in them as they are dyed in the sprite (`pixel_edit.py`).
+4. **The record.** Put the roughs, trimmed, into a folder named like a sheet, and beside them a `drawings.json`:
+
+       {"schema": "generate2dsprite.painted_drawings.v1", "sheet": "c", "kind": "keys", "cell": 1.0,
+        "marks": {"nearer leg": "violet", "farther leg": "pink"},
+        "drawings": {"c1": {"file": "c1.png", "up": 0}, "c2": {"file": "c2.png", "up": 12}}}
+
+   `"up"` is how many dots the lowest dot of a drawing hangs above the ground line; `"marks"` names the colours that the plan gives (`"signal"`). In the plan it is a sheet of key drawings, `"c": {"keys": "kick"}`, and `"keys"` of that move has one sentence for each of them.
+5. **The painting.** `fit` sheets with two drawings each, `"a": {"fit": "c", "only": ["c1", "c2"]}`, then `read`, `check` and `join` as always. Two on a sheet get 8 points a dot as long as both together are at most 177 dots wide; `"cell"` in the answer of `ask` says it. If it is 4, give the wide drawing a sheet of its own.
+6. **Look across the sheets.** Hair and cloth change from one sheet to the next: say in `"keep"` how many strands or knots a braid has and which tones, and lay all drawings side by side. The accepted sprite stays as it is; where two legs have one tone in it, darken the farther one in the drawings of this move only.
+
+Tried once, on a fighter of 51 x 90 dots with a long braid (2026-12-27): a flying kick and a run took 13 pictures, two clips and 65 minutes, and no dot of the clips was left in them. Half of the kick's roughs came from a `keys` sheet, all the others from the clips.
+
+## 8. What you tell the user
 
 Show the move at the size of the game, beside the standing sprite, on a ground line. Say how many drawings the painter made and what was repaired by code or by hand. What is not made is said too: a figure that can strike cannot yet fall.
 
-## 8. What went wrong before
+## 9. What went wrong before
 
 | Seen | Reason, and what helps |
 |---|---|
@@ -135,6 +155,6 @@ Show the move at the size of the game, beside the standing sprite, on a ground l
 | a dyed part leaves a coloured edge | join cleans it; a real thing of that colour is kept, so choose what you dye |
 | the face is blurred in one drawing | mend it beside its neighbour; do not clean faces by rule |
 
-## 9. Worth reading
+## 10. Worth reading
 
 How long a wind-up, a blow and its end last: SLYNYRD's [Pixelblog 9](https://www.slynyrd.com/blog/2018/9/8/pixelblog-9-melee-attacks) and [56](https://www.slynyrd.com/blog/2025/5/23/pixelblog-56-top-down-character-attack-animation). Strong attacks with few drawings: [Mariel Cartwright's slides](https://media.gdcvault.com/gdcchina14/presentations/833784_MarielCartwright_PowerfulAndEffective_EN.pdf) (GDC China 2014). Hands in few dots: [2D Will Never Die](https://2dwillneverdie.com/tutorial/fix-my-sprite-volume-3/).
