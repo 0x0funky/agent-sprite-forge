@@ -120,6 +120,13 @@ def read(path: Path) -> dict:
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
+def test_frames_are_listed_in_number_order(tmp_path):
+    """The order of gait_loop and animation_review, whose selections number these frames."""
+    for number in (1, 2, 9, 10, 16):
+        Image.new("RGBA", (4, 4)).save(tmp_path / f"sheet-{number}.png")
+    assert [path.name for path in E.list_frames(tmp_path)] == [f"sheet-{n}.png" for n in (1, 2, 9, 10, 16)]
+
+
 # --------------------------------------------------------------------------- B08-T1 key-residue gate
 
 def test_synthetic_pocket_fails(tmp_path):

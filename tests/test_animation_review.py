@@ -56,6 +56,20 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(result[0]["recurrenceMAE"], 0)
         self.assertEqual(R.candidates(np.zeros((32, 4, 4, 4)), 6, 12), [])
 
+    def test_sheet_frames_play_in_number_order(self):
+        """generate2dsprite.py process writes sheet-1.png ... sheet-16.png: 10 comes after 9, not after 1."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "src").mkdir()
+            for number in range(1, 17):
+                Image.new("RGBA", (16, 16), (number * 10, 0, 0, 255)).save(root / "src" / f"sheet-{number}.png")
+            names = [f"sheet-{number}.png" for number in range(1, 17)]
+            self.assertEqual([path.name for path in R.sources(root / "src")], names)
+            self.assertEqual([path.name for path in R.gait_loop.frame_paths(root / "src")], names)
+            R.cut(root / "src", root / "cut", 0, 16, 12)
+            with Image.open(root / "cut" / "frame-0001.png") as second:
+                self.assertEqual(second.getpixel((0, 0)), (20, 0, 0, 255))
+
     def test_insufficient_repetition_is_not_auto_approved(self):
         self.assertEqual(R.candidates(np.ones((8, 4, 4, 4)), 6, 12), [])
         with self.assertRaises(ValueError):

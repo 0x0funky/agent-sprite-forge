@@ -30,9 +30,9 @@ import gait_loop  # noqa: E402  (period analysis and frame selection v2)
 
 
 def sources(directory: Path) -> list[Path]:
-    paths = sorted(directory.glob("*.png"))
+    paths = sorted(directory.glob("*.png"), key=gait_loop.natural_key)
     if not paths or len(paths) > 600:
-        raise ValueError("expected 1..600 lexically ordered PNG frames")
+        raise ValueError("expected 1..600 PNG frames")
     size = None
     for path in paths:
         with Image.open(path) as im:

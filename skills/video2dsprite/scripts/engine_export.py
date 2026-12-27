@@ -267,9 +267,14 @@ def frames_digest(hashes: Sequence[str]) -> str:
     return forge_core.sha256_bytes("".join(f"{h}\n" for h in hashes).encode("ascii"))
 
 
+def _natural_key(path: Path) -> list:
+    return [int(part) if part.isdigit() else part.lower() for part in re.split(r"(\d+)", path.name)]
+
+
 def list_frames(clean_dir: Path) -> list[Path]:
-    """Frames sorted by name: ``clean_*.png`` when present (video2dsprite clean), else every ``*.png``."""
-    return sorted(clean_dir.glob("clean_*.png")) or sorted(clean_dir.glob("*.png"))
+    """Frames sorted by name, numbers by value (the order of gait_loop's selections): ``clean_*.png`` when
+    present (video2dsprite clean), else every ``*.png``."""
+    return sorted(clean_dir.glob("clean_*.png"), key=_natural_key) or sorted(clean_dir.glob("*.png"), key=_natural_key)
 
 
 # --------------------------------------------------------------------------- options
