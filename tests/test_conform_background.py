@@ -125,6 +125,17 @@ class ConformTests(unittest.TestCase):
         self.assertAlmostEqual(edge_row(self.root / "cover" / "background.png"), 719 * 1280 / 1672 - 0.25 * 1280 / 1672,
                                delta=0.25)
 
+    def test_ground_fit_window_stays_inside_the_source(self):
+        """The window that starts on the first source row came out as -1e-13, which Pillow refuses as a box."""
+        for size, out, ground, floor in (((1536, 1024), (1920, 1080), 727, 972), ((1344, 768), (1280, 720), 461, 504)):
+            left, top, right, bottom = CONFORM.ground_fit_transform(size, out, ground, floor).src_rect
+            self.assertTrue(0 <= left < right <= size[0] and 0 <= top < bottom <= size[1], (left, top, right, bottom))
+        source = painting(self.root / "plate.png", size=(1536, 1024), ground_row=727)
+        run = conform_cli("conform", "--input", source, "--size", "1920x1080", "--mode", "ground-fit",
+                          "--ground-y", "727", "--floor-y", "972", "--output-dir", self.root / "edge")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertAlmostEqual(edge_row(self.root / "edge" / "background.png"), 972.0, delta=0.5)
+
     def test_transform_maps_points_and_subjects_both_ways(self):
         transform = CONFORM.ground_fit_transform((1672, 941), (1280, 720), 718.6875, 610)
         self.assertAlmostEqual(transform.to_out(0, 718.6875)[1], 610.0, places=9)
