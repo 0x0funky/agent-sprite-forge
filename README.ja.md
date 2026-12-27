@@ -89,7 +89,7 @@
 
 <sub>うしろの場所はそれぞれ一枚の絵です。土ぼこり、灯り、影は、この紹介用にスクリプトで加えました。</sub>
 
-▶ [v1.1 の映像を見る](https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0)（56 秒、音あり）
+▶ [v1.1 の映像を見る](https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0)（75 秒、音あり）
 
 | 頼むもの | これまで | これから |
 |---|---|---|

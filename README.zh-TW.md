@@ -126,7 +126,7 @@
 
 <sub>後面的場景各是一張圖；塵土、燈和影子是為了這幾張展示圖用腳本加上去的。</sub>
 
-▶ [看 v1.1 影片](https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0)（56 秒，有聲音）
+▶ [看 v1.1 影片](https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0)（75 秒，有聲音）
 
 | 你想要 | 以前 | 現在 |
 |---|---|---|

@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.1.1 — 2026-12-27 — whole moves with Grok alone
+
+Whoever has only Grok now gets a whole move without another subscription. The guides of 1.1.0 did not say which way to take then; now they do. Only guides changed: no tool, no default, no other route works differently.
+
+### Changed
+
+- **Grok is the only painter: a move comes from its video tool**, one clip an action, read back onto the sprite's own dots (`pixel_motion.py`). `SKILL.md` and `painted-motion.md` say so at the place where the way is chosen.
+- **Read the figure before you move it** (`painted-motion.md`, section 1): how many arms there are and where each one ends, what each hand grips, the held thing from end to end. Two hands on one long handle are easily read as one arm with something on its back. The same reading belongs into the words of a clip.
+- **A blow down onto the ground, a jump, a flying kick** (`pixel-looks.md`, section 5): the words that `prepare` writes keep both feet on the ground and send a strike straight ahead. The guide now says which sentences to change before the clip is ordered.
+- What two numbers of `pixel_motion.py frames` mean: `torn` marks a drawing to look at, not one to throw away, and a large `firstFrameDiffers` alone is no fault (nine good clips had 650 to 1,310).
+
+### How it was checked
+
+- Grok 4.7 (Grok CLI) had only the guides and one finished sprite each time. A robot's hammer blow: one clip, 6 drawings, 20 minutes. The flying kick and the run of a new figure: three clips, 14 drawings, 22 minutes. Every drawing was looked at enlarged. One run each.
+- The same new figure by a Codex alone: 6 pictures, 28 drawings, 13 minutes.
+
 ## 1.1.0 — 2026-12-27 — moves from words, things that turn, eight directions
 
 Until now every move of a character began with a video clip, or with its frames. Now the image model can design the move: it paints the key drawings from words, beside the finished sprite, and then the drawings between them. That needs no video route at all. Two more tools do what drawings alone do badly: a cart, a well or a statue that turns, takes light and breaks, and a small figure that walks in eight directions. **Nothing that worked before works differently**: one clip an action is still the default for a whole set, every look (HD, pixel, hibit, pixel looks) stays as it is, and no default model has changed.

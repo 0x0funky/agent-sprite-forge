@@ -126,7 +126,7 @@ Until now every move of a character began with a video clip. Now the image model
 
 <sub>The places behind them are one painting each; dust, lamps and shadows were added by a script for these pictures.</sub>
 
-▶ [Watch the v1.1 film](https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0) (56 s, with sound)
+▶ [Watch the v1.1 film](https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0) (75 s, with sound)
 
 | You ask for | Before | Now |
 |---|---|---|

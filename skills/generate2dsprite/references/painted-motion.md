@@ -7,6 +7,7 @@ For figures seen from the side, on two legs or four, about 50 to 130 dots tall. 
 | What moves | Way |
 |---|---|
 | a blow, a leap, a stamp, a guard, a gallop; no video model at hand; a clip tore the weapon or changed the hands | this page |
+| only Grok paints here, no Codex, no Antigravity, no image API | a clip ([pixel-looks.md](pixel-looks.md) section 5): its video model keeps the body's size and the hands on the handle better than its painted key drawings do |
 | long soft motion, HD figures, a clip that is there already | a clip ([pixel-looks.md](pixel-looks.md) section 5, [battle-figures.md](battle-figures.md)) |
 | a figure that only breathes | `pixel_motion.py breath`, no picture |
 | a small figure on a map, seen from above, four to eight directions | [eight-directions.md](eight-directions.md) |
@@ -20,6 +21,14 @@ Key drawings first and the drawings between them later is how animation has been
 ## 1. Before the first picture
 
 The sprite is finished: one pixel a dot, standing, accepted by the user ([master-still.md](master-still.md), then [pixel-looks.md](pixel-looks.md)). On four legs, or wherever two limbs look alike, the farther ones are a clear step darker in the sprite itself; repair that now (`pixel_edit.py`).
+
+**Read the figure before you move it.** A small sprite is easily misread, and every later order inherits the mistake. Enlarge it eight to ten times with hard edges, lay the larger accepted picture beside it if there is one, and write down:
+
+- how many arms and legs it has, and which is the nearer one of each pair;
+- hand by hand, what it holds;
+- where the held thing begins and where it ends. A long handle, a shaft or a bow is mostly held by both hands and runs across the body or behind it.
+
+"A lump on the back" or "a short handle" is a guess: follow the outline to where the part grows out of the body. Then dye what you named (section 3) and look at the picture: a fist or a piece of the weapon in the colour of a leg means that you read it wrong. In a trial an agent saw one arm where two hands held one long handle: one arm struck, the old handle stayed on the belly in every drawing, and a painting that showed both arms was thrown away as wrong.
 
 Ask yourself, and act it out if you can:
 
@@ -49,9 +58,9 @@ What you can put right yourself costs no picture: cut a handle that is too long,
 While everything is painted, hands wear flat gloves of a strong colour, a whole sleeve or a whole leg has a colour of its own. The painter then knows one arm from the other, and so do you. The tool picks the ground and the colours, writes them into the sentences, and gives every part its own colours back at the end. In a sentence, `{nearer hind leg}` becomes the colour and the name.
 
 - One hand and its own sleeve: two marks. On four legs: all four, each whole, from hip or shoulder to paw.
-- Five at most at one time; a move names the ones it needs.
+- Five at most at one time; a move names the ones it needs. Only real parts: a shadow, a patch or a lump that is dyed comes back as a limb.
 - A mark with `"hand"` (what the bare hand is and holds) is painted as a hand at the end, section 6.
-- Look at `1-sprite.png` of the first order: it shows the sprite as it is dyed. Is the whole limb in its colour, and nothing beside it? Has the figure a small thing of nearly that colour, a lamp, an eye, a buckle? `ask` warns; dye fewer parts, or choose with `"signal"`.
+- Look at `1-sprite.png` of the first order: it shows the sprite as it is dyed. Is the whole limb in its colour, and nothing beside it, no fist and no end of a handle that belongs to another limb? Has the figure a small thing of nearly that colour, a lamp, an eye, a buckle? `ask` warns; dye fewer parts, or choose with `"signal"`.
 - What is as dark as the outline keeps its colour. A black boot or a grey hose needs its own tones named in `"colors"`; `ask` says so. Gloves the figure wears in the sprite are dyed like hands, but need no `"hand"`.
 
 ## 4. The sheets
@@ -111,6 +120,7 @@ Show the move at the size of the game, beside the standing sprite, on a ground l
 
 | Seen | Reason, and what helps |
 |---|---|
+| one arm strikes, the other hangs, a second handle lies on the body | the sprite was misread, two hands hold one thing (section 1); in a clip the words did not say it |
 | the weapon changes hands in the middle of a blow | the sentences said "front hand"; dye both hands and sleeves, name them |
 | the free hand lets go of the handle for one drawing, between two that hold it | only the key drawings named it; say it in the sentences between as well, then `mend` |
 | two legs become one, or the farther one comes to the front | not all legs were dyed, or the sentence named the paw only |

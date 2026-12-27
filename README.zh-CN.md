@@ -89,7 +89,7 @@
 
 <sub>后面的场景各是一张图；尘土、灯和影子是为了这几张展示图用脚本加上去的。</sub>
 
-▶ [看 v1.1 视频](https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0)（56 秒，有声音）
+▶ [看 v1.1 视频](https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0)（75 秒，有声音）
 
 | 你想要 | 以前 | 现在 |
 |---|---|---|

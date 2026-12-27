@@ -89,7 +89,7 @@
 
 <sub>뒤의 장소는 각각 그림 한 장입니다. 먼지와 등불과 그림자는 이 소개용으로 스크립트가 넣었습니다.</sub>
 
-▶ [v1.1 영상 보기](https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0) (56초, 소리 있음)
+▶ [v1.1 영상 보기](https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0) (75초, 소리 있음)
 
 | 요청 | 이전 | 지금 |
 |---|---|---|
