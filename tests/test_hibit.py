@@ -128,6 +128,20 @@ def test_clean_isolated_merges_specks_keeps_eyes_and_drops_islands():
     assert out[4, 4] == 0 and out[6, 6] == 2 and out[0, 0] == -1
 
 
+def test_clean_isolated_merges_specks_on_the_image_border():
+    palette = np.array([(60, 120, 200), (70, 128, 206), (15, 12, 25)], np.uint8)
+    idx = np.zeros((5, 5), np.int32)
+    idx[0, 2] = 1  # speck on the top edge
+    idx[4, 4] = 1  # speck in the corner: two in-bounds neighbours, both agree
+    idx[2, 0] = 2  # dark eye on the edge: kept
+    out = FH.clean_isolated(idx, palette)
+    assert out[0, 2] == 0 and out[4, 4] == 0 and out[2, 0] == 2
+    edge = np.full((5, 5), -1, np.int32)
+    edge[1:4, 1:4] = 0
+    edge[1, 2] = 1  # touches transparency: silhouette detail, left alone
+    assert FH.clean_isolated(edge, palette)[1, 2] == 1
+
+
 def test_auto_outline_colour_comes_from_the_image_and_is_never_the_studio_orange():
     blue = np.array([(40, 70, 150), (70, 120, 210), (150, 200, 250), (240, 200, 160)], np.uint8)
     colour = FH.auto_outline_color(blue, [500, 900, 300, 200])
