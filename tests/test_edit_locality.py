@@ -160,6 +160,18 @@ def test_cover_crop_through_a_conform_file_or_resize_cover(plates, tmp_path, cap
     assert code == 4 and summary["failed"] == [BAND_ID]
 
 
+def test_resize_cover_window_never_leaves_the_master(plates, tmp_path, capsys):
+    """For these sizes rounding put the window's edge at -1e-13 or -3e-14, a box Pillow refuses."""
+    for before, after in (((1920, 1080), (1408, 768)), ((2560, 1440), (1248, 832)), ((640, 360), (312, 208))):
+        x0, y0, x1, y1 = LOCALITY.resize_transform("cover", before, after).src_rect
+        assert 0 <= x0 < x1 <= before[0] and 0 <= y0 < y1 <= before[1]
+    crop = Image.open(plates["local"]).crop((50, 0, 590, 360)).resize((312, 208), Image.Resampling.LANCZOS)
+    path = save(tmp_path / "cover.png", np.asarray(crop))
+    code, summary, err = run_main(["--before", plates["before"], "--after", path, "--output-dir", tmp_path / "c",
+                                   "--resize", "cover", "--protect-band", BAND, "--edit-box", EDIT_BOX], capsys)
+    assert code == 0 and summary["status"] == "pass", err
+
+
 def test_upscaled_variant_is_compared_in_master_space(plates, tmp_path, capsys):
     big = Image.open(plates["local"]).resize((1280, 720), Image.Resampling.LANCZOS)
     path = save(tmp_path / "big.png", np.asarray(big))
