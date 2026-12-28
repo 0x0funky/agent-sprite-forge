@@ -258,8 +258,9 @@ def cmd_apply(o: argparse.Namespace) -> dict:
     except json.JSONDecodeError as error:
         raise ValueError(f"{o.edits.name} is not JSON: {error}") from None
     after, facts = edited(cells, plan)
+    name = o.input.stem + ".png"  # never the input's own format: WebP and JPEG would change every other cell
     with forge_core.staged_output(o.output_dir, prefix=".pixel-edit-") as folder:
-        Image.fromarray(after, "RGBA").save(folder / o.input.name)
+        Image.fromarray(after, "RGBA").save(folder / name)
         high, wide = cells.shape[:2]
         if facts["box"]:
             left, top, right, bottom = facts["box"]
@@ -277,7 +278,7 @@ def cmd_apply(o: argparse.Namespace) -> dict:
         warnings.append(f"{len(facts['newColors'])} colours are new to this drawing: {', '.join(facts['newColors'][:6])}")
     for warning in warnings:
         print("warning: " + warning, file=sys.stderr)
-    return {"status": "warn" if warnings else "ok", "outputDir": o.output_dir.as_posix(), "file": o.input.name, **facts}
+    return {"status": "warn" if warnings else "ok", "outputDir": o.output_dir.as_posix(), "file": name, **facts}
 
 
 def _box(text: str) -> tuple[int, int, int, int]:
