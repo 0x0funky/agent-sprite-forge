@@ -254,7 +254,7 @@ def cmd_show(o: argparse.Namespace) -> dict:
 def cmd_apply(o: argparse.Namespace) -> dict:
     cells = load_cells(o.input)
     try:
-        plan = json.loads(o.edits.read_text(encoding="utf-8"))
+        plan = forge_core.read_json(o.edits)  # D28: UTF-8 with an optional BOM
     except json.JSONDecodeError as error:
         raise ValueError(f"{o.edits.name} is not JSON: {error}") from None
     after, facts = edited(cells, plan)
