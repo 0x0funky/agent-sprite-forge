@@ -1,8 +1,8 @@
 # Engine export and runtime playback
 
-`scripts/export_engine.py` turns built clips (`animation-clips.json` from `build_animation_clips.py`, schema v1 or v2) into engine files: an Aseprite-style JSON atlas, Godot 4 SpriteFrames, and a Godot Sprite3D package. It never changes pixels, timing or the anchor; it only lays them out for each engine and proves the layout by reading it back.
+`scripts/export_engine.py` turns built clips (`animation-clips.json` from `build_animation_clips.py`, schema v1 or v2) into engine files: an Aseprite-style JSON atlas, Godot 4 SpriteFrames, a Godot Sprite3D package, and Unity sprite-sheet metadata. It never changes pixels, timing or the anchor; it only lays them out for each engine and proves the layout by reading it back.
 
-> **Not verified in editors.** These exports have not been imported into Aseprite, Godot 4, Phaser, PixiJS or Unity by this skill. `export_engine.py` proves parse-level round trips only (see QA below). Import once by hand in each target engine and check the anchor, timing and loops before calling a pipeline compatible.
+> **Not verified in editors.** These exports have not been imported into Aseprite, Godot 4, Phaser, PixiJS or Unity by this skill. `export_engine.py` proves parse-level round trips only (see QA below). The Unity editor import itself is not verified. Import once by hand in each target engine and check the anchor, timing and loops before calling a pipeline compatible.
 
 ## Commands
 
@@ -13,6 +13,7 @@ python "<skill-dir>/scripts/export_engine.py" --clips out/hero-clips/animation-c
 python "<skill-dir>/scripts/export_engine.py" --clips out/hero-clips/animation-clips.json --target aseprite-json --output-dir out/hero-aseprite --sampling nearest
 python "<skill-dir>/scripts/export_engine.py" --clips out/hero-clips/animation-clips.json --target godot-spriteframes --output-dir out/hero-godot --godot-fps 12
 python "<skill-dir>/scripts/export_engine.py" --clips out/hero-clips/animation-clips.json --target godot-sprite3d --output-dir out/hero-3d --world-height 1.7 --billboard fixed-y
+python "<skill-dir>/scripts/export_engine.py" --clips out/hero-clips/animation-clips.json --target unity --output-dir out/hero-unity --ppu 16
 ```
 
 In Claude Code, `<skill-dir>` is `${CLAUDE_SKILL_DIR}`. On success the tool prints one JSON line with `status`, `output`, `metadata` (the `engine-export.json` path), `targets`, `clips`, `frames` and `pages`. Errors print `error: ...` and exit 1 (a mistyped option exits 2 with argparse's usage line), and nothing is published.
@@ -21,7 +22,7 @@ Export the **built** manifest. A clips input manifest (`clips.json`) is refused 
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--target` | `all` | `aseprite-json`, `godot-spriteframes`, `godot-sprite3d` or `all` |
+| `--target` | `all` | `aseprite-json`, `godot-spriteframes`, `godot-sprite3d`, `unity` or `all` |
 | `--name` | output folder name | base name of the files (letters, digits, `-`, `_`) |
 | `--max-atlas-size` | 4096 | largest atlas side; whole clips move to extra pages |
 | `--padding` / `--extrude` | 2 / 1 | transparent gap between cells / replicated edge pixels around each frame |
@@ -30,7 +31,7 @@ Export the **built** manifest. A clips input manifest (`clips.json`) is refused 
 | `--world-height` / `--pixel-size` | pixel size 0.01 | Sprite3D scale: Godot units for the subject height, or the pixel size itself |
 | `--subject-height-px`, `--reference-clip` | measured | subject height used for `--world-height` (else `body_height_px`, else the idle clip's median visible height). Only `godot-sprite3d` and `--world-height` need it: faint FX (nothing above alpha 32) exported to the atlas targets get no `scale` block, and the mapping table uses `--pixel-size` or 0.01 |
 | `--billboard` | `enabled` | Sprite3D billboard: `enabled`, `fixed-y` or `disabled` |
-| `--ppu`, `--camera-pitch-deg` | 1 / pixel size, none | fill the Unity and pitch-compensation rows of the mapping table |
+| `--ppu`, `--camera-pitch-deg` | 1 / pixel size, none | Unity pixels per unit (mapping table and `--target unity`) and the pitch-compensation example |
 
 ## What each target writes
 
@@ -39,9 +40,10 @@ Export the **built** manifest. A clips input manifest (`clips.json`) is refused 
 | `aseprite-json` | `aseprite/<name>.json`, `aseprite/<name>.png` | JSON array atlas. Frames are named `"0"`, `"1"`, ... (Aseprite's `{frame}` naming, which Phaser's `createFromAseprite` expects). One `frameTags` entry per clip (`direction` forward, `repeat` `"1"` for one-shot clips), tag `data` holds the events as JSON, one `anchor` slice carries the pivot, and a top-level `animations` map lists each clip's frame names for PixiJS. |
 | `godot-spriteframes` | `godot/<name>.tres`, `godot/<name>.tscn`, `godot/<name>-atlas-NN.png` | SpriteFrames over AtlasTexture regions (`filter_clip` on) and an AnimatedSprite2D scene with the anchor offset and texture filter. |
 | `godot-sprite3d` | `godot-sprite3d/<name>.tres`, `.tscn`, `frames/*.png`, `action-<clip>.json`, `bundle.json` | AnimatedSprite3D over one texture per frame (no atlas, so mipmaps cannot bleed between cells), plus `generate2dsprite.godot_sprite3d.v1` contracts and a bundle whose paths are all relative. |
+| `unity` | `unity/<name>.json`, `unity/<name>.png` | Atlas PNG plus `generate2dsprite.unity_sprites.v1` metadata. Each sprite has a name, a pixel `rect` (origin bottom-left), the shared Unity pivot and pixels per unit. Clips list those sprite names in played order with integer `duration_ms` and `loop`. The Unity editor import itself is not verified. |
 | always | `engine-export.json` | the files with sha256, per-clip frames, durations, events, `transition_hints`, keys and Godot timing, the mapping table and the QA envelope |
 
-Atlas pages are at most 4096 px. Identical frames share one cell. A clip never spans two pages (an Aseprite tag addresses one image), so a clip whose distinct frames do not fit one page is refused by `aseprite-json` and `godot-spriteframes`: split it or export smaller frames. `godot-sprite3d` draws one texture per frame, so an export of that target alone plans no atlas (`atlas.pages` is empty and the clips carry no `page`) and has no page limit. Frames are not trimmed or rotated.
+Atlas pages are at most 4096 px. Identical frames share one cell. A clip never spans two pages (an Aseprite tag addresses one image), so a clip whose distinct frames do not fit one page is refused by `aseprite-json`, `godot-spriteframes` and `unity`: split it or export smaller frames. `godot-sprite3d` draws one texture per frame, so an export of that target alone plans no atlas (`atlas.pages` is empty and the clips carry no `page`) and has no page limit. Frames are not trimmed or rotated.
 
 Text paths inside the export are relative: Godot resolves a relative `ext_resource` path against the `.tres`/`.tscn` that names it (Godot rewrites it to `res://` when it saves the resource again), and every Sprite3D contract lists its frames relative to itself (finding S19). Move the whole output folder into the engine project; nothing points back at the source bundle.
 
@@ -96,7 +98,7 @@ Texture filter: `nearest` for pixel art, `linear` for painted art.
 - **Godot 4**: copy `godot/` or `godot-sprite3d/` into the project and open the `.tscn`. For pixel art set the PNG import to Lossless without mipmaps (Godot may switch textures used in 3D to VRAM compression, which blurs pixels). Check the feet on the node origin and `autoplay`.
 - **Phaser**: `this.load.aseprite('hero', 'hero.png', 'hero.json')`, then `this.anims.createFromAseprite('hero')` and `sprite.setOrigin(...)` from the table. Check that one-shot clips stop and per-frame durations hold.
 - **PixiJS**: load `hero.json`; `sheet.animations.<clip>` lists the textures; give an AnimatedSprite per-frame `time` from `frames[i].duration`.
-- **Unity**: import the PNG as a Sprite (Multiple) with an Aseprite-JSON importer or an editor script that reads `frames[].frame`; set pivot and Pixels Per Unit from the table.
+- **Unity**: copy `unity/` into the project. Import the PNG as a Sprite (Multiple). Slice from `sprites[].rect` (pixel rect, origin bottom-left), set pivot and Pixels Per Unit from each sprite (or the mapping table), and drive Animation clips from `clips[]` (sprite names in order, `duration_ms`, `loop`). The Unity editor import itself is not verified by this tool. Aseprite-JSON importers can still read `aseprite/`.
 
 Record what you imported and in which engine version before claiming support in a README.
 
@@ -116,6 +118,6 @@ Pitfalls seen in earlier prototypes: choosing walk frames from elapsed time (fee
 
 ## QA and what it does not prove
 
-Before publishing, every written file is parsed back: Aseprite frames are cropped from the atlas and compared with the source frames (exact RGBA), durations, tags, events and the pivot are compared, the SpriteFrames `.tres` and `.tscn` are parsed and their textures, regions, loops and recovered milliseconds checked, and every Sprite3D frame path is resolved relative to its contract with its sha256. Any mismatch publishes nothing. `engine-export.json` records the checks in a QA envelope (`method`, `notProven`, inputs and outputs with sha256). A fractional anchor gives status `warn` (the Aseprite pivot is rounded).
+Before publishing, every written file is parsed back: Aseprite frames are cropped from the atlas and compared with the source frames (exact RGBA), durations, tags, events and the pivot are compared, Unity sprite rects are converted from bottom-left back to the packed cells and compared (pixels, pivot, durations, loop), the SpriteFrames `.tres` and `.tscn` are parsed and their textures, regions, loops and recovered milliseconds checked, and every Sprite3D frame path is resolved relative to its contract with its sha256. Any mismatch publishes nothing. `engine-export.json` records the checks in a QA envelope (`method`, `notProven`, inputs and outputs with sha256). A fractional anchor gives status `warn` (the Aseprite pivot is rounded).
 
-Not proven: imports and playback in Aseprite, Godot, Phaser, PixiJS and Unity; engine import settings (filter, compression, mipmaps are not written); animation quality and timing feel.
+Not proven: imports and playback in Aseprite, Godot, Phaser, PixiJS and Unity; the Unity editor import itself; engine import settings (filter, compression, mipmaps are not written); animation quality and timing feel.

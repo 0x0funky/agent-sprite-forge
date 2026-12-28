@@ -1,4 +1,5 @@
-"""Export built sprite clips to engine formats: Aseprite JSON, Godot 4 SpriteFrames and Sprite3D.
+"""Export built sprite clips to engine formats: Aseprite JSON, Godot 4 SpriteFrames
+and Sprite3D, and Unity sprite-sheet metadata.
 
 Reads animation-clips.json written by build_animation_clips.py (schema
 generate2dsprite.animation_clips.v1 or .v2) and the frames it lists, then
@@ -15,6 +16,10 @@ writes a new output directory:
   godot-sprite3d/                    AnimatedSprite3D scene over per-frame PNGs,
                                      plus generate2dsprite.godot_sprite3d.v1
                                      contracts whose frame paths are relative (S19)
+  unity/<name>.json + .png           Atlas PNG plus generate2dsprite.unity_sprites.v1
+                                     metadata: per-sprite name, pixel rect and
+                                     bottom-left pivot, pixels per unit, and clips
+                                     with frame names, integer durations and loop
   engine-export.json                 files, per-clip timing and events, the engine
                                      mapping table and the QA envelope
 
@@ -58,9 +63,11 @@ SOURCE_SCHEMAS = ("generate2dsprite.animation_clips.v1", "generate2dsprite.anima
 EXPORT_SCHEMA = "generate2dsprite.engine_export.v1"
 SPRITE3D_SCHEMA = "generate2dsprite.godot_sprite3d.v1"
 SPRITE3D_BUNDLE_SCHEMA = "generate2dsprite.godot_sprite3d_bundle.v1"
-TARGETS = ("aseprite-json", "godot-spriteframes", "godot-sprite3d")
-ATLAS_TARGETS = ("aseprite-json", "godot-spriteframes")  # godot-sprite3d uses per-frame textures
-TARGET_DIRS = {"aseprite-json": "aseprite", "godot-spriteframes": "godot", "godot-sprite3d": "godot-sprite3d"}
+UNITY_SCHEMA = "generate2dsprite.unity_sprites.v1"
+TARGETS = ("aseprite-json", "godot-spriteframes", "godot-sprite3d", "unity")
+ATLAS_TARGETS = ("aseprite-json", "godot-spriteframes", "unity")  # godot-sprite3d uses per-frame textures
+TARGET_DIRS = {"aseprite-json": "aseprite", "godot-spriteframes": "godot", "godot-sprite3d": "godot-sprite3d",
+               "unity": "unity"}
 MAX_ATLAS_SIZE = 4096
 GODOT_DEFAULT_PIXEL_SIZE = 0.01
 # Godot enums: CanvasItem.TextureFilter (2D); BaseMaterial3D.TextureFilter and BillboardMode (3D).
@@ -468,12 +475,28 @@ def engine_mapping(sprite: Sprite, sampling: str, pixel_size: float, ppu: float,
             "animated_sprite_3d": {"centered": True, "offset": [width / 2 - ax, ay - height / 2],
                                    "pixel_size": pixel_size, "texture_filter": GODOT_FILTER_3D[sampling]},
         },
-        "unity": {"pivot": [ax / width, 1 - ay / height], "pixels_per_unit": ppu,
+        "unity": {"pivot": unity_pivot((ax, ay), (width, height)), "pixels_per_unit": ppu,
                   "filter_mode": "Point" if sampling == "nearest" else "Bilinear"},
         "phaser": {"origin": [ax / width, ay / height], "pixel_art": sampling == "nearest"},
         "pixi": {"anchor": [ax / width, ay / height], "scale_mode": sampling},
         "pitch_compensation": compensation,
     }
+
+
+def unity_pivot(anchor: tuple[float, float], frame_size: tuple[int, int]) -> list[float]:
+    """Normalized Unity sprite pivot, origin bottom-left (the mapping table)."""
+    (width, height), (ax, ay) = frame_size, anchor
+    return [ax / width, 1 - ay / height]
+
+
+def unity_rect(x: int, y_top: int, width: int, height: int, atlas_h: int) -> dict[str, int]:
+    """Pixel rect on the atlas with Unity's bottom-left origin (Sprite.rect)."""
+    return {"x": int(x), "y": int(atlas_h - y_top - height), "w": int(width), "h": int(height)}
+
+
+def packing_origin(rect: dict, atlas_h: int) -> tuple[int, int]:
+    """Top-left packing origin of a Unity bottom-left rect (inverse of unity_rect)."""
+    return int(rect["x"]), int(atlas_h - rect["y"] - rect["h"])
 
 
 # --------------------------------------------------------------------------- Godot text resources
@@ -626,6 +649,7 @@ class Job:
     fixed_fps: float | None
     billboard: str
     scale: dict | None            # pixel_size, subject_height_px, world_height, source, subject_height_source
+    ppu: float                    # Unity pixels per unit (mapping table and --target unity)
     files: list[Path] = field(default_factory=list)
     clip_info: dict[str, dict] = field(default_factory=dict)
     checks: list[dict] = field(default_factory=list)
@@ -833,6 +857,46 @@ def write_godot_sprite3d(job: Job) -> Path:
     return frames_path
 
 
+def write_unity(job: Job) -> list[Path]:
+    """One JSON + PNG per atlas page. Rects use Unity's bottom-left origin; clips name sprites in order."""
+    sprite, folder = job.sprite, job.stage / TARGET_DIRS["unity"]
+    width, height = sprite.frame_size
+    pivot = unity_pivot(sprite.anchor, sprite.frame_size)
+    filter_mode = "Point" if job.sampling == "nearest" else "Bilinear"
+    written = []
+    for page in job.pages:
+        image_name, json_name = job.page_file(page, ".png"), job.page_file(page, ".json")
+        job.write_png(folder / image_name, page.pixels)
+        sprites, key_to_name = [], {}
+        digits = max(2, len(str(max(len(page.cells) - 1, 0))))
+        for slot, (key, (x, y)) in enumerate(page.cells.items()):
+            name = f"{job.name}-{slot:0{digits}d}"
+            key_to_name[key] = name
+            sprites.append({"name": name, "rect": unity_rect(x, y, width, height, page.size[1]),
+                            "pivot": list(pivot), "pixels_per_unit": job.ppu})
+        clips = []
+        for clip in page.clips:
+            frames = [{"sprite": key_to_name[sprite.frames[index].key], "duration_ms": duration}
+                      for index, duration in zip(clip.frames, clip.durations)]
+            entry = {"name": clip.name, "loop": clip.loop, "loop_policy": clip.loop_policy, "frames": frames}
+            clips.append(entry)
+            job.info(clip)["unity"] = {"file": json_name, "frames": [frame["sprite"] for frame in frames]}
+        job.write_json(folder / json_name, {
+            "schema": UNITY_SCHEMA,
+            "name": job.name,
+            "image": image_name,
+            "atlas_size": list(page.size),
+            "frame_size": [width, height],
+            "pixels_per_unit": job.ppu,
+            "filter_mode": filter_mode,
+            "pivot": list(pivot),
+            "sprites": sprites,
+            "clips": clips,
+        })
+        written.append(folder / json_name)
+    return written
+
+
 # --------------------------------------------------------------------------- round trips
 
 def verify_aseprite(job: Job, json_paths: list[Path]) -> None:
@@ -983,6 +1047,66 @@ def verify_sprite3d(job: Job, folder: Path) -> None:
     job.check("sprite3d_paths_relative", "pass", {"contracts": len(sprite.clips)})
 
 
+def verify_unity(job: Job, json_paths: list[Path]) -> None:
+    """Parse every Unity JSON and atlas back; compare rects, pixels, pivot, durations and loop flags."""
+    sprite = job.sprite
+    width, height = sprite.frame_size
+    expected_pivot = unity_pivot(sprite.anchor, sprite.frame_size)
+    total = 0
+    for page, json_path in zip(job.pages, json_paths):
+        document = json.loads(json_path.read_text(encoding="utf-8"))
+        require(document.get("schema") == UNITY_SCHEMA, f"{json_path.name}: unsupported schema")
+        atlas = np.asarray(forge_core.load_rgba(json_path.parent / document["image"])[0])
+        atlas_w, atlas_h = int(atlas.shape[1]), int(atlas.shape[0])
+        require(document["atlas_size"] == [atlas_w, atlas_h], f"{json_path.name}: atlas_size differs from the PNG")
+        require(document["frame_size"] == [width, height], f"{json_path.name}: frame_size differs")
+        require(abs(document["pixels_per_unit"] - job.ppu) <= 1e-12 * max(1.0, job.ppu),
+                f"{json_path.name}: pixels_per_unit {document['pixels_per_unit']!r} differs from {job.ppu}")
+        require(len(document["pivot"]) == 2
+                and all(abs(a - b) <= 1e-12 for a, b in zip(document["pivot"], expected_pivot)),
+                f"{json_path.name}: document pivot {document['pivot']!r} differs from {expected_pivot}")
+        sprites = document["sprites"]
+        require(isinstance(sprites, list) and len(sprites) == len(page.cells),
+                f"{json_path.name}: {len(sprites) if isinstance(sprites, list) else 'non-list'} sprites, "
+                f"expected {len(page.cells)} unique cells")
+        by_name = {}
+        for entry, (key, (x, y)) in zip(sprites, page.cells.items()):
+            require(isinstance(entry, dict) and isinstance(entry.get("name"), str) and entry["name"]
+                    and entry["name"] not in by_name, f"{json_path.name}: sprite names must be unique and non-empty")
+            rect = entry["rect"]
+            require(isinstance(rect, dict) and rect == unity_rect(x, y, width, height, atlas_h),
+                    f"{json_path.name}: sprite {entry.get('name')!r} rect {rect!r} is not the bottom-left packing of "
+                    f"cell {(x, y)}")
+            origin = packing_origin(rect, atlas_h)
+            require(origin == (x, y) and rect["w"] == width and rect["h"] == height,
+                    f"{json_path.name}: sprite {entry['name']!r} packing origin {origin} differs")
+            require(np.array_equal(atlas[origin[1]:origin[1] + height, origin[0]:origin[0] + width],
+                                   {frame.key: frame.pixels for frame in sprite.frames.values()}[key]),
+                    f"{json_path.name}: sprite {entry['name']} pixels differ from the packed cell")
+            require(len(entry["pivot"]) == 2
+                    and all(abs(a - b) <= 1e-12 for a, b in zip(entry["pivot"], expected_pivot)),
+                    f"{json_path.name}: sprite {entry['name']} pivot differs from the mapping table")
+            require(abs(entry["pixels_per_unit"] - job.ppu) <= 1e-12 * max(1.0, job.ppu),
+                    f"{json_path.name}: sprite {entry['name']} pixels_per_unit differs")
+            by_name[entry["name"]] = entry
+        require(len(document["clips"]) == len(page.clips), f"{json_path.name}: clip count differs")
+        for clip_doc, clip in zip(document["clips"], page.clips):
+            require(clip_doc["name"] == clip.name and clip_doc["loop"] is clip.loop
+                    and len(clip_doc["frames"]) == len(clip.frames),
+                    f"{json_path.name}: clip {clip.name} name, loop or frame count differs")
+            require([frame["duration_ms"] for frame in clip_doc["frames"]] == clip.durations,
+                    f"{json_path.name}: clip {clip.name} durations differ")
+            for frame_doc, index in zip(clip_doc["frames"], clip.frames):
+                require(frame_doc["sprite"] in by_name,
+                        f"{json_path.name}: clip {clip.name} names unknown sprite {frame_doc['sprite']!r}")
+                ox, oy = packing_origin(by_name[frame_doc["sprite"]]["rect"], atlas_h)
+                require(np.array_equal(atlas[oy:oy + height, ox:ox + width], sprite.frames[index].pixels),
+                        f"{json_path.name}: clip {clip.name} sprite {frame_doc['sprite']} pixels differ from "
+                        f"source frame {index}")
+            total += len(clip.frames)
+    job.check("unity_roundtrip", "pass", {"pages": len(json_paths), "frames": total})
+
+
 # --------------------------------------------------------------------------- export
 
 def _default_name(output_dir: Path) -> str:
@@ -1019,12 +1143,14 @@ def export(args: argparse.Namespace) -> dict:
     targets = list(TARGETS) if args.target == "all" else [args.target]
     sampling = resolve_sampling(args.sampling, sprite.top)
     scale = _scale(args, sprite, "godot-sprite3d" in targets)
+    pixel_size = scale["pixel_size"] if scale else (args.pixel_size or GODOT_DEFAULT_PIXEL_SIZE)
+    ppu = args.ppu if args.ppu is not None else 1 / pixel_size
     # Atlas pages exist only for the atlas targets; godot-sprite3d draws per-frame textures.
     atlas = any(target in ATLAS_TARGETS for target in targets)
     pages = plan_pages(sprite, args.max_atlas_size, args.padding, args.extrude) if atlas else []
     final = Path(args.output_dir)
     with forge_core.staged_output(final) as stage:
-        job = Job(sprite, stage, name, targets, pages, sampling, args.godot_fps, args.billboard, scale)
+        job = Job(sprite, stage, name, targets, pages, sampling, args.godot_fps, args.billboard, scale, ppu)
         width, height = sprite.frame_size
         (ax, ay), default = sprite.anchor, sprite.default_clip
         if "aseprite-json" in targets:
@@ -1043,6 +1169,8 @@ def export(args: argparse.Namespace) -> dict:
                 "pixel_size": scale["pixel_size"], "offset": ("Vector2", [width / 2 - ax, ay - height / 2]),
                 "animation": ("StringName", default)})
             verify_sprite3d(job, tres.parent)
+        if "unity" in targets:
+            verify_unity(job, write_unity(job))
         if job.pages:
             max_side = max(max(page.size) for page in job.pages)
             require(max_side <= args.max_atlas_size, f"atlas side {max_side} exceeds {args.max_atlas_size}")
@@ -1083,7 +1211,7 @@ def export_document(job: Job, final: Path, args: argparse.Namespace) -> dict:
     inputs += [forge_core.file_ref(sprite.frames[i].path, final) for i in sorted(sprite.frames)]
     warned = any(check["status"] == "warn" for check in job.checks)
     pixel_size = job.scale["pixel_size"] if job.scale else (args.pixel_size or GODOT_DEFAULT_PIXEL_SIZE)
-    ppu = args.ppu if args.ppu is not None else 1 / pixel_size
+    ppu = job.ppu
     return {
         "schema": EXPORT_SCHEMA,
         "name": job.name,
@@ -1106,9 +1234,9 @@ def export_document(job: Job, final: Path, args: argparse.Namespace) -> dict:
         "files": outputs,
         "qa": {
             "status": "warn" if warned else "pass",
-            "method": ("round trip: every written atlas, Aseprite JSON, SpriteFrames .tres, scene .tscn and Sprite3D "
-                       "contract was parsed back and compared with the source frames (exact RGBA), integer durations, "
-                       "loop flags, events and the shared anchor"),
+            "method": ("round trip: every written atlas, Aseprite JSON, Unity sprite JSON, SpriteFrames .tres, "
+                       "scene .tscn and Sprite3D contract was parsed back and compared with the source frames "
+                       "(exact RGBA), integer durations, loop flags, events and the shared anchor"),
             "notProven": [
                 "Imports into the Aseprite, Godot 4, Phaser, PixiJS and Unity editors or runtimes were not run; "
                 "only parse-level round trips were checked.",
@@ -1160,9 +1288,9 @@ def _pitch(text: str) -> float:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Export built sprite clips (animation-clips.json v1/v2) to an Aseprite JSON atlas and Godot 4 "
-                    "SpriteFrames/Sprite3D. Every output is parsed back and checked before the directory is "
-                    "published; engine imports are not verified by this tool.",
+        description="Export built sprite clips (animation-clips.json v1/v2) to an Aseprite JSON atlas, Godot 4 "
+                    "SpriteFrames/Sprite3D, and Unity sprite-sheet metadata. Every output is parsed back and "
+                    "checked before the directory is published; engine imports are not verified by this tool.",
         epilog="Example: python export_engine.py --clips out/hero/animation-clips.json --target all "
                "--output-dir out/hero-engine")
     parser.add_argument("--clips", type=Path, required=True,
@@ -1190,7 +1318,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--billboard", choices=tuple(GODOT_BILLBOARD), default="enabled",
                         help="Sprite3D billboard mode (default: enabled)")
     parser.add_argument("--ppu", type=_positive_float,
-                        help="Unity pixels per unit for the mapping table (default: 1 / pixel size)")
+                        help="Unity pixels per unit for the mapping table and --target unity "
+                             "(default: 1 / pixel size)")
     parser.add_argument("--camera-pitch-deg", type=_pitch,
                         help="camera pitch for the fixed-y billboard compensation example in the mapping table")
     return parser

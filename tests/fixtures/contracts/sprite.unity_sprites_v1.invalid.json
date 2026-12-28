@@ -1,0 +1,33 @@
+{
+  "cases": [
+    {
+      "why": "sprite widths are positive pixels",
+      "set": "/sprites/0/rect/w",
+      "value": 0,
+      "error": "0 is less than the minimum of 1"
+    },
+    {
+      "why": "pixels per unit is positive",
+      "set": "/pixels_per_unit",
+      "value": 0,
+      "error": "0 is less than or equal to the minimum of 0"
+    },
+    {
+      "why": "clips declare loop versus one-shot",
+      "remove": "/clips/0/loop",
+      "error": "'loop' is a required property"
+    },
+    {
+      "why": "the atlas image is a relative path",
+      "set": "/image",
+      "value": "C:\\hero.png",
+      "error": "does not match"
+    },
+    {
+      "why": "filter mode is Point or Bilinear",
+      "set": "/filter_mode",
+      "value": "Trilinear",
+      "error": "'Trilinear' is not one of"
+    }
+  ]
+}

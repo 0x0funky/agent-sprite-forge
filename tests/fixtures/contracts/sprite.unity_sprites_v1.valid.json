@@ -1,0 +1,45 @@
+{
+  "schema": "generate2dsprite.unity_sprites.v1",
+  "name": "hero",
+  "image": "hero.png",
+  "atlas_size": [92, 108],
+  "frame_size": [40, 48],
+  "pixels_per_unit": 16.0,
+  "filter_mode": "Point",
+  "pivot": [0.5, 0.08333333333333337],
+  "sprites": [
+    {
+      "name": "hero-00",
+      "rect": {"x": 3, "y": 57, "w": 40, "h": 48},
+      "pivot": [0.5, 0.08333333333333337],
+      "pixels_per_unit": 16.0
+    },
+    {
+      "name": "hero-01",
+      "rect": {"x": 47, "y": 57, "w": 40, "h": 48},
+      "pivot": [0.5, 0.08333333333333337],
+      "pixels_per_unit": 16.0
+    }
+  ],
+  "clips": [
+    {
+      "name": "idle",
+      "loop": true,
+      "loop_policy": "pingpong",
+      "frames": [
+        {"sprite": "hero-00", "duration_ms": 100},
+        {"sprite": "hero-01", "duration_ms": 100},
+        {"sprite": "hero-00", "duration_ms": 100}
+      ]
+    },
+    {
+      "name": "attack",
+      "loop": false,
+      "loop_policy": "oneshot",
+      "frames": [
+        {"sprite": "hero-01", "duration_ms": 80},
+        {"sprite": "hero-00", "duration_ms": 200}
+      ]
+    }
+  ]
+}
