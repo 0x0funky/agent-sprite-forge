@@ -74,6 +74,27 @@ class AlphaGeometryTests(unittest.TestCase):
         self.assertEqual(meta["geometry"]["scale_ratio"], [1, 10])
         self.assertEqual(meta["qc_summary"]["pixel_grid_off_edges"], 0)
 
+    def test_reject_edge_touch_respects_a_reviewed_source_edge(self) -> None:
+        """Pull request 10: --reject-edge-touch refused raw contact that --allow-source-edge-touch had allowed; a
+        finished frame that touches its edge is refused as before."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            refused = process_error(*fox_args(root, "--reject-edge-touch"))
+            self.assertEqual(refused, "QC failed: frames touch a cell edge: [[0, 2], [0, 3]]")
+            meta, _out = process(*fox_args(root, "--reject-edge-touch", "--allow-source-edge-touch"))
+            self.assertEqual((meta["source_edge_touch_frames"], meta["output_edge_touch_frames"]), ([[0, 2], [0, 3]], []))
+            sheet = Image.new("RGBA", (40, 40), (255, 0, 255, 255))
+            for row in range(2):
+                for column in range(2):
+                    sheet.paste(BODY, (column * 20, row * 20 + 5, column * 20 + 6, row * 20 + 15))
+            sheet.save(root / "raw.png")
+            common = ["--input", str(root / "raw.png"), "--target", "asset", "--mode", "idle", "--trim-border", "0",
+                      "--edge-clean-depth", "0", "--cell-size", "32", "--component-mode", "largest", "--strict-qc",
+                      "--reject-edge-touch", "--allow-source-edge-touch"]
+            process(*common, "--fit-scale", "0.5", "--output-dir", str(root / "small"))
+            message = process_error(*common, "--fit-scale", "1.0", "--output-dir", str(root / "full"))
+        self.assertIn("frames touch a cell edge: [[0, 0], [0, 1], [1, 0], [1, 1]]", message)
+
     def test_fox_godot_height_uses_the_visible_subject(self) -> None:
         """r03b: the Godot pixel size comes from the visible 37.5 px, not the 41 px haze-inflated height."""
         with tempfile.TemporaryDirectory() as temp:

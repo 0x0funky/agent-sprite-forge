@@ -99,7 +99,7 @@ Host image tools return their own canvas: 1254x1254, 1672x941 and 1774x887 are c
 - `--max-body-scale-cv` limits the variation of the visible output subject height across frames (0.08 suits grounded humanoids; crouches, flight and creature posture changes legitimately exceed it).
 - `--max-anchor-y-std` limits the normalized vertical anchor spread (0.05).
 - `--scale-profile` compares the median output subject height with the profile's reference height (`--max-profile-scale-drift`, 0.08 recommended). Version 2 profiles store `reference.output_subject_height_px`; version 1 profiles are still read and keep their old cell-area metric. A flag that differs from the profile is an error unless `--profile-override`; applied values are printed and recorded under `profile_applied`.
-- `--allow-source-edge-touch` accepts a visually reviewed raw contour that touches its cell edge. It never accepts clipped output, clamping or empty frames. Regenerate a cut-off snout, tail or weapon.
+- `--allow-source-edge-touch` accepts a visually reviewed raw contour that touches its cell edge, under `--strict-qc` and under `--reject-edge-touch`. It never accepts clipped output, clamping or empty frames. Regenerate a cut-off snout, tail or weapon.
 
 Numbers do not prove pose quality, identity, timing or the loop seam; review frames at game size.
 

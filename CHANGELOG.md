@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.1.3 — 2026-12-28 — eight small repairs, sent in by five people
+
+Thank you! What used to stop, or to go wrong without a word, now works.
+
+### Fixed
+
+- **Frame 10 comes after frame 9.** `animation_review.py`, `gait_loop.py`, `retime.py` and `engine_export.py` read `sheet-1.png` to `sheet-16.png` as 1, 10, 11 and so on, then 2. Numbers count by value now; names with leading zeros keep their order. A selection saved from frames without leading zeros may be refused now: make it again. ([rudycelekli](https://github.com/rudycelekli), [#27](https://github.com/0x0funky/agent-sprite-forge/pull/27))
+- **`pixel_edit.py apply` always writes a PNG.** A WebP was written lossy under its own name, so nearly every dot changed; a JPEG stopped the tool. `file` in the JSON line names what was written. ([rudycelekli](https://github.com/rudycelekli), [#28](https://github.com/0x0funky/agent-sprite-forge/pull/28))
+- **`conform_background.py --mode ground-fit` stopped for some sizes** with "box offset can't be negative", for example from 1536x1024 to 1920x1080. ([rudycelekli](https://github.com/rudycelekli), [#29](https://github.com/0x0funky/agent-sprite-forge/pull/29))
+- **`pixel_edit.py` reads an edits file saved by Windows PowerShell 5.1**, which begins with a byte order mark. ([rudycelekli](https://github.com/rudycelekli), [#30](https://github.com/0x0funky/agent-sprite-forge/pull/30))
+- **HiBit cleans lone dots on the edge of a picture too**, not only inside it. ([xyvara](https://github.com/xyvara), [#25](https://github.com/0x0funky/agent-sprite-forge/pull/25))
+- **`pixel_reduce.py --upscale` never writes two pictures to one name.** With `hero.png` and `hero@2x.png` as input one of them was lost; now it stops and says which name clashes. ([AUMANSH](https://github.com/AUMANSH), [#23](https://github.com/0x0funky/agent-sprite-forge/pull/23))
+- **`--reject-edge-touch` respects `--allow-source-edge-touch`** (`generate2dsprite.py process`): a raw cell you have looked at may touch its edge, a finished frame may not. (proposed by [loonghao](https://github.com/loonghao), [#10](https://github.com/0x0funky/agent-sprite-forge/pull/10))
+
+### Added
+
+- **`route_media.py video --upload-url`** for xAI teams without data retention, which have to say where the clip goes. Only the host and a hash of the address are kept. For the API route; the Grok CLI has no such setting here. ([KaustubhRai-89](https://github.com/KaustubhRai-89), [#31](https://github.com/0x0funky/agent-sprite-forge/pull/31))
+
+### How it was checked
+
+- Every repair has a test that fails on 1.1.2 and passes now, and the whole suite passes.
+- `--upload-url` was tried against a stand-in for xAI's server, not with a paid call.
+
 ## 1.1.2 — 2026-12-28 — a README one can read, and what each AI can do
 
 The README had grown to 1,490 lines. It is one page again, in all five languages; what stood in it is kept on pages by subject in `docs/`. New is a comparison: what Codex, Grok, Antigravity and Claude Code each make of the same request, with numbers and weak spots. Words and pictures only: no tool, no default, no route works differently.

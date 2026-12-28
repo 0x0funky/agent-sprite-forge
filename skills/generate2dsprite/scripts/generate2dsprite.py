@@ -2165,7 +2165,8 @@ def _qc_errors_and_checks(metadata: dict[str, Any], args: argparse.Namespace,
                 errors.append(message)
         checks.append({"id": check_id, "status": status, "value": value, "threshold": threshold})
 
-    edge = metadata["edge_touch_frames"]
+    # a raw cell that was looked at and allowed is no reason to refuse; a finished frame that touches is
+    edge = metadata["output_edge_touch_frames" if args.allow_source_edge_touch else "edge_touch_frames"]
     if args.reject_edge_touch:
         check("edge_touch_frames", bool(edge), edge, [], True, f"frames touch a cell edge: {edge}")
     check("empty_frames", bool(metadata["empty_frames"]), metadata["empty_frames"], [], strict,
@@ -2715,8 +2716,8 @@ def build_parser() -> argparse.ArgumentParser:
         "--allow-source-edge-touch",
         action="store_true",
         help=(
-            "Under strict QC, allow a visually reviewed raw source-cell edge touch while still "
-            "rejecting output-edge contact, clamping, and empty frames."
+            "Under --strict-qc and --reject-edge-touch, allow a visually reviewed raw source-cell edge touch "
+            "while still rejecting output-edge contact, clamping, and empty frames."
         ),
     )
     process_parser.add_argument("--strict-qc", action="store_true")
