@@ -60,7 +60,7 @@ are the same verbs with the same flags (`--out-dir` stays the old name of `--out
 
 Inputs and rules:
 
-- `--clean-dir` frames are read sorted by name (`clean_*.png` when present, otherwise every
+- `--clean-dir` frames are read sorted by name, numbers by value (`clean_*.png` when present, otherwise every
   PNG); they must share one canvas. At most 128 million decoded pixels per package.
 - Timing comes from `--fps` (`12`, `24000/1001`) or from `--selection`. A v1 selection packages
   `[start, endExclusive)` at its `fps`; a v2 selection supplies 0-based `sourceIndices`

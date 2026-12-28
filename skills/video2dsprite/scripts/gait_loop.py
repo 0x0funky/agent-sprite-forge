@@ -10,8 +10,8 @@
   measure-stride  stride per frame from ground-band matching against the root motion,
                   and the most rest-like entry frame (stance-aligned silhouette XOR).
 
-Frame indices are 0-based positions in the lexically sorted *.png list (the order
-animation_review.py uses); every interval is [start, endExclusive). Inputs are never
+Frame indices are 0-based positions in the *.png list sorted by name, numbers by value
+(frame_2 before frame_10; the order animation_review.py uses); every interval is [start, endExclusive). Inputs are never
 modified. Pixel evidence cannot certify foot contact, identity or art, so every
 selection stays 'selected-needs-visual-review'.
 """
@@ -21,6 +21,7 @@ import argparse
 import json
 import math
 import os
+import re
 import sys
 from dataclasses import dataclass, field
 from fractions import Fraction
@@ -236,12 +237,17 @@ def write_selection_files(stage: Path, documents: dict[str, Any]) -> None:
 
 # --------------------------------------------------------------------------- frames and features
 
+def natural_key(path: Path) -> list[Any]:
+    """Sort frame_2 before frame_10."""
+    return [int(part) if part.isdigit() else part.lower() for part in re.split(r"(\d+)", path.name)]
+
+
 def frame_paths(directory: Path, minimum: int = 2) -> list[Path]:
     """Sorted ``*.png`` files: the same list and order as animation_review.sources()."""
     directory = Path(directory)
     if not directory.is_dir():
         raise ValueError(f"frames directory not found: {directory}")
-    paths = sorted(directory.glob("*.png"))
+    paths = sorted(directory.glob("*.png"), key=natural_key)
     if len(paths) < minimum:
         raise ValueError(f"need at least {minimum} PNG frames in {directory}, found {len(paths)}")
     if len(paths) > MAX_FRAMES:
