@@ -74,6 +74,7 @@ python "<skill-dir>/scripts/route_media.py" video --prompt-file prompts/run.txt 
 | `--transparent` | image: a native transparent background where the model has one (OpenAI GPT Image); elsewhere a note says to key the backdrop |
 | `--last-frame` | video: pins the end frame (same canvas as the first frame) where the route can; the result says `lastFrameUsed` |
 | `--keyframe PATH@SECONDS` | video: an intermediate frame, up to 4 (xAI `grok-imagine-video-1.5` at 480p or 720p; other routes drop them with a note) |
+| `--upload-url URL` | video, xAI only: the https `output.upload_url` that zero-data-retention teams must supply; `job.json` keeps only its host and hash (a signed URL's signature is never stored) |
 | `--duration`, `--resolution` | video: 1..15 seconds (default 6, snapped per model; Grok (local CLI) 6 or 10); `480p`, `720p` (default) or `1080p` |
 | `--model` | the API model (fal.ai: its endpoint id); with `auto`, only providers that list it are tried. The local CLIs choose their own model; the Antigravity agent's model is `FORGE_AGY_MODEL` or `models.antigravity-cli` in the user config file |
 | `--tier` | `draft`, `standard` (default) or `hero`: each provider's model for that tier, for example Gemini Pro for hero masters and xAI 1.5 Lite for draft clips |

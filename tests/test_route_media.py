@@ -276,6 +276,33 @@ def test_api_video_pins_the_last_frame_when_the_model_can(env, capsys, monkeypat
     assert "last_frame" not in json.loads(transport.calls[0].body)
 
 
+def test_xai_video_forwards_upload_url_for_zdr_teams(env, capsys, monkeypatch):
+    """Issue #11: xAI zero-data-retention teams need output.upload_url; route_media forwards --upload-url and
+    never stores the signed URL."""
+    monkeypatch.setenv("XAI_API_KEY", XAI_KEY)
+    signed = "https://upload.example/zdr?sig=SIGNATURE-PRIVATE"
+    transport = Fake([{"request_id": "req-1"}, {"status": "done", "video": {"url": "https://media.example/v.mp4"}}])
+    code, result, err = run(capsys, "video", "--prompt-file", "prompt.txt", "--reference", "first.png",
+                            "--upload-url", signed, "--out-dir", "out/zdr", transport=transport)
+    assert code == 0, err
+    assert json.loads(transport.calls[0].body)["output"] == {"upload_url": signed}
+    job_text = Path(result["job"]).read_text(encoding="utf-8")
+    assert "SIGNATURE-PRIVATE" not in job_text
+    assert json.loads(job_text)["uploadUrl"] == {"host": "upload.example", "sha256": media.digest(signed.encode("utf-8"))}
+    code, result, err = run(capsys, "video", "--prompt-file", "prompt.txt", "--reference", "first.png",
+                            "--upload-url", "http://upload.example/zdr", "--out-dir", "out/zdr-bad", transport=transport)
+    assert code == 1 and "https URL" in err
+
+
+def test_upload_url_is_refused_on_a_non_xai_video_route(env, capsys):
+    env.installed["grok"] = True
+    code, result, err = run(capsys, "video", "--prompt-file", "prompt.txt", "--reference", "first.png",
+                            "--route", "grok-acp", "--upload-url", "https://upload.example/zdr", "--out-dir",
+                            "out/zdr-grok", transport=Refuse())
+    assert code == 1 and "--upload-url is an xAI option" in err, (code, err)
+    assert not (env.project / "out" / "zdr-grok").exists()
+
+
 def test_an_account_refusal_passes_the_request_to_the_next_route(env, capsys, monkeypatch):
     monkeypatch.setenv("OPENAI_API_KEY", OPENAI_KEY)
     configure(XAI_API_KEY=XAI_KEY)

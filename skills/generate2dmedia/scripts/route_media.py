@@ -429,6 +429,11 @@ def check_inputs(args: argparse.Namespace) -> list:
             raise RouteError("--duration must be 1..15 seconds")
         if len(keyframes) > 4:
             raise RouteError("at most 4 keyframes")
+        if args.upload_url:
+            try:
+                generate_media.upload_target(args.upload_url)
+            except generate_media.MediaError as exc:
+                raise RouteError(str(exc)) from None
     return warnings
 
 
@@ -486,8 +491,13 @@ def api_argv(candidate: Candidate, args: argparse.Namespace) -> list:
         if candidate.transparent:
             argv.append("--transparent")
     else:
+        if args.upload_url and provider != "xai":
+            raise RouteError("--upload-url is an xAI option (output.upload_url for zero-data-retention teams); "
+                             "it cannot be sent to " + candidate.route)
         argv += ["--reference", str(args.reference), "--duration", str(candidate.duration or args.duration),
                  "--resolution", args.resolution]
+        if args.upload_url:
+            argv += ["--upload-url", args.upload_url]
         if candidate.pin:
             argv += ["--last-frame", str(args.last_frame)]
         if candidate.keyframes:
@@ -508,6 +518,9 @@ def local_argv(candidate: Candidate, args: argparse.Namespace) -> list:
         verb, references = "edit", args.reference[:1]
     else:
         verb, references = "image", list(args.reference)
+    if args.command == "video" and args.upload_url:
+        raise RouteError("--upload-url is an xAI option (output.upload_url for zero-data-retention teams); "
+                         "it cannot be sent to " + candidate.route)
     argv = [verb, "--route", candidate.target, "--prompt-file", str(args.prompt_file), "--output-dir",
             str(args.out_dir), *_common(args), "--allow-duplicate"]
     for reference in references:
@@ -678,6 +691,8 @@ def build_parser() -> argparse.ArgumentParser:
             command.add_argument("--duration", type=int, default=6, help="seconds, 1..15 (default 6); snapped to the "
                                                                          "nearest length the model renders")
             command.add_argument("--resolution", choices=VIDEO_RESOLUTIONS, default="720p")
+            command.add_argument("--upload-url", help="xAI zero-data-retention teams: an https upload URL sent as "
+                                                      "output.upload_url (only --route xai; stored as host + hash)")
         command.add_argument("--out-dir", required=True, help="new folder for generated.<ext>, job.json and prompt.txt")
         command.add_argument("--route", type=route_value, default="auto", metavar="ROUTE", help=_route_help(kind))
         command.add_argument("--model", help="the API model to use (fal.ai: its endpoint id); with auto, only the "
