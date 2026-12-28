@@ -65,6 +65,18 @@ def test_progress_appends_one_valid_line_per_stage_change_and_never_prints(tmp_p
     assert fc.PROGRESS_ENV not in fc.child_env_without_progress()
 
 
+def test_a_new_run_starts_a_fresh_progress_file(tmp_path, capsys, monkeypatch):
+    monkeypatch.delenv(fc.PROGRESS_ENV, raising=False)
+    target = tmp_path / "progress.jsonl"
+    first = fc.Progress("demo", target)
+    first("previous-run")
+    first("done")
+    second = fc.Progress("demo", target)
+    second("prompt")
+    second("done")
+    assert [line["stage"] for line in lines_of(target)] == ["prompt", "done"]
+
+
 def test_an_unwritable_progress_file_warns_once_and_never_fails_the_run(tmp_path, capsys):
     blocker = tmp_path / "a-file"
     blocker.write_text("x", encoding="utf-8")

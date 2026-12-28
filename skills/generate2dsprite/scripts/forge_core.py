@@ -254,13 +254,15 @@ def utc_timestamp(moment: datetime | None = None) -> str:
 # --------------------------------------------------------------------------- host API: progress and locks
 
 class Progress:
-    """Stage changes for a host: one JSON line each, appended to a progress file.
+    """Stage changes for a host: one JSON line each in the run's own progress file.
 
     The file comes from ``path`` (a tool's ``--progress-file``), else from the
     ``FORGE_PROGRESS_FILE`` environment variable; without either the reporter does
-    nothing. Each call appends ``{"t", "tool", "stage", "done", "total", "message"}``
+    nothing. The first call starts a fresh file (an existing file left by an earlier
+    run is replaced, so no stale stage lines leak into this run); later calls append
+    their line ``{"t", "tool", "stage", "done", "total", "message"}``
     (forge.progress.v1, host.schema.json: ``t`` an RFC 3339 UTC time, ``done`` and
-    ``total`` counts or null, ``message`` short ASCII-safe text or null) and flushes
+    ``total`` counts or null, ``message`` short ASCII-safe text or null) and flush
     it, so a host can tail the file while the tool runs. A call that repeats the last
     line is skipped. Progress never touches stdout (the one summary line stays the
     only stdout line) and never fails a run: when the file cannot be written, one
@@ -272,6 +274,7 @@ class Progress:
         self.tool = str(tool)
         self.path: Path | None = Path(raw) if raw else None
         self._last: tuple | None = None
+        self._first = True
         self._lock = threading.Lock()
 
     @property
@@ -292,9 +295,11 @@ class Progress:
                     "message": None if message is None else ascii_text(str(message))[:300]}
             try:
                 self.path.parent.mkdir(parents=True, exist_ok=True)
-                with open(self.path, "a", encoding="utf-8", newline="\n") as stream:
+                mode = "w" if self._first else "a"
+                with open(self.path, mode, encoding="utf-8", newline="\n") as stream:
                     stream.write(json.dumps(line, ensure_ascii=True, allow_nan=False) + "\n")
                     stream.flush()
+                self._first = False
             except (OSError, ValueError) as error:
                 print(ascii_text(f"warning: the progress file {self.path.name} cannot be written "
                                  f"({type(error).__name__}); progress is off for this run"), file=sys.stderr)
