@@ -224,12 +224,12 @@ def clean_isolated(idx: np.ndarray, palette: Any | None = None, *, passes: int =
     data = np.array(idx, np.int32, copy=True)
     pal = None if palette is None else np.asarray(palette, np.float32) * RGB_WEIGHTS
     for _ in range(int(passes)):
-        padded = np.pad(data, 1, mode="edge")
+        padded = np.pad(data, 1, constant_values=-2)  # -2: outside the image, not a neighbour
         nb = np.stack([padded[1:-1, 2:], padded[1:-1, :-2], padded[2:, 1:-1], padded[:-2, 1:-1]])
-        agree = np.stack([(nb == nb[j]).sum(0) for j in range(4)])
+        agree = np.stack([np.where(nb[j] >= 0, (nb == nb[j]).sum(0), 0) for j in range(4)])
         best = np.take_along_axis(nb, agree.argmax(0)[None], 0)[0]
         solid = data >= 0
-        lone = solid & erode4(solid) & ~np.any(nb == data, axis=0) & (agree.max(0) >= 2) & (best >= 0)
+        lone = solid & ~np.any(nb == TRANSPARENT, axis=0) & ~np.any(nb == data, axis=0) & (agree.max(0) >= 2) & (best >= 0)
         if pal is not None:
             gap = np.sqrt(((pal[np.clip(data, 0, None)] - pal[np.clip(best, 0, None)]) ** 2).sum(-1))
             lone &= gap < keep_contrast
