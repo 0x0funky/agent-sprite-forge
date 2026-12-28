@@ -477,6 +477,24 @@ def test_hibit_fx_pixelizes_registered_frames_into_one_palette(tmp_path):
     assert refused.returncode == 1 and "drop it" in refused.stderr and not (tmp_path / "bad").exists()
 
 
+@pytest.mark.parametrize("naming", [["--mode", "impact"], ["--mode", "sheet", "--label-prefix", "burst"]])
+def test_hibit_fx_reads_process_output_under_any_frame_name(tmp_path, naming):
+    sheet = np.full((3 * 128, 4 * 128, 3), (255, 0, 255), np.uint8)
+    for i in range(12):
+        y, x = i // 4 * 128 + 56, i % 4 * 128 + 16
+        sheet[y:y + 16, x:x + 8 * (i + 1)] = (247, 194, 72)
+    Image.fromarray(sheet).save(tmp_path / "fx-sheet.png")
+    done = run_cli([script_path("generate2dsprite", "generate2dsprite"), "process", "--input", tmp_path / "fx-sheet.png",
+                    "--target", "asset", *naming, "--rows", "3", "--cols", "4", "--scale-strategy", "registered",
+                    "--cell-size", "128", "--output-dir", tmp_path / "burst"], "cp1252")
+    assert done.returncode == 0, done.stderr
+    result = run_cli([script_path("generate2dsprite", "hibit_fx"), "pixelize", "--frames", tmp_path / "burst",
+                      "--output-dir", tmp_path / "fx", "--target-px", "24", "--colors", "2"], "cp1252")
+    assert result.returncode == 0, result.stderr
+    widths = [int((frame[..., 3] > 0).any(0).sum()) for frame in frames_of(tmp_path / "fx" / "frames")]
+    assert len(widths) == 12 and widths == sorted(widths) and widths[-1] > widths[0]   # frame 10 after frame 9
+
+
 def test_new_clis_print_ascii_help():
     for skill, name in (("generate2dmap", "hibit_plate"), ("generate2dsprite", "fx_pixelfx"),
                         ("generate2dsprite", "hibit_fx")):
