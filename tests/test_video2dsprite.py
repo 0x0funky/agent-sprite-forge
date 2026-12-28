@@ -230,6 +230,30 @@ def test_clean_accepts_raw_named_frames(tmp_path, capsys):
     assert code == 1 and "frame_*.png or raw_*.png" in stderr
 
 
+@pytest.mark.parametrize("prefix", ["frame", "raw", "clean"])
+def test_clean_and_sample_read_frames_in_numeric_order(tmp_path, capsys, prefix):
+    source = tmp_path / "frames"
+    source.mkdir()
+    for n in (10, 2, 1):
+        frame(color=(n * 20, 80, 120, 255)).save(source / f"{prefix}_{n}.png")
+
+    out = tmp_path / "out"
+    if prefix == "clean":
+        args = ["sample", "--clean-dir", source, "--frame-counts", "3"]
+        folder, pattern = out / "sprite" / "x3", "sprite_*.png"
+    else:
+        args = ["clean", "--raw-dir", source]
+        folder, pattern = out, "clean_*.png"
+    code, _, stderr = run_main([*args, "--output-dir", out], capsys)
+    assert code == 0, stderr
+
+    reds = []
+    for path in sorted(folder.glob(pattern)):
+        with Image.open(path) as image:
+            reds.append(image.getpixel((image.width // 2, image.height // 2))[0])
+    assert reds == [20, 40, 200]
+
+
 def test_old_out_dir_spelling_and_one_line_summary(tmp_path, capsys):
     """--out-dir still works; the summary names the output and metadata paths (report v2 P1-7)."""
     raw = write_raw_frames(tmp_path / "raw", subject_frames(4))
