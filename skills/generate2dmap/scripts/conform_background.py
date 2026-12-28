@@ -181,7 +181,8 @@ def ground_fit_transform(src_size: tuple[int, int], out_size: tuple[int, int], g
     left = (sw - crop_w) * focus_x
     if top < -1e-9 or top + crop_h > sh + 1e-9 or crop_w > sw + 1e-9:
         raise ValueError("ground-fit needs padding for this ground row; choose another --floor-y.")
-    return Transform(scale, (left, top, left + crop_w, top + crop_h), tuple(out_size))
+    window = (max(0.0, left), max(0.0, top), min(float(sw), left + crop_w), min(float(sh), top + crop_h))
+    return Transform(scale, window, tuple(out_size))  # clamped: float noise at an edge is no box for Pillow
 
 
 def margins(box: Sequence[float], window: Sequence[float]) -> dict[str, Any]:
