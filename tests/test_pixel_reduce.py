@@ -162,6 +162,27 @@ def test_several_inputs_get_their_own_grid_and_one_palette(tmp_path):
     assert np.array_equal(rgba(tmp_path / "out" / "b.png"), np.roll(art, 2, axis=1))
 
 
+@pytest.mark.parametrize("reverse", [False, True])
+def test_upscale_output_name_collision_is_rejected(tmp_path, reverse):
+    art = logical_art()
+    sources = [save(tmp_path / "hero.png", upscale(art, 6)),
+               save(tmp_path / "hero@2x.png", upscale(np.roll(art, 2, axis=1), 6))]
+    if reverse:
+        sources.reverse()
+    message = fails("--input", *sources, "--upscale", "2", "--output-dir", tmp_path / "out")
+    assert "same output name" in message and "hero@2x.png" in message
+    assert nothing_published(tmp_path, "out")
+
+
+def test_names_with_upscale_suffix_work_without_upscaling(tmp_path):
+    art = logical_art()
+    first = save(tmp_path / "hero.png", upscale(art, 6))
+    second = save(tmp_path / "hero@2x.png", upscale(np.roll(art, 2, axis=1), 6))
+    ok("--input", first, second, "--output-dir", tmp_path / "out")
+    assert np.array_equal(rgba(tmp_path / "out" / "hero.png"), art)
+    assert np.array_equal(rgba(tmp_path / "out" / "hero@2x.png"), np.roll(art, 2, axis=1))
+
+
 # --------------------------------------------------------------------------- the real fixture
 
 def test_fox_fixture_reports_no_clean_grid(tmp_path):

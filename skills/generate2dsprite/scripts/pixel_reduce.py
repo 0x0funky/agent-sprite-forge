@@ -135,6 +135,10 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         raise tool.ToolError("--colors must be 1..256")
     inputs = tool.expand_inputs(args.input)
     names = tool.output_names(inputs)
+    upscale_names = {name: f"{Path(name).stem}@{args.upscale}x.png" for name in names} if args.upscale > 1 else {}
+    clashes = sorted(set(names).intersection(upscale_names.values()))
+    if clashes:
+        raise tool.ToolError(f"logical and upscaled images would write the same output name: {', '.join(clashes)}")
     images, _ = tool.load_images(inputs)
     for image in images:
         image[image[..., 3] == 0] = 0
@@ -164,7 +168,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             outputs.append(stage / name)
             if args.upscale > 1:
                 upscaled = np.repeat(np.repeat(logical, args.upscale, axis=0), args.upscale, axis=1)
-                target = stage / f"{Path(name).stem}@{args.upscale}x.png"
+                target = stage / upscale_names[name]
                 forge_core.save_png(upscaled, target)
                 outputs.append(target)
             if args.indexed:
