@@ -6,7 +6,7 @@ Every generated image or clip goes through `generate2dmedia/scripts/route_media.
 
 | Order | Route | Images | Video | Used when |
 |---|---|---|---|---|
-| 1 | **API**: a key you configured | OpenAI, Google Gemini, xAI, BytePlus Seedream, fal.ai (reference edits) | xAI, BytePlus Seedance, fal.ai (Kling v3, Veo 3.1, Luma, MiniMax, Wan, Vidu, LTX), Google Gemini Omni | A key is configured. The key is your consent, so there is no per-call question |
+| 1 | **API**: a key you configured | OpenAI, Google Gemini, xAI, BytePlus Seedream, fal.ai (reference edits) | xAI, BytePlus Seedance, fal.ai (Kling v3, Veo 3.1, Luma, MiniMax, Wan, Vidu, LTX); Google Gemini Omni only with `--route gemini` | A key is configured. The key is your consent, so there is no per-call question |
 | 2 | **Local CLI**: your own signed-in Codex, Antigravity or Grok | Codex `image_gen` (up to 8 references), then Antigravity's image generator (references as files; its JPEG is published as PNG), then Grok one-shot image or edit | Grok image-to-video in ACP mode (6 or 10 s) | No key, or every API route refused for an account reason (no key, auth, quota, rate limit). Uses your subscription quota, never an API key |
 | 3 | **Code art** (`codeart2d`) | Code-drawn pixel sprites, vector art, FX, tiles | Rigged animation | The last resort: only when no route exists (`no-route`, exit 3) or when you ask for code-drawn art. Always disclosed as code-drawn |
 
@@ -17,7 +17,7 @@ Every generated image or clip goes through `generate2dmedia/scripts/route_media.
 | Provider | Key variable | Images | Video | Pins the last frame | Notes |
 |---|---|---|---|---|---|
 | OpenAI | `OPENAI_API_KEY` | generate and edit, 16 references, native alpha | none | n/a | `gpt-image-2.5-sunburst` by default |
-| Google Gemini | `GOOGLE_API_KEY` or `GEMINI_API_KEY` | generate and edit, 14 references | Omni, 3–15 s | yes, up to 10 s | Pro model for hero masters; SynthID watermark; Omni gets the still padded to 16:9 |
+| Google Gemini | `GOOGLE_API_KEY` or `GEMINI_API_KEY` | generate and edit, 14 references | Omni, only with `--route gemini`, 3–15 s | yes, up to 10 s | Pro model for hero masters; SynthID watermark; Omni gets the still padded to 16:9 |
 | xAI | `XAI_API_KEY` | generate and edit, 5 references | 1–15 s, 480p–1080p | yes (1.5 at 480p or 720p), up to 4 keyframes | Lite model for drafts |
 | BytePlus ModelArk | `ARK_API_KEY` | Seedream generate and edit, 10 references | Seedance, 4–15 s | yes | activate the models first; no real faces |
 | fal.ai | `FAL_KEY` | reference edits (Nano Banana 2 and Pro, Seedream 5, GPT Image 2) | Kling v3, Veo 3.1, Luma Ray 3.2, MiniMax H3, Wan 3.0, Vidu Q3, LTX-2.5 | yes, on every curated model | Veo and LTX get the still padded to 16:9; the crop box is recorded |

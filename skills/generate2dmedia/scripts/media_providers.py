@@ -46,8 +46,9 @@ import media_config  # noqa: E402  (sibling in this skill's scripts/)
 CAPABILITIES_PATH = HERE.parent / "references" / "capabilities.json"
 CAPABILITIES_SCHEMA = "generate2dmedia.capabilities.v1"
 ORDER = ("openai", "gemini", "xai", "byteplus", "fal")
-# Gemini Omni is the last video provider: whoever has another video key keeps the route they had.
-VIDEO_ORDER = ("xai", "byteplus", "fal", "gemini")
+# Served only when --route names the provider, never by auto, api or providers.order: a Gemini key may be
+# there for images, and must not start paying for clips unasked.
+NAMED_ONLY = {"image": (), "video": ("gemini",)}
 KINDS = ("image", "video")
 TIERS = ("draft", "standard", "hero")
 VIDEO_RESOLUTIONS = ("480p", "720p", "1080p")
@@ -1375,7 +1376,7 @@ def adapter(name) -> Adapter:
 
 
 def providers_for(kind):
-    return [name for name in (VIDEO_ORDER if kind == "video" else ORDER) if kind in adapter(name).kinds]
+    return [name for name in ORDER if kind in adapter(name).kinds]
 
 
 def default_model(provider, kind, tier="standard", settings=None):

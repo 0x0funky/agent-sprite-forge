@@ -8,8 +8,8 @@ import json
 import pytest
 from PIL import Image
 
-from test_media_providers_common import (KEYS, assert_no_secret, assert_valid_contract, http, media_providers,  # noqa: F401
-                                         no_network, png, project, route_media, run_route)
+from test_media_providers_common import (KEYS, assert_no_secret, assert_valid_contract, configure, http,  # noqa: F401
+                                         media_providers, no_network, png, project, route_media, run_route)
 from test_media_providers_gemini import key  # noqa: F401
 
 SUBMIT = "https://generativelanguage.googleapis.com/v1beta/interactions"
@@ -33,16 +33,31 @@ def body(req):
     return built, json.loads(built.body)
 
 
-def test_omni_is_the_last_video_api(project, monkeypatch, capsys):
-    monkeypatch.setenv("GEMINI_API_KEY", KEYS["GEMINI_API_KEY"])
-    for kind, model in (("image", "gemini-3.1-flash-image"), ("video", "gemini-omni-1.2-flash")):
-        result = run_route(capsys, "resolve", "--kind", kind)[1]
-        assert (result["route"], result["model"]) == ("api:gemini", model)
-    monkeypatch.setenv("OPENAI_API_KEY", KEYS["OPENAI_API_KEY"])
+NAMED_ONLY = "api:gemini: serves video only when it is named (--route gemini)"
+
+
+@pytest.mark.parametrize("order", [None, ["gemini"], {"video": ["gemini"]}])
+@pytest.mark.parametrize("extra", [(), ("--route", "auto"), ("--route", "api"), ("--model", "gemini-omni-1.2-flash")])
+def test_a_gemini_key_never_pays_for_a_clip_unasked(project, http, key, capsys, order, extra):
+    """The key may be there for images: only --route gemini may spend it on video."""
+    if order is not None:
+        configure(providers={"order": order})
+    code, result, _ = run_route(capsys, "resolve", "--kind", "video", *extra[:2 if "--route" in extra else 0])
+    assert code == 3 and "api:gemini" not in result.get("order", []) and NAMED_ONLY in result["skipped"]
+    code, _, _ = run_route(capsys, "video", "--prompt-file", "prompt.txt", "--reference", "master.png", *extra,
+                           "--out-dir", "out/v")
+    assert code == 3 and not http.requests and not (project / "out").exists()
+
+
+def test_other_keys_keep_their_video_route(project, key, monkeypatch, capsys):
     monkeypatch.setenv("XAI_API_KEY", KEYS["XAI_API_KEY"])
     monkeypatch.setenv("FAL_KEY", KEYS["FAL_KEY"])
-    assert run_route(capsys, "resolve", "--kind", "image")[1]["available"][:3] == ["api:openai", "api:gemini", "api:xai"]
-    assert run_route(capsys, "resolve", "--kind", "video")[1]["available"] == ["api:xai", "api:fal", "api:gemini"]
+    configure(providers={"order": ["gemini"]})  # leads for images, changes nothing for video
+    assert run_route(capsys, "resolve", "--kind", "image")[1]["route"] == "api:gemini"
+    result = run_route(capsys, "resolve", "--kind", "video")[1]
+    assert result["available"] == ["api:xai", "api:fal"] and NAMED_ONLY in result["skipped"]
+    result = run_route(capsys, "resolve", "--kind", "video", "--route", "gemini")[1]
+    assert (result["route"], result["available"]) == ("api:gemini", ["api:gemini"])
 
 
 def test_a_square_still_is_padded_and_the_crop_is_kept():
@@ -125,6 +140,7 @@ def test_the_doctor_reports_gemini_video(project, tmp_path, monkeypatch):
     monkeypatch.setenv("PATH", str(tmp_path))
     monkeypatch.setenv("GEMINI_API_KEY", KEYS["GEMINI_API_KEY"])
     report = doctor.diagnose(host_tools="none", project_dir=project, run_versions=False, console_encoding="utf-8")
-    assert "api:gemini" in report["routeOrder"]["video"]
+    assert report["providers"]["gemini"]["kinds"] == ["image", "video"]
+    assert "api:gemini" in report["routeOrder"]["image"] and "api:gemini" not in report["routeOrder"]["video"]
     assert_valid_contract(report, "media", "doctor_v1", skill="generate2dmedia")
     assert_no_secret(json.dumps(report), doctor.render_text(report))

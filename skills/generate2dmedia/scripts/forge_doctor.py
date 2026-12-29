@@ -155,19 +155,19 @@ API_LABEL = {"openai": "OpenAI API", "gemini": "Google Gemini API", "xai": "xAI 
              "fal": "fal.ai API"}
 API_KINDS = {"openai": ("image",), "gemini": ("image", "video"), "xai": ("image", "video"), "byteplus": ("image", "video"),
              "fal": ("image", "video")}
-API_ROLE = {"openai": "an image route (GPT Image)", "gemini": "an image and video route (Gemini image models, Omni)",
+API_ROLE = {"openai": "an image route (GPT Image)", "gemini": "an image route (Gemini image models; Omni video only with --route gemini)",
             "xai": "an image and video route (Grok Imagine)", "byteplus": "an image and video route (Seedream, Seedance)",
             "fal": "a reference-edit and video route (Kling, Veo, Luma, MiniMax, Wan, Vidu, LTX)"}
 # The owner's route order (2026-10-06), as route_media.py runs it: per need, the host tool, the API providers
 # in order, the local CLI capabilities in order (codex-cli and antigravity-cli take reference images, so they
 # also edit) and the model slot of each provider (media_config.MODEL_DEFAULTS). fal.ai's image models are
-# reference edits only.
+# reference edits only. Gemini Omni video is not listed: it runs only with --route gemini.
 ROUTE_NEEDS = (
     ("image", "image_gen", ("openai", "gemini", "xai", "byteplus"),
      ("codex-cli:image_gen", "antigravity-cli:image_gen", "grok-cli:image_gen")),
     ("image_edit", "image_edit", ("openai", "gemini", "xai", "byteplus", "fal"),
      ("codex-cli:image_gen", "antigravity-cli:image_gen", "grok-cli:image_edit")),
-    ("video", "image_to_video", ("xai", "byteplus", "fal", "gemini"), ("grok-acp:image_to_video",)),
+    ("video", "image_to_video", ("xai", "byteplus", "fal"), ("grok-acp:image_to_video",)),
 )
 MODEL_SLOT = {(need, provider): f"{provider}-{'video' if need == 'video' else 'image'}"
               for need, _tool, providers, _local in ROUTE_NEEDS for provider in providers}

@@ -136,7 +136,8 @@ python "<skill-dir>/scripts/generate_media.py" resume --job outputs/idle-api/job
   3.2 (an identical last frame becomes `loop: true`), MiniMax H3, Wan 3.0, Vidu Q3,
   LTX-2.5 (`camera_motion: static`; padded like Veo). Audio is turned off where the
   model has a switch.
-- **Gemini Omni** (`gemini-omni-1.2-flash`): 3 to 15 s, at most 10 s with `--last-frame`;
+- **Gemini Omni** (`gemini-omni-1.2-flash`; `route_media.py` uses it only with
+  `--route gemini`): 3 to 15 s, at most 10 s with `--last-frame`;
   720p or 1080p (upscaled). It renders 16:9 or 9:16 only, so ASF pads any other still onto a
   16:9 canvas in its own key colour and records `crop`. The API has no field for the role of a
   frame, so ASF adds one sentence to the prompt, unless the prompt itself says "first frame" or

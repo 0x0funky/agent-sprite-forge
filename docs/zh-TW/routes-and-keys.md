@@ -6,7 +6,7 @@
 
 | 順序 | 路徑 | 圖片 | 影片 | 何時使用 |
 |---|---|---|---|---|
-| 1 | **API**：你設定的 key | OpenAI、Google Gemini、xAI、BytePlus Seedream、fal.ai（參考圖編輯） | xAI、BytePlus Seedance、fal.ai（Kling v3、Veo 3.1、Luma、MiniMax、Wan、Vidu、LTX）、Google Gemini Omni | 只要設定了 key 就用。設定 key 就代表你同意，所以不會每次再問 |
+| 1 | **API**：你設定的 key | OpenAI、Google Gemini、xAI、BytePlus Seedream、fal.ai（參考圖編輯） | xAI、BytePlus Seedance、fal.ai（Kling v3、Veo 3.1、Luma、MiniMax、Wan、Vidu、LTX）；Google Gemini Omni 只在指定 `--route gemini` 時使用 | 只要設定了 key 就用。設定 key 就代表你同意，所以不會每次再問 |
 | 2 | **本機 CLI**：你自己已登入的 Codex、Antigravity 或 Grok | 依序是 Codex `image_gen`（最多 8 張參考圖）、Antigravity 的生圖模型（參考圖以檔案傳入；它的 JPEG 會轉成 PNG 發佈）、Grok 單次生圖或改圖 | Grok ACP 模式的圖生影片（6 或 10 秒） | 沒有 key，或每個 API 路徑都因帳號原因拒絕（沒有 key、認證、額度、速率限制）。用的是你的訂閱額度，從不用 API key |
 | 3 | **程式繪圖**（`codeart2d`） | 程式繪製的像素 sprite、向量圖、特效、tiles | 骨架動畫 | 最後手段：只有完全沒有路徑（`no-route`，exit 3）或你明確要求程式繪圖時才用，並一律標明是程式繪製 |
 
@@ -17,7 +17,7 @@
 | 供應商 | Key 變數 | 圖片 | 影片 | 能否固定最後一幀 | 備註 |
 |---|---|---|---|---|---|
 | OpenAI | `OPENAI_API_KEY` | 生成與編輯，16 張參考圖，原生透明背景 | 無 | 不適用 | 預設 `gpt-image-2.5-sunburst` |
-| Google Gemini | `GOOGLE_API_KEY` 或 `GEMINI_API_KEY` | 生成與編輯，14 張參考圖 | Omni，3–15 秒 | 可以，最長 10 秒 | Pro 模型給 hero 原畫用；有 SynthID 浮水印；Omni 會把原畫補邊成 16:9 |
+| Google Gemini | `GOOGLE_API_KEY` 或 `GEMINI_API_KEY` | 生成與編輯，14 張參考圖 | Omni，只在指定 `--route gemini` 時使用，3–15 秒 | 可以，最長 10 秒 | Pro 模型給 hero 原畫用；有 SynthID 浮水印；Omni 會把原畫補邊成 16:9 |
 | xAI | `XAI_API_KEY` | 生成與編輯，5 張參考圖 | 1–15 秒，480p–1080p | 可以（1.5 在 480p 或 720p），最多 4 個 keyframe | Lite 模型做草稿 |
 | BytePlus ModelArk | `ARK_API_KEY` | Seedream 生成與編輯，10 張參考圖 | Seedance，4–15 秒 | 可以 | 需先啟用模型；不接受真人臉 |
 | fal.ai | `FAL_KEY` | 參考圖編輯（Nano Banana 2 與 Pro、Seedream 5、GPT Image 2） | Kling v3、Veo 3.1、Luma Ray 3.2、MiniMax H3、Wan 3.0、Vidu Q3、LTX-2.5 | 每個精選模型都可以 | Veo 與 LTX 會把原畫補邊成 16:9，並記錄裁切框 |

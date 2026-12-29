@@ -214,5 +214,5 @@ def test_gemini_serves_video_with_omni_only(project, http, key, capsys):
                                 "prompt.txt", "--reference", "master.png", "--out-dir", "out/v"]) != 0
     capsys.readouterr()
     assert not http.requests
-    code, result, _ = run_route(capsys, "resolve", "--kind", "video")
+    code, result, _ = run_route(capsys, "resolve", "--kind", "video", "--route", "gemini")
     assert code == 0 and (result["route"], result["model"]) == ("api:gemini", "gemini-omni-1.2-flash")
