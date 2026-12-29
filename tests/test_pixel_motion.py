@@ -835,3 +835,22 @@ def test_finish_keeps_a_held_action_on_its_pose_and_ends_a_oneshot_at_the_stance
                   "--output-dir", tmp_path / f"set-{kind}")
         ended = any(m["why"] == "nearer the stance" for m in done["picked"].get("moved", []))
         assert ended is to_stance, kind                                  # a victory keeps its pose at the end
+
+
+def test_load_frames_sorts_frame_files_numerically(tmp_path):
+    sprite = toy_sprite()
+    folder = tmp_path / "frames_dir"
+    (folder / "frames").mkdir(parents=True)
+    Image.fromarray(sprite, "RGBA").save(folder / "sprite.png")
+    indices = [100, 101, 1000]
+    for idx in indices:
+        img = np.full((2, 2, 4), (idx % 256, idx // 256, 0, 255), dtype=np.uint8)
+        Image.fromarray(img, "RGBA").save(folder / "frames" / f"frame_{idx}.png")
+    record = {
+        "schema": motion.FRAMES_SCHEMA,
+        "clip": {"frames": len(indices)},
+        "sprite": {"path": "sprite.png"},
+    }
+    (folder / motion.FRAMES_FILE).write_text(json.dumps(record), encoding="utf-8")
+    _, loaded, _ = motion.load_frames(folder)
+    assert [int(f[0, 0, 0]) + int(f[0, 0, 1]) * 256 for f in loaded] == indices

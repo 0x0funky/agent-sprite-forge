@@ -565,7 +565,7 @@ def load_frames(folder: Path) -> tuple[dict, list[np.ndarray], np.ndarray]:
     record = forge_core.read_json(record_path)
     if not isinstance(record, dict) or record.get("schema") != FRAMES_SCHEMA:
         raise MotionError(f"{record_path.name} is not a {FRAMES_SCHEMA}")
-    files = sorted((folder / "frames").glob("frame_*.png"))
+    files = sorted((folder / "frames").glob("frame_*.png"), key=forge_av._natural_key)
     if len(files) != record["clip"]["frames"]:
         raise MotionError(f"{folder / 'frames'} holds {len(files)} frames, the record says {record['clip']['frames']}")
     frames = [np.array(Image.open(f).convert("RGBA")) for f in files]
