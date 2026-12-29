@@ -141,7 +141,10 @@ def project_problems(root: Path) -> list[str]:
         if suffix in TEXT_SUFFIXES:
             text = path.read_text(encoding="utf-8", errors="replace")
             lowered = text.lower()
-            hit = next((needle for needle in needles if needle in lowered), None) or (
+            # A needle counts where it stands as a path of its own: with HOME=/root (a container run as root)
+            # the words "foot/root" in a note are no absolute path.
+            hit = next((needle for needle in needles
+                        if re.search(rf"(?<![\w.-]){re.escape(needle)}(?![\w-])", lowered)), None) or (
                 DRIVE_PATH.search(text).group(0) if DRIVE_PATH.search(text) else None)
             if hit:
                 problems.append(f"{rel}: absolute path ({hit!r})")
