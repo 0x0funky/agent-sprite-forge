@@ -396,3 +396,27 @@ def test_the_guide_names_what_there_is():
     named = set(re.search(r"The page itself calls `([^`]+)`", guide).group(1).split())
     assert page_sounds == named
     assert set(re.findall(r"sound\('([a-z.]+)'", EXAMPLE.read_text(encoding="utf-8"))) - page_sounds == set(re.search(r"the example adds `([^`]+)`", guide).group(1).split())
+
+
+class LostGraphics:
+    """A browser whose page lost its WebGL context: getParameter answers null, so the page names no graphics card."""
+
+    def __init__(self, *_, **__):
+        self.on_frame = None
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        return False
+
+    def messages(self, timeout):
+        yield {"kind": "error", "text": "the graphics card reports fault 37442"}
+        yield {"kind": "played", "speed": {"2": [20, 20]}}
+        yield {"kind": "done", "graphics": None}
+
+
+def test_a_run_without_its_graphics_card_names_none(monkeypatch):
+    monkeypatch.setattr(PAGE, "Running", LostGraphics)
+    run = PAGE.played(b"", {}, Path(sys.executable), 5)
+    assert run["graphics"] == "" and run["errors"] == ["the graphics card reports fault 37442"]

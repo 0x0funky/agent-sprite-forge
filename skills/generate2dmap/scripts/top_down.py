@@ -1835,7 +1835,7 @@ def _run(ready: bytes, job: dict[str, Any], program: Path, size: tuple[int, int]
             elif message["kind"] == "played":
                 end.update(message)
             elif message["kind"] == "done":
-                end["graphics"] = message.get("graphics", "")
+                end["graphics"] = message.get("graphics") or ""  # null when the page lost its WebGL context
     return end
 
 

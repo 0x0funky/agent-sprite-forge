@@ -8,7 +8,9 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import zlib
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -592,3 +594,27 @@ def test_the_page_plays_and_is_filmed(shore, tmp_path):
     assert done.returncode == 0 and end["status"] == "pass" and end["visited"] == 5 and end["maps"][:2] == ["shore", "yard"] and end["pictures"] > 5, done.stderr
     filmed = run_cli([SCRIPT, "film", "--page", shore / "shore.html", "--output-dir", tmp_path / "film", "--seconds", "1.5", "--size", "320x180", "--timeout", "90"], timeout=120)
     assert filmed.returncode == 0 and told(filmed)["filmSeconds"] == 1.5 and (tmp_path / "film" / "film.mp4").stat().st_size > 5000, filmed.stderr
+
+
+class LostGraphics:
+    """A browser whose page lost its WebGL context: getParameter answers null, so the page names no graphics card."""
+
+    def __init__(self, *_, **__):
+        self.on_frame = None
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        return False
+
+    def messages(self, timeout):
+        yield {"kind": "error", "text": "the graphics card reports fault 37442"}
+        yield {"kind": "played", "speed": 20}
+        yield {"kind": "done", "graphics": None}
+
+
+def test_a_page_without_its_graphics_card_is_reported_not_a_crash(shore, tmp_path, monkeypatch):
+    monkeypatch.setattr(TOP.hd2d_page, "Running", LostGraphics)
+    end = TOP.play(shore / "shore.html", tmp_path / "play", browser=Path(sys.executable), timeout=5)
+    assert end["status"] == "fail" and end["problems"] == ["the graphics card reports fault 37442"] and end["graphics"] == ""
