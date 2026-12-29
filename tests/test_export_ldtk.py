@@ -115,6 +115,7 @@ class ExportLdtkTests(unittest.TestCase):
             self.assertEqual((entity["__identifier"], entity["px"]), ("Spawn", [spawn["x"], spawn["y"]]))
             self.assertEqual(entity["__pivot"], [0.5, 1.0])
             self.assertEqual(fields(entity)["Facing"], spawn["facing"])
+        self.assertEqual(by_id[("Spawn", "spawn-west")]["__grid"], [0, 2])  # feet at y=48, bottom of row 2
         for portal in self.data["portals"]:
             entity = by_id[("Portal", portal["id"])]
             self.assertEqual(entity["__identifier"], "Portal")
@@ -138,6 +139,7 @@ class ExportLdtkTests(unittest.TestCase):
             self.assertEqual((entity["__identifier"], entity["px"]), ("Anchor", anchor["point"]))
             self.assertEqual(json.loads(fields(entity)["Slots"]), anchor["slots"])
         definitions = {item["uid"]: item for item in project["defs"]["entities"]}
+        cells = {"tree-1": [2, 3], "tree-2": [6, 3], "rock-1": [8, 4]}  # rock ends at y=80
         for item in self.data["objects"]:
             entity = by_id[("Prop", item["id"])]
             definition = definitions[entity["defUid"]]
@@ -147,8 +149,21 @@ class ExportLdtkTests(unittest.TestCase):
             scale = item.get("scale", 1)
             self.assertEqual((entity["width"], entity["height"]), (size[0] * scale, size[1] * scale))
             self.assertEqual(entity["__worldX"], entity["px"][0])
-            self.assertEqual(entity["__grid"], [entity["px"][0] // T, entity["px"][1] // T])
+            self.assertEqual(entity["__grid"], cells[item["id"]])
             self.assertEqual(fields(entity)["Prop"], item["prop"])
+
+    def test_entity_grid_at_level_edges(self):
+        # Mirroring a bottom-left anchor puts the pivot at the bottom right of the last cell.
+        self.data["objects"].append({"id": "corner", "prop": "corner", "image": "props/rock/prop.png",
+                                     "x": 160, "y": 96, "anchor_px": [0, 10], "flip_x": True})
+        self.data["spawns"].append({"id": "top", "x": 16, "y": 0})
+        self.bundle.write_text(json.dumps(self.data), encoding="utf-8")
+        self.run_export()
+        by_id = {fields(e)["BundleId"]: e for e in self.entities(self.project())}
+        self.assertEqual(by_id["corner"]["__pivot"], [1, 1])
+        self.assertEqual(by_id["corner"]["px"], [160, 96])
+        self.assertEqual(by_id["corner"]["__grid"], [9, 5])
+        self.assertEqual(by_id["top"]["__grid"], [1, 0])
 
     def test_tiles_layer_matches_bundle_grid(self):
         self.run_export()
