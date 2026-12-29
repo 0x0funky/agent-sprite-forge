@@ -259,6 +259,14 @@ def _authored_fields(entry: dict[str, Any], label: str, box: tuple[int, int, int
         if not isinstance(entry["display_name"], str) or not entry["display_name"].strip():
             raise ValueError(f"Crop {label!r} display_name must be a nonempty string.")
         meta["display_name"] = entry["display_name"].strip()
+    if "alt_text" in entry:
+        if not isinstance(entry["alt_text"], str) or not entry["alt_text"].strip():
+            raise ValueError(f"Crop {label!r} alt_text must be a nonempty string.")
+        meta["alt_text"] = entry["alt_text"].strip()
+    if "decorative" in entry:
+        if not isinstance(entry["decorative"], bool):
+            raise ValueError(f"Crop {label!r} decorative must be true or false.")
+        meta["decorative"] = entry["decorative"]
     if "footprint" in entry:
         meta["footprint"] = _validate_footprint(entry["footprint"], label)
     if "solid" in entry:
@@ -282,7 +290,7 @@ def read_crop_boxes(path: Path, size: tuple[int, int]) -> list[CellSpec]:
     ``forge-crop-boxes/v1``), the legacy ``{"props": [{"label", "source_box"}]}``
     alias and a bare list of boxes. Boxes are integer ``[x0, y0, x1, y1)`` inside
     the sheet. Items may also carry anchor_px (box pixels), display_name,
-    footprint, solid, contact, occlusion_class and occupant_policy.
+    footprint, solid, contact, occlusion_class, occupant_policy, alt_text and decorative.
     """
     data = forge_core.read_json(path)  # D28: UTF-8 with an optional BOM
     if isinstance(data, dict) and data.get("schema", CROP_BOXES_SCHEMA) != CROP_BOXES_SCHEMA:
@@ -699,7 +707,7 @@ def extract_cell(cell: np.ndarray, spec: CellSpec, options: Options, *, chroma: 
         footprint = suggest_footprint(image, anchor, options.footprint_shape, options.footprint_depth_ratio)
     if footprint is not None:
         record["footprint"] = footprint
-    for key in ("solid", "contact", "occlusion_class", "occupant_policy"):
+    for key in ("solid", "contact", "occlusion_class", "occupant_policy", "alt_text", "decorative"):
         if key in spec.meta:
             record[key] = spec.meta[key]
     fringe = edge_fringe(image) if chroma else None

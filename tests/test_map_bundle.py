@@ -984,6 +984,55 @@ def test_props_from_a_prop_pack(tmp_path):
     assert any("no accepted item 'lantern'" in m for m in errors_of(mb.load_bundle(path)))
 
 
+def test_prop_pack_accessibility_warnings(tmp_path):
+    """A used prop-pack item warns when it has neither alt_text nor decorative=true, sets both,
+    or gives alt_text that looks like a file name; a described or decorative item passes."""
+    path = demo(tmp_path, hashes=False)
+    pack_dir = path.parent / "pack"
+    save(prop_image(10, 20, (90, 60, 40), 7), pack_dir / "prop.png")
+    base = {"display_name": "Prop", "image": "prop.png", "sha256": sha(pack_dir / "prop.png"),
+            "source_rect": [0, 0, 10, 20], "cell_box": [0, 0, 10, 20], "padding": [0, 0, 0, 0],
+            "anchor_px": [5, 19], "dropped_components": 0, "dropped_area": 0, "status": "accepted"}
+    items = [{**base, "label": "described", "alt_text": "a tall wooden lamp post"},
+             {**base, "label": "decorative", "decorative": True},
+             {**base, "label": "bare"},
+             {**base, "label": "both", "alt_text": "a lamp", "decorative": True},
+             {**base, "label": "file", "alt_text": "lamp.png"},
+             {**base, "label": "stem", "alt_text": "prop"}]
+    pack = {"schema": "generate2dmap.prop_pack.v2", "accepted": items, "rejected": []}
+    (pack_dir / "prop-pack.json").write_text(json.dumps(pack), encoding="utf-8")
+    edit(path, lambda doc: doc["props"].update(
+        {item["label"]: {"pack": "pack/prop-pack.json", "label": item["label"]} for item in items}))
+    bundle = mb.load_bundle(path)
+    assert bundle.errors == [], errors_of(bundle)
+    warned = {p.path: p.message for p in bundle.warnings}
+    assert "neither alt_text nor decorative=true" in warned["$.props.bare.alt_text"]
+    assert "sets both alt_text and decorative=true" in warned["$.props.both.alt_text"]
+    assert "looks like a file name" in warned["$.props.file.alt_text"]
+    assert "looks like a file name" in warned["$.props.stem.alt_text"]
+    assert "$.props.described.alt_text" not in warned and "$.props.decorative.alt_text" not in warned
+
+
+def test_prop_pack_accessibility_warns_on_object_art(tmp_path):
+    """An object that takes its art from the bundle's prop_packs list (no props entry) is warned too."""
+    pack_dir = tmp_path / "pack"
+    save(prop_image(10, 20, (90, 60, 40), 7), pack_dir / "prop.png")
+    item = {"label": "bare", "display_name": "Bare", "image": "prop.png",
+            "sha256": sha(pack_dir / "prop.png"), "source_rect": [0, 0, 10, 20], "cell_box": [0, 0, 10, 20],
+            "padding": [0, 0, 0, 0], "anchor_px": [5, 19], "dropped_components": 0, "dropped_area": 0,
+            "status": "accepted"}
+    pack = {"schema": "generate2dmap.prop_pack.v2", "accepted": [item], "rejected": []}
+    (pack_dir / "prop-pack.json").write_text(json.dumps(pack), encoding="utf-8")
+    doc = {"schema": "generate2dmap.map_bundle.v2", "world": {"width": 100, "height": 100, "unit": "px"},
+           "layers": [{"name": "props", "kind": "objects"}], "collision": {"actorRadius": 4},
+           "prop_packs": [{"manifest": "pack/prop-pack.json"}],
+           "objects": [{"id": "bare-1", "prop": "bare", "x": 50, "y": 50, "anchor_px": [5, 19]}]}
+    bundle = mb.bundle_from_document(doc, tmp_path / "map-bundle.json")
+    assert bundle.errors == [], errors_of(bundle)
+    warned = {p.path: p.message for p in bundle.warnings}
+    assert "neither alt_text nor decorative=true" in warned["$.objects[0].alt_text"]
+
+
 # --------------------------------------------------------------------------- geometry and rendering
 
 def test_world_solids_scale_footprints_once(tmp_path):
