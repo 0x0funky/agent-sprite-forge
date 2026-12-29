@@ -136,7 +136,10 @@ python "<skill-dir>/scripts/retime.py" --frames-dir work/frames-clean --fps 24 -
 - `--ticks`: a total or one count per frame on a 60 Hz grid (`--tick-hz`). Writes `ticks`,
   `tickHz` and the `in`, `hit` and `end` events; add `cancel@12t` and others with `--event`.
   The `end` event sits on the clip's end edge (its `atMs` is the duration) and packages as
-  the last frame. Tick rows give uneven durations: `engine_export.py package` keeps them in
+  the last frame. When packaging a pingpong loop, the generated `end` follows the full
+  return motion. An explicit `--event end@...` stays at the time you chose. Rerun retime
+  on older selections to mark the generated event (`cycleEnd`).
+  Tick rows give uneven durations: `engine_export.py package` keeps them in
   a PNG-only package and, for WebM and packed MP4, repeats each frame for its ticks at
   `tickHz` (`tickExpansion` in animation.json; see pipeline.md).
 - `--stride` and `--speed` (walks): cadence = 1000 x stride / speed ms per cycle, for
