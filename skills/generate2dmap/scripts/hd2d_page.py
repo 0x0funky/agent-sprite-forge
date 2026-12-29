@@ -780,7 +780,7 @@ def played(page: bytes, job: dict[str, Any], browser: Path, timeout: float, on_f
             elif message["kind"] == "played":
                 end = message
             elif message["kind"] == "done":
-                end["graphics"] = message.get("graphics", "")
+                end["graphics"] = message.get("graphics") or ""  # null when the page lost its WebGL context
     return {**end, "errors": errors}
 
 
