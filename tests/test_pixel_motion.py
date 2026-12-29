@@ -182,6 +182,30 @@ def test_prepare_adds_the_pixel_paragraph_and_keeps_a_whole_scale(clip):
                                      clip["root"] / "job")
 
 
+def test_load_frames_keeps_video_indices_past_999(tmp_path):
+    frames = tmp_path / "frames"
+    frames.mkdir()
+    record = {"schema": motion.FRAMES_SCHEMA, "clip": {"frames": 1001}, "sprite": {"path": "sprite.png"}}
+    (tmp_path / motion.FRAMES_FILE).write_text(json.dumps(record), encoding="utf-8")
+    Image.new("RGBA", (1, 1)).save(tmp_path / "sprite.png")
+    for i in range(1001):
+        Image.new("RGBA", (1, 1), (i // 256, i % 256, 0, 255)).save(frames / f"frame_{i:03d}.png")
+
+    _, drawings, _ = motion.load_frames(tmp_path)
+    assert [int(f[0, 0, 0]) * 256 + int(f[0, 0, 1]) for f in drawings] == list(range(1001))
+
+
+def test_poses_picks_clean_drawings_in_number_order(tmp_path):
+    clean = tmp_path / "clean"
+    clean.mkdir()
+    (tmp_path / "motion.json").write_text(json.dumps({"anchor": [0, 1]}), encoding="utf-8")
+    for i, width in ((100, 1), (101, 2), (999, 3), (1000, 4)):
+        Image.new("RGBA", (width, 1), "red").save(clean / f"frame_{i:03d}.png")
+
+    result = ok("poses", "--from", f"jump={tmp_path}:1,3", "--output-dir", tmp_path / "out")
+    assert result["poses"] == {"jump1": [2, 1], "jump2": [4, 1]}
+
+
 @pytest.mark.ffmpeg
 def test_frames_puts_every_frame_back_on_the_sprites_grid_and_palette(clip):
     read, root = clip["read"], clip["root"]
