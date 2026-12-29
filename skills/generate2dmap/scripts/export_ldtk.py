@@ -393,9 +393,12 @@ def _tileset_def(uids: _Uids, identifier: str, rel_path: str, size: tuple[int, i
 
 def _entity(definition: dict[str, Any], px: tuple[int, int], size: tuple[int, int], grid: int,
             values: dict[str, Any], key: str) -> dict[str, Any]:
+    pivot = [definition["pivotX"], definition["pivotY"]]
+    # LDtk 1.5.3 EntityInstance.getCx/getCy look one pixel inside a right or bottom pivot.
+    # Match Std.int's truncation towards zero at the top and left edges (e.g. -1 / 16 gives 0).
+    cell = [int((pos - (1 if p == 1 else 0)) / grid) for pos, p in zip(px, pivot)]
     return {
-        "__identifier": definition["identifier"], "__grid": [px[0] // grid, px[1] // grid],
-        "__pivot": [definition["pivotX"], definition["pivotY"]], "__tags": [],
+        "__identifier": definition["identifier"], "__grid": cell, "__pivot": pivot, "__tags": [],
         "__tile": definition["tileRect"], "__smartColor": definition["color"], "iid": _iid("entity", key),
         "width": size[0], "height": size[1], "defUid": definition["uid"], "px": [px[0], px[1]],
         "fieldInstances": [_field_instance(field, values.get(field["identifier"]))
