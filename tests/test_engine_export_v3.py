@@ -415,6 +415,15 @@ def test_retime_end_follows_only_the_generated_cycle_edge(tmp_path, policy, expl
     assert [e["atMs"] for e in events] == [0, 500, end_ms]
 
 
+def test_unmarked_pingpong_end_keeps_the_authored_time(tmp_path):
+    clean = tmp_path / "clean"
+    frames = write_frames(clean, [body(dx=d) for d in range(5)])
+    selection = selection_v2(tmp_path / "sel.json", frames, 0, 5, list(range(5)), [100] * 5,
+                             loopPolicy="pingpong", events=[{"name": "end", "atMs": 500}])
+    manifest = E.package(options(clean, tmp_path / "out", fps=None, selection=str(selection)))
+    assert manifest["events"] == [{"name": "end", "atMs": 500, "frame": 5}]
+
+
 def test_review_verdict_binding(tmp_path):
     clean = tmp_path / "clean"
     frames = write_frames(clean, [body(dx=d) for d in range(3)])

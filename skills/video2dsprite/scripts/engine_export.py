@@ -1338,10 +1338,12 @@ def _clip(opts: PackageOptions, paths: Sequence[Path], frame_hash: _FrameHashes)
     timeline, _ = cap_timeline(timeline, MAX_FPS)
     # An authored end at the turn has the same timestamp as retime's generated end.
     # Only the latter follows the final edge of the packaged timeline.
+    moved_end = False
     for event in events:
         if event.pop("cycleEnd", False) and baked:
             event["atMs"] = timeline.total_ms
-    if baked:
+            moved_end = True
+    if moved_end:
         events.sort(key=lambda event: event["atMs"])
     return _Clip(timeline, policy, events, impact, hold, extras, selection and selection["summary"], baked,
                  timeline.rate != input_rate, input_rate, terminal, expansion)
