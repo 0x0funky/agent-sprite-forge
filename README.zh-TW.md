@@ -17,6 +17,7 @@
 </p>
 
 <p align="center">
+  <a href="#影片裡的每一樣分開看">動圖展示</a> ·
   <a href="#只訂一家-ai-就能做">要用哪家 AI？</a> ·
   <a href="#快速開始">快速開始</a> ·
   <a href="#能做什麼">能做什麼</a> ·
@@ -47,6 +48,97 @@ https://github.com/user-attachments/assets/291156b2-5cc5-48bb-abd3-f28af9187d18
   <strong>不想裝東西？</strong>我們在考慮做網頁版：打一句話，拿到一個動作齊全的角色。<a href="https://asf.suixu.ai/?lang=zh&amp;from=readme-zh-tw"><strong>你會用嗎？3 個問題 →</strong></a>
   <br />
   <strong>想把 ASF 放進你的產品？</strong>我們可以幫你調整和維護。<a href="https://x.com/0x0funky"><strong>在 X 上找我們聊</strong></a>，或寫信到 <a href="mailto:hello@suixu.ai"><strong>hello@suixu.ai</strong></a>。
+</p>
+
+## 影片裡的每一樣，分開看
+
+影片裡展示的東西，一樣一樣拆開放在這裡，圖會自己動，不用按播放。美術取自我們開發中的遊戲《百骸》，由程式安排演出。
+
+<p align="center">
+  <img src="./src/film/layers-zh.webp" alt="滿月下的魔王戰像扇子一樣展開成十一片，每一片輪流亮起並標出名字，從遠景到特效，最後又合成一張圖" width="820" />
+  <br />
+  <strong>一場戰鬥，11 層</strong>
+  <br />
+  遠景、地面、鳥居、神木、石燈、花草、月亮、魔王、夥伴、主角、特效，拆開再合起來。 <a href="./docs/zh-TW/playable-games.md">怎麼做的</a>
+</p>
+
+<p align="center">
+  <img src="./src/film/shrine-zh.webp" alt="同一座有紅色鳥居的神社出現四次：原畫、灰階的深度、彩色的凹凸，最後是月光和石燈照亮的樣子" width="410" />
+  <img src="./src/film/library.webp" alt="夕陽下沙漠裡的圖書館廢墟，鏡頭慢慢往三座拱門靠近" width="410" />
+  <br />
+  <strong>平面的畫，也能打光</strong>
+  <br />
+  神社：先是原畫，再來是深度、凹凸，最後打光。第二個場景是沙漠裡的圖書館。 <a href="./docs/zh-TW/playable-games.md#一張畫變出真的深度">怎麼做的</a>
+</p>
+
+<p align="center">
+  <img src="./src/film/idle.webp" alt="主角站在水面上，身後是巨大的月亮，肩上扛著發光的刀；胸口、腰、外套和頭髮都隨著呼吸起伏" width="410" />
+  <img src="./src/film/outfits.webp" alt="十五個主角排成三排，三套衣服各配五把武器，全部都在呼吸" width="410" />
+  <br />
+  <strong>站著，也在呼吸</strong>
+  <br />
+  整個身體都在動，不是只有圍巾。3 套衣服配 5 把武器，共 15 種待機。 <a href="./docs/zh-TW/moves-things-directions.md#會呼吸的待機">怎麼做的</a>
+</p>
+
+<p align="center">
+  <img src="./src/film/blows.webp" alt="十五個主角依武器輪流出招，最後一起躍上夜空，落地時炸開金色和藍色的火光" width="410" />
+  <img src="./src/film/effects.webp" alt="水面上只有特效：火環、月牙形的光、藍色火柱、爆炸、書頁扇形，還有墜落的太陽" width="410" />
+  <br />
+  <strong>每把武器，打法都不同</strong>
+  <br />
+  劍、刀、錘、槍、扇輪流出招，最後 15 個人一起躍起。火、光、書頁都是獨立的特效。
+</p>
+
+<p align="center">
+  <img src="./src/film/drawings.webp" alt="拿刀躍起的八格排成一道弧線，主角接著照順序跑過去、揮下；拿錘子重擊的八格也一樣" width="820" />
+  <br />
+  <strong>一個動作，一格一格看</strong>
+  <br />
+  先挑八格並排，再連起來播。每一格都是 AI 畫的。 <a href="./docs/zh-TW/moves-things-directions.md#一個動作是怎麼畫出來的">怎麼做的</a>
+</p>
+
+<p align="center">
+  <img src="./src/film/great-1.webp" alt="在神社對石頭巨人的六個大招：和舞台一樣長的火焰劍、一瞬間的連斬、火焰旋風、從天而降的劍、劃過月亮的一刀，以及墜落的太陽" width="410" />
+  <img src="./src/film/great-2.webp" alt="在圖書館對甲蟲的四個大招：兩道交叉的光、書頁組成的刃、一記明亮的突刺，以及書頁風暴" width="410" />
+  <br />
+  <strong>10 種大招</strong>
+  <br />
+  神社 6 招、圖書館 4 招，光和特效各不相同。
+</p>
+
+<p align="center">
+  <img src="./src/film/colossus.webp" alt="石頭巨人先是睡著，接著醒來站起；握著柱子的手、石燈的屋頂和一條腿先後被打斷，每斷一次站姿就不一樣" width="410" />
+  <img src="./src/film/colossus-attacks.webp" alt="巨人揮下柱子、踏出一路藍火、射出光束、衝撞，最後召喚藍色火柱" width="410" />
+  <br />
+  <strong>石燈巨像</strong>
+  <br />
+  睡著也在呼吸。打斷手、燈或腳，待機就跟著變。牠有 5 種攻擊。
+</p>
+
+<p align="center">
+  <img src="./src/film/beetle.webp" alt="背著書櫃的甲蟲先後失去角、一隻前腳和一扇書櫃門" width="410" />
+  <img src="./src/film/beetle-attacks.webp" alt="甲蟲用角突刺、踏起沙塵、打開書櫃吞書、衝撞，最後掀起發光的墨水浪" width="410" />
+  <br />
+  <strong>墨甲書蟲</strong>
+  <br />
+  角、前腳、書櫃門都打得斷，斷了待機就跟著變。牠也有 5 種攻擊，最後一招是墨海。
+</p>
+
+<p align="center">
+  <img src="./src/film/gear.webp" alt="五把武器一把接一把直立落在水面，接著二十四個小圖示在上方出現" width="410" />
+  <img src="./src/film/companions.webp" alt="九個小夥伴站在水面上，有石狐、石鷹、小燈靈、紙龍和小鐵匠等，一個接一個出招" width="410" />
+  <br />
+  <strong>裝備和夥伴</strong>
+  <br />
+  5 把武器、24 個圖示。9 個夥伴，各有自己的待機和招式。
+</p>
+
+<p align="center">
+  <img src="./src/film/everyone.webp" alt="四十六個角色在水面上排成好幾排，有甲蟲、石頭巨人、主角和夥伴，全部都在呼吸；燈光熄滅後又一排一排亮起" width="820" />
+  <br />
+  <strong>46 種待機，同時呼吸</strong>
+  <br />
+  影片裡的角色，全部在這張。
 </p>
 
 ## 只訂一家 AI 就能做

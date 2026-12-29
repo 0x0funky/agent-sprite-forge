@@ -17,6 +17,7 @@
 </p>
 
 <p align="center">
+  <a href="#视频里的每一样分开看">动图展示</a> ·
   <a href="#只订一家-ai-就能做">要用哪家 AI？</a> ·
   <a href="#快速开始">快速开始</a> ·
   <a href="#能做什么">能做什么</a> ·
@@ -47,6 +48,97 @@ https://github.com/user-attachments/assets/291156b2-5cc5-48bb-abd3-f28af9187d18
   <strong>不想装东西？</strong>我们在考虑做网页版：打一句话，拿到一个动作齐全的角色。<a href="https://asf.suixu.ai/?lang=zh&amp;from=readme-zh-cn"><strong>你会用吗？3 个问题 →</strong></a>
   <br />
   <strong>想把 ASF 放进你的产品？</strong>我们可以帮你调整和维护。<a href="https://x.com/0x0funky"><strong>在 X 上找我们聊</strong></a>，或写信到 <a href="mailto:hello@suixu.ai"><strong>hello@suixu.ai</strong></a>。
+</p>
+
+## 视频里的每一样，分开看
+
+视频里展示的东西，一样一样拆开放在这里，图会自己动，不用点播放。美术取自我们开发中的游戏《百骸》，由程序安排演出。
+
+<p align="center">
+  <img src="./src/film/layers-zh.webp" alt="满月下的魔王战像扇子一样展开成十一片，每一片轮流亮起并标出名字，从远景到特效，最后又合成一张图" width="820" />
+  <br />
+  <strong>一场战斗，11 层</strong>
+  <br />
+  远景、地面、鸟居、神木、石灯、花草、月亮、魔王、伙伴、主角、特效，拆开再合起来。 <a href="./docs/zh-CN/more.md#v10-新功能从一个角色到能玩的游戏">怎么做的</a>
+</p>
+
+<p align="center">
+  <img src="./src/film/shrine-zh.webp" alt="同一座有红色鸟居的神社出现四次：原画、灰阶的深度、彩色的凹凸，最后是月光和石灯照亮的样子" width="410" />
+  <img src="./src/film/library.webp" alt="夕阳下沙漠里的图书馆废墟，镜头慢慢往三座拱门靠近" width="410" />
+  <br />
+  <strong>平面的画，也能打光</strong>
+  <br />
+  神社：先是原画，再来是深度、凹凸，最后打光。第二个场景是沙漠里的图书馆。
+</p>
+
+<p align="center">
+  <img src="./src/film/idle.webp" alt="主角站在水面上，身后是巨大的月亮，肩上扛着发光的刀；胸口、腰、外套和头发都随着呼吸起伏" width="410" />
+  <img src="./src/film/outfits.webp" alt="十五个主角排成三排，三套衣服各配五把武器，全部都在呼吸" width="410" />
+  <br />
+  <strong>站着，也在呼吸</strong>
+  <br />
+  整个身体都在动，不是只有围巾。3 套衣服配 5 把武器，共 15 种待机。 <a href="./docs/zh-CN/more.md#会呼吸的待机">怎么做的</a>
+</p>
+
+<p align="center">
+  <img src="./src/film/blows.webp" alt="十五个主角依武器轮流出招，最后一起跃上夜空，落地时炸开金色和蓝色的火光" width="410" />
+  <img src="./src/film/effects.webp" alt="水面上只有特效：火环、月牙形的光、蓝色火柱、爆炸、书页扇形，还有坠落的太阳" width="410" />
+  <br />
+  <strong>每把武器，打法都不同</strong>
+  <br />
+  剑、刀、锤、枪、扇轮流出招，最后 15 个人一起跃起。火、光、书页都是独立的特效。
+</p>
+
+<p align="center">
+  <img src="./src/film/drawings.webp" alt="拿刀跃起的八帧排成一道弧线，主角接着按顺序跑过去、挥下；拿锤子重击的八帧也一样" width="820" />
+  <br />
+  <strong>一个动作，一帧一帧看</strong>
+  <br />
+  先挑八帧并排，再连起来播。每一帧都是 AI 画的。 <a href="./docs/zh-CN/more.md#一个动作是怎么画出来的">怎么做的</a>
+</p>
+
+<p align="center">
+  <img src="./src/film/great-1.webp" alt="在神社对石头巨人的六个大招：和舞台一样长的火焰剑、一瞬间的连斩、火焰旋风、从天而降的剑、划过月亮的一刀，以及坠落的太阳" width="410" />
+  <img src="./src/film/great-2.webp" alt="在图书馆对甲虫的四个大招：两道交叉的光、书页组成的刃、一记明亮的突刺，以及书页风暴" width="410" />
+  <br />
+  <strong>10 种大招</strong>
+  <br />
+  神社 6 招、图书馆 4 招，光和特效各不相同。
+</p>
+
+<p align="center">
+  <img src="./src/film/colossus.webp" alt="石头巨人先是睡着，接着醒来站起；握着柱子的手、石灯的屋顶和一条腿先后被打断，每断一次站姿就不一样" width="410" />
+  <img src="./src/film/colossus-attacks.webp" alt="巨人挥下柱子、踏出一路蓝火、射出光束、冲撞，最后召唤蓝色火柱" width="410" />
+  <br />
+  <strong>石灯巨像</strong>
+  <br />
+  睡着也在呼吸。打断手、灯或脚，待机就跟着变。它有 5 种攻击。
+</p>
+
+<p align="center">
+  <img src="./src/film/beetle.webp" alt="背着书柜的甲虫先后失去角、一只前脚和一扇书柜门" width="410" />
+  <img src="./src/film/beetle-attacks.webp" alt="甲虫用角突刺、踏起沙尘、打开书柜吞书、冲撞，最后掀起发光的墨水浪" width="410" />
+  <br />
+  <strong>墨甲书虫</strong>
+  <br />
+  角、前脚、书柜门都打得断，断了待机就跟着变。它也有 5 种攻击，最后一招是墨海。
+</p>
+
+<p align="center">
+  <img src="./src/film/gear.webp" alt="五把武器一把接一把直立落在水面，接着二十四个小图标在上方出现" width="410" />
+  <img src="./src/film/companions.webp" alt="九个小伙伴站在水面上，有石狐、石鹰、小灯灵、纸龙和小铁匠等，一个接一个出招" width="410" />
+  <br />
+  <strong>装备和伙伴</strong>
+  <br />
+  5 把武器、24 个图标。9 个伙伴，各有自己的待机和招式。
+</p>
+
+<p align="center">
+  <img src="./src/film/everyone.webp" alt="四十六个角色在水面上排成好几排，有甲虫、石头巨人、主角和伙伴，全部都在呼吸；灯光熄灭后又一排一排亮起" width="820" />
+  <br />
+  <strong>46 种待机，同时呼吸</strong>
+  <br />
+  视频里的角色，全部在这张。
 </p>
 
 ## 只订一家 AI 就能做

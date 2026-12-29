@@ -17,6 +17,7 @@ Languages: [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体�
 </p>
 
 <p align="center">
+  <a href="#the-film-piece-by-piece">See it move</a> ·
   <a href="#one-ai-subscription-is-enough">Which AI?</a> ·
   <a href="#quickstart">Quickstart</a> ·
   <a href="#what-it-makes">What it makes</a> ·
@@ -47,6 +48,97 @@ https://github.com/user-attachments/assets/bb634632-095b-49b0-a449-2b556d8c60c4
   <strong>Want it without the setup?</strong> We're thinking about a browser version: describe a character, get it back with all its moves. <a href="https://asf.suixu.ai/?from=readme-en"><strong>Would you use it? 3 questions →</strong></a>
   <br />
   <strong>Using ASF in your product?</strong> We can adapt and maintain it for you. <a href="https://x.com/0x0funky"><strong>Talk to us on X</strong></a> or write to <a href="mailto:hello@suixu.ai"><strong>hello@suixu.ai</strong></a>.
+</p>
+
+## The film, piece by piece
+
+Everything the film shows, one piece at a time. The pictures move by themselves, so there is nothing to press. The art is from HUNDRED BONES, our game in the making; a script sets it up for the camera.
+
+<p align="center">
+  <img src="./src/film/layers-en.webp" alt="A boss fight under a full moon opens like a fan into eleven panes; each lights up in turn under its name, from the backdrop to the effects, then they close into one picture again" width="820" />
+  <br />
+  <strong>One fight, eleven layers</strong>
+  <br />
+  Backdrop, ground, gate, trees, lanterns, plants, moon, boss, companions, heroine and effects: taken apart, then put back together. <a href="./docs/playable-games.md">How&nbsp;it's&nbsp;made</a>
+</p>
+
+<p align="center">
+  <img src="./src/film/shrine-en.webp" alt="The same shrine with a red gate four times: as a painting, as grey depth, as coloured relief, and lit by the moon and its lamps" width="410" />
+  <img src="./src/film/library.webp" alt="A ruined library in the desert at sunset; the camera moves slowly towards its three arches" width="410" />
+  <br />
+  <strong>Flat paintings, real light</strong>
+  <br />
+  The shrine: the painting, its depth, its relief, then the light. The second place is a library in the desert. <a href="./docs/playable-games.md#one-painting-real-depth">How&nbsp;it's&nbsp;made</a>
+</p>
+
+<p align="center">
+  <img src="./src/film/idle.webp" alt="The heroine stands on dark water before a huge moon with a glowing blade on her shoulder; her chest, hips, coat and hair move as she breathes" width="410" />
+  <img src="./src/film/outfits.webp" alt="Fifteen heroines in three rows, three outfits with five weapons each, all breathing" width="410" />
+  <br />
+  <strong>Standing still, she breathes</strong>
+  <br />
+  The whole body moves, not only the scarf. Three outfits with five weapons make 15 idles. <a href="./docs/moves-things-directions.md#an-idle-that-breathes">How&nbsp;it's&nbsp;made</a>
+</p>
+
+<p align="center">
+  <img src="./src/film/blows.webp" alt="The fifteen strike one weapon after another, then all leap into the night and land in gold and blue fire" width="410" />
+  <img src="./src/film/effects.webp" alt="Effects alone over dark water: rings of fire, crescents of light, a pillar of blue flame, explosions, a fan of pages and a falling sun" width="410" />
+  <br />
+  <strong>Every weapon strikes its own way</strong>
+  <br />
+  Sword, blade, hammer, lance and fan, then all fifteen leap together. Fire, light and flying pages are effects of their own.
+</p>
+
+<p align="center">
+  <img src="./src/film/drawings.webp" alt="Eight drawings of a leap with a blade stand in an arc, then the heroine runs through them and strikes; the same with eight drawings of a hammer blow" width="820" />
+  <br />
+  <strong>A move, drawing by drawing</strong>
+  <br />
+  Eight of its drawings side by side, then played. AI painted every frame. <a href="./docs/moves-things-directions.md#how-a-move-is-painted">How&nbsp;it's&nbsp;made</a>
+</p>
+
+<p align="center">
+  <img src="./src/film/great-1.webp" alt="Six great moves against the stone giant at the shrine: a burning sword as long as the stage, a flash of cuts, a whirl of fire, a sword from the sky, a cut across the moon and a falling sun" width="410" />
+  <img src="./src/film/great-2.webp" alt="Four great moves against the beetle in the library: two crossing strokes of light, blades made of pages, one bright thrust and a storm of pages" width="410" />
+  <br />
+  <strong>Ten great moves</strong>
+  <br />
+  Six at the shrine, four in the library, each with its own light and effects.
+</p>
+
+<p align="center">
+  <img src="./src/film/colossus.webp" alt="The stone giant sleeps, wakes and stands; its arm with the pillar, the roof of its lamp and a leg break off one after another, and each time it stands differently" width="410" />
+  <img src="./src/film/colossus-attacks.webp" alt="The giant slams down its pillar, stamps a line of blue fire along the ground, fires a beam, charges, and calls up pillars of blue flame" width="410" />
+  <br />
+  <strong>Lantern Colossus</strong>
+  <br />
+  It breathes even asleep. Break its arm, lamp or leg, and the idle changes. It has five attacks.
+</p>
+
+<p align="center">
+  <img src="./src/film/beetle.webp" alt="The beetle with a bookcase for a shell loses its horn, then a foreleg, then a door of the bookcase" width="410" />
+  <img src="./src/film/beetle-attacks.webp" alt="The beetle thrusts its horn, stamps up sand, opens its bookcase and swallows books, charges, and raises a wave of glowing ink" width="410" />
+  <br />
+  <strong>Inkhorn Beetle</strong>
+  <br />
+  Horn, foreleg and bookcase door break off, and the idle changes each time. Five attacks, the last one a sea of ink.
+</p>
+
+<p align="center">
+  <img src="./src/film/gear.webp" alt="Five weapons land upright in the water one after another, then 24 small icons appear above them" width="410" />
+  <img src="./src/film/companions.webp" alt="Nine small companions on the water, among them a stone fox, a stone hawk, a lamp spirit, a paper dragon and a little smith; one after another they attack" width="410" />
+  <br />
+  <strong>Gear and companions</strong>
+  <br />
+  Five weapons and 24 icons. Nine companions, each with its own idle and its own attack.
+</p>
+
+<p align="center">
+  <img src="./src/film/everyone.webp" alt="Forty-six figures in rows on the water, beetles, stone giants, heroines and companions, all breathing; the lights go out and come back row by row" width="820" />
+  <br />
+  <strong>46 idles, all breathing at once</strong>
+  <br />
+  Everybody from the film in one picture.
 </p>
 
 ## One AI subscription is enough
