@@ -57,11 +57,15 @@ METHOD = ("hibit_fx v1 (forge_hibit): union crop of every frame (alpha >= 128) a
 
 
 def load_frames(folder: Path) -> list[tuple[Path, np.ndarray]]:
-    """sheet-1.png, sheet-2.png ... (generate2dsprite.py process) in number order, else every PNG in name order."""
+    """sheet-1.png, sheet-2.png ... (generate2dsprite.py process) in number order, else the frames its
+    pipeline-meta.json names (impact-1 ..., --label-prefix), else every PNG in name order."""
     numbered = sorted(folder.glob("sheet-*.png"), key=lambda p: int(p.stem.split("-")[-1])
                       if p.stem.split("-")[-1].isdigit() else 10 ** 9)
     numbered = [p for p in numbered if p.stem.split("-")[-1].isdigit()]
-    files = numbered or sorted(p for p in folder.glob("*.png"))
+    meta = folder / "pipeline-meta.json"
+    labels = forge_core.read_json(meta).get("frame_labels", []) if meta.is_file() else []
+    labelled = [p for p in (folder / f"{label}.png" for label in labels) if p.is_file()]
+    files = numbered or labelled or sorted(p for p in folder.glob("*.png"))
     if not files:
         raise ValueError(f"{folder} has no PNG frames (expected generate2dsprite.py process output: sheet-1.png ...)")
     frames = [(path, np.asarray(forge_core.load_rgba(path)[0])) for path in files]
