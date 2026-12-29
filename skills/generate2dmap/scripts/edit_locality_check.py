@@ -133,7 +133,7 @@ def resize_transform(mode: str, before: tuple[int, int], after: tuple[int, int])
     if mode == "stretch":
         return Transform("stretch", (aw / bw, ah / bh), (0.0, 0.0, float(bw), float(bh)), after)
     scale = max(aw / bw, ah / bh)
-    crop_w, crop_h = aw / scale, ah / scale
+    crop_w, crop_h = min(bw, aw / scale), min(bh, ah / scale)  # float noise beyond an edge is no box for Pillow
     left, top = (bw - crop_w) / 2.0, (bh - crop_h) / 2.0
     return Transform("cover", (scale, scale), (left, top, left + crop_w, top + crop_h), after)
 
