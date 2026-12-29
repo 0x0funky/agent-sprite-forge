@@ -16,7 +16,7 @@ The output folder must be new; the build is staged and published only after its 
 | Bundle field | Used for |
 |---|---|
 | `world.width`, `world.height` | Canvas size in world pixels (y down) |
-| `layers` | Drawn in order. `image` layers sit at the world origin, one image pixel per world pixel. `tiles` layers are pre-rendered from their tileset manifest (`tilesets[].manifest`, `generate2dmap.tileset.v1`). The first `objects` layer is where objects and the actor are drawn; without one they go above every layer. |
+| `layers` | Drawn in order. `image` layers start at their `offset` (default `[0, 0]`), one image pixel per world pixel. `tiles` layers are pre-rendered from their tileset manifest (`tilesets[].manifest`, `generate2dmap.tileset.v1`). The first `objects` layer is where objects and the actor are drawn; without one they go above every layer. |
 | `objects`, `props`, `prop_packs` | Art at `(x, y)` with `anchor_px` on that point, size times `scale`, mirrored around the anchor with `flip_x`; draw order `(sortY or y, x, id)`, the actor in front on ties. Footprints block (below). |
 | `collision`, `material_map`, tile collision | The walker's collision (below) |
 | `spawns`, `portals`, `interactions`, `anchors` | Start points, exits, reach circles, approach points and slots |
