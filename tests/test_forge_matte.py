@@ -822,6 +822,19 @@ def test_matte_qa_flags_residue():
     assert required <= set(soft) and json.loads(json.dumps(soft)) == soft
 
 
+def test_matte_qa_counts_pockets_on_visible_pixels_and_residue_on_opaque_ones():
+    # Three visible pixels exactly at the pocket threshold. The first has alpha below 128.
+    # Subtracting in uint8 would wrap the leftmost pixel's negative green dominance.
+    rgba = np.array([[(100, 75, 100, 255), (0, 241, 2, 0), (3, 241, 2, 127), (0, 241, 2, 128),
+                      (3, 241, 2, 255), (3, 241, 2, 0), (0, 241, 2, 255)]], np.uint8)
+    key = (1.5, 241, 2)
+    report = fm.matte_qa(rgba, key, key_tolerance=3, min_pocket_area=3)
+    assert report["opaque_key_px"] == 3 and report["outer_ring_spill_fraction"] == 4 / 5
+    assert report["enclosed_key_pockets"] == 1
+    cleaned, count = fm.remove_enclosed_pockets(rgba, key, min_area=3, max_dist=1.5)
+    assert count == 1 and cleaned[0, :, 3].tolist() == [255, 0, 0, 0, 0, 0, 255]
+
+
 def test_key_still_soft_has_soft_edges_and_no_magenta():
     """S24, report v2 P2-2: the still key has soft edges and leaves no magenta (Codex and Grok keys)."""
     for scene in (fx.codex_png_noisy(), fx.grok_jpeg_pink()):
