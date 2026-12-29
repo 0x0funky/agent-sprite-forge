@@ -125,7 +125,7 @@ function mirrored(timeline) {
 export function frameAt(source, timeMs, mode) {
   if (!isNumber(timeMs)) throw new TypeError('timeMs must be a finite number');
   const base = asTimeline(source);
-  const resolved = MODES.get(mode ?? source?.mode ?? 'cycle');
+  const resolved = MODES.get(mode ?? source?.mode ?? base.mode ?? 'cycle');
   if (!resolved) throw new RangeError(`Unknown playback mode ${JSON.stringify(mode)}`);
   const {timeline, positions} = resolved === 'pingpong' ? mirrored(base) : {timeline: base, positions: null};
   const total = timeline.totalMs, last = timeline.durationsMs.length - 1;
@@ -159,7 +159,10 @@ export function eventsCrossed(clip, fromMs, toMs) {
   const last = c.durationsMs.length - 1;
   const period = c.mode === 'pingpong' && last > 0 ? 2 * c.totalMs - c.durationsMs[0] - c.durationsMs[last] : c.totalMs;
   const result = [];
-  const cycles = c.mode === 'oneshot' ? [0, 0] : [Math.floor(fromMs / period), Math.floor(toMs / period)];
+  // At a loop boundary the previous cycle's end event belongs to [fromMs, toMs).
+  // Playback starts at zero without an end event from cycle -1.
+  const first = fromMs === 0 ? 0 : Math.ceil(fromMs / period) - 1;
+  const cycles = c.mode === 'oneshot' ? [0, 0] : [first, Math.floor(toMs / period)];
   for (let k = cycles[0]; k <= cycles[1]; k++) {
     for (const event of c.events) {
       const timeMs = k * period + event.atMs;
