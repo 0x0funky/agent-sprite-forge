@@ -394,6 +394,27 @@ def test_pingpong_is_baked_into_one_cycle(tmp_path):
     assert manifest["pingpongBaked"] is True and manifest["loop"] is True and manifest["frameCount"] == 6
 
 
+@pytest.mark.parametrize("policy, explicit, end_ms, end_frame", [
+    ("pingpong", False, 800, 7),
+    ("pingpong", True, 500, 5),
+    ("cycle", False, 500, 4),
+])
+def test_retime_end_follows_only_the_generated_cycle_edge(tmp_path, policy, explicit, end_ms, end_frame):
+    clean, timed = tmp_path / "clean", tmp_path / "timed"
+    write_frames(clean, [body(dx=d) for d in range(5)])
+    retime = load_script(SKILL, "retime")
+    args = ["--frames-dir", str(clean), "--fps", "10", "--kind", "idle", "--policy", policy,
+            "--spans", "0:5", "--ticks", "6,6,6,6,6", "--event", "custom:turn@30t", "--output-dir", str(timed)]
+    if explicit:
+        args.extend(["--event", "end@30t"])
+    assert retime.main(args) == 0
+    manifest = E.package(options(clean, tmp_path / "out", fps=None, selection=str(timed / "selection.json")))
+    events = manifest["events"]
+    assert [e for e in events if e["name"] == "end"] == [{"name": "end", "atMs": end_ms, "frame": end_frame}]
+    assert next(e for e in events if e["name"] == "custom:turn")["atMs"] == 500
+    assert [e["atMs"] for e in events] == [0, 500, end_ms]
+
+
 def test_review_verdict_binding(tmp_path):
     clean = tmp_path / "clean"
     frames = write_frames(clean, [body(dx=d) for d in range(3)])

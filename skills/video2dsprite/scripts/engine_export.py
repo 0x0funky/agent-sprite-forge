@@ -622,6 +622,8 @@ def _event_list(raw: Any, total_ms: int, label: str) -> list[dict]:
             raise ValueError(f"{label} event {name} at {at} ms lies outside the {total_ms} ms clip (events may sit "
                              f"at 0..{total_ms} ms, the end edge included)")
         event = {"name": name, "atMs": at}
+        if name == "end" and at == total_ms and item.get("cycleEnd") is True:
+            event["cycleEnd"] = True
         if "data" in item:
             event["data"] = item["data"]
         events.append(event)
@@ -1334,6 +1336,13 @@ def _clip(opts: PackageOptions, paths: Sequence[Path], frame_hash: _FrameHashes)
         timeline, expansion = expanded
     input_rate = timeline.rate
     timeline, _ = cap_timeline(timeline, MAX_FPS)
+    # An authored end at the turn has the same timestamp as retime's generated end.
+    # Only the latter follows the final edge of the packaged timeline.
+    for event in events:
+        if event.pop("cycleEnd", False) and baked:
+            event["atMs"] = timeline.total_ms
+    if baked:
+        events.sort(key=lambda event: event["atMs"])
     return _Clip(timeline, policy, events, impact, hold, extras, selection and selection["summary"], baked,
                  timeline.rate != input_rate, input_rate, terminal, expansion)
 
