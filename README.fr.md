@@ -1,8 +1,8 @@
 # Agent Sprite Forge
 
-Langues : [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体中文](./README.zh-CN.md) | [日本語](./README.ja.md) | [한국어](./README.ko.md) | [Français](./README.fr.md)
+Langues : [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体中文](./README.zh-CN.md) | [日本語](./README.ja.md) | [한국어](./README.ko.md) | [Français](./README.fr.md) | [Tiếng Việt](./README.vi.md)
 
-> Résumé en français, tenu à jour avec le README anglais. En cas de différence, la [version anglaise](./README.md) fait foi.
+> Résumé en français du README anglais. En cas de différence, la [version anglaise](./README.md) fait foi.
 
 <p align="center">
   <img src="./src/banner.png" alt="Bannière Agent Sprite Forge" width="900" />
@@ -19,6 +19,7 @@ Langues : [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体�
 </p>
 
 <p align="center">
+  <a href="#le-film-morceau-par-morceau">Voir en mouvement</a> ·
   <a href="#un-seul-abonnement-ia-suffit">Quelle IA ?</a> ·
   <a href="#démarrage-rapide">Démarrage rapide</a> ·
   <a href="#ce-que-ça-fabrique">Ce que ça fabrique</a> ·
@@ -28,20 +29,118 @@ Langues : [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体�
   <a href="./CHANGELOG.md">Journal des changements</a>
 </p>
 
+https://github.com/user-attachments/assets/bb634632-095b-49b0-a449-2b556d8c60c4
+
 <p align="center">
-  <img src="./src/playable/giant.webp" alt="Une épéiste renarde envoie trois feux de renard sur un géant fait d'une lanterne de pierre ; son bras se brise avec le pilier qu'il tenait, alors il crache du feu bleu à la place, et elle saute par-dessus et contre-attaque" width="410" />
-  <img src="./src/playable/street.webp" alt="Un garçon coursier en ciré jaune court le long d'une rue de port une nuit de pluie et combat des grenouilles et un fantôme lanterne avec son parapluie, devant une maison de thé et une boutique à auvent rayé" width="410" />
+  Les décors, l'héroïne, les boss, l'équipement et les effets de ce film ont été faits avec ASF (1 min 52 s, avec le son ; textes en anglais).
   <br />
-  <img src="./src/playable/painter-day.webp" alt="Une petite peintre au chapeau de paille et au grand pinceau traverse un pont de bois sous une cascade, peint un chemin dans une prairie et entre dans de hautes herbes qui s'écartent devant elle" width="410" />
-  <img src="./src/playable/painter-night.webp" alt="Dans une forêt sombre, la peintre dessine de la lumière au pied de fleurs lanternes ; elles s'ouvrent et brillent, et les couleurs reviennent autour d'elles" width="410" />
+  Claude dirige, Codex peint, certains mouvements suivent un clip Grok.
+</p>
+
+<p align="center">
+  <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-fr"><img src="./src/bones/giant.webp" alt="Le jeu : un cadre choisit le bras d'un géant de pierre, une épée de lumière aussi longue que la scène le brise, un petit forgeron le forge, puis le jeu demande s'il faut prendre la nouvelle lame" width="410" /></a>
+  <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-fr"><img src="./src/bones/beetle.webp" alt="Le deuxième boss, un scarabée dont la carapace est une armoire à livres, envoie une vague d'encre lumineuse à travers une bibliothèque en ruine dans le désert ; puis une tempête de pages le brise" width="410" /></a>
   <br />
-  ▶ Films : <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0">les nouveautés de la v1.1 (75 s)</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.2">ce que chaque IA sait faire (66 s)</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">les trois jeux ci-dessus (1 min 43 s)</a>
+  <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-fr"><strong>▶ Jouer au jeu du film : HUNDRED BONES, dans votre navigateur</strong></a>
+  <br />
+  Une version d'essai gratuite avec deux boss, en anglais et en chinois. C'est notre propre jeu en préparation : son code et ses images ne font partie ni de ce dépôt ni de sa licence.
 </p>
 
 <p align="center">
   <strong>Vous le voulez sans l'installation ?</strong> Nous réfléchissons à une version navigateur : décrivez un personnage, récupérez-le avec tous ses mouvements. <a href="https://asf.suixu.ai/?from=readme-fr"><strong>Vous l'utiliseriez ? 3 questions →</strong></a>
   <br />
   <strong>Vous utilisez ASF dans votre produit ?</strong> Nous pouvons l'adapter et le maintenir pour vous. <a href="https://x.com/0x0funky"><strong>Parlez-nous sur X</strong></a> ou écrivez à <a href="mailto:hello@suixu.ai"><strong>hello@suixu.ai</strong></a>.
+</p>
+
+## Le film, morceau par morceau
+
+Tout ce que montre le film, un élément à la fois. Les images bougent toutes seules, il n'y a rien à lancer. Elles viennent de HUNDRED BONES, notre jeu en préparation ; un script les met en scène pour la caméra. Les liens « Comment c'est fait » mènent à des pages en anglais.
+
+<p align="center">
+  <img src="./src/film/layers-en.webp" alt="Un combat de boss sous la pleine lune s'ouvre en éventail en onze panneaux ; chacun s'allume à son tour sous son nom, de l'arrière-plan aux effets, puis ils se referment en une seule image" width="820" />
+  <br />
+  <strong>Un combat, onze couches</strong>
+  <br />
+  Arrière-plan, sol, portail, arbres, lanternes, plantes, lune, boss, compagnons, héroïne et effets : démontés, puis remontés. <a href="./docs/playable-games.md">Comment&nbsp;c'est&nbsp;fait</a>
+</p>
+
+<p align="center">
+  <img src="./src/film/shrine-en.webp" alt="Le même sanctuaire au portail rouge quatre fois : en peinture, en profondeur grise, en relief coloré, et éclairé par la lune et ses lampes" width="410" />
+  <img src="./src/film/library.webp" alt="Une bibliothèque en ruine dans le désert au coucher du soleil ; la caméra avance lentement vers ses trois arches" width="410" />
+  <br />
+  <strong>Des peintures plates, une vraie lumière</strong>
+  <br />
+  Le sanctuaire : la peinture, sa profondeur, son relief, puis la lumière. Le second lieu est une bibliothèque dans le désert. <a href="./docs/playable-games.md#one-painting-real-depth">Comment&nbsp;c'est&nbsp;fait</a>
+</p>
+
+<p align="center">
+  <img src="./src/film/idle.webp" alt="L'héroïne se tient sur une eau sombre devant une lune immense, une lame lumineuse sur l'épaule ; sa poitrine, ses hanches, son manteau et ses cheveux bougent avec sa respiration" width="410" />
+  <img src="./src/film/outfits.webp" alt="Quinze héroïnes sur trois rangées, trois tenues avec cinq armes chacune, qui respirent toutes" width="410" />
+  <br />
+  <strong>Immobile, elle respire</strong>
+  <br />
+  Tout le corps bouge, pas seulement l'écharpe. Trois tenues et cinq armes donnent 15 animations d'attente. <a href="./docs/moves-things-directions.md#an-idle-that-breathes">Comment&nbsp;c'est&nbsp;fait</a>
+</p>
+
+<p align="center">
+  <img src="./src/film/blows.webp" alt="Les quinze frappent une arme après l'autre, puis sautent toutes dans la nuit et retombent dans un feu doré et bleu" width="410" />
+  <img src="./src/film/effects.webp" alt="Les effets seuls au-dessus d'une eau sombre : anneaux de feu, croissants de lumière, un pilier de flamme bleue, des explosions, un éventail de pages et un soleil qui tombe" width="410" />
+  <br />
+  <strong>Chaque arme frappe à sa façon</strong>
+  <br />
+  Épée, sabre, marteau, lance et éventail, puis les quinze sautent ensemble. Le feu, la lumière et les pages qui volent sont des effets à part.
+</p>
+
+<p align="center">
+  <img src="./src/film/drawings.webp" alt="Huit dessins d'un saut avec un sabre se tiennent en arc, puis l'héroïne les traverse en courant et frappe ; de même avec huit dessins d'un coup de marteau" width="820" />
+  <br />
+  <strong>Un mouvement, dessin par dessin</strong>
+  <br />
+  Huit de ses dessins côte à côte, puis joués. Chaque image a été peinte par une IA. <a href="./docs/moves-things-directions.md#how-a-move-is-painted">Comment&nbsp;c'est&nbsp;fait</a>
+</p>
+
+<p align="center">
+  <img src="./src/film/great-1.webp" alt="Six grandes attaques contre le géant de pierre au sanctuaire : une épée ardente aussi longue que la scène, une rafale de coupes, un tourbillon de feu, une épée tombée du ciel, une coupe à travers la lune et un soleil qui tombe" width="410" />
+  <img src="./src/film/great-2.webp" alt="Quatre grandes attaques contre le scarabée dans la bibliothèque : deux traits de lumière croisés, des lames faites de pages, une estocade éclatante et une tempête de pages" width="410" />
+  <br />
+  <strong>Dix grandes attaques</strong>
+  <br />
+  Six au sanctuaire, quatre dans la bibliothèque, chacune avec sa lumière et ses effets.
+</p>
+
+<p align="center">
+  <img src="./src/film/colossus.webp" alt="Le géant de pierre dort, s'éveille et se lève ; son bras au pilier, le toit de sa lanterne et une jambe se brisent l'un après l'autre, et chaque fois il se tient autrement" width="410" />
+  <img src="./src/film/colossus-attacks.webp" alt="Le géant abat son pilier, frappe du pied et trace une ligne de feu bleu au sol, tire un rayon, charge et fait surgir des piliers de flamme bleue" width="410" />
+  <br />
+  <strong>Lantern Colossus</strong>
+  <br />
+  Il respire même endormi. Brisez son bras, sa lanterne ou sa jambe, et son attente change. Il a cinq attaques.
+</p>
+
+<p align="center">
+  <img src="./src/film/beetle.webp" alt="Le scarabée à la carapace en forme d'armoire à livres perd sa corne, puis une patte avant, puis une porte de l'armoire" width="410" />
+  <img src="./src/film/beetle-attacks.webp" alt="Le scarabée frappe de la corne, soulève le sable, ouvre son armoire et avale des livres, charge, puis lève une vague d'encre lumineuse" width="410" />
+  <br />
+  <strong>Inkhorn Beetle</strong>
+  <br />
+  Sa corne, une patte avant et une porte de l'armoire à livres se brisent, et son attente change à chaque fois. Cinq attaques ; la dernière est une mer d'encre.
+</p>
+
+<p align="center">
+  <img src="./src/film/gear.webp" alt="Cinq armes se plantent dans l'eau l'une après l'autre, puis 24 petites icônes apparaissent au-dessus d'elles" width="410" />
+  <img src="./src/film/companions.webp" alt="Neuf petits compagnons sur l'eau, dont un renard de pierre, un faucon de pierre, un esprit de lampe, un dragon de papier et un petit forgeron ; ils attaquent l'un après l'autre" width="410" />
+  <br />
+  <strong>Équipement et compagnons</strong>
+  <br />
+  Cinq armes et 24 icônes. Neuf compagnons, chacun avec sa propre attente et sa propre attaque.
+</p>
+
+<p align="center">
+  <img src="./src/film/everyone.webp" alt="Quarante-six personnages en rangées sur l'eau, scarabées, géants de pierre, héroïnes et compagnons, qui respirent tous ; les lumières s'éteignent et reviennent rangée par rangée" width="820" />
+  <br />
+  <strong>46 animations d'attente, toutes à la fois</strong>
+  <br />
+  Tous les personnages du film en une seule image.
 </p>
 
 ## Un seul abonnement IA suffit
@@ -207,7 +306,17 @@ Trois choses à savoir. Regardez vous-même les mains et les visages : les outil
 
 ## Jeux réalisés avec
 
-Les trois en haut sont les nôtres : un combat de boss HD-2D, un défilement latéral dans une rue de port un soir de pluie, et une carte vivante avec une petite histoire ([comment ils ont été faits](./docs/playable-games.md)). Les vôtres ne leur ressembleront pas, parce qu'ASF n'a [aucun style propre](./docs/playable-games.md#your-world-not-ours).
+Le jeu du film est le nôtre, [HUNDRED BONES](https://bones.suixu.ai/?lang=en&from=readme-fr) : vous choisissez quelle partie d'un boss briser, vous la forgez, et vous combattez le suivant avec. Les trois ci-dessous sont aussi les nôtres : un combat de boss HD-2D, un défilement latéral dans une rue de port un soir de pluie, et une carte vivante avec une petite histoire ([comment ils ont été faits](./docs/playable-games.md)). Les vôtres ne leur ressembleront pas, parce qu'ASF n'a [aucun style propre](./docs/playable-games.md#your-world-not-ours).
+
+<p align="center">
+  <img src="./src/playable/giant.webp" alt="Une épéiste renarde envoie trois feux de renard sur un géant fait d'une lanterne de pierre ; son bras se brise avec le pilier qu'il tenait, alors il crache du feu bleu à la place, et elle saute par-dessus et contre-attaque" width="410" />
+  <img src="./src/playable/street.webp" alt="Un garçon coursier en ciré jaune court le long d'une rue de port une nuit de pluie et combat des grenouilles et un fantôme lanterne avec son parapluie, devant une maison de thé et une boutique à auvent rayé" width="410" />
+  <br />
+  <img src="./src/playable/painter-day.webp" alt="Une petite peintre au chapeau de paille et au grand pinceau traverse un pont de bois sous une cascade, peint un chemin dans une prairie et entre dans de hautes herbes qui s'écartent devant elle" width="410" />
+  <img src="./src/playable/painter-night.webp" alt="Dans une forêt sombre, la peintre dessine de la lumière au pied de fleurs lanternes ; elles s'ouvrent et brillent, et les couleurs reviennent autour d'elles" width="410" />
+  <br />
+  ▶ Autres films : <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0">les nouveautés de la v1.1 (75 s)</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.2">ce que chaque IA sait faire (66 s)</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">ces trois jeux (1 min 43 s)</a>
+</p>
 
 <p align="center">
   <a href="./docs/showcase.md"><img src="./src/which-ai/earlier.webp" alt="Trois pièces plus anciennes : un mage renard entre des rochers de lave incandescents, une carte de tower defense avec une rivière, un petit groupe face à un dragon de glace dans un château en ruines" width="820" /></a>
@@ -220,7 +329,7 @@ Les trois en haut sont les nôtres : un combat de boss HD-2D, un défilement lat
 | Page | Ce qu'elle contient |
 |---|---|
 | [Which AI do you have?](./docs/which-ai.md) | Toutes les comparaisons, avec chiffres et points faibles (en anglais à partir d'ici) |
-| [Moves from words, things that turn, eight directions](./docs/moves-things-directions.md) | Nouveau dans la v1.1 |
+| [Moves from words, idles that breathe, things that turn, eight directions](./docs/moves-things-directions.md) | Nouveau dans la v1.1 ; les animations d'attente sont nouvelles dans la v1.2 |
 | [From one hero to a playable game](./docs/playable-games.md) | Nouveau dans la v1.0 : combats HD-2D, défilements latéraux, cartes vivantes |
 | [Pixel styles](./docs/pixel-styles.md) | Vrais pixels (v0.7), styles pixel (v0.6), hibit et ses effets (v0.5) |
 | [One still, a whole set of actions](./docs/sprite-sets.md) | La voie par clips (v0.4), pas à pas, et les exports moteur |

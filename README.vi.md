@@ -1,6 +1,6 @@
 # Agent Sprite Forge
 
-Ngôn ngữ: [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体中文](./README.zh-CN.md) | [日本語](./README.ja.md) | [한국어](./README.ko.md) | [Tiếng Việt](./README.vi.md)
+Ngôn ngữ: [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体中文](./README.zh-CN.md) | [日本語](./README.ja.md) | [한국어](./README.ko.md) | [Français](./README.fr.md) | [Tiếng Việt](./README.vi.md)
 
 <p align="center">
   <img src="./src/banner.png" alt="Agent Sprite Forge banner" width="900" />
@@ -17,6 +17,7 @@ Ngôn ngữ: [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简�
 </p>
 
 <p align="center">
+  <a href="#bộ-phim-từng-phần-một">Xem chuyển động</a> ·
   <a href="#một-gói-ai-là-đủ">AI nào?</a> ·
   <a href="#bắt-đầu-nhanh">Bắt đầu nhanh</a> ·
   <a href="#làm-được-gì">Làm được gì</a> ·
@@ -26,20 +27,118 @@ Ngôn ngữ: [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简�
   <a href="./CHANGELOG.md">Changelog</a>
 </p>
 
+https://github.com/user-attachments/assets/bb634632-095b-49b0-a449-2b556d8c60c4
+
 <p align="center">
-  <img src="./src/playable/giant.webp" alt="Nữ kiếm sĩ cáo phóng ba ngọn lửa cáo vào một gã khổng lồ làm từ đèn lồng đá; cánh tay nó gãy rời cùng cây cột nó cầm, nên nó chuyển sang phun lửa xanh, cô nhảy qua và đánh trả" width="410" />
-  <img src="./src/playable/street.webp" alt="Cậu bé giao hàng mặc áo mưa vàng chạy dọc phố cảng trong đêm mưa, dùng ô đánh lũ ếch và một hồn ma đèn lồng, đi ngang quán trà và một cửa hàng có mái hiên sọc" width="410" />
+  Cảnh vật, nữ anh hùng, các boss, trang bị và hiệu ứng trong phim này đều được làm bằng ASF (1:52, có âm thanh; chữ tiếng Anh).
   <br />
-  <img src="./src/playable/painter-day.webp" alt="Cô họa sĩ nhỏ đội nón rơm, cầm cây cọ to, băng qua cây cầu gỗ dưới thác nước, vẽ một vệt đường dọc lối mòn trên đồng cỏ và lội qua đám cỏ cao rẽ lối cho cô" width="410" />
-  <img src="./src/playable/painter-night.webp" alt="Trong khu rừng tối, cô họa sĩ vẽ ánh sáng dưới chân những bông hoa đèn lồng; hoa nở ra, phát sáng, và màu sắc quanh chúng trở lại" width="410" />
+  Claude chỉ đạo, Codex vẽ, một số chuyển động dựa theo clip Grok.
+</p>
+
+<p align="center">
+  <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-vi"><img src="./src/bones/giant.webp" alt="Trò chơi: một khung chọn cánh tay của gã khổng lồ đá, thanh kiếm ánh sáng dài bằng cả sân khấu chặt gãy nó, một thợ rèn nhỏ đem rèn, rồi trò chơi hỏi có lấy lưỡi kiếm mới không" width="410" /></a>
+  <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-vi"><img src="./src/bones/beetle.webp" alt="Boss thứ hai, một con bọ cánh cứng mang tủ sách làm mai, phóng một đợt sóng mực phát sáng qua thư viện đổ nát giữa sa mạc; rồi một cơn bão trang giấy đánh vỡ nó" width="410" /></a>
   <br />
-  ▶ Phim: <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0">có gì mới ở v1.1 (75 giây)</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.2">mỗi AI làm được gì (66 giây)</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">ba game ở trên (1:43)</a>
+  <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-vi"><strong>▶ Chơi game trong phim: HUNDRED BONES, ngay trên trình duyệt</strong></a>
+  <br />
+  Bản chơi thử miễn phí với hai boss, có tiếng Anh và tiếng Trung. Đây là game riêng của chúng tôi, đang được làm: code và hình ảnh của nó không thuộc repo này và không nằm trong giấy phép của repo.
 </p>
 
 <p align="center">
   <strong>Muốn dùng mà không phải cài đặt?</strong> Chúng tôi đang tính làm một bản trên trình duyệt: mô tả một nhân vật, nhận lại nó với đủ mọi chuyển động. <a href="https://asf.suixu.ai/?from=readme-vi"><strong>Bạn có dùng không? 3 câu hỏi →</strong></a>
   <br />
   <strong>Dùng ASF trong sản phẩm của bạn?</strong> Chúng tôi có thể tùy biến và bảo trì nó cho bạn. <a href="https://x.com/0x0funky"><strong>Nhắn cho chúng tôi trên X</strong></a> hoặc viết thư tới <a href="mailto:hello@suixu.ai"><strong>hello@suixu.ai</strong></a>.
+</p>
+
+## Bộ phim, từng phần một
+
+Mọi thứ trong phim, từng phần một. Các hình tự chuyển động, bạn không cần bấm gì. Hình ảnh lấy từ HUNDRED BONES, game chúng tôi đang làm; một đoạn script sắp đặt chúng trước máy quay. Các liên kết "Cách làm" dẫn tới trang tiếng Anh.
+
+<p align="center">
+  <img src="./src/film/layers-en.webp" alt="Một trận đấu boss dưới trăng tròn xòe ra như cái quạt thành mười một tấm; từng tấm sáng lên dưới tên của nó, từ phông nền tới hiệu ứng, rồi khép lại thành một hình" width="820" />
+  <br />
+  <strong>Một trận đấu, mười một lớp</strong>
+  <br />
+  Phông nền, mặt đất, cổng, cây lớn, đèn lồng, cây cỏ, mặt trăng, boss, bạn đồng hành, nữ anh hùng và hiệu ứng: tách ra, rồi ghép lại. <a href="./docs/playable-games.md">Cách&nbsp;làm</a>
+</p>
+
+<p align="center">
+  <img src="./src/film/shrine-en.webp" alt="Cùng một ngôi đền có cổng đỏ, bốn lần: là tranh vẽ, là độ sâu màu xám, là hình nổi có màu, và được trăng cùng đèn chiếu sáng" width="410" />
+  <img src="./src/film/library.webp" alt="Một thư viện đổ nát giữa sa mạc lúc hoàng hôn; máy quay tiến chậm về phía ba vòm cửa" width="410" />
+  <br />
+  <strong>Tranh phẳng, ánh sáng thật</strong>
+  <br />
+  Ngôi đền: tranh vẽ, độ sâu, hình nổi, rồi ánh sáng. Nơi thứ hai là một thư viện giữa sa mạc. <a href="./docs/playable-games.md#one-painting-real-depth">Cách&nbsp;làm</a>
+</p>
+
+<p align="center">
+  <img src="./src/film/idle.webp" alt="Nữ anh hùng đứng trên mặt nước tối trước mặt trăng khổng lồ, lưỡi kiếm phát sáng gác trên vai; ngực, hông, áo khoác và tóc cô chuyển động theo hơi thở" width="410" />
+  <img src="./src/film/outfits.webp" alt="Mười lăm nữ anh hùng đứng ba hàng, ba bộ trang phục, mỗi bộ năm vũ khí, tất cả đều đang thở" width="410" />
+  <br />
+  <strong>Đứng yên, cô vẫn thở</strong>
+  <br />
+  Cả cơ thể chuyển động, không chỉ chiếc khăn. Ba bộ trang phục với năm vũ khí thành 15 hoạt ảnh đứng yên. <a href="./docs/moves-things-directions.md#an-idle-that-breathes">Cách&nbsp;làm</a>
+</p>
+
+<p align="center">
+  <img src="./src/film/blows.webp" alt="Mười lăm người lần lượt ra đòn với từng vũ khí, rồi cùng nhảy vào màn đêm và đáp xuống trong lửa vàng và lửa xanh" width="410" />
+  <img src="./src/film/effects.webp" alt="Chỉ riêng hiệu ứng trên mặt nước tối: vòng lửa, vệt sáng lưỡi liềm, một cột lửa xanh, những vụ nổ, một chiếc quạt bằng trang giấy và một mặt trời rơi" width="410" />
+  <br />
+  <strong>Mỗi vũ khí đánh một kiểu</strong>
+  <br />
+  Kiếm, đao, búa, thương và quạt, rồi cả mười lăm cùng nhảy. Lửa, ánh sáng và những trang giấy bay là các hiệu ứng riêng.
+</p>
+
+<p align="center">
+  <img src="./src/film/drawings.webp" alt="Tám hình của một cú nhảy chém xếp thành vòng cung, rồi nữ anh hùng chạy xuyên qua chúng và ra đòn; tám hình của một cú nện búa cũng vậy" width="820" />
+  <br />
+  <strong>Một chuyển động, từng hình một</strong>
+  <br />
+  Tám hình của nó đặt cạnh nhau, rồi được phát. Mọi khung hình đều do AI vẽ. <a href="./docs/moves-things-directions.md#how-a-move-is-painted">Cách&nbsp;làm</a>
+</p>
+
+<p align="center">
+  <img src="./src/film/great-1.webp" alt="Sáu tuyệt chiêu đánh gã khổng lồ đá ở ngôi đền: thanh kiếm rực lửa dài bằng cả sân khấu, một loạt nhát chém chớp nhoáng, một vòng xoáy lửa, một thanh kiếm từ trên trời, một nhát chém ngang mặt trăng và một mặt trời rơi" width="410" />
+  <img src="./src/film/great-2.webp" alt="Bốn tuyệt chiêu đánh con bọ trong thư viện: hai vệt sáng bắt chéo, những lưỡi đao bằng trang giấy, một cú đâm sáng chói và một cơn bão trang giấy" width="410" />
+  <br />
+  <strong>Mười tuyệt chiêu</strong>
+  <br />
+  Sáu ở ngôi đền, bốn trong thư viện, mỗi chiêu có ánh sáng và hiệu ứng riêng.
+</p>
+
+<p align="center">
+  <img src="./src/film/colossus.webp" alt="Gã khổng lồ đá ngủ, tỉnh dậy và đứng lên; cánh tay cầm cột, mái đèn và một chân của nó lần lượt gãy rời, và mỗi lần nó lại đứng một kiểu khác" width="410" />
+  <img src="./src/film/colossus-attacks.webp" alt="Gã khổng lồ nện cây cột xuống, giậm chân tạo một vệt lửa xanh chạy dọc mặt đất, bắn một tia sáng, lao tới, và gọi lên những cột lửa xanh" width="410" />
+  <br />
+  <strong>Lantern Colossus</strong>
+  <br />
+  Nó thở cả khi ngủ. Đánh gãy tay, đèn hoặc chân, dáng đứng yên của nó sẽ đổi. Nó có năm đòn tấn công.
+</p>
+
+<p align="center">
+  <img src="./src/film/beetle.webp" alt="Con bọ mang tủ sách làm mai mất chiếc sừng, rồi một chân trước, rồi một cánh cửa tủ sách" width="410" />
+  <img src="./src/film/beetle-attacks.webp" alt="Con bọ đâm bằng sừng, giậm tung cát, mở tủ sách và nuốt sách, lao tới, rồi dâng lên một đợt sóng mực phát sáng" width="410" />
+  <br />
+  <strong>Inkhorn Beetle</strong>
+  <br />
+  Sừng, chân trước và cửa tủ sách đều gãy rời được, và mỗi lần dáng đứng yên lại đổi. Năm đòn tấn công, đòn cuối là cả một biển mực.
+</p>
+
+<p align="center">
+  <img src="./src/film/gear.webp" alt="Năm vũ khí lần lượt cắm thẳng xuống nước, rồi 24 biểu tượng nhỏ hiện ra phía trên" width="410" />
+  <img src="./src/film/companions.webp" alt="Chín bạn đồng hành nhỏ trên mặt nước, trong đó có cáo đá, diều hâu đá, linh hồn ngọn đèn, rồng giấy và một thợ rèn nhỏ; chúng lần lượt tấn công" width="410" />
+  <br />
+  <strong>Trang bị và bạn đồng hành</strong>
+  <br />
+  Năm vũ khí và 24 biểu tượng. Chín bạn đồng hành, mỗi bạn có hoạt ảnh đứng yên và đòn đánh riêng.
+</p>
+
+<p align="center">
+  <img src="./src/film/everyone.webp" alt="Bốn mươi sáu nhân vật xếp hàng trên mặt nước, bọ cánh cứng, khổng lồ đá, nữ anh hùng và bạn đồng hành, tất cả đều đang thở; đèn tắt rồi sáng lại từng hàng một" width="820" />
+  <br />
+  <strong>46 hoạt ảnh đứng yên, cùng thở một lúc</strong>
+  <br />
+  Mọi nhân vật trong phim, trong một hình.
 </p>
 
 ## Một gói AI là đủ
@@ -203,7 +302,17 @@ Ba điều nên biết. Hãy tự xem tay và mặt: công cụ không đánh gi
 
 ## Game làm bằng ASF
 
-Ba game ở đầu trang là của chúng tôi: một trận đấu boss HD-2D, một game cuộn ngang trên phố cảng đêm mưa, và một bản đồ sống động có một câu chuyện nhỏ ([cách làm](./docs/playable-games.md), tiếng Anh). Game của bạn sẽ không giống chúng, vì ASF [không có phong cách riêng](./docs/playable-games.md#your-world-not-ours).
+Game trong phim là của chúng tôi, [HUNDRED BONES](https://bones.suixu.ai/?lang=en&from=readme-vi): bạn chọn đánh gãy bộ phận nào của boss, đem rèn nó, rồi dùng nó đánh boss tiếp theo. Ba game dưới đây cũng là của chúng tôi: một trận đấu boss HD-2D, một game cuộn ngang trên phố cảng đêm mưa, và một bản đồ sống động có một câu chuyện nhỏ ([cách làm](./docs/playable-games.md), tiếng Anh). Game của bạn sẽ không giống chúng, vì ASF [không có phong cách riêng](./docs/playable-games.md#your-world-not-ours).
+
+<p align="center">
+  <img src="./src/playable/giant.webp" alt="Nữ kiếm sĩ cáo phóng ba ngọn lửa cáo vào một gã khổng lồ làm từ đèn lồng đá; cánh tay nó gãy rời cùng cây cột nó cầm, nên nó chuyển sang phun lửa xanh, cô nhảy qua và đánh trả" width="410" />
+  <img src="./src/playable/street.webp" alt="Cậu bé giao hàng mặc áo mưa vàng chạy dọc phố cảng trong đêm mưa, dùng ô đánh lũ ếch và một hồn ma đèn lồng, đi ngang quán trà và một cửa hàng có mái hiên sọc" width="410" />
+  <br />
+  <img src="./src/playable/painter-day.webp" alt="Cô họa sĩ nhỏ đội nón rơm, cầm cây cọ to, băng qua cây cầu gỗ dưới thác nước, vẽ một vệt đường dọc lối mòn trên đồng cỏ và lội qua đám cỏ cao rẽ lối cho cô" width="410" />
+  <img src="./src/playable/painter-night.webp" alt="Trong khu rừng tối, cô họa sĩ vẽ ánh sáng dưới chân những bông hoa đèn lồng; hoa nở ra, phát sáng, và màu sắc quanh chúng trở lại" width="410" />
+  <br />
+  ▶ Thêm phim: <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0">có gì mới ở v1.1 (75 giây)</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.2">mỗi AI làm được gì (66 giây)</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">ba game này (1:43)</a>
+</p>
 
 <p align="center">
   <a href="./docs/showcase.md"><img src="./src/which-ai/earlier.webp" alt="Ba tác phẩm trước đây: một pháp sư cáo giữa những tảng đá dung nham phát sáng, một bản đồ thủ thành có dòng sông, một nhóm nhỏ đối mặt với rồng băng trong lâu đài đổ nát" width="820" /></a>
@@ -218,7 +327,7 @@ Các trang dưới đây bằng tiếng Anh.
 | Trang | Nội dung |
 |---|---|
 | [Which AI do you have?](./docs/which-ai.md) | Mọi so sánh, kèm số liệu và điểm yếu |
-| [Moves from words, things that turn, eight directions](./docs/moves-things-directions.md) | Mới ở v1.1 |
+| [Moves from words, idles that breathe, things that turn, eight directions](./docs/moves-things-directions.md) | Mới ở v1.1; hoạt ảnh đứng yên là mới ở v1.2 |
 | [From one hero to a playable game](./docs/playable-games.md) | Mới ở v1.0: trận đấu HD-2D, game cuộn ngang, bản đồ sống động |
 | [Pixel styles](./docs/pixel-styles.md) | Pixel thật (v0.7), pixel looks (v0.6), hibit và hiệu ứng của nó (v0.5) |
 | [One still, a whole set of actions](./docs/sprite-sets.md) | Cách làm bằng clip (v0.4), từng bước, và xuất cho engine |

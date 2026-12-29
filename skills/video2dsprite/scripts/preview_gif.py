@@ -9,7 +9,7 @@ the input, and refuses an existing --output-dir.
 
   python preview_gif.py --frames-dir <frames> --fps 12 --output-dir <new>
   python preview_gif.py --package <dir-or-animation.json> --scale 3 --output-dir <new>
-  python preview_gif.py --package <dir> --background #1e1e28 --loop 0 --output-dir <new>
+  python preview_gif.py --package <dir> --background "#1e1e28" --loop 0 --output-dir <new>
 """
 from __future__ import annotations
 

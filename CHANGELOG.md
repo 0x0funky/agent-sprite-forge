@@ -1,5 +1,46 @@
 # Changelog
 
+## 1.2.1 — 2026-12-30 — twenty-one improvements, sent in by nine people
+
+Thank you! Fourteen repairs, three tools that are faster or need less memory, a preview GIF, calmer water for those who want it, and the README in French and Vietnamese. What came out right before comes out the same.
+
+### Fixed
+
+Animation:
+
+- **Frame 10 comes after frame 9 in three more places**: `video2dsprite.py clean` and `sample` ([mmy-001](https://github.com/mmy-001), [#38](https://github.com/0x0funky/agent-sprite-forge/pull/38)), `colour_lock.py measure --frames` ([neknaut](https://github.com/neknaut), [#47](https://github.com/0x0funky/agent-sprite-forge/pull/47)), and `pixel_motion.py` from the thousandth picture of a clip on ([wolfyeva](https://github.com/wolfyeva), [#64](https://github.com/0x0funky/agent-sprite-forge/pull/64)). Names with leading zeros keep the order they had.
+- **The generated `end` of a pingpong marks the whole cycle.** It stood at the turn, so a change of state on `end` skipped the way back. An `end` you set with `--event` keeps its time; for a selection made earlier run `retime.py` again. ([wolfyeva](https://github.com/wolfyeva), [#63](https://github.com/0x0funky/agent-sprite-forge/pull/63))
+- **A pingpong timed in ticks is no longer refused by the video export.** Its way back is mirrored before the times are rounded, not after, so the cycle has its exact length. ([hwl668](https://github.com/hwl668), [#56](https://github.com/0x0funky/agent-sprite-forge/pull/56))
+- **`forge-runtime.mjs` holds the last frame of a one-shot** when it is given the raw `animation.json`, and no longer loses `end` when two updates meet exactly on the boundary of a loop. ([hwl668](https://github.com/hwl668), [#55](https://github.com/0x0funky/agent-sprite-forge/pull/55))
+- **A border of two colours no longer spoils the key.** The declared key stays and the report says why. ([hwl668](https://github.com/hwl668), [#58](https://github.com/0x0funky/agent-sprite-forge/pull/58))
+- **`hibit_fx.py pixelize` reads the frames of `process` whatever they are called**; it knew only `sheet-1.png` and so on. ([freespace8](https://github.com/freespace8), [#36](https://github.com/0x0funky/agent-sprite-forge/pull/36))
+
+Maps and pages:
+
+- **LDtk: the right grid cell for things that stand exactly on the edge of a tile.** They were written one cell too far. ([hwl668](https://github.com/hwl668), [#52](https://github.com/0x0funky/agent-sprite-forge/pull/52))
+- **The scene preview and the Godot export honour the `offset` of an image layer.** The picture was put at 0, 0, so walls and picture did not fit. ([hwl668](https://github.com/hwl668), [#53](https://github.com/0x0funky/agent-sprite-forge/pull/53))
+- **`validate_chunks.py` wants a door one can walk through**: the same cell has to be open on both sides and reachable. A wide door passed although the only cell one could reach faced a wall, so a door that passed before may be refused now, and rightly. ([ShiroKSH](https://github.com/ShiroKSH), [#61](https://github.com/0x0funky/agent-sprite-forge/pull/61))
+- **`edit_locality_check.py --resize cover` stopped for ordinary sizes**, for example a night version of 1408x768 for a plate of 1920x1080. ([freespace8](https://github.com/freespace8), [#35](https://github.com/0x0funky/agent-sprite-forge/pull/35))
+- **`play` reports a page that lost its graphics card** instead of stopping with a `TypeError` (`top_down.py`, `side_view.py`, `hd2d_page.py`). ([neknaut](https://github.com/neknaut), [#50](https://github.com/0x0funky/agent-sprite-forge/pull/50))
+- Tests: three of them failed in a container with `HOME=/root`, on a package that was right. ([neknaut](https://github.com/neknaut), [#48](https://github.com/0x0funky/agent-sprite-forge/pull/48))
+
+### Added
+
+- **`preview_gif.py`**: a looping GIF of finished frames or of a finished package, with the time of every frame, enlarged by whole numbers if you like. Packages stay as they are. ([mvanhorn](https://github.com/mvanhorn), [#40](https://github.com/0x0funky/agent-sprite-forge/pull/40))
+- **`"smooth": true` under `"water"`** for maps from above: broad pools run calmer, with hardly a fleck that jumps and a little less contrast. It is off unless you ask for it. ([neobossa](https://github.com/neobossa), [#24](https://github.com/0x0funky/agent-sprite-forge/pull/24))
+- **README in [French](README.fr.md)** ([Juste012](https://github.com/Juste012), [#37](https://github.com/0x0funky/agent-sprite-forge/pull/37)) **and in [Vietnamese](README.vi.md)** ([neknaut](https://github.com/neknaut), [#49](https://github.com/0x0funky/agent-sprite-forge/pull/49)). Like the Japanese and the Korean ones they are summaries.
+
+### Changed
+
+- **Keying a clip is faster** ([freespace8](https://github.com/freespace8), [#43](https://github.com/0x0funky/agent-sprite-forge/pull/43)), **registering and finishing it too** ([freespace8](https://github.com/freespace8), [#44](https://github.com/0x0funky/agent-sprite-forge/pull/44)), and **keying a large sheet needs less memory** ([hwl668](https://github.com/hwl668), [#60](https://github.com/0x0funky/agent-sprite-forge/pull/60)). The pictures are the same.
+
+### How it was checked
+
+- Every repair of a tool has a test that fails on 1.2.0 and passes now, and the whole suite passes.
+- **Old against new**: 1.2.0 and this version made the same 3,015 pictures from our own paintings and clips, from a first sprite to the pictures of a battle, a street and a village, and not one dot differs. `clean` of 49 frames of 1280x720 took 5.9 seconds instead of 9.9 on one Windows computer; keying one sheet of 2048x2048 took about 190 MiB instead of 265.
+- The LDtk rule was compared with the source of LDtk 1.5.3; the shifted layer was looked at in Chrome.
+- The French and the Vietnamese README have been read by no second person who speaks the language. Corrections are welcome.
+
 ## 1.2.0 — 2026-12-30 — a figure that stands and lives
 
 An idle was one row up and down, or a scarf that waves on a body that stands still. Now the whole body can breathe, painted from the finished sprite and words, without a clip.
