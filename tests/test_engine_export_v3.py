@@ -934,6 +934,35 @@ def test_tick_rows_expand_into_repeated_frames_for_video(tmp_path, monkeypatch):
     assert V_module().validate([tmp_path / "video"], ffprobe=False)["failed"] == []
 
 
+@pytest.mark.parametrize("hz,ticks,ms,back_ms", [
+    (60, [1, 1, 3], [17, 16, 50], 17),
+    (24, [2, 1, 1], [83, 42, 42], 41),
+])
+def test_pingpong_mirrors_ticks_before_rounding_to_ms(tmp_path, monkeypatch, hz, ticks, ms, back_ms):
+    FakeEncoders(monkeypatch)
+    clean = tmp_path / "clean"
+    frames = write_frames(clean, [body(dx=d) for d in range(3)])
+    selection = selection_v2(tmp_path / "ticks.json", frames, 0, 3, [0, 1, 2], ms,
+                             loopPolicy="pingpong", ticks=ticks, tickHz=hz)
+    png = E.package(options(clean, tmp_path / "png", fps=None, selection=str(selection)))
+    assert png["sourceIndices"] == [0, 1, 2, 1]
+    assert png["durationsMs"] == [*ms, back_ms]
+    video = E.package(options(clean, tmp_path / "video", fps=None, selection=str(selection), formats="png,packed"))
+    assert video["tickExpansion"]["ticks"] == [*ticks, ticks[1]]
+    assert video["fpsRational"] == f"{hz}/1"
+    assert sum(video["durationsMs"]) == sum(png["durationsMs"])
+
+
+def test_pingpong_at_the_fps_cap_keeps_every_tick(tmp_path):
+    clean = tmp_path / "clean"
+    frames = write_frames(clean, [body(dx=d) for d in range(5)])
+    selection = selection_v2(tmp_path / "ticks.json", frames, 0, 5, range(5), [17, 16, 17, 17, 16],
+                             loopPolicy="pingpong", ticks=[1] * 5, tickHz=60, fps="15/1")
+    manifest = E.package(options(clean, tmp_path / "out", fps=None, selection=str(selection)))
+    assert manifest["sourceIndices"] == [0, 1, 2, 3, 4, 3, 2, 1]
+    assert manifest["fpsRational"] == "60/1"
+
+
 def test_held_frames_expand_at_the_source_rate(tmp_path, monkeypatch):
     """D21: gait_loop drops held duplicates and gives the kept frame their time; the durations are whole
     source frames (24 fps), so the video repeats the held frame at 24 fps."""
