@@ -92,6 +92,26 @@
 
 agent 會把每張畫放大來看，有問題的只重畫那一張。工具負責量眼睛容易漏掉的：腳有沒有滑、角色是不是大了 15%、是不是多出一隻手。
 
+## 會呼吸的待機
+
+v1.2 的新功能。角色站著等的時間，比做任何動作都長。以前的待機是整個人上下一格，或是用影片裡的布料：圍巾在飄，身體卻不動。現在由生圖模型畫一次深呼吸，膝蓋、腰、胸口、肩膀、手臂都會動。工具再把做好的頭和腳放回去，所以每一張的臉都是同樣的格子；垂下來的東西慢半拍跟上。石頭巨像則是每一塊石頭都保留原樣，生圖模型只負責告訴我們每一塊往哪裡走。
+
+<p align="center">
+  <img src="../../src/motion/idle.webp" alt="同一隻戴木面具、鬃毛著火的灰狼，在夜裡的雪路上站了兩次：左邊只有火在動，右邊整個身體都在呼吸，偶爾用前爪刨地" width="768" />
+  <br />
+  <em>左邊是以前，只有火在動。右邊是現在。四張圖，全部照文字畫。</em>
+</p>
+
+下半身有多少地方會動（同一支工具量的，`living_idle.py measure`）：
+
+| | 以前 | 現在 | 圖 |
+|---|---|---|---|
+| 女戰士，101 格高 | 100 格裡 0 格 | 82 | 11 張，其中 3 張沒用上 |
+| 石頭巨像，190 格高 | 12 | 80 | 16 張，其中 3 張沒用上 |
+| 四隻腳的狼，78 格高 | 0 | 87 | 4 張 |
+
+適合玩家會看好幾分鐘的角色：主角、夥伴、Boss。小角色和成群的路人，用原本不花圖的呼吸就夠了。換一套衣服、換一把武器、受了傷，都要另外畫。說明：[站著也活著的角色](../../skills/generate2dsprite/references/living-idle.md)（英文）。
+
 ## 一個東西是怎麼做出來的
 
 <table>
@@ -132,4 +152,4 @@ agent 會把每張畫放大來看，有問題的只重畫那一張。工具負�
 - **不是我們發明的**：先畫關鍵姿勢再補中間，跟動畫一樣老；把東西切成一片片疊起來是老技巧；拿擺好姿勢的人偶給生圖模型照著畫也是常見做法（[說明](../../THIRD_PARTY_NOTICES.md)）。這裡的程式、文字和角色都是我們自己做的。
 - **在哪裡試過**：一台 Windows 電腦，agent 是 Claude Opus 5.6。之後找了九個新的 agent，只給說明書：三個 Claude Sonnet 5.6 做出廚師、養蜂人、小船加信箱，另外六個做的是[機器人、女巫、大砲和太空人](./which-ai.md#同一台機器人)。他們卡住的地方都改過了。
 
-可以直接拿來用的 prompt 在[畫出來的動作、會轉的東西、八個方向](./prompts.md#畫出來的動作會轉的東西八個方向)。指南（英文）：[畫出來的動作](../../skills/generate2dsprite/references/painted-motion.md)、[會轉的東西](../../skills/generate2dsprite/references/turning-things.md)、[八個方向](../../skills/generate2dsprite/references/eight-directions.md)。順手修好的小毛病寫在[更新紀錄](../../CHANGELOG.md)。
+可以直接拿來用的 prompt 在[畫出來的動作、會轉的東西、八個方向](./prompts.md#畫出來的動作會轉的東西八個方向)。指南（英文）：[畫出來的動作](../../skills/generate2dsprite/references/painted-motion.md)、[會呼吸的待機](../../skills/generate2dsprite/references/living-idle.md)、[會轉的東西](../../skills/generate2dsprite/references/turning-things.md)、[八個方向](../../skills/generate2dsprite/references/eight-directions.md)。順手修好的小毛病寫在[更新紀錄](../../CHANGELOG.md)。

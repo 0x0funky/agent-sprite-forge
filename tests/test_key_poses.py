@@ -212,6 +212,33 @@ def test_a_held_pose_moves_only_where_it_should(work, tmp_path):
     assert all((leg == legs[0]).all() for leg in legs)
 
 
+def test_a_sway_keeps_the_place_and_the_size_of_the_drawing(work, tmp_path):
+    """A tail that swings to the left makes the drawing wider on that side: the animal must not go to the right for it."""
+    assert read(work, tmp_path / "set").returncode == 0
+    with Image.open(tmp_path / "set" / "stand.png") as opened:
+        stands = np.array(opened.convert("RGBA"))
+    parts = {"tail": {"area": [[0, 8], [21, 8], [21, 20], [0, 20]], "root": [21, 14], "swing": 6, "way": [1, .4]}}
+    room = np.pad(stands, ((3, 3), (9, 5), (0, 0)))
+    seen = KEY.swayed(room, {"tail": {**parts["tail"], "area": [[x + 9, y + 3] for x, y in parts["tail"]["area"]], "root": [30, 17]}}, 8)
+    assert {one.shape for one in seen} == {room.shape}
+    assert all((one[3:-3, 9 + 36:-5] == stands[:, 36:]).all() for one in seen) and len({one.tobytes() for one in seen}) > 4
+    plan = json.loads((work / "plan.json").read_text(encoding="utf-8"))
+    plan["poses"]["stand"]["sway"] = parts
+    (tmp_path / "plan.json").write_text(json.dumps({**plan, "design": str(work / plan["design"]), "clips": {k: str(work / v) for k, v in plan["clips"].items()}}), encoding="utf-8")
+    done = run_cli([SCRIPT, "sway", "--plan", tmp_path / "plan.json", "--poses", tmp_path / "set", "--frames", "8", "--output-dir", tmp_path / "loop"])
+    assert done.returncode == 0, done.stderr
+    before = json.loads((tmp_path / "set" / "poses.json").read_text(encoding="utf-8"))["poses"]["stand"]
+    after = json.loads((tmp_path / "loop" / "poses.json").read_text(encoding="utf-8"))["poses"]
+    heads = []
+    for step in range(8):
+        with Image.open(tmp_path / "loop" / f"stand_{step}.png") as opened:
+            page = np.array(opened.convert("RGBA"))
+        eye = np.nonzero((page[..., :3] == EYE).all(-1))[1]
+        heads.append(int(eye.min()) - after[f"stand_{step}"]["x"])                                         # the eye, seen from where the feet stand
+    eye = np.nonzero((stands[..., :3] == EYE).all(-1))[1]
+    assert set(heads) == {int(eye.min()) - before["x"]}
+
+
 def test_a_part_in_front_leaves_the_body_behind_it():
     cells = np.zeros((40, 40, 4), np.uint8)
     cells[4:36, 4:36] = (*FUR, 255)

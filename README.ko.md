@@ -26,14 +26,21 @@
   <a href="./CHANGELOG.md">변경 기록</a>
 </p>
 
+https://github.com/user-attachments/assets/bb634632-095b-49b0-a449-2b556d8c60c4
+
 <p align="center">
-  <img src="./src/playable/giant.webp" alt="여우 여검사가 석등 거인에게 여우불 세 발을 쏜다. 거인의 팔이 들고 있던 기둥과 함께 부러지자 거인은 대신 푸른 불을 뿜고, 그녀는 불을 뛰어넘어 반격한다" width="410" />
-  <img src="./src/playable/street.webp" alt="노란 비옷을 입은 소년 배달부가 비 오는 밤의 항구 거리를 달리며 우산으로 개구리와 등불 귀신과 싸운다" width="410" />
+  이 영상의 배경, 주인공, 보스, 장비, 이펙트는 ASF로 만들었습니다(1분 52초, 소리 있음).
   <br />
-  <img src="./src/playable/painter-day.webp" alt="밀짚모자를 쓰고 큰 붓을 멘 꼬마 화가가 폭포 아래 나무다리를 건너고, 초원 길에 그림을 그리며 걷다가, 양옆으로 갈라지는 키 큰 풀숲으로 들어간다" width="410" />
-  <img src="./src/playable/painter-night.webp" alt="어두운 숲에서 화가가 등불꽃 발치에 빛을 그리자 꽃이 열리며 빛나고 주변의 색이 돌아온다" width="410" />
+  지휘는 Claude, 그림은 Codex, 일부 동작은 Grok 영상을 참고했습니다.
+</p>
+
+<p align="center">
+  <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-ko"><img src="./src/bones/giant.webp" alt="게임 화면: 테두리가 돌 거인의 팔을 고르고, 무대만큼 긴 빛의 검이 그 팔을 부러뜨린다. 작은 대장장이가 무기로 벼린 뒤 새 칼로 바꿀지 플레이어에게 묻는다" width="410" /></a>
+  <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-ko"><img src="./src/bones/beetle.webp" alt="두 번째 보스는 책장을 등딱지로 짊어진 딱정벌레. 사막의 무너진 도서관에 빛나는 잉크 파도를 일으키고, 이어서 책장 폭풍이 그 몸을 산산이 부순다" width="410" /></a>
   <br />
-  ▶ 영상: <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0">v1.1에서 새로워진 것(75초)</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.2">AI마다 할 수 있는 것(66초)</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">위의 세 게임(1분 43초)</a>
+  <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-ko"><strong>▶ 영상 속 게임 HUNDRED BONES(百骸)를 브라우저에서 해 보기</strong></a>
+  <br />
+  무료 체험판입니다. 보스는 둘, 화면 언어는 영어와 번체 중국어입니다. 저희가 만들고 있는 게임으로, 코드와 아트는 이 저장소에도 그 라이선스에도 포함되지 않습니다.
 </p>
 
 <p align="center">
@@ -203,7 +210,17 @@ show me four manners to choose from.
 
 ## 만든 게임
 
-맨 위의 세 게임은 저희가 만들었습니다: HD-2D 보스전, 비 오는 밤 항구 거리의 횡스크롤, 짧은 이야기가 있는 탑다운 맵([만든 방법](./docs/ko/more.md#v10-새-기능-캐릭터-하나에서-플레이할-수-있는-게임까지)). 여러분의 게임은 이것들과 닮지 않습니다. ASF에는 정해진 화풍이 없기 때문입니다.
+영상 속 게임 [HUNDRED BONES](https://bones.suixu.ai/?lang=en&from=readme-ko)는 저희 작품입니다. 보스의 어느 부위를 부러뜨릴지 고르고, 그 부위를 벼려서 다음 보스에게 가져갑니다. 아래 세 게임도 저희가 만들었습니다: HD-2D 보스전, 비 오는 밤 항구 거리의 횡스크롤, 짧은 이야기가 있는 탑다운 맵([만든 방법](./docs/ko/more.md#v10-새-기능-캐릭터-하나에서-플레이할-수-있는-게임까지)). 여러분의 게임은 이것들과 닮지 않습니다. ASF에는 정해진 화풍이 없기 때문입니다.
+
+<p align="center">
+  <img src="./src/playable/giant.webp" alt="여우 여검사가 석등 거인에게 여우불 세 발을 쏜다. 거인의 팔이 들고 있던 기둥과 함께 부러지자 거인은 대신 푸른 불을 뿜고, 그녀는 불을 뛰어넘어 반격한다" width="410" />
+  <img src="./src/playable/street.webp" alt="노란 비옷을 입은 소년 배달부가 비 오는 밤의 항구 거리를 달리며 우산으로 개구리와 등불 귀신과 싸운다" width="410" />
+  <br />
+  <img src="./src/playable/painter-day.webp" alt="밀짚모자를 쓰고 큰 붓을 멘 꼬마 화가가 폭포 아래 나무다리를 건너고, 초원 길에 그림을 그리며 걷다가, 양옆으로 갈라지는 키 큰 풀숲으로 들어간다" width="410" />
+  <img src="./src/playable/painter-night.webp" alt="어두운 숲에서 화가가 등불꽃 발치에 빛을 그리자 꽃이 열리며 빛나고 주변의 색이 돌아온다" width="410" />
+  <br />
+  ▶ 다른 영상: <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0">v1.1에서 새로워진 것(75초)</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.2">AI마다 할 수 있는 것(66초)</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">이 세 게임(1분 43초)</a>
+</p>
 
 <p align="center">
   <a href="./docs/showcase.md"><img src="./src/which-ai/earlier.webp" alt="이전 작품 셋: 용암 바위 사이에 선 여우 마법사, 강이 흐르는 타워 디펜스 맵, 폐허가 된 성에서 얼음 용과 마주한 일행" width="820" /></a>
@@ -215,9 +232,9 @@ show me four manners to choose from.
 
 | 페이지 | 내용 |
 |---|---|
-| [더 보기: 버전별 새 기능](./docs/ko/more.md) | 한국어: v1.1, v1.0, v0.7, v0.6, v0.5, v0.4의 방법과 그림, 생성 경로와 API 키 |
+| [더 보기: 버전별 새 기능](./docs/ko/more.md) | 한국어: v1.2, v1.1, v1.0, v0.7, v0.6, v0.5, v0.4의 방법과 그림, 생성 경로와 API 키 |
 | [Which AI do you have?](./docs/which-ai.md) | 모든 비교, 숫자와 약점(여기부터 영어) |
-| [Moves from words, things that turn, eight directions](./docs/moves-things-directions.md) | v1.1 새 기능 |
+| [Moves from words, idles that breathe, things that turn, eight directions](./docs/moves-things-directions.md) | v1.1 새 기능. 대기 동작은 v1.2부터 |
 | [From one hero to a playable game](./docs/playable-games.md) | v1.0 새 기능: HD-2D 전투, 횡스크롤, 살아 움직이는 맵 |
 | [Pixel styles](./docs/pixel-styles.md) | 진짜 픽셀, pixel looks, hibit와 그 이펙트 |
 | [One still, a whole set of actions](./docs/sprite-sets.md) | 영상을 쓰는 방법을 차례대로, 그리고 엔진 내보내기 |

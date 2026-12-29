@@ -26,14 +26,21 @@
   <a href="./CHANGELOG.md">変更履歴</a>
 </p>
 
+https://github.com/user-attachments/assets/bb634632-095b-49b0-a449-2b556d8c60c4
+
 <p align="center">
-  <img src="./src/playable/giant.webp" alt="狐の女剣士が石灯籠の巨人に狐火を三発放つ。巨人の腕は持っていた柱ごと折れ、代わりに青い炎を吐き、彼女はそれを跳び越えて反撃する" width="410" />
-  <img src="./src/playable/street.webp" alt="黄色いレインコートの少年配達人が雨の夜の港町を走り、傘でカエルや提灯のお化けと戦う" width="410" />
+  この動画の場面、主人公、ボス、装備、エフェクトは ASF で作りました（1 分 52 秒、音あり）。
   <br />
-  <img src="./src/playable/painter-day.webp" alt="麦わら帽子に大きな絵筆を背負った小さな絵描きが、滝の下の木の橋を渡り、草原の道に絵を描きながら歩き、左右に分かれる背の高い草へ入っていく" width="410" />
-  <img src="./src/playable/painter-night.webp" alt="暗い森で、絵描きがランタンの花の足元に光を描くと、花がひらいて灯り、まわりの色が戻ってくる" width="410" />
+  指揮は Claude、絵は Codex、一部の動きは Grok の動画を参考にしています。
+</p>
+
+<p align="center">
+  <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-ja"><img src="./src/bones/giant.webp" alt="ゲーム画面：枠が石の巨人の腕を選び、舞台の端まで届く光の剣がそれを折る。小さな鍛冶屋が武器に鍛え、新しい刀に持ち替えるかどうかをプレイヤーに尋ねる" width="410" /></a>
+  <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-ja"><img src="./src/bones/beetle.webp" alt="二体目のボスは、本棚を甲羅にした甲虫。砂漠の図書館の廃墟に光るインクの波を起こし、続いてページの嵐がその体をばらばらにする" width="410" /></a>
   <br />
-  ▶ 動画：<a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0">v1.1 の新しいところ（75 秒）</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.2">AI ごとの出来ばえ（66 秒）</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">上の三つのゲーム（1 分 43 秒）</a>
+  <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-ja"><strong>▶ 動画のゲーム HUNDRED BONES（百骸）をブラウザーで遊ぶ</strong></a>
+  <br />
+  無料の体験版です。ボスは二体、表示は英語と繁体字中国語。私たちが開発中のゲームで、コードとアートはこのリポジトリにもそのライセンスにも含まれません。
 </p>
 
 <p align="center">
@@ -203,7 +210,17 @@ show me four manners to choose from.
 
 ## 作ったゲーム
 
-いちばん上の三つは私たちが作りました：HD-2D のボス戦、雨の夜の港町の横スクロール、小さな物語のある見下ろしマップ（[作り方](./docs/ja/more.md#v10-の新機能一人のキャラクターから遊べるゲームへ)）。あなたが作るものは、これらに似ません。ASF には決まった画風がないからです。
+動画のゲーム [HUNDRED BONES](https://bones.suixu.ai/?lang=en&from=readme-ja) は私たちの作品です。ボスのどこを折るかを選び、折った部位を鍛えて、次のボスに持っていきます。下の三つも私たちが作りました：HD-2D のボス戦、雨の夜の港町の横スクロール、小さな物語のある見下ろしマップ（[作り方](./docs/ja/more.md#v10-の新機能一人のキャラクターから遊べるゲームへ)）。あなたが作るものは、これらに似ません。ASF には決まった画風がないからです。
+
+<p align="center">
+  <img src="./src/playable/giant.webp" alt="狐の女剣士が石灯籠の巨人に狐火を三発放つ。巨人の腕は持っていた柱ごと折れ、代わりに青い炎を吐き、彼女はそれを跳び越えて反撃する" width="410" />
+  <img src="./src/playable/street.webp" alt="黄色いレインコートの少年配達人が雨の夜の港町を走り、傘でカエルや提灯のお化けと戦う" width="410" />
+  <br />
+  <img src="./src/playable/painter-day.webp" alt="麦わら帽子に大きな絵筆を背負った小さな絵描きが、滝の下の木の橋を渡り、草原の道に絵を描きながら歩き、左右に分かれる背の高い草へ入っていく" width="410" />
+  <img src="./src/playable/painter-night.webp" alt="暗い森で、絵描きがランタンの花の足元に光を描くと、花がひらいて灯り、まわりの色が戻ってくる" width="410" />
+  <br />
+  ▶ ほかの動画：<a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0">v1.1 の新しいところ（75 秒）</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.2">AI ごとの出来ばえ（66 秒）</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">この三つのゲーム（1 分 43 秒）</a>
+</p>
 
 <p align="center">
   <a href="./docs/showcase.md"><img src="./src/which-ai/earlier.webp" alt="以前の三作品：溶岩の岩の間に立つ狐の魔法使い、川の流れるタワーディフェンスのマップ、城の廃墟で氷の竜と向き合う一行" width="820" /></a>
@@ -215,9 +232,9 @@ show me four manners to choose from.
 
 | ページ | 内容 |
 |---|---|
-| [もっと詳しく：各バージョンの新機能](./docs/ja/more.md) | 日本語：v1.1、v1.0、v0.7、v0.6、v0.5、v0.4 の作り方と絵、生成経路と API キー |
+| [もっと詳しく：各バージョンの新機能](./docs/ja/more.md) | 日本語：v1.2、v1.1、v1.0、v0.7、v0.6、v0.5、v0.4 の作り方と絵、生成経路と API キー |
 | [Which AI do you have?](./docs/which-ai.md) | すべての比較、数字と弱点（ここから下は英語） |
-| [Moves from words, things that turn, eight directions](./docs/moves-things-directions.md) | v1.1 の新機能 |
+| [Moves from words, idles that breathe, things that turn, eight directions](./docs/moves-things-directions.md) | v1.1 の新機能。待機は v1.2 から |
 | [From one hero to a playable game](./docs/playable-games.md) | v1.0 の新機能：HD-2D の戦闘、横スクロール、動きのあるマップ |
 | [Pixel styles](./docs/pixel-styles.md) | 本物のピクセル、pixel looks、hibit とそのエフェクト |
 | [One still, a whole set of actions](./docs/sprite-sets.md) | 動画を使う作り方を順に、そしてエンジンへの書き出し |

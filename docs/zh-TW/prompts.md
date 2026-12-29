@@ -29,6 +29,10 @@ Use $generate2dsprite on my finished sprite hero.png and let the image model des
 ```
 
 ```text
+Use $generate2dsprite to give my finished sprite hero.png an idle in which the whole body breathes, no video clip: [its temper, what it carries, one small thing it does now and then]. First measure how much of the idle it has now moves. Then show me old and new side by side at the size of the game.
+```
+
+```text
 Use $generate2dsprite to make [two or three things] that turn, take light and break, in the manner of style.png, as my game sees them from above at a slant. Give me the page where I can turn them and move the lamp.
 ```
 

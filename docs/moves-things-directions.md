@@ -92,6 +92,26 @@ Until now every move of a character began with a video clip. Now the image model
 
 The agent looks at every drawing enlarged and has single ones painted again. The tools measure what an eye misses: a foot that slides, a figure that came out 15 % too large, an arm that is there twice.
 
+## An idle that breathes
+
+*New in v1.2.* A figure stands and waits longer than it does anything else. Until now its idle was one row up and down, or the cloth from a clip: the scarf waved, the body stood still. Now the painter draws one deep breath in which knees, hips, chest, shoulders and arms take part. The tools lay the finished head and the feet on it, so the face is the same dots in every drawing; what hangs loose follows half a beat later. A colossus keeps every single stone: the painter only shows where each one goes.
+
+<p align="center">
+  <img src="../src/motion/idle.webp" alt="The same grey wolf with a wooden mask and a burning mane twice on a snowy path at night: on the left only its fire moves, on the right it breathes with its whole body and now and then paws the ground" width="768" />
+  <br />
+  <em>Left: before, only the fire moves. Right: now. Four pictures, painted from words.</em>
+</p>
+
+How much of the lower part ever moves, measured by the same tool (`living_idle.py measure`):
+
+| | Before | Now | Pictures |
+|---|---|---|---|
+| A fighter, 101 rows | 0 of 100 dots | 82 | 11, three of them wasted |
+| A stone colossus, 190 rows | 12 | 80 | 16, three wasted |
+| A wolf on four legs, 78 rows | 0 | 87 | 4 |
+
+It is for whoever the player looks at for minutes: a hero, a partner, a boss. Small figures and crowds keep the breath that costs no picture. Every other suit, weapon or wound needs its own drawings. Guide: [a figure that stands and lives](../skills/generate2dsprite/references/living-idle.md).
+
 ## How a thing is made
 
 <table>
@@ -132,4 +152,4 @@ The figure of eight directions is made the same way: a plain body with joints is
 - **Older than the Forge**: key drawings are as old as animation, a thing as a pile of slices is an old trick, and a posed guide figure is common practice ([notices](../THIRD_PARTY_NOTICES.md)). The code, the words and the figures here are our own.
 - **Tried on**: one Windows PC, with Claude Opus 5.6 as the agent. Then nine fresh agents that had only the guides: three Claude Sonnet 5.6 made a cook, a beekeeper and a boat with a mailbox, the other six made the [robots, the witch, the cannon and the astronaut](./which-ai.md#the-same-robot). The places where they stumbled were changed.
 
-Prompts to start from are under [Painted moves, turning things, eight directions](./prompts.md#painted-moves-turning-things-eight-directions). Guides: [painted moves](../skills/generate2dsprite/references/painted-motion.md), [things that turn](../skills/generate2dsprite/references/turning-things.md), [eight directions](../skills/generate2dsprite/references/eight-directions.md). Small faults that were fixed on the way are in the [changelog](../CHANGELOG.md).
+Prompts to start from are under [Painted moves, turning things, eight directions](./prompts.md#painted-moves-turning-things-eight-directions). Guides: [painted moves](../skills/generate2dsprite/references/painted-motion.md), [living idles](../skills/generate2dsprite/references/living-idle.md), [things that turn](../skills/generate2dsprite/references/turning-things.md), [eight directions](../skills/generate2dsprite/references/eight-directions.md). Small faults that were fixed on the way are in the [changelog](../CHANGELOG.md).

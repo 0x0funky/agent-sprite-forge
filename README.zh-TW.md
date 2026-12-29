@@ -26,14 +26,21 @@
   <a href="./CHANGELOG.md">更新紀錄</a>
 </p>
 
+https://github.com/user-attachments/assets/291156b2-5cc5-48bb-abd3-f28af9187d18
+
 <p align="center">
-  <img src="./src/playable/giant.webp" alt="狐狸女劍士對石燈籠巨人射出三發狐火；巨人的手臂連同手上的柱子一起斷掉，於是改吐藍色火焰，她跳過火焰反擊" width="410" />
-  <img src="./src/playable/street.webp" alt="穿黃色雨衣的少年信差在雨夜的港口街上奔跑，用雨傘對付青蛙和燈籠鬼，經過茶館和有條紋遮陽棚的商店" width="410" />
+  影片裡的場景、主角、魔王、裝備和特效，都是用 ASF 做的（1 分 52 秒，有聲音）。
   <br />
-  <img src="./src/playable/painter-day.webp" alt="戴草帽、揹大畫筆的小畫師走過瀑布下的木橋，在草原小路上邊走邊畫，再鑽進會往兩旁讓開的長草" width="410" />
-  <img src="./src/playable/painter-night.webp" alt="黑暗的森林裡，小畫師在燈籠花腳邊畫上光；花一朵朵打開發亮，周圍的顏色也回來了" width="410" />
+  Claude 指揮、Codex 作畫，部分動作參考 Grok 影片。
+</p>
+
+<p align="center">
+  <a href="https://bones.suixu.ai/?lang=zh&amp;from=readme-zh-tw"><img src="./src/bones/giant.webp" alt="遊戲畫面：框框選中石頭巨人的手臂，一把和舞台一樣長的光劍把它打斷，小鐵匠把它打成武器，再問玩家要不要換上新的刀" width="410" /></a>
+  <a href="https://bones.suixu.ai/?lang=zh&amp;from=readme-zh-tw"><img src="./src/bones/beetle.webp" alt="第二隻魔王是背著書櫃的甲蟲，在沙漠裡的圖書館廢墟掀起發光的墨水浪；接著一陣書頁風暴把牠打散" width="410" /></a>
   <br />
-  ▶ 影片：<a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0">v1.1 新在哪裡（75 秒）</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.2">各家 AI 做得到什麼（66 秒）</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">上面這三個遊戲（1 分 43 秒）</a>
+  <a href="https://bones.suixu.ai/?lang=zh&amp;from=readme-zh-tw"><strong>▶ 影片裡的遊戲《百骸》，用瀏覽器就能試玩</strong></a>
+  <br />
+  免費試玩，有兩隻魔王，中英文都有。這是我們自己還在開發的遊戲，程式和美術不屬於這個 repository，也不在它的授權範圍裡。
 </p>
 
 <p align="center">
@@ -203,7 +210,17 @@ show me four manners to choose from.
 
 ## 用它做的遊戲
 
-最上面三個是我們自己做的：HD-2D Boss 戰、雨夜港口的橫向捲軸、有一小段故事的俯視地圖（[怎麼做的](./docs/zh-TW/playable-games.md)）。你做出來的不會長得像它們，因為 ASF [沒有自己的畫風](./docs/zh-TW/playable-games.md#做出來的是你的世界不是我們的)。
+影片裡的[《百骸》](https://bones.suixu.ai/?lang=zh&from=readme-zh-tw)是我們自己做的：選要打斷魔王的哪個部位，拿去打造，再帶著它打下一隻。下面三個也是：HD-2D Boss 戰、雨夜港口的橫向捲軸、有一小段故事的俯視地圖（[怎麼做的](./docs/zh-TW/playable-games.md)）。你做出來的不會長得像它們，因為 ASF [沒有自己的畫風](./docs/zh-TW/playable-games.md#做出來的是你的世界不是我們的)。
+
+<p align="center">
+  <img src="./src/playable/giant.webp" alt="狐狸女劍士對石燈籠巨人射出三發狐火；巨人的手臂連同手上的柱子一起斷掉，於是改吐藍色火焰，她跳過火焰反擊" width="410" />
+  <img src="./src/playable/street.webp" alt="穿黃色雨衣的少年信差在雨夜的港口街上奔跑，用雨傘對付青蛙和燈籠鬼，經過茶館和有條紋遮陽棚的商店" width="410" />
+  <br />
+  <img src="./src/playable/painter-day.webp" alt="戴草帽、揹大畫筆的小畫師走過瀑布下的木橋，在草原小路上邊走邊畫，再鑽進會往兩旁讓開的長草" width="410" />
+  <img src="./src/playable/painter-night.webp" alt="黑暗的森林裡，小畫師在燈籠花腳邊畫上光；花一朵朵打開發亮，周圍的顏色也回來了" width="410" />
+  <br />
+  ▶ 更多影片：<a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0">v1.1 新在哪裡（75 秒）</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.2">各家 AI 做得到什麼（66 秒）</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">這三個遊戲（1 分 43 秒）</a>
+</p>
 
 <p align="center">
   <a href="./docs/zh-TW/showcase.md"><img src="./src/which-ai/earlier.webp" alt="三個早期作品：站在熔岩石之間的狐狸法師、有河流的塔防地圖、在城堡廢墟裡面對冰龍的小隊" width="820" /></a>
@@ -216,7 +233,7 @@ show me four manners to choose from.
 | 頁面 | 裡面有什麼 |
 |---|---|
 | [你有哪家 AI？](./docs/zh-TW/which-ai.md) | 所有比較，附數字和缺點 |
-| [用說的做動作、會轉的東西、八個方向](./docs/zh-TW/moves-things-directions.md) | v1.1 的新功能 |
+| [用說的做動作、會呼吸的待機、會轉的東西、八個方向](./docs/zh-TW/moves-things-directions.md) | v1.1 的新功能；待機是 v1.2 新加的 |
 | [從一個角色，到能玩的遊戲](./docs/zh-TW/playable-games.md) | v1.0 的新功能：HD-2D 戰鬥、橫向捲軸、會動的地圖 |
 | [像素風格](./docs/zh-TW/pixel-styles.md) | 真像素（v0.7）、pixel looks（v0.6）、hibit 和它的特效（v0.5） |
 | [一張原畫，做出整套動作](./docs/zh-TW/sprite-sets.md) | 用影片的做法（v0.4），一步一步來，還有引擎匯出 |

@@ -59,6 +59,15 @@ What the tests and measurements do not prove. A section that names a version was
 - **Torn frames** (`pixel_motion.py frames`): the limits come from seven recorded clips. The repair was carried through on one strike of an 80-row figure, not on a walk, an idle or a figure of more than 90 rows.
 - Sounds made by code are recognised by a listening model in most cases, not all ([the table](../skills/generate2dmap/references/hd2d-game.md)); nobody has compared them with recorded ones.
 
+## Idles that breathe (1.2.0)
+
+- **Three figures made with the tool alone, one agent, one painter**: a fighter of 101 rows, a stone colossus of 190, a wolf of 78; Claude Opus 5.6 and Codex CLI. No fresh agent has tried the guide.
+- **A whole game since then, but not by the tool alone**: 46 idles for our own game in the making, a heroine in three suits with five weapons, two bosses with parts broken off, nine companions. `painted_motion.py` had them painted from words, 40 pictures; that game's own scripts, which borrow functions of `living_idle.py`, put them together.
+- **One stance each.** Another suit, another weapon, a wound or a held pose needs drawings of its own.
+- **Many drawings.** 64 to 225 of a figure, together a page of about 1,110 to 2,780 dots square. For phones take a larger `"every"`, a shorter course, or let the game lay head and loose ends on the body.
+- **The act is always the same one.** A second act is two more pictures.
+- **Not tried with the tool:** wings and floating figures (a hawk, a paper moth and a floating lantern of that game were put together by its scripts), long robes that hide the legs, art without a line (hibit), figures seen from the front or from above.
+
 ## Key drawings, turning things, eight directions (1.1.0)
 
 - **Few agents.** Claude Opus 5.6 made most of the test figures. Nine fresh agents had one request each and only the guides, and their results have faults that are written down ([validation](./validation-2026-12-27.md)): three Claude Sonnet 5.6, a Claude Opus 5.6, four Codex with GPT-6.3 Astra and an Antigravity with Gemini 4 Neon. Claude and Codex have made all three kinds, Antigravity a painted move only. Grok has not been tried as the agent for any of the three.

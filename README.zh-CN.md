@@ -26,14 +26,21 @@
   <a href="./CHANGELOG.md">更新记录</a>
 </p>
 
+https://github.com/user-attachments/assets/291156b2-5cc5-48bb-abd3-f28af9187d18
+
 <p align="center">
-  <img src="./src/playable/giant.webp" alt="狐狸女剑士向石灯笼巨人射出三发狐火；巨人的手臂连同手上的柱子一起断掉，于是改吐蓝色火焰，她跳过火焰反击" width="410" />
-  <img src="./src/playable/street.webp" alt="穿黄色雨衣的少年信差在雨夜的港口街上奔跑，用雨伞对付青蛙和灯笼鬼" width="410" />
+  视频里的场景、主角、魔王、装备和特效，都是用 ASF 做的（1 分 52 秒，有声音）。
   <br />
-  <img src="./src/playable/painter-day.webp" alt="戴草帽、背大画笔的小画师走过瀑布下的木桥，在草原小路上边走边画，再钻进会往两旁让开的长草" width="410" />
-  <img src="./src/playable/painter-night.webp" alt="黑暗的森林里，小画师在灯笼花脚边画上光；花一朵朵打开发亮，周围的颜色也回来了" width="410" />
+  Claude 指挥、Codex 作画，部分动作参考 Grok 视频。
+</p>
+
+<p align="center">
+  <a href="https://bones.suixu.ai/?lang=zh&amp;from=readme-zh-cn"><img src="./src/bones/giant.webp" alt="游戏画面：框框选中石头巨人的手臂，一把和舞台一样长的光剑把它打断，小铁匠把它打成武器，再问玩家要不要换上新的刀" width="410" /></a>
+  <a href="https://bones.suixu.ai/?lang=zh&amp;from=readme-zh-cn"><img src="./src/bones/beetle.webp" alt="第二只魔王是背着书柜的甲虫，在沙漠里的图书馆废墟掀起发光的墨水浪；接着一阵书页风暴把它打散" width="410" /></a>
   <br />
-  ▶ 视频：<a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0">v1.1 新在哪里（75 秒）</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.2">各家 AI 做得到什么（66 秒）</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">上面这三个游戏（1 分 43 秒）</a>
+  <a href="https://bones.suixu.ai/?lang=zh&amp;from=readme-zh-cn"><strong>▶ 视频里的游戏《百骸》，用浏览器就能试玩</strong></a>
+  <br />
+  免费试玩，有两只魔王，界面是繁体中文和英文。这是我们自己还在开发的游戏，代码和美术不属于这个 repository，也不在它的许可证范围里。
 </p>
 
 <p align="center">
@@ -203,7 +210,17 @@ show me four manners to choose from.
 
 ## 用它做的游戏
 
-最上面三个是我们自己做的：HD-2D Boss 战、雨夜港口的横版卷轴、有一小段故事的俯视地图（[怎么做的](./docs/zh-CN/more.md#v10-新功能从一个角色到能玩的游戏)）。你做出来的不会长得像它们，因为 ASF 没有自己的画风。
+视频里的[《百骸》](https://bones.suixu.ai/?lang=zh&from=readme-zh-cn)是我们自己做的：选要打断魔王的哪个部位，拿去打造，再带着它打下一只。下面三个也是：HD-2D Boss 战、雨夜港口的横版卷轴、有一小段故事的俯视地图（[怎么做的](./docs/zh-CN/more.md#v10-新功能从一个角色到能玩的游戏)）。你做出来的不会长得像它们，因为 ASF 没有自己的画风。
+
+<p align="center">
+  <img src="./src/playable/giant.webp" alt="狐狸女剑士向石灯笼巨人射出三发狐火；巨人的手臂连同手上的柱子一起断掉，于是改吐蓝色火焰，她跳过火焰反击" width="410" />
+  <img src="./src/playable/street.webp" alt="穿黄色雨衣的少年信差在雨夜的港口街上奔跑，用雨伞对付青蛙和灯笼鬼" width="410" />
+  <br />
+  <img src="./src/playable/painter-day.webp" alt="戴草帽、背大画笔的小画师走过瀑布下的木桥，在草原小路上边走边画，再钻进会往两旁让开的长草" width="410" />
+  <img src="./src/playable/painter-night.webp" alt="黑暗的森林里，小画师在灯笼花脚边画上光；花一朵朵打开发亮，周围的颜色也回来了" width="410" />
+  <br />
+  ▶ 更多视频：<a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0">v1.1 新在哪里（75 秒）</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.2">各家 AI 做得到什么（66 秒）</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">这三个游戏（1 分 43 秒）</a>
+</p>
 
 <p align="center">
   <a href="./docs/showcase.md"><img src="./src/which-ai/earlier.webp" alt="三个早期作品：站在熔岩石之间的狐狸法师、有河流的塔防地图、在城堡废墟里面对冰龙的小队" width="820" /></a>
@@ -215,9 +232,9 @@ show me four manners to choose from.
 
 | 页面 | 里面有什么 |
 |---|---|
-| [更多：各版本的新功能](./docs/zh-CN/more.md) | 简体中文：v1.1、v1.0、v0.7、v0.6、v0.5、v0.4 的做法和图，生成路径与 API key |
+| [更多：各版本的新功能](./docs/zh-CN/more.md) | 简体中文：v1.2、v1.1、v1.0、v0.7、v0.6、v0.5、v0.4 的做法和图，生成路径与 API key |
 | [Which AI do you have?](./docs/which-ai.md) | 所有比较，附数字和缺点（英文，以下同） |
-| [Moves from words, things that turn, eight directions](./docs/moves-things-directions.md) | v1.1 的新功能 |
+| [Moves from words, idles that breathe, things that turn, eight directions](./docs/moves-things-directions.md) | v1.1 的新功能；待机是 v1.2 新加的 |
 | [From one hero to a playable game](./docs/playable-games.md) | v1.0 的新功能：HD-2D 战斗、横版卷轴、会动的地图 |
 | [Pixel styles](./docs/pixel-styles.md) | 真像素、pixel looks、hibit 和它的特效 |
 | [One still, a whole set of actions](./docs/sprite-sets.md) | 用视频的做法，一步一步来，还有引擎导出 |

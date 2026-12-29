@@ -667,10 +667,22 @@ def behind_parts(rgba: np.ndarray, free: np.ndarray, taken: np.ndarray, reach: i
     return page
 
 
+def laid_back(drawing: np.ndarray, offset: Sequence[int], shape: Sequence[int]) -> np.ndarray:
+    """A drawing that a rule cropped to its figure, at its place on the page it came from (``offset`` = where that page's
+    cell (0, 0) lies in the drawing)."""
+    page = np.zeros(shape, np.uint8)
+    rows, columns = np.nonzero(drawing[..., 3])
+    y, x = rows - offset[1], columns - offset[0]
+    there = (y >= 0) & (y < shape[0]) & (x >= 0) & (x < shape[1])
+    page[y[there], x[there]] = drawing[rows[there], columns[there]]
+    return page
+
+
 def swayed(rgba: np.ndarray, parts: dict[str, dict], count: int) -> list[np.ndarray]:
     """`count` drawings of a held pose, a loop. Each part bends round its root: a wave runs outward along it and grows
     with the distance. A part lies behind the body (tail, hair) or, with "front", before it (a lantern, a ribbon). What is
-    not a part stays, cell for cell; "breath" lets everything above a height rise and sink."""
+    not a part stays, cell for cell; "breath" lets everything above a height rise and sink. Every drawing has the size of
+    ``rgba``."""
     from scipy import ndimage
     rows, columns = rgba.shape[:2]
     solid = rgba[..., 3] > 0
@@ -734,7 +746,9 @@ def swayed(rgba: np.ndarray, parts: dict[str, dict], count: int) -> list[np.ndar
         page[(size < 7)[label]] = 0
         if line is not None and layers:                                                  # a bent edge keeps its dark line
             stirred = ndimage.binary_dilation((page != rgba).any(-1), iterations=1)
-            page = pg.rule_outline(page, line, only=stirred)[0] if _has_line(rgba, line) else page
+            if _has_line(rgba, line):
+                lined, how = pg.rule_outline(page, line, only=stirred)
+                page = laid_back(lined, how["offset"], page.shape)
         drawings.append(page)
     return drawings
 

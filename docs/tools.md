@@ -66,6 +66,7 @@ Run from your project root as `python "<skill-dir>/scripts/<tool>.py" ...`. Ever
 | | `pixel_look.py` | Pixel looks (on request): `ask-master`/`master`, `ask-cast`/`cast`, `ask-pose`/`pose`, `ask-view`/`view`, `lineup`: 1x sprites that follow a reference, read on the picture's own grid; the cast, the poses and the views all come from one master |
 | | `key_poses.py` | Every pose of a move painted again beside the approved design and read on one grid: `design`, `sheet`, `ask`, `read`; `sway` lets hair, tails and cloth of a held pose bend from a still root |
 | | `painted_motion.py` | A move designed by the image model, without a clip: `ask`, `read`, `check`, `hands`, `join`; key drawings, clean ones on the sprite's own dots, the drawings between, single repairs, hands, times and events |
+| | `living_idle.py` | A figure that stands and lives: `parts`, `join`, `measure`; the breath is painted, head and feet stay the sprite's own, loose ends follow later, eyes blink; the stones of a stiff figure are carried; tells of any idle how much of it moves |
 | | `solid_forms.py` | Things that turn, take light and break: `show`, `ask`, `read`, `turn`, `slices`, `break`, `page` |
 | | `eight_ways.py` | Small figures in eight directions, with normal maps: `show`, `ask`, `read`, `join`; `top_down.py` puts the set on a map |
 | | `breakable_parts.py`, `pixel_edit.py` | Parts of a boss that break off, in every combination; repairs cell by cell |

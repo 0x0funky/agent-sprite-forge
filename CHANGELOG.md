@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.2.0 — 2026-12-30 — a figure that stands and lives
+
+An idle was one row up and down, or a scarf that waves on a body that stands still. Now the whole body can breathe, painted from the finished sprite and words, without a clip.
+
+### Added
+
+- **`living_idle.py`** with its guide [living-idle.md](skills/generate2dsprite/references/living-idle.md). One question decides everything: which parts of the finished sprite keep their own dots? For a person or an animal it is the head and the feet that stand; the painter draws the rest. For stone, armour or bones it is every piece; the tool reads from the painter's drawings where each one goes and carries it there. Scarf, tail or flames follow later, eyes blink, and after some breaths comes one small act. `parts` shows what was cut, `join` makes the set, `measure` tells of any idle how much of it moves.
+- **`"small"` in a move of `painted_motion.py`**: the order keeps the painter to the stance of the sprite and says how far the figure moves, in its own measures. Without it painters let a breathing figure squat and stand up straight.
+- **Tall figures get painted key drawings too.** `painted_motion.py ask` stopped with an error for a figure of 190 rows; the free drawings are now laid on smaller dots, and an order that still does not fit says so.
+
+### Fixed
+
+- **`key_poses.py sway` moved a pose sideways** by the width that a swinging tail or scarf added on the left, and could write drawings of different sizes. Every drawing has the size and the place of the pose now.
+
+### Changed
+
+- The guides send a hero, a partner or a boss to the new idle. Small figures and crowds keep `pixel_motion.py breath`, which costs no picture. No default changed.
+- The README opens with a film of what the skills can do now, and with the game it shows: HUNDRED BONES, a trial with two bosses that plays in the browser. It is our own game in the making; its code and art are not part of this repository. The four older pictures stand under "Games made with it".
+
+### How it was checked
+
+- Three figures: a fighter of 101 rows, a stone colossus of 190, a wolf of 78 on four legs. The share of the dots in the lower part that ever move went from 0 to 82, from 12 to 80 and from 0 to 87 of 100. 31 pictures, six of them wasted; every drawing on the way was looked at enlarged.
+- Since then 46 idles for the game in the film: a heroine in three suits with five weapons, two bosses with parts broken off, nine companions. The painter drew them from words with `painted_motion.py`; that game's own scripts, which borrow functions of `living_idle.py`, put them together. No fresh agent has tried the guide yet ([known limitations](docs/known-limitations.md)).
+- 49 new tests; those for `sway`, for tall figures and for `"small"` fail on 1.1.3. The whole suite passes.
+
 ## 1.1.3 — 2026-12-28 — eight small repairs, sent in by five people
 
 Thank you! What used to stop, or to go wrong without a word, now works.

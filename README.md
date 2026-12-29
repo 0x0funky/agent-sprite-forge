@@ -26,14 +26,21 @@ Languages: [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体�
   <a href="./CHANGELOG.md">Changelog</a>
 </p>
 
+https://github.com/user-attachments/assets/bb634632-095b-49b0-a449-2b556d8c60c4
+
 <p align="center">
-  <img src="./src/playable/giant.webp" alt="A fox swordswoman sends three fox fires at a giant made of a stone lantern; its arm breaks off with the pillar it held, so it breathes blue fire instead, and she jumps over it and strikes back" width="410" />
-  <img src="./src/playable/street.webp" alt="A courier boy in a yellow raincoat runs along a harbour street on a rainy night and fights frogs and a lantern ghost with his umbrella, past a tea house and a shop with a striped awning" width="410" />
+  The scenes, the heroine, the bosses, the gear and the effects in this film were made with ASF (1:52, with sound).
   <br />
-  <img src="./src/playable/painter-day.webp" alt="A little painter with a straw hat and a big brush crosses a wooden bridge below a waterfall, paints a trail along a meadow path and wades through tall grass that gives way to her" width="410" />
-  <img src="./src/playable/painter-night.webp" alt="In a dark forest the painter draws light at the feet of lantern flowers; they open and glow, and the colours come back round them" width="410" />
+  Claude directs, Codex paints, some moves follow a Grok clip.
+</p>
+
+<p align="center">
+  <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-en"><img src="./src/bones/giant.webp" alt="The game: a frame chooses the arm of a stone giant, a sword of light as long as the stage breaks it off, a small smith forges it, and the player is asked whether to take the new blade" width="410" /></a>
+  <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-en"><img src="./src/bones/beetle.webp" alt="The second boss, a beetle with a bookcase for a shell, sends a wave of glowing ink through a ruined library in the desert; then a storm of pages breaks it apart" width="410" /></a>
   <br />
-  ▶ Films: <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0">what is new in v1.1 (75 s)</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.2">what each AI can do (66 s)</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">the three games above (1:43)</a>
+  <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-en"><strong>▶ Play the game in the film: HUNDRED BONES, in your browser</strong></a>
+  <br />
+  A free trial with two bosses, in English and Chinese. It is our own game in the making: its code and art are not part of this repository or its licence.
 </p>
 
 <p align="center">
@@ -205,7 +212,17 @@ Three things to know. Look at hands and faces yourself: the tools cannot judge t
 
 ## Games made with it
 
-The three at the top are ours: an HD-2D boss battle, a side-scroller on a rainy harbour street, and a living map with a small story ([how they were made](./docs/playable-games.md)). Yours will not look like them, because ASF has [no look of its own](./docs/playable-games.md#your-world-not-ours).
+The game in the film is ours, [HUNDRED BONES](https://bones.suixu.ai/?lang=en&from=readme-en): you choose which part of a boss to break off, forge it, and fight the next one with it. So are the three below: an HD-2D boss battle, a side-scroller on a rainy harbour street, and a living map with a small story ([how they were made](./docs/playable-games.md)). Yours will not look like them, because ASF has [no look of its own](./docs/playable-games.md#your-world-not-ours).
+
+<p align="center">
+  <img src="./src/playable/giant.webp" alt="A fox swordswoman sends three fox fires at a giant made of a stone lantern; its arm breaks off with the pillar it held, so it breathes blue fire instead, and she jumps over it and strikes back" width="410" />
+  <img src="./src/playable/street.webp" alt="A courier boy in a yellow raincoat runs along a harbour street on a rainy night and fights frogs and a lantern ghost with his umbrella, past a tea house and a shop with a striped awning" width="410" />
+  <br />
+  <img src="./src/playable/painter-day.webp" alt="A little painter with a straw hat and a big brush crosses a wooden bridge below a waterfall, paints a trail along a meadow path and wades through tall grass that gives way to her" width="410" />
+  <img src="./src/playable/painter-night.webp" alt="In a dark forest the painter draws light at the feet of lantern flowers; they open and glow, and the colours come back round them" width="410" />
+  <br />
+  ▶ More films: <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0">what is new in v1.1 (75 s)</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.2">what each AI can do (66 s)</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">these three games (1:43)</a>
+</p>
 
 <p align="center">
   <a href="./docs/showcase.md"><img src="./src/which-ai/earlier.webp" alt="Three earlier pieces: a fox mage between glowing lava rocks, a tower-defence map with a river, a small party facing an ice dragon in a ruined castle" width="820" /></a>
@@ -218,7 +235,7 @@ The three at the top are ours: an HD-2D boss battle, a side-scroller on a rainy 
 | Page | What is in it |
 |---|---|
 | [Which AI do you have?](./docs/which-ai.md) | Every comparison, with numbers and weak spots |
-| [Moves from words, things that turn, eight directions](./docs/moves-things-directions.md) | New in v1.1 |
+| [Moves from words, idles that breathe, things that turn, eight directions](./docs/moves-things-directions.md) | New in v1.1; the idles are new in v1.2 |
 | [From one hero to a playable game](./docs/playable-games.md) | New in v1.0: HD-2D battles, side-scrollers, living maps |
 | [Pixel styles](./docs/pixel-styles.md) | Real pixels (v0.7), pixel looks (v0.6), hibit and its effects (v0.5) |
 | [One still, a whole set of actions](./docs/sprite-sets.md) | The way by clips (v0.4), step by step, and engine exports |

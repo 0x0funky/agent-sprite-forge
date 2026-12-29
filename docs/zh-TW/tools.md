@@ -66,6 +66,7 @@ python tools/install_skills.py --apply --host codex
 | | `pixel_look.py` | pixel looks（需指定）：`ask-master`/`master`、`ask-cast`/`cast`、`ask-pose`/`pose`、`ask-view`/`view`、`lineup`：照著參考圖的 1x 像素小人，照圖裡自己的格線讀出來；整組角色、姿勢與視角都從一張母圖出發 |
 | | `key_poses.py` | 動作的每個姿勢都在核准的設計圖旁邊重畫，再讀到同一組格線上：`design`、`sheet`、`ask`、`read`；`sway` 讓定格姿勢的頭髮、尾巴、布料從不動的根部彎曲 |
 | | `painted_motion.py` | 由生圖模型設計動作，不用影片：`ask`、`read`、`check`、`hands`、`join`；關鍵姿勢、畫在 sprite 自己格子上的乾淨版、中間的畫、單張修補、手、時間和事件 |
+| | `living_idle.py` | 站著也活著的角色：`parts`、`join`、`measure`；呼吸由生圖模型畫，頭和腳保留 sprite 自己的格子，圍巾、尾巴慢半拍跟上，會眨眼；石頭、盔甲這種硬的角色改成搬動每一塊；也能量任何一組待機有多少地方在動 |
 | | `solid_forms.py` | 會轉、會受光、會散架的東西：`show`、`ask`、`read`、`turn`、`slices`、`break`、`page` |
 | | `eight_ways.py` | 八個方向的小角色，附法線貼圖：`show`、`ask`、`read`、`join`；`top_down.py` 可以把整組放上地圖 |
 | | `breakable_parts.py`、`pixel_edit.py` | Boss 可以打斷的部位（每一種組合）；一格一格修圖 |
