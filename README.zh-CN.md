@@ -13,7 +13,7 @@
 <p align="center">
   <strong>让 AI agent 做 2D 游戏美术的 skills：角色、动作、地图，还有用浏览器就能玩的游戏。</strong>
   <br />
-  Claude Code、Codex、Grok、Antigravity 都能用。<a href="#只订一家-ai-就能做">只订一家 AI 就能做</a>，不用 API key。
+  Claude Code、Codex、Grok、Antigravity 都能用，也可作为 DeepSeek Harness（DSH）插件包安装。<a href="#只订一家-ai-就能做">只订一家 AI 就能做</a>，不用 API key。
 </p>
 
 <p align="center">
@@ -99,6 +99,18 @@ python -m pip install -r requirements.txt
 python tools/install_skills.py --apply --host codex    # Grok 用 --host grok，Antigravity 用 --host agents
 ```
 
+DeepSeek Harness（DSH），作为 bundle：
+
+```bash
+git clone https://github.com/0x0funky/agent-sprite-forge.git
+cd agent-sprite-forge
+python -m pip install -r requirements.txt
+# 在 DSH 里让 agent 安装本地 bundle（或在插件管理里添加本地路径 dsh-plugin）：
+#   install the bundle at <repo>/dsh-plugin
+```
+
+装好并重载后，DSH 会多出 5 个 Forge skills，以及 `asf_doctor`（检查工具链与可用生成路线）和 `asf_media`（出图/视频）两个工具；不用 API key 时，仍可走本机已登录的 Codex / Grok / Antigravity CLI。完整说明见 [dsh-plugin/README.md](./dsh-plugin/README.md)。
+
 **2. 开一个新的 session**，直接说你要什么。Agent 会用你已经登录的 Codex、Antigravity 或 Grok CLI 来画；[API key](./docs/zh-CN/more.md#生成路径与-api-key) 可以不设。
 
 **3. 做某些东西才需要**：视频要 [ffmpeg](https://ffmpeg.org/) 5.1 以上；HD-2D 战斗和横版卷轴要 [Blender](https://www.blender.org/download/) 4.2 以上（免费）。[所有需求](./docs/tools.md#requirements)（英文）
@@ -156,7 +168,7 @@ python tools/install_skills.py --apply --host codex    # Grok 用 --host grok，
   </tr>
 </table>
 
-还有：[地图](./docs/maps.md)（含碰撞，可导出到 Tiled、Godot 4、LDtk）、图标、道具和特效。
+还有：[地图](./docs/maps.md)（含碰撞，可导出到 Tiled、Godot 4、LDtk）、图标、道具和特效。一组已经通过的动作骨架，可以用 `batch_variants.py` 批量换色成整套 NPC：每包 10 个村民、守卫、修士、分等级的小妖／精英／首领或商旅，附 manifest、对照表和中英文提示词，方便再拿提示词去真正重画；它只换颜色，姿势和轮廓不变（[用法与限制](./skills/generate2dsprite/references/npc-variants.md)）。
 
 ## 怎么开口
 
@@ -199,7 +211,7 @@ show me four manners to choose from.
 3. **工具负责量和修**：去背景、像素网格、大小、颜色、时间，还有脚不能滑。只有画坏的那一格重画。
 4. **你拿到引擎能用的文件**：PNG 和 sprite sheet（含时间）、Aseprite、Godot 4、网页用的 WebM 和 MP4；地图有 Tiled 和 LDtk；能玩的页面是一个 HTML 文件。
 
-三件事先知道。手和脸请自己看，工具判断不了。能玩的页面是网页，不是引擎项目，目前只在一台 Windows 电脑的 Chrome 和 Edge 上试过。哪些证明过、哪些还没有，写在[已知限制](./docs/known-limitations.md)（英文）。
+三件事先知道。手和脸默认仍请自己看，工具判断不了；可选的 `visual_qa.py` 能先用多模态模型检查一遍手指、脸和姿势，但只作提醒，不能代替你点头。能玩的页面是网页，不是引擎项目，目前只在一台 Windows 电脑的 Chrome 和 Edge 上试过。哪些证明过、哪些还没有，写在[已知限制](./docs/known-limitations.md)（英文）。
 
 ## 用它做的游戏
 
@@ -222,6 +234,7 @@ show me four manners to choose from.
 | [Pixel styles](./docs/pixel-styles.md) | 真像素、pixel looks、hibit 和它的特效 |
 | [One still, a whole set of actions](./docs/sprite-sets.md) | 用视频的做法，一步一步来，还有引擎导出 |
 | [Maps](./docs/maps.md)、[Routes and API keys](./docs/routes-and-keys.md)、[Tools](./docs/tools.md)、[Prompts](./docs/prompts.md) | 地图、生成路径与 key、工具与需求、可以直接复制的 prompt |
+| [国风游戏中文提示词模板库](./skills/generate2dsprite/references/zh-prompt-templates.md) | 30 个中文提示词模板：修仙/仙侠、武侠/江湖、国风/古风等 8 个题材，帧表/静帧/场景/立绘/视频 5 种用途；附 `zh_templates.py` 命令行 |
 | [Games and pieces from earlier releases](./docs/showcase.md) | 游戏原型、特效图、用代码画的素材 |
 | [Live tests](./docs/validation-2026-12-27.md)、[Known limitations](./docs/known-limitations.md) | 试过什么、没试过什么 |
 

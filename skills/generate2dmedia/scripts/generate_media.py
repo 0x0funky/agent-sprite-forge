@@ -10,9 +10,10 @@ committed with its outcome, the provider's job id and the artifact's sha256.
 An asynchronous job's id is saved before polling and its media is downloaded
 as soon as it is done; every clip is published without audio. Keys come from
 each provider's own variables (OPENAI_API_KEY, GOOGLE_API_KEY or
-GEMINI_API_KEY, XAI_API_KEY, ARK_API_KEY, FAL_KEY) or the user config file
-(media_config.py); route_media.py is the entry point that sends at once when
-a key is configured. Uses stdlib HTTP and Pillow.
+GEMINI_API_KEY, XAI_API_KEY, ARK_API_KEY, FAL_KEY, SILICONFLOW_API_KEY,
+ZHIPUAI_API_KEY or ZHIPU_API_KEY, DASHSCOPE_API_KEY, VOLCENGINE_ARK_API_KEY)
+or the user config file (media_config.py); route_media.py is the entry point
+that sends at once when a key is configured. Uses stdlib HTTP and Pillow.
 """
 from __future__ import annotations
 
@@ -1024,7 +1025,9 @@ def _submit(run, args, transport, body, content_type, key):
     job = run.job
     adapter = media_providers.adapter(job["provider"])
     is_async = adapter.is_async(job["kind"], job["requestedModel"])
-    meta = {"clientRequestId": job["clientRequestId"]}
+    # Adapter-owned headers go on the one paid POST only (DashScope's X-DashScope-Async), never on polls.
+    meta = {"clientRequestId": job["clientRequestId"],
+            "extraHeaders": adapter.submit_headers(job["kind"], job["requestedModel"])}
     try:
         if isinstance(body, media_providers.DeferredBody):
             body = _upload_inputs(adapter, transport, key, body, min(args.timeout, args.submit_timeout))
@@ -1068,8 +1071,8 @@ def _submit(run, args, transport, body, content_type, key):
 
 
 def resume(args, transport=None):
-    """Poll and download a saved asynchronous job (xAI and Seedance video, every fal.ai request) without
-    a new paid request."""
+    """Poll and download a saved asynchronous job (xAI and Seedance video, every fal.ai request, DashScope
+    Wanx images) without a new paid request."""
     bounded_time(args)
     path = Path(args.job)
     job = json.loads(path.read_text(encoding="utf-8-sig"))

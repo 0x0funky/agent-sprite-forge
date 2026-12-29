@@ -1,0 +1,22 @@
+{
+  "languages": {"en": "English", "zh": "中文"},
+  "title": {"en": "TITLE", "zh": "標題"},
+  "title.sub": {"en": "a line under it", "zh": "一行小字"},
+  "hero": {"en": "HERO", "zh": "主角"},
+  "boss": {"en": "OPPONENT", "zh": "對手"},
+  "part.arm": {"en": "THE ARM", "zh": "手臂"},
+  "part.arm.sub": {"en": "blades hurt it", "zh": "怕刀"},
+  "part.arm.break": {"en": "ARM BROKEN", "zh": "手臂斷裂"},
+  "part.arm.break.sub": {"en": "what changes now", "zh": "現在變成怎樣"},
+  "part.core": {"en": "THE CORE", "zh": "核心"},
+  "part.core.sub": {"en": "light hurts it", "zh": "怕光"},
+  "part.core.locked": {"en": "break the arm first", "zh": "先打斷手臂"},
+  "part.core.break": {"en": "CORE OPEN", "zh": "核心碎裂"},
+  "part.core.break.sub": {"en": "what changes now", "zh": "現在變成怎樣"},
+  "move.slash": {"en": "BLADE", "zh": "斬"},
+  "move.slash.sub": {"en": "one deep cut", "zh": "一刀"},
+  "move.bolt": {"en": "LIGHTS", "zh": "光彈"},
+  "move.bolt.sub": {"en": "three small ones", "zh": "三發"},
+  "note.sweep": {"en": "here it comes: dodge or block!", "zh": "要揮過來了，閃開或格擋！"},
+  "note.quake": {"en": "it cannot be blocked: jump!", "zh": "擋不住，跳起來！"}
+}

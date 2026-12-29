@@ -403,6 +403,166 @@
           "url_ttl_s": 604800, "async": "poll", "cost_unit": "image"
         }
       }
+    },
+    "siliconflow": {
+      "label": "SiliconFlow API",
+      "keyEnv": ["SILICONFLOW_API_KEY"],
+      "apiBase": "https://api.siliconflow.cn/v1",
+      "auth": "Authorization: Bearer <key>",
+      "kinds": ["image"],
+      "verifiedAt": "2026-10-06",
+      "docs": ["https://docs.siliconflow.cn/docs/api/images-generations-post", "https://www.siliconflow.cn/pricing", "https://cloud.siliconflow.cn/models?types=to-image"],
+      "tiers": {"image": {"draft": {"model": "Kwai-Kolors/Kolors"}, "standard": {"model": "Kwai-Kolors/Kolors"}, "hero": {"model": "Qwen/Qwen-Image"}}},
+      "unknownModels": "none",
+      "models": {
+        "Qwen/Qwen-Image": {
+          "kind": "image", "verifiedAt": "2026-12-27",
+          "docs": ["https://docs.siliconflow.cn/docs/api/images-generations-post", "https://www.siliconflow.cn/models/Qwen%2fQwen-Image"],
+          "image": {"generate": true, "edit": "none", "refs_max": 0, "transparent_bg": "none", "sizes": ["WxH: recommended 1328x1328, 1664x928, 928x1664, 1472x1140, 1140x1472, 1584x1056, 1056x1584"]},
+          "watermark_default": true,
+          "url_ttl_s": 3600,
+          "async": "sync", "cost_unit": "image"
+        },
+        "Kwai-Kolors/Kolors": {
+          "kind": "image", "verifiedAt": "2026-12-27",
+          "docs": ["https://docs.siliconflow.cn/docs/api/images-generations-post", "https://www.siliconflow.cn/pricing"],
+          "image": {"generate": true, "edit": "instruct", "refs_max": 1, "transparent_bg": "none", "sizes": ["WxH: recommended 1024x1024, 960x1280, 768x1024, 720x1440, 720x1280"]},
+          "watermark_default": true,
+          "url_ttl_s": 3600,
+          "async": "sync", "cost_unit": "image"
+        },
+        "Qwen/Qwen-Image-Edit-2509": {
+          "kind": "image", "verifiedAt": "2026-12-27",
+          "docs": ["https://docs.siliconflow.cn/docs/api/images-generations-post"],
+          "image": {"generate": false, "edit": "instruct", "refs_max": 3, "transparent_bg": "none", "sizes": ["n/a: image_size is not supported and is omitted"]},
+          "image_size": false,
+          "watermark_default": true,
+          "url_ttl_s": 3600,
+          "async": "sync", "cost_unit": "image"
+        },
+        "Qwen/Qwen-Image-Edit": {
+          "kind": "image", "verifiedAt": "2026-12-27",
+          "docs": ["https://docs.siliconflow.cn/docs/api/images-generations-post"],
+          "image": {"generate": false, "edit": "instruct", "refs_max": 1, "transparent_bg": "none", "sizes": ["n/a: image_size is not supported and is omitted"]},
+          "image_size": false,
+          "watermark_default": true,
+          "url_ttl_s": 3600,
+          "async": "sync", "cost_unit": "image"
+        }
+      }
+    },
+    "zhipu": {
+      "label": "Zhipu BigModel API",
+      "keyEnv": ["ZHIPUAI_API_KEY", "ZHIPU_API_KEY"],
+      "apiBase": "https://open.bigmodel.cn/api/paas/v4",
+      "auth": "Authorization: Bearer <key> (ZHIPUAI_API_KEY wins when both are set)",
+      "kinds": ["image"],
+      "verifiedAt": "2026-10-06",
+      "docs": ["https://docs.bigmodel.cn/api-reference/%E6%A8%A1%E5%9E%8B-api/%E5%9B%BE%E5%83%8F%E7%94%9F%E6%88%90", "https://docs.bigmodel.cn/cn/guide/models/image-generation/glm-image"],
+      "tiers": {"image": {"draft": {"model": "cogview-4-250304"}, "standard": {"model": "glm-image"}, "hero": {"model": "glm-image"}}},
+      "unknownModels": "none",
+      "models": {
+        "glm-image": {
+          "kind": "image", "verifiedAt": "2026-12-27",
+          "docs": ["https://docs.bigmodel.cn/api-reference/%E6%A8%A1%E5%9E%8B-api/%E5%9B%BE%E5%83%8F%E7%94%9F%E6%88%90", "https://docs.bigmodel.cn/cn/guide/models/image-generation/glm-image"],
+          "image": {"generate": true, "edit": "none", "refs_max": 0, "transparent_bg": "none", "sizes": ["WxH: 1024-2048 px per side, multiples of 32, max 4,194,304 pixels; recommended 1280x1280, 1568x1056, 1056x1568, 1472x1088, 1088x1472, 1728x960, 960x1728"]},
+          "size_rule": {"min_edge": 1024, "max_edge": 2048, "multiple": 32, "max_pixels": 4194304},
+          "qualities": ["hd"],
+          "watermark_default": true,
+          "url_ttl_s": 2592000,
+          "async": "sync", "cost_unit": "image"
+        },
+        "cogview-4-250304": {
+          "kind": "image", "verifiedAt": "2026-12-27",
+          "docs": ["https://docs.bigmodel.cn/api-reference/%E6%A8%A1%E5%9E%8B-api/%E5%9B%BE%E5%83%8F%E7%94%9F%E6%88%90"],
+          "image": {"generate": true, "edit": "none", "refs_max": 0, "transparent_bg": "none", "sizes": ["WxH: 512-2048 px per side, multiples of 16, max 2,097,152 pixels; recommended 1024x1024, 768x1344, 864x1152, 1344x768, 1152x864, 1440x720, 720x1440"]},
+          "size_rule": {"min_edge": 512, "max_edge": 2048, "multiple": 16, "max_pixels": 2097152},
+          "qualities": ["hd", "standard"],
+          "watermark_default": true,
+          "url_ttl_s": 2592000,
+          "async": "sync", "cost_unit": "image"
+        },
+        "cogview-4": {
+          "kind": "image", "verifiedAt": "2026-12-27",
+          "docs": ["https://docs.bigmodel.cn/api-reference/%E6%A8%A1%E5%9E%8B-api/%E5%9B%BE%E5%83%8F%E7%94%9F%E6%88%90"],
+          "image": {"generate": true, "edit": "none", "refs_max": 0, "transparent_bg": "none", "sizes": ["WxH: 512-2048 px per side, multiples of 16, max 2,097,152 pixels; recommended 1024x1024, 768x1344, 864x1152, 1344x768, 1152x864, 1440x720, 720x1440"]},
+          "size_rule": {"min_edge": 512, "max_edge": 2048, "multiple": 16, "max_pixels": 2097152},
+          "qualities": ["hd", "standard"],
+          "watermark_default": true,
+          "url_ttl_s": 2592000,
+          "async": "sync", "cost_unit": "image"
+        }
+      }
+    },
+    "dashscope": {
+      "label": "Alibaba Cloud DashScope API",
+      "keyEnv": ["DASHSCOPE_API_KEY"],
+      "apiBase": "https://dashscope.aliyuncs.com/api/v1",
+      "auth": "Authorization: Bearer <key>; X-DashScope-Async: enable on the create POST",
+      "kinds": ["image"],
+      "verifiedAt": "2026-10-06",
+      "docs": ["https://www.alibabacloud.com/help/en/model-studio/text-to-image-v2-api-reference", "https://help.aliyun.com/zh/model-studio/text-to-image-v2-api-reference", "https://help.aliyun.com/zh/model-studio/image-model"],
+      "tiers": {"image": {"draft": {"model": "wanx2.1-t2i-turbo"}, "standard": {"model": "wan2.6-t2i"}, "hero": {"model": "wan2.6-t2i"}}},
+      "unknownModels": "none",
+      "models": {
+        "wan2.6-t2i": {
+          "kind": "image", "verifiedAt": "2026-12-27",
+          "docs": ["https://www.alibabacloud.com/help/en/model-studio/text-to-image-v2-api-reference", "https://help.aliyun.com/zh/model-studio/text-to-image-v2-api-reference"],
+          "image": {"generate": true, "edit": "none", "refs_max": 0, "transparent_bg": "none", "sizes": ["WxH: 1,638,400 to 2,073,600 pixels, aspect 1:4 to 4:1; recommended 1280x1280, 1104x1472, 1472x1104, 960x1696, 1696x960"]},
+          "pixel_range": [1638400, 2073600],
+          "watermark_default": false,
+          "url_ttl_s": 86400,
+          "async": "poll", "cost_unit": "image"
+        },
+        "wanx2.1-t2i-turbo": {
+          "kind": "image", "verifiedAt": "2026-12-27",
+          "docs": ["https://www.alibabacloud.com/help/en/model-studio/text-to-image-v2-api-reference", "https://help.aliyun.com/zh/model-studio/text-to-image-v2-api-reference"],
+          "image": {"generate": true, "edit": "none", "refs_max": 0, "transparent_bg": "none", "sizes": ["WxH: recommended 1024x1024, 768x1152, 1152x768, 864x1152; within the API's 512..1440 px limits"]},
+          "watermark_default": false,
+          "url_ttl_s": 86400,
+          "async": "poll", "cost_unit": "image"
+        }
+      }
+    },
+    "volcengine": {
+      "label": "Volcengine Ark API (China)",
+      "keyEnv": ["VOLCENGINE_ARK_API_KEY", "ARK_API_KEY"],
+      "apiBase": "https://ark.cn-beijing.volces.com/api/v3",
+      "auth": "Authorization: Bearer <key> (VOLCENGINE_ARK_API_KEY wins; ARK_API_KEY is shared with BytePlus ModelArk)",
+      "kinds": ["image"],
+      "verifiedAt": "2026-10-06",
+      "docs": ["https://docs.volcengine.com/docs/ark/image-generation-api?lang=zh", "https://docs.volcengine.com/docs/ark/seedream-5-5?lang=zh", "https://docs.volcengine.com/docs/ark/seedream-5-0-pro?lang=zh", "https://docs.volcengine.com/docs/ark/model-list?lang=zh"],
+      "tiers": {"image": {"draft": {"model": "doubao-seedream-5-0-flash-260915"}, "standard": {"model": "doubao-seedream-5-0-pro-260628"}, "hero": {"model": "doubao-seedream-5-5-261028"}}},
+      "unknownModels": "none",
+      "models": {
+        "doubao-seedream-5-5-261028": {
+          "kind": "image", "verifiedAt": "2026-12-27",
+          "docs": ["https://docs.volcengine.com/docs/ark/image-generation-api?lang=zh", "https://docs.volcengine.com/docs/ark/seedream-5-5?lang=zh"],
+          "image": {"generate": true, "edit": "instruct", "refs_max": 10, "transparent_bg": "native", "sizes": ["1K", "1.5K", "2K", "WxH: 921,600 to 8,294,400 pixels, aspect 1:16 to 16:1"]},
+          "pixel_range": [921600, 8294400],
+          "watermark_default": true,
+          "url_ttl_s": 86400,
+          "async": "sync", "cost_unit": "image"
+        },
+        "doubao-seedream-5-0-pro-260628": {
+          "kind": "image", "verifiedAt": "2026-12-27",
+          "docs": ["https://docs.volcengine.com/docs/ark/image-generation-api?lang=zh", "https://docs.volcengine.com/docs/ark/seedream-5-0-pro?lang=zh"],
+          "image": {"generate": true, "edit": "instruct", "refs_max": 10, "transparent_bg": "i2i_only", "sizes": ["1K", "1.5K", "2K", "WxH: 921,600 to 4,624,220 pixels, aspect 1:16 to 16:1"]},
+          "pixel_range": [921600, 4624220],
+          "watermark_default": true,
+          "url_ttl_s": 86400,
+          "async": "sync", "cost_unit": "image"
+        },
+        "doubao-seedream-5-0-flash-260915": {
+          "kind": "image", "verifiedAt": "2026-12-27",
+          "docs": ["https://docs.volcengine.com/docs/ark/image-generation-api?lang=zh", "https://docs.volcengine.com/docs/ark/seedream-5-0-pro?lang=zh"],
+          "image": {"generate": true, "edit": "instruct", "refs_max": 10, "transparent_bg": "i2i_only", "sizes": ["1K", "1.5K", "2K", "WxH: 921,600 to 4,624,220 pixels, aspect 1:16 to 16:1"]},
+          "pixel_range": [921600, 4624220],
+          "watermark_default": true,
+          "url_ttl_s": 86400,
+          "async": "sync", "cost_unit": "image"
+        }
+      }
     }
   }
 }

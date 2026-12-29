@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased — 2026-12-29 — a DeepSeek Harness bundle, four China image providers, and a visual QA pass
+
+A bundle that runs the Forge skills inside DeepSeek Harness, an image layer for four China providers, an optional multimodal QA pass over frames, a Simplified-Chinese prompt library, and batch NPC recolour variants.
+
+### Added
+
+- **A DeepSeek Harness (DSH) plugin bundle** at [`dsh-plugin/`](dsh-plugin/). Installed through DSH's plugin manager, it lists the five Forge skills and two tools — `asf_doctor` (checks the toolchain and generation routes) and `asf_media` (generates images and clips). Without API keys it still uses the Codex, Grok or Antigravity CLI the user is signed in to. Full notes: [dsh-plugin/README.md](dsh-plugin/README.md).
+- `tools/sync_dsh_plugin.py` (`--check` / `--write`) mirrors `skills/` into the bundle; `tests/test_dsh_plugin_bundle.py` runs the check and validates the bundle manifest, so the bundled copies cannot silently drift.
+- **Four image-only China providers** on `route_media.py`: SiliconFlow (`SILICONFLOW_API_KEY`), Zhipu BigModel (`ZHIPUAI_API_KEY` or `ZHIPU_API_KEY`), Alibaba Cloud DashScope Wanx (`DASHSCOPE_API_KEY`), and Volcengine Ark China (`VOLCENGINE_ARK_API_KEY`, sharing `ARK_API_KEY` with BytePlus ModelArk). They are documented in [`china-providers.md`](skills/generate2dmedia/references/china-providers.md); video still goes through xAI, BytePlus Seedance, fal.ai or Grok. The four publish CNY list prices and have no USD price row yet, so they report as unpriced; pass `--max-calls` (or add verified USD rows to `prices.json`) to bound a paid batch.
+- **A visual QA pass** (`visual_qa.py`) that runs a multimodal model over frames as a first-pass check of hands, faces and pose continuity, writes a JSON report, and offers a gate exit code and a redraw hook. It supports OpenAI, SiliconFlow, Zhipu, DashScope, OpenRouter and a custom OpenAI-compatible endpoint. It is advisory only and does not replace the user's approval.
+- **A Simplified-Chinese prompt library** ([`docs/zh-CN/prompts.md`](docs/zh-CN/prompts.md)) with 30 fill-in templates across eight genres (cultivation, wuxia, guofeng, Three Kingdoms, zhiguai, cyber-guochao, pastoral, card), backed by `zh_templates.py`.
+- **Batch NPC recolour variants** (`batch_variants.py` + `npc-presets.json`): one action skeleton recoloured into a cast through the existing palette-LUT mechanism. Silhouette, pose and pixel grid stay exactly those of the base frames.
+
+### Changed
+
+- `docs/routes-and-keys.md` now names the four China providers in the route table and the key example, and `prices.json` notes that they carry no USD row and report as unpriced.
+- The root `README.md` and `README.zh-CN.md` describe the DSH install and the visual QA pass.
+
+### How it was checked
+
+- The provider, route and QA additions are covered by `tests/test_media_domestic.py`, `tests/test_visual_qa.py`, `tests/test_zh_templates.py` and `tests/test_batch_variants.py`, plus the common provider and `forge_doctor` suites and `tests/test_dsh_plugin_bundle.py` (mirror sync and bundle manifest).
+- Full Python suite on Windows, Python 3.12: `python -m pytest -q` → **3687 passed, 179 skipped, 3 deselected, 397 subtests passed** (20:14). The run started before `tests/test_dsh_plugin_bundle.py` was added; a focused rerun of the nine new and touched test modules → **222 passed, 3 skipped**.
+- DSH skill provider: `node --test tests/js/dsh-skill-provider.test.mjs` → 7/7 passed. Live in the DSH desktop app on Windows, the bundle loaded and the skill catalog listed the five Forge skills; `asf_doctor` reported `ok: true` and the nine image providers. `route_media.py resolve --kind image` returned the expected `no-route` / `codeart2d` fallback because this machine has no provider key or signed-in CLI configured.
+- `python tools/check_links.py` → 0 broken links; `python tools/sync_dsh_plugin.py --check` → 248 files in sync.
+- The China providers are wired and listed by `forge_doctor.py` but were not live-tested against paid calls; their API shapes follow each vendor's documented spec and, where a model matched an existing adapter, reuse it. No paid API calls were made.
+
 ## 1.1.3 — 2026-12-28 — eight small repairs, sent in by five people
 
 Thank you! What used to stop, or to go wrong without a word, now works.

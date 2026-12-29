@@ -18,8 +18,10 @@ The owner's order (2026-10-06), which `route_media.py` follows for every image a
 
 1. **the paid API**, when a key is configured (each provider's own key, in the environment or the
    user config file: `OPENAI_API_KEY`, `GOOGLE_API_KEY` or `GEMINI_API_KEY`, `XAI_API_KEY`,
-   `ARK_API_KEY`, `FAL_KEY`; see [route-media.md](route-media.md)): the configured key is the
-   owner's consent;
+   `ARK_API_KEY`, `FAL_KEY`, and for images only `SILICONFLOW_API_KEY`, `ZHIPUAI_API_KEY` or
+   `ZHIPU_API_KEY`, `DASHSCOPE_API_KEY`, `VOLCENGINE_ARK_API_KEY`; the shared `ARK_API_KEY` also
+   configures Volcengine Ark China; see [route-media.md](route-media.md)): the configured key is
+   the owner's consent;
 2. **local**: the host's own image tool (Codex `image_gen`) when you have one, then
    **Codex (local CLI)**: `codex exec` with its native `image_gen`, reference images attached
    (route id `codex-cli`), then **Antigravity (local CLI)**: Google's `agy` and its image

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<title>{{title}}</title>
+<style>
+html, body { margin: 0; height: 100%; background: #0b0c0e; overflow: hidden; touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+body { display: grid; place-items: center; place-content: center; }
+body.tall { place-items: start center; place-content: start center; }
+canvas { display: block; outline: none; }
+#knob, #hands i { box-sizing: border-box; border-radius: 50%; border: 3px solid #ffffff66; background: #0b0c0e80; }
+#knob { display: none; position: fixed; left: -58px; top: -58px; width: 116px; height: 116px; pointer-events: none; z-index: 2; }
+#knob.on { display: block; }
+#knob i { position: absolute; left: 29px; top: 29px; width: 52px; height: 52px; border-radius: 50%; background: #ffffffb0; }
+#hands { display: none; position: fixed; inset: 0; pointer-events: none; opacity: .85; }
+.touch #hands, .tall #hands { display: block; }
+.tall #hands { top: var(--low); }
+#hands i { position: absolute; width: 84px; height: 84px; right: calc(env(safe-area-inset-right) + 22px); bottom: 24px; pointer-events: auto; touch-action: none; }
+#hands i::after { content: ''; position: absolute; inset: 34%; border-radius: 50%; background: #ffffffcc; }
+#hands .tool { right: calc(env(safe-area-inset-right) + 122px); }
+#hands .tool::after { border-radius: 0; transform: rotate(45deg); }
+#hands .down { background: #ffffff44; }
+.tall #hands i { bottom: auto; top: calc(50% - 42px); }
+#ways { display: none; position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 5px 16px; background: #0b0c0ea0; color: #ffffffd0; font: 15px/1.6 system-ui, sans-serif; white-space: nowrap; pointer-events: none; }
+.new #ways { display: block; }
+.touch #ways, .tall #ways, .held #ways { display: none; }
+#rest { display: none; position: fixed; inset: 0; place-content: center; grid-auto-flow: column; gap: 18px; background: #0b0c0e80; pointer-events: none; }
+.held #rest { display: grid; }
+#rest i { width: 18px; height: 64px; background: #ffffffd0; }
+#loading { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; color: #d6d8dc; font: 15px/1.6 system-ui, "Microsoft JhengHei", sans-serif; text-align: center; padding: 24px; }
+#loading i { display: block; width: min(240px, 60vw); height: 4px; background: #26282c; }
+#loading b { display: block; width: 0; height: 100%; background: #d6d8dc; }
+</style>
+</head>
+<body>
+<canvas id="picture" tabindex="0"></canvas>
+<div id="hands"></div>
+<div id="knob"><i></i></div>
+<div id="ways">&larr; &uarr; &darr; &rarr; &nbsp; W A S D</div>
+<div id="rest"><i></i><i></i></div>
+<div id="loading"><i><b id="progress"></b></i></div>
+{{data}}
+{{scripts}}
+</body>
+</html>

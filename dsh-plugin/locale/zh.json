@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Agent Sprite Forge 精灵工坊",
+    "description": "面向 DeepSeek Harness 的 2D 游戏美术导演插件。内置五个技能（generate2dsprite、generate2dmap、generate2dmedia、video2dsprite、codeart2d），可规划并产出精灵、精灵表、地图、图标与视频转精灵动画，支持中文提示词模板、NPC 批量变体和可选的视觉质检。工具：asf_doctor 检查本机 Python 依赖与 AI 出图通道（不显示密钥值）；asf_media 通过已配置的图像/视频 API 生成单张图或单段视频（支持 OpenAI、Gemini、xAI、fal.ai、BytePlus，以及硅基流动、智谱、阿里云百炼、火山方舟等国产模型），产物与账本记录写入 <项目>/.forge/。调用生成接口会按服务商价格计费；未配置密钥时图像生成可回退到代码绘制技能 codeart2d。"
+  }
+}

@@ -13,7 +13,7 @@ Languages: [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体�
 <p align="center">
   <strong>Agent skills that turn a request into 2D game art: characters, moves, maps, and whole games you can play in the browser.</strong>
   <br />
-  For Claude Code, Codex, Grok and Antigravity. <a href="#one-ai-subscription-is-enough">One AI subscription is enough</a>, and you need no API key.
+  For Claude Code, Codex, Grok and Antigravity, and as a DeepSeek Harness (DSH) plugin bundle. <a href="#one-ai-subscription-is-enough">One AI subscription is enough</a>, and you need no API key.
 </p>
 
 <p align="center">
@@ -99,6 +99,18 @@ python -m pip install -r requirements.txt
 python tools/install_skills.py --apply --host codex    # Grok: --host grok   Antigravity: --host agents
 ```
 
+In DeepSeek Harness (DSH), as a bundle:
+
+```bash
+git clone https://github.com/0x0funky/agent-sprite-forge.git
+cd agent-sprite-forge
+python -m pip install -r requirements.txt
+# In DSH, ask the agent to install the local bundle (or add dsh-plugin in the plugin manager):
+#   install the bundle at <repo>/dsh-plugin
+```
+
+After it is installed and reloaded, DSH lists the five Forge skills and two tools: `asf_doctor` (checks the toolchain and generation routes) and `asf_media` (generates images and clips). Without API keys it still uses the Codex, Grok or Antigravity CLI you are signed in to. Full notes: [dsh-plugin/README.md](./dsh-plugin/README.md).
+
 **2. Open a new session** and say what you want. The agent paints with the Codex, Antigravity or Grok CLI you are signed in to; [API keys](./docs/routes-and-keys.md#setting-api-keys) are optional.
 
 **3. Only for some things:** clips need [ffmpeg](https://ffmpeg.org/) 5.1 or newer; HD-2D battles and side-scrollers need [Blender](https://www.blender.org/download/) 4.2 or newer (free). [All requirements](./docs/tools.md#requirements)
@@ -158,7 +170,7 @@ python tools/install_skills.py --apply --host codex    # Grok: --host grok   Ant
   </tr>
 </table>
 
-Also: [maps](./docs/maps.md) with collision for Tiled, Godot 4 and LDtk, and icons, props and effects.
+Also: [maps](./docs/maps.md) with collision for Tiled, Godot 4 and LDtk, and icons, props and effects. One approved action skeleton can be recoloured into a whole NPC cast with `batch_variants.py`: 10 villagers, guards, cultivators, tiered enemies or merchants per pack, each with a manifest, a contact sheet and Chinese + English prompt fragments for regenerating a real redesign ([how it works](./skills/generate2dsprite/references/npc-variants.md)); it is a palette swap only, so pose and silhouette stay the same.
 
 ## What to say
 
@@ -201,7 +213,7 @@ show me four manners to choose from.
 3. **Tools measure and mend**: background, pixel grid, size, colours, timing, feet that must not slide. Only the bad drawing is painted again.
 4. **You get files for your engine**: PNG frames and sheets with timing, Aseprite, Godot 4, WebM and MP4 for the web, Tiled and LDtk for maps, one HTML file for a playable page.
 
-Three things to know. Look at hands and faces yourself: the tools cannot judge them. Playable pages are web pages, not engine projects, and were tried in Chrome and Edge on one Windows PC. And what is proven, and what is not, stands in the [known limitations](./docs/known-limitations.md).
+Three things to know. Look at hands and faces yourself: the tools cannot judge them; the optional `visual_qa.py` can run a multimodal model over frames as a first pass, but it is advisory and does not replace your approval. Playable pages are web pages, not engine projects, and were tried in Chrome and Edge on one Windows PC. And what is proven, and what is not, stands in the [known limitations](./docs/known-limitations.md).
 
 ## Games made with it
 
@@ -226,6 +238,7 @@ The three at the top are ours: an HD-2D boss battle, a side-scroller on a rainy 
 | [Routes, providers and API keys](./docs/routes-and-keys.md) | Which image and video models are used, in which order; keys; spending |
 | [Install, skills, tools, requirements](./docs/tools.md) | Everything that is in the box |
 | [Suggested prompts](./docs/prompts.md) | To copy |
+| [Chinese prompt templates](./skills/generate2dsprite/references/zh-prompt-templates.md) | 30 Chinese prompt templates for xianxia, wuxia, guofeng and other genres; CLI `zh_templates.py` |
 | [Games and pieces from earlier releases](./docs/showcase.md) | Prototypes, effect sheets, art drawn by code |
 | [Live tests](./docs/validation-2026-12-27.md), [older ones](./docs/validation-2026-10-06.md), [known limitations](./docs/known-limitations.md) | What was tried and what was not |
 

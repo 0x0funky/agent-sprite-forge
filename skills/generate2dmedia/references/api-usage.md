@@ -21,13 +21,21 @@ writes nothing.
 | `xai` | `XAI_API_KEY` | yes | yes |
 | `byteplus` | `ARK_API_KEY` | yes (Seedream) | yes (Seedance) |
 | `fal` | `FAL_KEY` | reference edits | yes |
+| `siliconflow` | `SILICONFLOW_API_KEY` | yes (Kolors, Qwen-Image, Qwen-Image-Edit) | no |
+| `zhipu` | `ZHIPUAI_API_KEY` or `ZHIPU_API_KEY` (`ZHIPUAI_API_KEY` wins) | yes (GLM-Image, CogView-4) | no |
+| `dashscope` | `DASHSCOPE_API_KEY` | yes (Wan 2.6, Wanx 2.1; task poll) | no |
+| `volcengine` | `VOLCENGINE_ARK_API_KEY` or shared `ARK_API_KEY` (`VOLCENGINE_ARK_API_KEY` wins) | yes (Seedream, China endpoint) | no |
 
 Keys come from the environment, else from the user config file
 (`%APPDATA%\agent-sprite-forge\config.json` on Windows,
 `~/.config/agent-sprite-forge/config.json` elsewhere; see
 [route-media.md](route-media.md)). They are read in-process and never printed,
 logged or written; this tool doesn't search the filesystem for other credentials
-or load `.env` files, and a provider never uses another provider's key.
+or load `.env` files. A provider never uses another provider's key, with one
+deliberate exception: `ARK_API_KEY` is the Volcengine Ark key on both BytePlus
+ModelArk and Volcengine Ark (China), so it configures both unless
+`VOLCENGINE_ARK_API_KEY` is set (which then wins for the China route only). See
+[china-providers.md](china-providers.md) for the four China providers.
 
 Each adapter lives in `scripts/media_providers.py` behind one interface: capability
 gating, request building, the submit answer, the status poll, the media download and
@@ -69,6 +77,11 @@ python "<skill-dir>/scripts/generate_media.py" image --provider gemini --model g
 python "<skill-dir>/scripts/generate_media.py" image --provider xai --model grok-imagine-image-2.0 --reference forest.png --prompt-file forest-night.txt --resolution 2k --quality medium --out-dir outputs/forest-api
 python "<skill-dir>/scripts/generate_media.py" image --provider byteplus --model dola-seedream-5-0-pro-260628 --reference hero.png --prompt-file master.txt --size 1024x1024 --out-dir outputs/master-seedream
 python "<skill-dir>/scripts/generate_media.py" image --provider fal --model fal-ai/nano-banana-2/edit --reference hero.png --prompt-file master.txt --size 1024x1024 --out-dir outputs/master-fal
+python "<skill-dir>/scripts/generate_media.py" image --provider siliconflow --model Kwai-Kolors/Kolors --prompt-file master.txt --size 1024x1024 --out-dir outputs/master-kolors
+python "<skill-dir>/scripts/generate_media.py" image --provider siliconflow --model Qwen/Qwen-Image-Edit-2509 --reference hero.png --reference peer.png --prompt-file master.txt --out-dir outputs/edit-qwen
+python "<skill-dir>/scripts/generate_media.py" image --provider zhipu --model glm-image --prompt-file master.txt --size 1280x1280 --out-dir outputs/master-glm
+python "<skill-dir>/scripts/generate_media.py" image --provider dashscope --model wan2.6-t2i --prompt-file master.txt --size 1280x1280 --out-dir outputs/master-wan
+python "<skill-dir>/scripts/generate_media.py" image --provider volcengine --model doubao-seedream-5-5-261028 --reference hero.png --prompt-file master.txt --size 1024x1024 --transparent --out-dir outputs/master-seedream-cn
 ```
 
 - Add `--execute` to send one paid request. Image count is fixed to one.
@@ -98,10 +111,53 @@ python "<skill-dir>/scripts/generate_media.py" image --provider fal --model fal-
   `fal-ai/nano-banana-pro/edit`, `bytedance/seedream/v5/pro/edit`,
   `openai/gpt-image-2/edit`). The references are uploaded to the fal CDN first (free
   requests, before the paid one); `--provider-option fal_upload=data` sends data URIs.
+- **SiliconFlow**: OpenAI-compatible `POST /v1/images/generations` on
+  `https://api.siliconflow.cn/v1`. Standard/draft is `Kwai-Kolors/Kolors` (free list
+  price at the time of writing), hero is `Qwen/Qwen-Image`; `Qwen/Qwen-Image-Edit` and
+  `Qwen/Qwen-Image-Edit-2509` are edit-only, take 1 or up to 3 references as data
+  URIs, and omit `image_size` (the request's `--size` is ignored, with a note). The
+  other models take `--size WxH` as listed in their capability records. ASF does not
+  send SiliconFlow's optional `X-Enable-Watermark` header, so the vendor's default
+  (on) applies: returned images carry SiliconFlow's explicit "AI generated" watermark.
+  Result URLs expire after 1 hour. No USD price row is published: estimate is `null`.
+- **Zhipu BigModel**: `POST /paas/v4/images/generations` on
+  `https://open.bigmodel.cn/api/paas/v4`. Standard/hero is `glm-image` (1280x1280
+  default, 1024-2048 px sides in multiples of 32, max 4,194,304 pixels), draft is
+  `cogview-4-250304` (1024x1024 default, 512-2048 px in multiples of 16, max 2,097,152
+  pixels); `cogview-4` is also listed. Text-to-image only, no references. GLM-Image
+  accepts only `--provider-option quality=hd`; CogView-4 accepts `hd` or `standard`.
+  `--quality` (ASF's low..high switch) is refused because it does not name Zhipu's
+  values. `watermark_enabled` defaults to true; ASF leaves it on (pass
+  `--provider-option watermark_enabled=false` only for an account allowed to turn it
+  off). Result URLs expire after 30 days. No USD price row: estimate is `null`.
+- **DashScope Wanx (Alibaba Bailian)**: asynchronous task API at
+  `https://dashscope.aliyuncs.com/api/v1`. Standard/hero is `wan2.6-t2i` (min
+  1,638,400 pixels, 1:4 to 4:1, so the default 1024x1024 is raised to 1280x1280 with a
+  note), draft is `wanx2.1-t2i-turbo` (legacy protocol, 1024x1024 default). Both are
+  text-to-image only. The create POST sends `X-DashScope-Async: enable`, stores the
+  task id, then polls `GET /tasks/{task_id}`; a `resume` continues polling without
+  paying again. `--provider-option parameters.prompt_extend=false` and
+  `--provider-option parameters.seed=7` are passed through; `watermark` defaults to
+  false. China keys work only with the Beijing service; a custom workspace endpoint
+  can be passed with `--base-url ... --allow-custom-base-url` (it must speak the same
+  `/api/v1` paths). Result URLs expire after 24 hours. No USD price row: estimate is
+  `null`.
+- **Volcengine Ark (China)**: `POST /images/generations` on
+  `https://ark.cn-beijing.volces.com/api/v3`, the same request shape as BytePlus
+  Seedream. Standard is `doubao-seedream-5-0-pro-260628`, draft
+  `doubao-seedream-5-0-flash-260915`, hero `doubao-seedream-5-5-261028`; use these
+  China ids, not BytePlus `dola-*` ones. Up to 10 references (data URIs), `--size WxH`
+  within each model's pixel range (a smaller size is raised, with a note), PNG and
+  base64, `watermark: false`. `doubao-seedream-5-5-261028` supports `--transparent`
+  (native RGBA); 5.0 models accept transparency only from one RGBA input. Result URLs
+  expire after 24 hours. No USD price row: estimate is `null`.
 - `--provider-option KEY=VALUE` adds a request field the adapter does not set, for
   example `moderation=low` (OpenAI), `generationConfig.seed=7` (Gemini; dots nest) or
-  `safety_tolerance="5"` (fal.ai Veo; VALUE is JSON when it parses). Fields ASF sets
-  itself (model, prompt, images) are refused.
+  `safety_tolerance="5"` (fal.ai Veo; VALUE is JSON when it parses). For the China
+  providers: `seed=7` (SiliconFlow, Volcengine), `quality=hd` (Zhipu),
+  `parameters.seed=7` and `parameters.prompt_extend=false` (DashScope; dots nest).
+  Fields ASF sets itself (model, prompt, images, and the fields each adapter
+  reserves) are refused.
 - PNG/JPEG/WebP references are decoded to verify their type before upload; maximum
   20 MiB per input and 40 MiB combined (adapter limits, not claims about vendor limits).
 - `--submit-timeout` (default 300 s, at most 600) bounds the wait for the paid POST;
@@ -145,12 +201,14 @@ python "<skill-dir>/scripts/generate_media.py" resume --job outputs/idle-api/job
 
 The job id is written to `job.json` before the first poll, and the media is
 downloaded the moment the job is done: result URLs expire (xAI "temporary", BytePlus
-24 h, fal.ai about 7 days). `--timeout` defaults to 600 seconds for polling; each HTTP
-operation is bounded. `--poll-interval` defaults to 5 seconds. A network error leaves
-the job in place: `resume` polls and downloads it again without another paid request,
-for xAI and Seedance video and every fal.ai request. Terminal `failed`/`expired` jobs
-and media withheld after moderation are never replaced. Jobs written by the previous
-version (`schemaVersion` 1) still resume.
+and Volcengine 24 h, DashScope Wanx 24 h, SiliconFlow 1 h, Zhipu 30 days, fal.ai about
+7 days). `--timeout` defaults to 600 seconds for polling; each HTTP operation is
+bounded. `--poll-interval` defaults to 5 seconds. A network error leaves the job in
+place: `resume` polls and downloads it again without another paid request, for xAI
+and Seedance video, every fal.ai request and DashScope Wanx images (DashScope keeps
+an unfinished task for 24 hours, after which it reports `UNKNOWN`/expired). Terminal
+`failed`/`expired` jobs and media withheld after moderation are never replaced. Jobs
+written by the previous version (`schemaVersion` 1) still resume.
 
 ## Outcomes: what each job status means
 
@@ -172,7 +230,11 @@ provider's errors onto `receipt.outcomeCode`: `ok`, `not_sent`, `submit_unknown`
 `expired` and others. Examples: Gemini's 400 `API_KEY_INVALID` and xAI's 400
 "Incorrect API key" are `auth`; Gemini 402, BytePlus `AccountOverdueError` and a
 fal.ai "Exhausted balance" are `quota`; BytePlus `*SensitiveContentDetected*`, fal.ai
-`content_policy_violation` and OpenAI `moderation_blocked` are `moderation`.
+`content_policy_violation`, OpenAI `moderation_blocked`, DashScope
+`DataInspectionFailed`, Zhipu code 1301 and SiliconFlow content-policy refusals are
+`moderation`; Zhipu code 1113, DashScope `Arrearage` and SiliconFlow "insufficient
+balance" are `quota`. Zhipu HTTP 200 `content_filter` and DashScope failed tasks are
+recorded as withheld/failed without a retry.
 
 ## Spend ledger, opt-in caps and the duplicate guard
 
@@ -211,7 +273,11 @@ python "<skill-dir>/scripts/media_ledger.py" settle <reservation-id> --status fa
 `settle` accepts `done` (charged; add `--actual-usd` when known), `failed` (not
 charged) or `not_sent`. Estimates use [prices.json](prices.json): list prices with a
 `source` URL and a `verifiedAt` date for each row. They exclude tax and rejected
-attempts; re-verify them before a large batch.
+attempts; re-verify them before a large batch. The four China providers
+(`siliconflow`, `zhipu`, `dashscope`, `volcengine`) have CNY list prices on their
+vendor pages but no verified USD row yet, so their `estimateUsd` is `null`: a
+`--budget-usd` cap refuses them, so use `--max-calls` (or supply a verified
+`--prices` file) until rows are added.
 
 ## Batch
 
@@ -291,3 +357,6 @@ a mocked contract test (`tests/test_media_providers_*.py`). A new provider needs
 adapter class in `scripts/media_providers.py` (check, build, read_submit, status,
 classify). Preserve user-selected models; do not silently fall back to a different
 provider. Add a live result to the verification record only after a real call.
+The China providers are documented in [china-providers.md](china-providers.md); their
+capability records and request mappings were written from vendor documentation on
+2026-12-27/29 and have not been exercised against the live APIs.

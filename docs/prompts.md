@@ -1,6 +1,6 @@
 # Suggested prompts
 
-[README](../README.md) · English | [繁體中文](./zh-TW/prompts.md)
+[README](../README.md) · English | [繁體中文](./zh-TW/prompts.md) | [简体中文](./zh-CN/prompts.md)
 
 ## Games to play
 
@@ -73,6 +73,10 @@ Use $generate2dmap to create a small top-down village with a pond, roads to thre
 ```text
 Use $generate2dmap to create an HD-2D battle plate for a harbour at night with lantern lights and moving water.
 ```
+
+## Chinese genre templates
+
+For Chinese-capable models, or as a starting point for the agent: the template library has 30 fill-in prompts across xianxia, wuxia, guofeng, sanguo, zhiguai, cyber-guochao, tianyuan and idle-card games — frame sheets (including 12 xianxia/wuxia action sheets), master stills, maps, portraits and a video brief. `python "<skill-dir>/scripts/zh_templates.py" list --genre 修仙 --use sheet`, then `render <id> --set subject=… --set action=…`. Guide (Chinese): [zh-prompt-templates.md](../skills/generate2dsprite/references/zh-prompt-templates.md); data: [zh-templates.json](../skills/generate2dsprite/references/zh-templates.json); CLI: [zh_templates.py](../skills/generate2dsprite/scripts/zh_templates.py). It only writes prompt text — copy the result into the generation step.
 
 <details>
 <summary>Whole-game prompts used for the showcase prototypes</summary>

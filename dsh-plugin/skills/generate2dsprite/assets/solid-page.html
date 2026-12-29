@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{title}}</title>
+<style>
+html, body { margin: 0; height: 100%; background: #23272e; color: #e8e6e0; font: 16px/1.4 system-ui, "Microsoft JhengHei", sans-serif; overflow: hidden; }
+#stage { position: fixed; left: 0; top: 0; image-rendering: pixelated; touch-action: none; cursor: grab; outline: none;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+#stage.held { cursor: grabbing; }
+#bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+  padding: 10px 14px calc(env(safe-area-inset-bottom) + 14px); }
+#bar p { flex-basis: 100%; margin: 0; text-align: center; color: #b9bdc4; pointer-events: none; }
+button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 3px; background: #11141a; color: inherit; font: inherit; cursor: pointer; }
+button[aria-pressed="true"] { background: #e8e6e0; color: #11141a; }
+button:focus-visible, #stage:focus-visible { outline: 2px solid #ffd27a; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<canvas id="stage" tabindex="0" role="img" aria-label="Drag to turn it"></canvas>
+<div id="bar"><p id="tip">Drag to turn it</p></div>
+<script>
+"use strict";
+/* Every thing: two sheets of the same sides (its own colours, and the way each dot faces) and its pieces, both as solid_forms.py page wrote them.
+   Units are dots. x goes to the right, y away from us, z up; a dot at (x, y, z) shows at column x, row -z - y * ground. */
+const THINGS = /*THINGS*/[];
+const TONES = [.42, .62, 1, 1.18];                                    // from the side away from the light to the side that faces it
+const SUN = unit([-.5, .62, .6]);                                     // right, up, toward us
+const DAY = { ground: [59, 64, 73], shade: [47, 51, 60], light: [1, 1, 1] };
+const NIGHT = { ground: [27, 30, 40], shade: [19, 21, 30], light: [.44, .5, .74] };
+const stage = document.getElementById("stage"), bar = document.getElementById("bar"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const pen = stage.getContext("2d", { alpha: false });
+let picture, wide = 0, high = 0, zoom = 1, dense = 1;
+let thing = null, angle = .5, speed = calm ? 0 : .5, held = null, idle = 0, night = false, lamp = { x: -46, y: 60 }, shards = null, before = 0;
+
+function unit(v) { const l = Math.hypot(...v); return v.map(a => a / l); }
+function load(url) {
+  return new Promise((done, fail) => { const image = new Image(); image.onload = () => {
+    const page = document.createElement("canvas"); page.width = image.width; page.height = image.height;
+    const own = page.getContext("2d", { willReadFrequently: true }); own.drawImage(image, 0, 0);
+    done({ wide: image.width, dots: own.getImageData(0, 0, image.width, image.height).data }); }; image.onerror = fail; image.src = url; });
+}
+
+function fit() {                                                       // one dot is a whole number of points of the screen
+  dense = window.devicePixelRatio || 1;
+  const w = Math.round(innerWidth * dense), h = Math.round(innerHeight * dense), below = bar.offsetHeight * dense;
+  const need = THINGS.reduce((m, t) => [Math.max(m[0], t.size[0]), Math.max(m[1], t.size[1])], [1, 1]);
+  zoom = Math.max(1, Math.floor(Math.min(w / (need[0] + 24), (h - below) / (need[1] + 24))));
+  wide = Math.ceil(w / zoom); high = Math.ceil(h / zoom);
+  stage.width = wide; stage.height = high;
+  stage.style.width = wide * zoom / dense + "px"; stage.style.height = high * zoom / dense + "px";
+  picture = pen.createImageData(wide, high);
+}
+
+function spot(x, y, rx, ry, colour) {                                  // a shadow on the ground
+  const d = picture.data;
+  for (let r = Math.max(0, Math.ceil(y - ry)); r <= Math.min(high - 1, y + ry); r++) {
+    const half = rx * Math.sqrt(Math.max(0, 1 - ((r - y) / ry) ** 2));
+    for (let c = Math.max(0, Math.round(x - half)); c < Math.min(wide, Math.round(x + half)); c++) { const i = (r * wide + c) * 4; d[i] = colour[0]; d[i + 1] = colour[1]; d[i + 2] = colour[2]; }
+  }
+}
+
+function place(sheet, frame, left, top, mood, at) {                    // one side of a thing, lit dot by dot
+  const { flat, normal, size: [w, h], columns } = sheet, d = picture.data, fx = frame % columns * w, fy = Math.floor(frame / columns) * h;
+  const near = night ? { x: at.x + lamp.x, y: at.y - lamp.y } : null;
+  for (let r = Math.max(0, -top); r < h && top + r < high; r++) for (let c = Math.max(0, -left); c < w && left + c < wide; c++) {
+    const i = ((fy + r) * flat.wide + fx + c) * 4;
+    if (flat.dots[i + 3] < 128) continue;
+    const nx = normal.dots[i] / 127.5 - 1, ny = normal.dots[i + 1] / 127.5 - 1, nz = normal.dots[i + 2] / 127.5 - 1, o = ((top + r) * wide + left + c) * 4;
+    let face = nx * SUN[0] + ny * SUN[1] + nz * SUN[2], extra = 0;
+    const tone = TONES[face > .74 ? 3 : face > .3 ? 2 : face < -.25 ? 0 : 1];
+    if (near) {
+      const lx = near.x - left - c, ly = top + r - near.y, lz = 34, far = Math.sqrt(lx * lx + ly * ly + lz * lz);
+      face = (nx * lx + ny * ly + nz * lz) / far;
+      extra = face > 0 ? Math.round(Math.min(1, face * 1.25) * Math.max(0, 1.35 - far / 95) * 5) / 5 : 0;
+    }
+    d[o] = Math.min(255, flat.dots[i] * (tone * mood.light[0] + extra * 1.25));
+    d[o + 1] = Math.min(255, flat.dots[i + 1] * (tone * mood.light[1] + extra * .95));
+    d[o + 2] = Math.min(255, flat.dots[i + 2] * (tone * mood.light[2] + extra * .55));
+  }
+}
+
+function burst() {
+  if (shards || !thing.pieces.length) return;
+  const heart = thing.tall * .35, c = Math.cos(angle), s = Math.sin(angle), room = Math.min(1, Math.max(.35, (wide / 2 - thing.round) / 70));
+  shards = { age: 0, all: thing.pieces.map((sheet, k) => {
+    const [x, y, z] = sheet.place, from = [x * c - y * s, x * s + y * c, z], way = unit([from[0], from[1], (z - heart) * .8 + .1]), force = 46 + 38 * ((k * 7) % 10) / 10;
+    return { sheet, from, at: from.slice(), v: [way[0] * force * room, way[1] * force * room, way[2] * force * .8 + 52], turn: angle, spin: (k % 2 ? 1 : -1) * (3 + k % 4), low: Math.min(z, sheet.size[0] * .22) };
+  }) };
+}
+
+function step(dt) {
+  if (held?.what !== "turn") { idle += dt; if (!calm && idle > 3) speed += (.5 - speed) * Math.min(1, dt); else if (idle < 3 || calm) speed *= Math.exp(-dt * 2.2); if (!shards) angle += speed * dt; }
+  if (!shards) return;
+  shards.age += dt;
+  for (const p of shards.all) {
+    if (shards.age < 2.1) {
+      p.v[2] -= 210 * dt;
+      for (let i = 0; i < 3; i++) p.at[i] += p.v[i] * dt;
+      p.turn += p.spin * dt;
+      if (p.at[2] < p.low) { p.at[2] = p.low; p.v[2] = Math.abs(p.v[2]) > 24 ? -p.v[2] * .38 : 0; p.v[0] *= .6; p.v[1] *= .6; p.spin *= .5; }
+      p.lay = { at: p.at.slice(), turn: p.turn };
+    } else {                                                           // and everything flies back to its place
+      const u = Math.min(1, (shards.age - 2.1) / .8), e = u * u * (3 - 2 * u), full = Math.PI * 2;
+      for (let i = 0; i < 3; i++) p.at[i] = p.lay.at[i] + (p.from[i] - p.lay.at[i]) * e;
+      p.at[2] += Math.sin(Math.PI * u) * 14;
+      p.turn = p.lay.turn + (angle + Math.round((p.lay.turn - angle) / full) * full - p.lay.turn) * e;
+    }
+  }
+  if (shards.age > 2.92) shards = null;
+}
+
+const side = (turn, count) => ((Math.round(turn / (Math.PI * 2) * count) % count) + count) % count;
+function draw() {
+  const mood = night ? NIGHT : DAY, d = picture.data, middle = { x: Math.floor(wide / 2), y: 0 };
+  for (let i = 0; i < d.length; i += 4) { d[i] = mood.ground[0]; d[i + 1] = mood.ground[1]; d[i + 2] = mood.ground[2]; d[i + 3] = 255; }
+  const floor = high - Math.ceil(bar.offsetHeight * dense / zoom), top = Math.max(2, Math.floor((floor - thing.size[1]) / 2));
+  middle.y = top + thing.foot[1];
+  if (!shards) {
+    spot(middle.x, middle.y, thing.round, thing.round * thing.ground, mood.shade);
+    place(thing, side(angle, thing.count), middle.x - thing.foot[0], top, mood, middle);
+  } else {
+    const all = shards.all.slice().sort((a, b) => b.at[1] - a.at[1] || a.at[2] - b.at[2]);
+    for (const p of all) { const r = p.sheet.size[0] * .3; spot(middle.x + p.at[0], middle.y - p.at[1] * thing.ground, r, r * thing.ground, mood.shade); }
+    for (const p of all) { const h = p.sheet.size[0] / 2; place(p.sheet, side(p.turn, p.sheet.count), Math.round(middle.x + p.at[0] - h), Math.round(middle.y - p.at[2] - p.at[1] * thing.ground - h), mood, middle); }
+  }
+  if (night) for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) if (Math.abs(r) + Math.abs(c) < 4) {
+    const x = Math.round(middle.x + lamp.x) + c, y = Math.round(middle.y - lamp.y) + r, i = (y * wide + x) * 4;
+    if (x >= 0 && y >= 0 && x < wide && y < high) { d[i] = 255; d[i + 1] = Math.abs(r) + Math.abs(c) < 2 ? 250 : 206; d[i + 2] = Math.abs(r) + Math.abs(c) < 2 ? 214 : 110; }
+  }
+  pen.putImageData(picture, 0, 0);
+  draw.middle = middle;
+}
+
+function where(event) { return { x: event.clientX * dense / zoom - draw.middle.x, y: draw.middle.y - event.clientY * dense / zoom }; }
+stage.addEventListener("pointerdown", event => {
+  const at = where(event), what = night && Math.hypot(at.x - lamp.x, at.y - lamp.y) < 16 ? "lamp" : "turn";
+  held = { what, x: event.clientX, when: performance.now() }; stage.setPointerCapture(event.pointerId); stage.classList.add("held"); speed = 0; idle = 0;
+});
+stage.addEventListener("pointermove", event => {
+  if (!held) return;
+  if (held.what === "lamp") { lamp = where(event); return; }
+  const now = performance.now(), by = (event.clientX - held.x) * dense / zoom / Math.max(20, thing.round);
+  angle += by; speed = speed * .6 + .4 * by / Math.max(.008, (now - held.when) / 1000); held.x = event.clientX; held.when = now; idle = 0;
+});
+for (const end of ["pointerup", "pointercancel"]) stage.addEventListener(end, () => { if (held && performance.now() - held.when > 90) speed = 0; held = null; idle = 0; stage.classList.remove("held"); });
+addEventListener("keydown", event => {
+  if (event.target instanceof HTMLButtonElement && (event.key === " " || event.key === "Enter")) return;
+  if (event.key === "ArrowLeft" || event.key === "ArrowRight") { angle += (event.key === "ArrowLeft" ? -1 : 1) * Math.PI * 2 / thing.count; speed = 0; idle = 0; }
+  else if (event.key === "b") burst(); else if (event.key === "l") lampOn(); else return;
+  event.preventDefault();
+});
+
+function button(text, act, pressed) { const b = document.createElement("button"); b.type = "button"; b.textContent = text; if (pressed !== undefined) b.setAttribute("aria-pressed", pressed); b.onclick = act; bar.append(b); return b; }
+function choose(next) { thing = next; shards = null; for (const t of THINGS) t.button?.setAttribute("aria-pressed", t === next); }
+let lampButton;
+function lampOn() { night = !night; lampButton.setAttribute("aria-pressed", night); document.getElementById("tip").textContent = night ? "Drag the lamp to move the light" : "Drag to turn it"; }
+
+(async () => {
+  for (const t of THINGS) {
+    [t.flat, t.normal] = await Promise.all([load(t.flat), load(t.normal)]);
+    await Promise.all(t.pieces.map(async p => { [p.flat, p.normal] = await Promise.all([load(p.flat), load(p.normal)]); }));
+  }
+  if (THINGS.length > 1) for (const t of THINGS) t.button = button(t.name, () => choose(t), false);
+  lampButton = button("Lamp", lampOn, false);
+  button("Break", burst);
+  choose(THINGS[0]); fit(); addEventListener("resize", fit);
+  const run = now => { step(Math.min(.05, Math.max(0, (now - before) / 1000))); before = now; draw(); requestAnimationFrame(run); };
+  if (!document.hidden) before = performance.now();
+  requestAnimationFrame(run);
+  document.documentElement.dataset.ready = "yes";
+})();
+</script>
+</body>
+</html>

@@ -4,7 +4,9 @@ This survey is about integration, **not** a benchmark of quality or latency. Eac
 checked against the vendor's official documentation on 2026-10-06; on 2026-12-27 the image pages of
 OpenAI and Google were read again and `gpt-image-2.6-sunburst`, `gpt-image-2.6-flare` and
 `gemini-nano-banana-3` were added. The defaults were not changed: choose a newer model with `--model` or
-in the [user config](route-media.md). None of these routes was proven by a paid call, so the community
+in the [user config](route-media.md). On 2026-12-27/29 the four China-accessible image providers
+SiliconFlow, Zhipu BigModel, DashScope Wanx and Volcengine Ark China were added from their vendors'
+documentation; see [china-providers.md](china-providers.md) (image-only, no live call). None of these routes was proven by a paid call, so the community
 reports real-world differences. Machine-readable limits live in
 [capabilities.json](capabilities.json) (one record per model, with `verifiedAt` and doc URLs) and
 list prices in [prices.json](prices.json).
@@ -37,6 +39,10 @@ Runway's own gen4.x models cannot pin a last frame, and Midjourney still has no 
 | xAI | `XAI_API_KEY` | `grok-imagine-image-2.0` (default), `grok-imagine-image` | `grok-imagine-video-1.5` (default), `grok-imagine-video-1.5-lite` (draft), `grok-imagine-video` | Images synchronous; video job, then poll |
 | BytePlus ModelArk | `ARK_API_KEY` | `dola-seedream-5-0-pro-260628` (default), `dola-seedream-5-0-flash-260915` (draft) | `dreamina-seedance-2-0-260128` (default), `-mini-260615` (draft), `-fast-260128`, `dreamina-seedance-2-5-260628` (hero) | Images synchronous; video task, then poll |
 | fal.ai | `FAL_KEY` | reference edits: `fal-ai/nano-banana-2/edit` (default), `fal-ai/nano-banana-pro/edit` (hero), `bytedance/seedream/v5/pro/edit`, `openai/gpt-image-2/edit` | `fal-ai/kling-video/v3/pro/image-to-video` (default), `.../v3/standard/...`, `fal-ai/veo3.1/first-last-frame-to-video` and `.../fast/...`, `luma/agent/ray/v3.2/image-to-video`, `minimax/h3/image-to-video`, `alibaba/wan-3.0/image-to-video` (draft), `fal-ai/vidu/q3/image-to-video`, `lightricks/ltx-2.5/image-to-video/pro` and `/fast` | Queue: submit, status, result |
+| SiliconFlow | `SILICONFLOW_API_KEY` | `Kwai-Kolors/Kolors` (default), `Qwen/Qwen-Image` (hero), `Qwen/Qwen-Image-Edit-2509`, `Qwen/Qwen-Image-Edit` | none | Synchronous URL result |
+| Zhipu BigModel | `ZHIPUAI_API_KEY` or `ZHIPU_API_KEY` | `glm-image` (default, hero), `cogview-4-250304` (draft), `cogview-4` | none | Synchronous URL result |
+| DashScope Wanx | `DASHSCOPE_API_KEY` | `wan2.6-t2i` (default, hero), `wanx2.1-t2i-turbo` (draft) | none (Wan video through fal.ai only) | Image task: create, then poll |
+| Volcengine Ark (China) | `VOLCENGINE_ARK_API_KEY` or shared `ARK_API_KEY` | `doubao-seedream-5-0-pro-260628` (default), `doubao-seedream-5-0-flash-260915` (draft), `doubao-seedream-5-5-261028` (hero) | none | Images synchronous base64 |
 
 What each provider can do for a sprite pipeline:
 
@@ -47,6 +53,10 @@ What each provider can do for a sprite pipeline:
 | xAI | images 5 on 2.0 (`images`), 1 on classic | no | `last_frame` on 1.5 at 480p or 720p | up to 4 (`keyframes` with `timestamp_s`), 1.5 only | `generate_audio: false` on 1.5 | follows the still |
 | BytePlus | Seedream 10 | only from one RGBA input | Seedance `role: last_frame` (identical frames allowed) | no | `generate_audio: false` | `ratio: "1:1"` (2.0); 2.5 is `adaptive` only |
 | fal.ai | Nano Banana 14, Seedream 10, GPT Image 2 16 | GPT Image 2 edit only | every curated video model | no | per model | per model; Veo and LTX are 16:9 only (padded) |
+| SiliconFlow | Kolors 1, Qwen-Image-Edit 1, Qwen-Image-Edit-2509 3 | no | n/a | n/a | n/a | follows the size prompt (`WxH`) |
+| Zhipu BigModel | none (text-to-image) | no | n/a | n/a | n/a | `size` preset; 1:1 recommended |
+| DashScope Wanx | none (text-to-image) | no | n/a | n/a | n/a | `size` preset; 1:1 supported |
+| Volcengine Ark (China) | Seedream 10 | `doubao-seedream-5-5-261028` only (text-to-image RGBA) | n/a | n/a | n/a | `size` preset; 1:1 supported |
 
 Every clip is stripped of audio locally after download, whatever was requested
 (`media_mp4.py`: the sound tracks are removed from the MP4 container, so the video samples stay
@@ -92,6 +102,17 @@ byte-identical; the download is kept as `provider-download.mp4`).
   Results stay at least 7 days. Kling's end frame is `end_image_url` on fal.ai (Kling's own API
   calls it `image_tail`); MiniMax uses `768P` for 720p and ASF turns its prompt expansion off;
   Vidu Q3's start-end endpoint is gone, so the end frame goes to its image-to-video endpoint.
+- **China providers** (added 2026-12-27/29, image-only): SiliconFlow
+  `POST https://api.siliconflow.cn/v1/images/generations` (synchronous URL; explicit AI
+  watermark on by default, 1 h URL); Zhipu BigModel
+  `POST https://open.bigmodel.cn/api/paas/v4/images/generations` (synchronous URL; 30-day
+  URL; AI watermark on by default); DashScope Wanx
+  `POST https://dashscope.aliyuncs.com/api/v1/services/aigc/image-generation/generation`
+  (Wan 2.6) or `.../text2image/image-synthesis` (Wanx 2.1), with `X-DashScope-Async: enable`
+  then `GET .../tasks/{task_id}` (24 h URL); Volcengine Ark China
+  `POST https://ark.cn-beijing.volces.com/api/v3/images/generations` (synchronous base64,
+  BytePlus adapter on the CN endpoint, `doubao-*` ids). Requests, response shapes and exact
+  limits are in [china-providers.md](china-providers.md); none was called live.
 
 ## The wider market (not adapters)
 
@@ -182,7 +203,10 @@ video 1.5 $0.08 / $0.14 / $0.25 per second at 480p / 720p / 1080p, Lite $0.02 / 
 Seedream 5.0 pro $0.045, flash $0.018; Seedance 2.0 $0.07 / $0.15 / $0.37 per second (16:9;
 square clips cost less), mini $0.04 / $0.08; fal.ai Kling v3 pro $0.112/s, Veo 3.1 $0.20/s,
 Wan 3.0 $0.10/s at 720p. A request without a matching row is reported as unpriced; nothing is
-extrapolated. Re-check billing before a batch.
+extrapolated. The four China providers publish CNY list prices (SiliconFlow: `Qwen/Qwen-Image`
+¥0.30 per image, `Kwai-Kolors/Kolors` free; Zhipu/DashScope/Volcengine per-image prices on
+their pages) and have **no USD row** yet, so they report as unpriced and need `--max-calls`.
+Re-check billing before a batch.
 
 ## Terms and output rights
 
@@ -198,6 +222,8 @@ the provider and model recorded in `job.json` as provenance. This survey is not 
   [Acceptable Use Policy](https://x.ai/legal/acceptable-use-policy).
 - Google, BytePlus and fal.ai: read the API terms on each provider's site; fal.ai's terms also
   cover the hosted models it resells, whose own licences may add conditions.
+- SiliconFlow, Zhipu, Alibaba Cloud and Volcengine: read each vendor's API terms and content
+  policy on its site; key configuration on the vendor console may need real-name verification.
 
 ## Recommended evaluation before a bigger batch
 
@@ -231,4 +257,14 @@ fal.ai [queue](https://fal.ai/docs/model-apis/model-endpoints/queue),
 [errors](https://fal.ai/docs/documentation/model-apis/errors.md),
 [media expiration](https://fal.ai/docs/documentation/model-apis/media-expiration),
 [fal_client uploads](https://github.com/fal-ai/fal/blob/main/projects/fal_client/src/fal_client/client.py)
-and each model's page `https://fal.ai/models/<endpoint-id>`.
+and each model's page `https://fal.ai/models/<endpoint-id>`;
+SiliconFlow [image generations](https://docs.siliconflow.cn/docs/api/images-generations-post),
+[pricing](https://www.siliconflow.cn/pricing);
+Zhipu BigModel [image generation](https://docs.bigmodel.cn/api-reference/%E6%A8%A1%E5%9E%8B-api/%E5%9B%BE%E5%83%8F%E7%94%9F%E6%88%90),
+[GLM-Image guide](https://docs.bigmodel.cn/cn/guide/models/image-generation/glm-image);
+DashScope [Wan text-to-image](https://www.alibabacloud.com/help/en/model-studio/text-to-image-v2-api-reference),
+[model list](https://help.aliyun.com/zh/model-studio/image-model);
+Volcengine Ark [image API](https://docs.volcengine.com/docs/ark/image-generation-api?lang=zh),
+[Seedream 5.5](https://docs.volcengine.com/docs/ark/seedream-5-5?lang=zh),
+[Seedream 5.0 pro](https://docs.volcengine.com/docs/ark/seedream-5-0-pro?lang=zh),
+[model list](https://docs.volcengine.com/docs/ark/model-list?lang=zh).

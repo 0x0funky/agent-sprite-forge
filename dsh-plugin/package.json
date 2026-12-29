@@ -1,0 +1,32 @@
+{
+  "name": "agent-sprite-forge-dsh",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Agent Sprite Forge for DeepSeek Harness: five 2D game-art skills plus asf_doctor and asf_media tools, with configurable image/video API routes.",
+  "icon": "icon.svg",
+  "type": "module",
+  "engines": {
+    "dsh": ">=0.4.0-rc.1"
+  },
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "skill-provider.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "locale/*.json",
+    "README.md",
+    "skills"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

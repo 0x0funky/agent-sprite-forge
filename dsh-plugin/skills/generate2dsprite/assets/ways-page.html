@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{title}}</title>
+<style>
+html, body { margin: 0; height: 100%; background: #23272e; color: #e8e6e0; font: 16px/1.4 system-ui, "Microsoft JhengHei", sans-serif; overflow: hidden; }
+#stage { position: fixed; left: 0; top: 0; image-rendering: pixelated; touch-action: none; cursor: pointer; outline: none;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+#bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center;
+  padding: 10px 14px calc(env(safe-area-inset-bottom) + 14px); pointer-events: none; }
+#bar > * { pointer-events: auto; }
+#bar p { margin: 0 8px; pointer-events: none; }
+button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 3px; background: #11141a; color: inherit; font: inherit; cursor: pointer; }
+button[aria-pressed="true"] { background: #e8e6e0; color: #11141a; }
+button:focus-visible, #stage:focus-visible { outline: 2px solid #ffd27a; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<canvas id="stage" tabindex="0" role="img" aria-label="Walk about with the arrow keys, or hold a place to walk to it"></canvas>
+<div id="bar"><p id="tip">Arrow keys, or hold a place to walk there</p></div>
+<script>
+"use strict";
+/* The figure as eight_ways.py join wrote it: for every move two sheets (its own colours, and the way each dot faces), one row a side, one column a drawing.
+   "advance" is how many dots of the picture it goes in one drawing, [right, down], so that a foot on the ground stays there. */
+const FIGURE = /*FIGURE*/{};
+const TICK = 1 / 60, TILE = 24, TONES = [.42, .66, 1, 1.12], SUN = unit([-.5, .62, .6]);
+const DAY = { tiles: [[72, 80, 78], [66, 74, 73]], shade: [48, 55, 57], light: [1, 1, 1] };
+const NIGHT = { tiles: [[31, 36, 47], [27, 32, 43]], shade: [19, 22, 32], light: [.46, .52, .76] };
+const stage = document.getElementById("stage"), bar = document.getElementById("bar"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const pen = stage.getContext("2d", { alpha: false }), keys = new Set();
+let picture, wide = 0, high = 0, zoom = 1, dense = 1, before = 0, spare = 0;
+let me = { x: 0, y: 0, side: 0, move: "stand", drawing: 0, left: 0, once: false }, goal = null, late = 0, night = false, lamp = { x: -26, y: 40 }, holdsLamp = false, alone = calm ? -1 : 0;
+
+function unit(v) { const l = Math.hypot(...v); return v.map(a => a / l); }
+function load(url) {
+  return new Promise((done, fail) => { const image = new Image(); image.onload = () => {
+    const page = document.createElement("canvas"); page.width = image.width; page.height = image.height;
+    const own = page.getContext("2d", { willReadFrequently: true }); own.drawImage(image, 0, 0);
+    done({ wide: image.width, dots: own.getImageData(0, 0, image.width, image.height).data }); }; image.onerror = fail; image.src = url; });
+}
+function fit() {                                                       // one dot is a whole number of points of the screen
+  dense = window.devicePixelRatio || 1;
+  const w = Math.round(innerWidth * dense), h = Math.round(innerHeight * dense);
+  zoom = Math.max(1, Math.floor(Math.min(w / (FIGURE.size[0] * 2.6), h / (FIGURE.size[1] * 2.7))));
+  wide = Math.ceil(w / zoom); high = Math.ceil(h / zoom);
+  stage.width = wide; stage.height = high;
+  stage.style.width = wide * zoom / dense + "px"; stage.style.height = high * zoom / dense + "px";
+  picture = pen.createImageData(wide, high);
+}
+
+function begin(move, once) { me.move = move; me.once = once; me.drawing = 0; me.left = FIGURE.moves[move].ticks[0]; }
+function sideTo(dx, dy) {                                              // the side whose way over the picture points there best
+  let best = -2, found = me.side;
+  FIGURE.sides.forEach((name, k) => { const [x, y] = way(k), fits = (x * dx + y * dy) / (Math.hypot(x, y) * Math.hypot(dx, dy) || 1); if (fits > best + 1e-6) { best = fits; found = k; } });
+  return found;
+}
+function way(k) { const own = FIGURE.moves.walk?.advance; if (own) return own[FIGURE.sides[k]]; const a = k * Math.PI / 4; return [Math.sin(a), Math.cos(a) * FIGURE.ground]; }
+
+function tick() {
+  let dx = 0, dy = 0;
+  if (keys.has("ArrowLeft")) dx--; if (keys.has("ArrowRight")) dx++; if (keys.has("ArrowUp")) dy--; if (keys.has("ArrowDown")) dy++;
+  let turn = -1;
+  if ((dx || dy) && !(dx && dy) && me.side % 2 && me.move === "walk" && late++ < 5) turn = me.side;      // two keys are never let go in the same moment: so one can stop on a slant
+  else if (dx || dy) { late = 0; turn = FIGURE.sides.findIndex((_, k) => { const [x, y] = way(k); return Math.sign(Math.round(x * 100)) === dx && Math.sign(Math.round(y * 100)) === dy; }); alone = -1; }
+  else if (goal) { const x = goal.x - me.x, y = goal.y - me.y; if (Math.hypot(x, y / FIGURE.ground) > 4) turn = sideTo(x, y); }
+  else if (alone >= 0) { alone++; if (alone > 50) { const k = Math.floor((alone - 50) / 96); if (k < 16) turn = k % 8; else alone = -1; } }        // until somebody plays: once round the compass, twice
+  const playing = me.once && me.move !== "stand" && me.move !== "walk";
+  if (!playing && FIGURE.moves.walk) {
+    if (turn >= 0) { if (me.move !== "walk") begin("walk"); me.side = turn; }
+    else if (me.move === "walk") begin("stand");
+  }
+  const move = FIGURE.moves[me.move];
+  if (move.advance && me.move === "walk") { const [x, y] = move.advance[FIGURE.sides[me.side]], t = move.ticks[me.drawing]; me.x += x / t; me.y += y / t; }
+  if (--me.left <= 0) {
+    me.drawing++;
+    if (me.drawing >= move.columns || me.drawing >= move.ticks.length) { if (me.once) { begin("stand"); return; } me.drawing = 0; }
+    me.left = move.ticks[me.drawing];
+  }
+}
+
+function draw() {
+  const mood = night ? NIGHT : DAY, d = picture.data, [w, h] = FIGURE.size, tile = Math.max(4, Math.round(TILE * FIGURE.ground));
+  const cx = Math.floor(wide / 2), cy = Math.floor(high * .56), left = Math.round(me.x) - cx, top = Math.round(me.y) - cy;
+  for (let r = 0, i = 0; r < high; r++) {
+    const row = Math.floor((r + top) / tile) & 1;
+    for (let c = 0; c < wide; c++, i += 4) { const t = mood.tiles[(Math.floor((c + left) / TILE) & 1) ^ row]; d[i] = t[0]; d[i + 1] = t[1]; d[i + 2] = t[2]; d[i + 3] = 255; }
+  }
+  const rx = FIGURE.tall * .26, ry = Math.max(2, rx * FIGURE.ground);
+  for (let r = Math.ceil(cy - ry); r <= cy + ry; r++) { const half = rx * Math.sqrt(Math.max(0, 1 - ((r - cy) / ry) ** 2));
+    for (let c = Math.round(cx - half); c < Math.round(cx + half); c++) if (r >= 0 && r < high && c >= 0 && c < wide) { const i = (r * wide + c) * 4; d[i] = mood.shade[0]; d[i + 1] = mood.shade[1]; d[i + 2] = mood.shade[2]; } }
+  const { flat, normal } = FIGURE.moves[me.move], fx = me.drawing * w, fy = me.side * h, x0 = cx - FIGURE.foot[0], y0 = cy - FIGURE.foot[1];
+  for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) {
+    const i = ((fy + r) * flat.wide + fx + c) * 4, x = x0 + c, y = y0 + r;
+    if (flat.dots[i + 3] < 128 || x < 0 || y < 0 || x >= wide || y >= high) continue;
+    const o = (y * wide + x) * 4;
+    if (!night) { d[o] = flat.dots[i]; d[o + 1] = flat.dots[i + 1]; d[o + 2] = flat.dots[i + 2]; continue; }                     // by day as it was painted
+    const nx = normal.dots[i] / 127.5 - 1, ny = normal.dots[i + 1] / 127.5 - 1, nz = normal.dots[i + 2] / 127.5 - 1;
+    const lx = lamp.x - (x - cx), ly = lamp.y - (cy - y), lz = 26, far = Math.sqrt(lx * lx + ly * ly + lz * lz), face = (nx * lx + ny * ly + nz * lz) / far;
+    const extra = face > 0 ? Math.round(Math.min(1, face * 1.3) * Math.max(0, 1.4 - far / 80) * 5) / 5 : 0;
+    d[o] = Math.min(255, flat.dots[i] * (mood.light[0] + extra * 1.1)); d[o + 1] = Math.min(255, flat.dots[i + 1] * (mood.light[1] + extra * .82)); d[o + 2] = Math.min(255, flat.dots[i + 2] * (mood.light[2] + extra * .4));
+  }
+  if (night) for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) if (Math.abs(r) + Math.abs(c) < 4) {
+    const x = Math.round(cx + lamp.x) + c, y = Math.round(cy - lamp.y) + r, i = (y * wide + x) * 4, core = Math.abs(r) + Math.abs(c) < 2;
+    if (x >= 0 && y >= 0 && x < wide && y < high) { d[i] = 255; d[i + 1] = core ? 250 : 206; d[i + 2] = core ? 214 : 110; }
+  }
+  pen.putImageData(picture, 0, 0);
+  draw.at = { cx, cy };
+}
+
+function where(event) { return { x: event.clientX * dense / zoom - draw.at.cx, y: event.clientY * dense / zoom - draw.at.cy }; }
+function heads(event) { const at = where(event); if (holdsLamp) lamp = { x: at.x, y: -at.y }; else goal = { x: me.x + at.x, y: me.y + at.y }; }
+stage.addEventListener("pointerdown", event => { const at = where(event); holdsLamp = night && Math.hypot(at.x - lamp.x, -at.y - lamp.y) < 14; alone = -1; stage.setPointerCapture(event.pointerId); heads(event); stage.dataset.held = "1"; });
+stage.addEventListener("pointermove", event => { if (stage.dataset.held) heads(event); });
+for (const end of ["pointerup", "pointercancel"]) stage.addEventListener(end, () => { delete stage.dataset.held; holdsLamp = false; goal = null; });
+const names = { w: "ArrowUp", a: "ArrowLeft", s: "ArrowDown", d: "ArrowRight" };
+addEventListener("keydown", event => { const key = names[event.key.toLowerCase()] || event.key; if (key.startsWith("Arrow")) { keys.add(key); event.preventDefault(); } else if (event.key === "l") lampOn(); });
+addEventListener("keyup", event => keys.delete(names[event.key.toLowerCase()] || event.key));
+addEventListener("blur", () => { keys.clear(); goal = null; });
+
+function button(text, act, pressed) { const b = document.createElement("button"); b.type = "button"; b.textContent = text; if (pressed !== undefined) b.setAttribute("aria-pressed", pressed); b.onclick = act; bar.append(b); return b; }
+const lampButton = button("Lamp", lampOn, false);
+function lampOn() { night = !night; lampButton.setAttribute("aria-pressed", night); document.getElementById("tip").textContent = night ? "Drag the lamp to move the light" : "Arrow keys, or hold a place to walk there"; }
+
+(async () => {
+  for (const [name, move] of Object.entries(FIGURE.moves)) {
+    [move.flat, move.normal] = await Promise.all([load(move.flat), load(move.normal)]);
+    if (name !== "stand" && name !== "walk") button(name, () => { alone = -1; begin(name, true); });
+  }
+  begin("stand"); fit(); addEventListener("resize", fit);
+  const run = now => { spare = Math.min(.1, spare + Math.max(0, (now - before) / 1000)); before = now; while (spare >= TICK) { tick(); spare -= TICK; } draw(); requestAnimationFrame(run); };
+  before = performance.now(); requestAnimationFrame(run);
+  document.documentElement.dataset.ready = "yes";
+})();
+</script>
+</body>
+</html>
