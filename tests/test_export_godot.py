@@ -247,6 +247,17 @@ class ExportGodotTests(unittest.TestCase):
         self.assertEqual(children[:3], [("base", "Sprite2D"), ("ground", "TileMapLayer"), ("objects", "Node2D")])
         self.assertEqual([name for name, _ in children[3:]], ["collision", "markers", "portals", "interactions"])
 
+    def test_image_layer_offset_positions_only_that_sprite(self):
+        bundle = json.loads(self.bundle.read_text(encoding="utf-8"))
+        bundle["layers"].insert(1, dict(bundle["layers"][0], name="overlay", offset=[-8, 3.5]))
+        self.bundle.write_text(json.dumps(bundle), encoding="utf-8")
+        self.run_export()
+        nodes, _ = self.scene_nodes()
+        self.assertNotIn("position", nodes[".", "base"].properties)
+        overlay = nodes[".", "overlay"].properties
+        self.assertIs(overlay["centered"], False)
+        self.assertEqual(overlay["position"].args, (-8, 3.5))
+
     def test_props_are_sprite2d_with_anchor_offsets(self):
         self.run_export()
         sections = GODOT.parse_godot_text((self.out / "town.tscn").read_text(encoding="utf-8"))

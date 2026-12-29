@@ -3,7 +3,7 @@
 
 The page embeds every image as a data URI and inlines
 references/runtime/map-runtime.mjs verbatim, so it opens straight from disk
-with no server and no network. Image layers are drawn at the world origin,
+with no server and no network. Image layers are drawn at their offsets,
 tile layers are pre-rendered from their tileset manifests, and objects plus a
 debug actor are Y-sorted by (sortY, x, id) with the actor in front on ties.
 Object art is found in the D6 order: objects[].image, the bundle's
@@ -467,7 +467,7 @@ function render() {
   ctx.imageSmoothingEnabled = false;
   for (const layer of SCENE.layers) {
     if (layer.kind === "objects") drawObjects();
-    else if (images[layer.image]) ctx.drawImage(images[layer.image], 0, 0);
+    else if (images[layer.image]) ctx.drawImage(images[layer.image], ...layer.offset);
   }
   if (state.debug) drawDebug();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1457,15 +1457,17 @@ def compile_layers(bundle: dict[str, Any], build: Build, canvas_size: tuple[int,
         if kind == "image":
             path = build.resolve(layer.get("image"), f"{where}.image")
             image_id, size = build.embed_file(path, f"{where}.image", layer.get("sha256"))
+            offset = _point(layer.get("offset", [0, 0]), f"{where}.offset")
             if tuple(size) != canvas_size:
                 build.warn(f"{where} ({name}) is {size[0]}x{size[1]}, the world is {canvas_size[0]}x{canvas_size[1]}; "
-                           f"it is drawn at the origin, 1 image px per world px.")
-            layers.append({"name": name, "kind": "image", "image": image_id, "source": "image", "size": size})
+                           f"it is drawn at ({offset[0]:g}, {offset[1]:g}), 1 image px per world px.")
+            layers.append({"name": name, "kind": "image", "image": image_id, "source": "image",
+                           "size": size, "offset": offset})
         elif kind == "tiles":
             pixels = render_tile_layer(layer, where, build, tilesets, canvas_size, bundle.get("tile_size"))
             image_id = build.embed_bytes(_local_png_bytes(pixels), "image/png")
             layers.append({"name": name, "kind": "image", "image": image_id, "source": "tiles",
-                           "size": list(canvas_size)})
+                           "size": list(canvas_size), "offset": [0, 0]})
         elif kind == "objects":
             if band:
                 build.warn(f"{where} ({name}): only the first objects layer draws the objects and the actor.")

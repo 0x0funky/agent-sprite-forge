@@ -132,7 +132,7 @@ class BundleInfo:
     world: tuple[float, float]
     tile_size: tuple[int, int] | None
     tilesets: dict[str, TilesetInfo]
-    layers: list[dict[str, Any]]  # {"name", "kind", "tiles": TileLayerInfo | None, "image": ImageInfo | None}
+    layers: list[dict[str, Any]]  # name, kind, tiles (TileLayerInfo) or image (ImageInfo) with its offset
     objects: list[dict[str, Any]]  # bundle objects plus "_image": ImageInfo
     blocking: Any = None  # forge_nav.BlockingSet (D2)
     warnings: list[str] = field(default_factory=list)
@@ -463,6 +463,7 @@ def _local_read_bundle(path: Path, prop_packs: Sequence[Path] = ()) -> BundleInf
         elif kind == "image":
             image = _local_rel_path(base, layer.get("image"), f"layer {layer['name']} image")
             entry["image"] = _local_png_info(image, layer.get("sha256"), f"layer {layer['name']} image")
+            entry["offset"] = _point(layer.get("offset", [0, 0]), f"layer {layer['name']} offset")
         elif kind != "objects":
             raise ValueError(f"layer {layer['name']}: kind must be tiles, image or objects.")
         layers.append(entry)
@@ -1175,7 +1176,10 @@ def build_scene(bundle: BundleInfo, name: str, plans: dict[str, TilesetPlan], ti
         elif layer["kind"] == "image":
             node = _node_name(layer["name"], top)
             texture = writer.ext_resource("Texture2D", asset_paths[layer["image"].sha256])
-            nodes.append((node, "Sprite2D", ".", [("texture", texture), ("centered", False)]))
+            properties = [("texture", texture), ("centered", False)]
+            if layer["offset"] != (0, 0):
+                properties.append(("position", vec2(*layer["offset"])))
+            nodes.append((node, "Sprite2D", ".", properties))
             layout["layers"].append({"name": layer["name"], "kind": "image", "node": node,
                                      "texture": asset_paths[layer["image"].sha256]})
         elif not objects_done:
