@@ -368,8 +368,8 @@ def estimate_key(rgb: Any, declared: Any = "magenta", ring: int = 8) -> tuple[np
     are at least 12% of the ring, the key is their median, refined by the
     median of the ring pixels within 48 of it. Generated media drift: Grok
     JPEGs give (235, 21, 175), Codex PNGs (249, 5, 249), image-to-video frames
-    (202, 80, 177). The estimate is valid when it still leans to the declared
-    key's channels (dominance >= 60); otherwise the declared key is returned.
+    (202, 80, 177). If no pixel is within 48 of the first median or the
+    refined key's dominance is below 60, the declared key is returned.
 
     ``rgb`` may carry alpha (RGBA array or image). Transparent ring pixels are
     ignored, and an image with real transparency whose key coverage is below
@@ -412,10 +412,13 @@ def estimate_key(rgb: Any, declared: Any = "magenta", ring: int = 8) -> tuple[np
     else:
         first = np.median(samples[near], axis=0).astype(np.float32)
         close = np.sqrt(((samples - first) ** 2).sum(-1)) <= KEY_TOLERANCE
-        key = np.median(samples[close], axis=0).astype(np.float32)
-        if float(_dominance(key, model)) < _MIN_KEY_DOMINANCE:
-            reason = f"the border median {_hex(key)} is not key-coloured (dominance below {_MIN_KEY_DOMINANCE:g})"
-            key = model.rgb.copy()
+        if not close.any():
+            reason = f"no border pixel is within {KEY_TOLERANCE:g} of the first median {_hex(first)}"
+        else:
+            key = np.median(samples[close], axis=0).astype(np.float32)
+            if float(_dominance(key, model)) < _MIN_KEY_DOMINANCE:
+                reason = f"the border median {_hex(key)} is not key-coloured (dominance below {_MIN_KEY_DOMINANCE:g})"
+                key = model.rgb.copy()
     valid = reason is None
     offset = pixels - key
     covered = (offset * offset).sum(-1) <= KEY_TOLERANCE * KEY_TOLERANCE

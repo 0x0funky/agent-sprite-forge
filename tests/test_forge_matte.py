@@ -423,6 +423,16 @@ def test_estimate_key_falls_back_to_native_alpha_or_declared():
     assert not info["valid"] and info["source"] == "declared" and key.tolist() == [255.0, 0.0, 255.0]
 
 
+def test_estimate_key_falls_back_when_no_pixel_is_near_the_median():
+    """Two equal panels can put the first median more than 48 away from either colour."""
+    rgb = np.full((32, 64, 3), (0, 255, 0), np.uint8)
+    rgb[:, 32:] = (0, 128, 0)
+    key, info = fm.estimate_key(rgb, "green")
+    assert not info["valid"] and info["source"] == "declared" and info["reason"]
+    assert key.tolist() == [0, 255, 0]
+    json.dumps(info, allow_nan=False)
+
+
 def test_key_material_share_counts_design_purple():
     """report v2 5.1 auto rule: a navy design owns no key material; purple and pink costumes do."""
     assert fm.key_material_share(fx.plain_body(), "#ff00ff") == 0.0
@@ -832,6 +842,15 @@ def test_key_still_soft_has_soft_edges_and_no_magenta():
         assert info["qa"]["outer_ring_spill_fraction"] <= 0.01
         assert int((_visible_fringe(keyed) > 8).sum()) == 0
         assert np.abs(np.asarray(info["key"]) - scene["key"]).max() <= 3
+
+
+def test_key_still_keeps_native_alpha_when_the_border_median_has_no_neighbours():
+    """Both costumes are near magenta, but neither is near their median."""
+    rgba = np.zeros((64, 128, 4), np.uint8)
+    rgba[6:58, 8:56] = (255, 0, 102, 255)
+    rgba[6:58, 72:120] = (102, 0, 255, 255)
+    image, info = fm.key_still(rgba)
+    assert info["quality"] == "native_alpha" and np.array_equal(np.asarray(image), rgba)
 
 
 def test_key_still_auto_modes():
