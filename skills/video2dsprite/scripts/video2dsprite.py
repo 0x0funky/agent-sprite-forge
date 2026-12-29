@@ -55,6 +55,7 @@ if _HERE not in sys.path:
 import forge_av as fa  # noqa: E402  (this skill's vendored copies; never a sibling skill's)
 import forge_core as fc  # noqa: E402
 import forge_matte as fm  # noqa: E402
+from gait_loop import natural_key  # noqa: E402
 
 TOOL_VERSION = fc.FORGE_PACKAGE_VERSION  # QA envelopes record the package version (D29)
 RAW_DIR, CLEAN_DIR = "frames-raw", "frames-clean"
@@ -1015,7 +1016,7 @@ def key_frames(raw_dir: Path, clean_dir: Path, settings: MatteSettings = MatteSe
     """
     settings.validate()
     raw_dir, clean_dir = Path(raw_dir), Path(clean_dir)
-    paths = sorted(raw_dir.glob("frame_*.png")) or sorted(raw_dir.glob("raw_*.png"))
+    paths = sorted(raw_dir.glob("frame_*.png"), key=natural_key) or sorted(raw_dir.glob("raw_*.png"), key=natural_key)
     if not paths:
         raise FrameInputError(f"no raw frames in {raw_dir} (expected frame_*.png or raw_*.png)")
     _ensure_dir(clean_dir)
@@ -1092,7 +1093,7 @@ def clean_frames(
         old.unlink()
     (clean_dir / MATTE_REPORT).unlink(missing_ok=True)
     key_frames(raw_dir, clean_dir, MatteSettings.legacy(dist, key_mode, despill))
-    return sorted(clean_dir.glob("clean_*.png"))
+    return sorted(clean_dir.glob("clean_*.png"), key=natural_key)
 
 
 def _check_matte_gate(report: dict, settings: MatteSettings) -> None:
@@ -1231,7 +1232,7 @@ def sample_and_export(
     """Sample even-index frame sets from ``clean_dir`` into ``out_dir/sprite``; paths are output-relative."""
     if duration is not None and (not math.isfinite(duration) or duration <= 0):
         raise ValueError("playback-duration must be positive and finite")
-    cleans = sorted(Path(clean_dir).glob("clean_*.png"))
+    cleans = sorted(Path(clean_dir).glob("clean_*.png"), key=natural_key)
     if not cleans:
         raise FrameInputError(f"no cleaned frames in {clean_dir}")
     out_dir = Path(out_dir)
