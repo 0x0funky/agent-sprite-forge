@@ -582,6 +582,25 @@ def test_soft_matte_green_key_and_native_alpha_bound():
     assert fm.soft_matte(rgba, key="#ff00ff")[:, :48, 3].max() == 0
 
 
+@pytest.mark.parametrize("refine", ["none", "guided"])
+@pytest.mark.parametrize("local_background", [0, 12])
+def test_soft_matte_mattes_the_subject_box_only(monkeypatch, refine, local_background):
+    """Empty backdrop round a subject costs no matting, wherever the subject is, and never changes a byte."""
+    disk = fx.outlined_disk()[0]
+    params, options = replace(fm.KeyParams(), refine=refine), {"key": "#ff00ff", "local_background": local_background}
+    alone = fm.soft_matte(disk, params, **options)
+    real, shapes = fm.forge_core.distance_to, []
+    monkeypatch.setattr(fm.forge_core, "distance_to", lambda mask, cap: shapes.append(mask.shape) or real(mask, cap))
+    for top, left in ((0, 0), (90, 170), (204, 304)):
+        canvas = np.full((300, 400, 3), (255, 0, 255), np.uint8)
+        canvas[top:top + 96, left:left + 96] = disk
+        expected = np.zeros((300, 400, 4), np.uint8)
+        expected[top:top + 96, left:left + 96] = alone
+        assert np.array_equal(fm.soft_matte(canvas, params, **options), expected)
+    assert all(max(shape) <= 96 for shape in shapes), shapes
+    assert not fm.soft_matte(np.full((40, 50, 3), (255, 0, 255), np.uint8), params, **options).any()
+
+
 @pytest.mark.perf
 def test_soft_matte_perf_960():
     """report v2 P0-2: at most 0.8 s per 960^2 frame (frozen v13: 0.4-0.8 s depending on load)."""
