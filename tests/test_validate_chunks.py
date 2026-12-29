@@ -137,6 +137,17 @@ class ValidateChunksTests(unittest.TestCase):
         self.assertTrue(any("door a.E[0] <-> b.W[0] opens into a wall" in problem
                             for problem in report["reachability"]["grid"]["problems"]))
 
+    def test_door_requires_a_reachable_opening_on_both_sides(self):
+        document = two_by_two()
+        door = {"offset": CELL, "width": 3 * CELL}
+        # Row 1 is reachable only from a. Row 3 is open on both sides but isolated.
+        document["chunks"][0] = room("a", {"E": [door], "S": [NORTH_SOUTH]}, walls=[(2, 9), (3, 8)])
+        document["chunks"][1] = room("b", {"W": [door], "S": [NORTH_SOUTH]}, walls=[(1, 0), (2, 0), (3, 1)])
+        report = CHUNKS.validate(document)
+        grid = report["reachability"]["grid"]
+        self.assertEqual(grid["status"], "fail")
+        self.assertEqual(grid["problems"], ["door a.E[0] <-> b.W[0] cannot be reached on foot"])
+
     def test_unreachable_on_foot_fails_although_doors_pair(self):
         corridor = room("b", {"W": [EAST_WEST], "E": [EAST_WEST]}, walls=[(row, 5) for row in range(6)])
         document = {"schema": "generate2dmap.room_chunk.v1", "cell": CELL, "graph": [["a", "b", "c"]],
