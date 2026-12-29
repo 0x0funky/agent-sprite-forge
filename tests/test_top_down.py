@@ -95,6 +95,15 @@ def test_a_kit_has_what_maps_share_and_the_map_wins(tmp_path):
         TOP.read_map(tmp_path / "shore.json")
 
 
+def test_smooth_water_is_opt_in(tmp_path):
+    assert TOP.water_record(TOP.read_map(top_sample.level(tmp_path)))["smooth"] is False
+    for enabled in (True, False):
+        data = TOP.read_map(top_sample.level(tmp_path, water={"smooth": enabled}))
+        assert TOP.water_record(data)["smooth"] is enabled
+    with pytest.raises(ValueError, match="water smooth needs true or false"):
+        TOP.read_map(top_sample.level(tmp_path, water={"smooth": "false"}))
+
+
 def test_names_and_pieces():
     assert TOP.listed("oak reed0-2 -") == ["oak", "reed0", "reed1", "reed2", "-"] and TOP.matching("reed* oak", ["reed1", "ash", "oak"]) == ["reed1", "oak"]
     for size in ((400, 240), (620, 240), (960, 720), (1240, 700)):
@@ -545,6 +554,26 @@ def test_what_flies_is_there(shore, tmp_path):
 
 
 live = pytest.mark.skipif(not os.environ.get("FORGE_BROWSER"), reason="set FORGE_BROWSER to a Chrome or Edge executable to play the page itself")
+
+
+@live
+def test_smooth_water_changes_the_surface_and_leaves_the_fall_alone(shore, tmp_path):
+    import shutil
+
+    data = shutil.copytree(shore / "data", tmp_path / "data")
+    record = packed(shore, "shore-map.json")
+    record["water"]["smooth"] = True
+    (data / "shore-map.json").write_text(json.dumps(record), encoding="utf-8")
+    page = tmp_path / "smooth.html"
+    built = run_cli([SCRIPT, "build", "--data", data, "--output", page])
+    assert built.returncode == 0, built.stderr
+    for source in (shore / "shore.html", page):
+        done = run_cli([SCRIPT, "play", "--page", source, "--whole", "--output-dir", tmp_path / source.stem], timeout=120)
+        assert done.returncode == 0, done.stderr
+    before, after = (picture(tmp_path / name / "shore.png").astype(float) for name in ("shore", "smooth"))
+    difference = np.abs(after - before)
+    assert difference[190:235, 490:540].mean() > 1
+    assert difference[45:95, 505:525].mean() < 1
 
 
 @live
