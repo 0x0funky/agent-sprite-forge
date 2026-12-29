@@ -882,6 +882,17 @@ def soft_matte(rgb: Any, params: KeyParams = KeyParams(), key: Any = None, *,
         bg = (dW <= p.t_bg) | ((m_C >= p.keylike * _dominance(local, model)) & (dW < p.t_fg))
     if guard is not None:
         bg &= ~guard
+    bg_px, protected_px = int(bg.sum()), 0 if guard is None else int(guard.sum())
+
+    # Background stays (0, 0, 0, 0), and all steps below see it as zeros, so matting only the box of the rest
+    # (plus the 8 px that refine="guided" reads round the zone) gives the same bytes.
+    x0, y0, x1, y1 = forge_core.subject_bbox(~bg) or (0, 0, w, h)
+    window = np.s_[max(0, y0 - 8):y1 + 8, max(0, x0 - 8):x1 + 8]
+    rgba = np.zeros((h, w, 4), np.uint8)
+    C, S, D, dW, m_C, bg = (plane[window] for plane in (C, S, D, dW, m_C, bg))
+    SKmap, guard, native = (None if plane is None else plane[window] for plane in (SKmap, guard, native))
+    h, w = bg.shape
+
     dist = forge_core.distance_to(bg, max(p.r_c, p.r_a + p.radius))
     zone_a = (~bg) & ((dist <= p.r_a) | (dW < p.t_fg))
     if guard is not None:
@@ -905,18 +916,19 @@ def soft_matte(rgb: Any, params: KeyParams = KeyParams(), key: Any = None, *,
     for dy, dx in _disk(p.radius):
         yy = np.clip(ys + dy, 0, h - 1)
         xx = np.clip(xs + dx, 0, w - 1)
-        ok = (dist[yy, xx] > dp) & subject_like[yy, xx]
-        if not ok.any():
+        at = np.flatnonzero((dist[yy, xx] > dp) & subject_like[yy, xx])  # zone pixels with a candidate here
+        if not at.size:
             continue
-        V = D[yy, xx] if SKmap is None else S[yy, xx] - SKu
-        a = (Du * V).sum(-1) / np.maximum((V * V).sum(-1), 1e-3)
-        R = Du - a[:, None] * V
+        yy, xx, Da = yy[at], xx[at], Du[at]
+        V = D[yy, xx] if SKmap is None else S[yy, xx] - SKu[at]
+        a = (Da * V).sum(-1) / np.maximum((V * V).sum(-1), 1e-3)
+        R = Da - a[:, None] * V
         res = np.sqrt((R * R).sum(-1))
-        ok &= (a > 0.0) & (a <= 1.0) & (res <= allow)
+        ok = (a > 0.0) & (a <= 1.0) & (res <= allow[at])
         wgt = np.where(ok, np.exp(-np.clip(a, 0.0, 1.0) / p.temp), 0.0).astype(np.float32)
-        wsum += wgt
-        asum += wgt * a
-        csum += wgt[:, None] * C[yy, xx]
+        wsum[at] += wgt
+        asum[at] += wgt * a
+        csum[at] += wgt[:, None] * C[yy, xx]
     have = wsum > 0
     a_nc = np.where(du >= p.t_fg, 1.0, 0.0)  # no candidate: the subject's own extreme, or smear/haze
     a = np.where(have, asum / np.maximum(wsum, 1e-30), a_nc).astype(np.float32)
@@ -973,12 +985,11 @@ def soft_matte(rgb: Any, params: KeyParams = KeyParams(), key: Any = None, *,
             keep = _grow(keep) & pos
         alpha[pos & ~keep] = 0.0
 
-    rgba = _finish(alpha, out, native)
+    rgba[window] = _finish(alpha, out, native)
     if return_debug:
         return rgba, {"K": [round(float(v), 2) for v in K], "zone_a_px": int(n),
-                      "no_candidate_px": int((~have).sum()), "bg_px": int(bg.sum()),
-                      "local_background": int(radius_lb),
-                      "protected_px": 0 if guard is None else int(guard.sum())}
+                      "no_candidate_px": int((~have).sum()), "bg_px": bg_px,
+                      "local_background": int(radius_lb), "protected_px": protected_px}
     return rgba
 
 
