@@ -135,9 +135,11 @@ python "<skill-dir>/scripts/retime.py" --frames-dir work/frames-clean --fps 24 -
   seconds with an `s` suffix.
 - `--ticks`: a total or one count per frame on a 60 Hz grid (`--tick-hz`). Writes `ticks`,
   `tickHz` and the `in`, `hit` and `end` events; add `cancel@12t` and others with `--event`.
-  The `end` event sits on the clip's end edge (its `atMs` is the duration) and packages as
-  the last frame. Tick rows give uneven durations: `engine_export.py package` keeps them in
-  a PNG-only package and, for WebM and packed MP4, repeats each frame for its ticks at
+  In the selection, `end` sits on the authored timeline's end edge (`atMs` is its duration).
+  Packaging an expanded ping-pong cycle moves that endpoint event to the end of the full
+  forward-and-return cycle; earlier event times are unchanged. Other policies keep `end` at
+  the selection edge. Tick rows give uneven durations: `engine_export.py package` keeps them
+  in a PNG-only package and, for WebM and packed MP4, repeats each frame for its ticks at
   `tickHz` (`tickExpansion` in animation.json; see pipeline.md).
 - `--stride` and `--speed` (walks): cadence = 1000 x stride / speed ms per cycle, for
   example 1.65 units at 3.65 units/s = 452 ms; writes `cadenceMs`, `strideWorldUnits` and

@@ -1320,7 +1320,10 @@ def _clip(opts: PackageOptions, paths: Sequence[Path], frame_hash: _FrameHashes)
             extras[key] = value
     baked = policy == "pingpong" and len(timeline.indices) >= 3
     if baked:
+        authored_end_ms = timeline.total_ms
         timeline, policy = bake_pingpong(timeline), "cycle"
+        events = [{**event, "atMs": timeline.total_ms}
+                  if event["name"] == "end" and event["atMs"] == authored_end_ms else event for event in events]
     expansion = None
     if (opts.video_formats or opts.tiers) and not timeline.uniform:
         rates = _tick_rates(selection)

@@ -869,6 +869,23 @@ def test_end_event_on_the_clip_edge_is_packaged(tmp_path):
         E.package(options(clean, tmp_path / "impact", fps=None, selection=str(impact)))
 
 
+def test_pingpong_end_event_marks_the_baked_cycle_end(tmp_path):
+    """A baked ping-pong package moves only an end event at the authored endpoint to the return-pass end."""
+    clean = tmp_path / "clean"
+    frames = write_frames(clean, [body(dx=d) for d in range(5)])
+    selection = selection_v2(tmp_path / "sel.json", frames, 0, 5, [0, 1, 2, 3, 4], [100] * 5,
+                             loopPolicy="pingpong",
+                             events=[{"name": "in", "atMs": 0}, {"name": "end", "atMs": 300},
+                                     {"name": "custom:peak", "atMs": 400}, {"name": "end", "atMs": 500}])
+    manifest = E.package(options(clean, tmp_path / "out", fps=None, selection=str(selection)))
+    assert manifest["sourceIndices"] == [0, 1, 2, 3, 4, 3, 2, 1]
+    assert manifest["durationsMs"] == [100] * 8
+    assert [(event["name"], event["atMs"], event["frame"]) for event in manifest["events"]] == [
+        ("in", 0, 0), ("end", 300, 3), ("custom:peak", 400, 4), ("end", 800, 7)]
+    assert manifest["pingpongBaked"] is True
+    assert V_module().validate([tmp_path / "out"])["failed"] == []
+
+
 def test_registration_job_honours_view_box_and_action_padding(tmp_path):
     """D21: a prepare_i2v_input --view-box job animates one view of a sheet: its base canvas is the view
     box (the job's sourceSize/sourceAnchor), not the whole master; --action-padding is the padding
