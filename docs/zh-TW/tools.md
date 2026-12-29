@@ -77,6 +77,7 @@ python tools/install_skills.py --apply --host codex
 | | `prepare_i2v_input.py`、`register_clip.py` | 建構式對位：以記錄的轉換放置輸入，再用一次反向轉換拉回，並做 take QC |
 | | `gait_loop.py`、`retime.py`、`animation_review.py` | 量測挑選走路／跑步／idle 循環與步幅；單次動作自動重新計時，以及 tick 上的 impact/hold 計時；分類候選 |
 | | `engine_export.py`、`validate_animation.py` | animation.json 3.0 加 WebM alpha、packed MP4 與行動裝置分級，前面有殘留閘門；解碼驗證；契約檢查 |
+| | `preview_gif.py` | 從完成的 PNG 幀或 animation.json 包裝寫出循環預覽 GIF；沿用每幀時間、整數鄰近放大、可選實心底色 |
 | | `references/runtime/forge-runtime.mjs`、`packed-alpha-webgl.mjs` | 依距離驅動的走路、hit-stop、轉場；WebGL packed-alpha compositor |
 | generate2dmap | `extract_prop_pack.py` | 有錨點、腳印與 despill 的透明道具（prop_pack.v2） |
 | | `extract_terrain_tiles.py`、`extract_platform_strip.py` | 地形填充、覆蓋層、等角／六角與 Wang 列；平台頂部的表面與接縫 QC |
