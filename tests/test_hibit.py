@@ -94,6 +94,15 @@ def test_kmeans_palette_recovers_flat_colours_and_is_deterministic():
     assert len(FH.kmeans_palette(pixels, 9, seed=1)) == 4             # never more colours than the image has
 
 
+def test_index_rgb_takes_the_nearest_weighted_colour_and_the_first_of_equals():
+    rng = np.random.default_rng(4)
+    pixels = rng.integers(0, 256, (60, 50, 3), np.uint8)
+    palette = np.concatenate([rng.integers(0, 256, (12, 3), np.uint8)] * 2)   # every colour twice: ties everywhere
+    difference = (pixels[:, :, None].astype(np.float32) - palette.astype(np.float32)) * FH.RGB_WEIGHTS
+    indexed = FH.index_rgb(pixels, palette)
+    assert np.array_equal(indexed % 12, (difference ** 2).sum(-1).argmin(-1) % 12) and indexed.max() < 12
+
+
 def test_majority_downsample_votes_never_blends_and_cuts_low_coverage():
     sub = np.full((8, 16), -1, np.int32)
     sub[:, :8] = 0
