@@ -94,7 +94,9 @@ def _assign(points: np.ndarray, centres: np.ndarray, chunk: int = 131072) -> np.
     out = np.empty(len(points), np.int32)
     for start in range(0, len(points), chunk):
         block = points[start:start + chunk]
-        out[start:start + chunk] = np.argmin(((block[:, None, :] - centres[None]) ** 2).sum(-1), axis=1)
+        # one channel at a time: numpy is slow at summing an axis of three
+        red, green, blue = ((block[:, None, channel] - centres[None, :, channel]) ** 2 for channel in range(3))
+        out[start:start + chunk] = np.argmin(red + green + blue, axis=1)
     return out
 
 

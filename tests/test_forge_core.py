@@ -17,6 +17,7 @@ import struct
 import subprocess
 import sys
 import time
+import tracemalloc
 import zlib
 from collections import deque
 from pathlib import Path
@@ -825,6 +826,40 @@ def test_lanczos_uses_box_filter_for_large_reductions():
     assert fc.resample_rgba(rgba, 0.75, "lanczos").tobytes() != fc.resample_rgba(rgba, 0.75, "box").tobytes()
     opaque = fc.resample_rgba(np.full((10, 10, 4), 255, np.uint8), 0.7)
     assert opaque.size == (7, 7) and np.asarray(opaque)[..., 3].min() == 255
+
+
+def _whole_canvas_unpremultiply(planes: list[np.ndarray]) -> np.ndarray:
+    """The division on every pixel of the canvas: the oracle of fc._unpremultiply, which skips the empty rest."""
+    alpha8 = np.floor(np.clip(planes[3], 0.0, 1.0) * 255.0 + 0.5).astype(np.uint8)
+    premultiplied = np.clip(np.stack(planes[:3], axis=-1), 0.0, None)
+    rgb = np.clip(np.floor(premultiplied / np.maximum(planes[3], 1e-6)[..., None] + 0.5), 0, 255).astype(np.uint8)
+    rgb[alpha8 == 0] = 0
+    return np.dstack([rgb, alpha8])
+
+
+def test_unpremultiply_skips_the_empty_canvas_and_keeps_every_byte():
+    """Filter overshoot included: alpha below 0 and above 1, colour below 0 and above 255."""
+    rng = np.random.default_rng(5)
+    for top, left, height, width in ((0, 0, 40, 60), (12, 20, 9, 7), (39, 59, 1, 1), (0, 0, 0, 0)):
+        planes = [np.zeros((40, 60), np.float32) for _ in range(4)]
+        window = np.s_[top:top + height, left:left + width]
+        planes[3][window] = rng.uniform(-0.1, 1.1, (height, width))
+        for plane in planes[:3]:
+            plane[window] = rng.uniform(-20, 280, (height, width))
+        assert np.array_equal(np.asarray(fc._unpremultiply(planes)), _whole_canvas_unpremultiply(planes))
+
+
+def test_resampling_a_small_sprite_on_a_large_canvas_stays_small_in_memory():
+    """Four float planes of the canvas and their resized copies are 8 times the image, not 24 times."""
+    frame = np.zeros((360, 640, 4), np.uint8)
+    frame[150:200, 300:340] = (90, 120, 200, 255)
+    tracemalloc.start()
+    try:
+        fc.resample_rgba(frame, 1.0, anchor_src=(320, 200))
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert peak < 16 * frame.nbytes
 
 
 # --------------------------------------------------------------------------- A1-T7 timing and seams
