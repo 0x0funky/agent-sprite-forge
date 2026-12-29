@@ -59,6 +59,18 @@ test('frameAt oneshot holds the last frame and pingpong mirrors without repeatin
   assert.throws(() => R.frameAt(durations, 0, 'sideways'), RangeError);
 });
 
+test('frameAt holds the final frame of a raw oneshot just like a normalized clip', () => {
+  const video = {...fixture('video.animation_v3.valid.json'), loop: false, loopPolicy: 'oneshot'};
+  const sprite = {duration_ms: [80, 120], loop: false};
+  for (const source of [video, sprite, {durationsMs: [60, 90], loopPolicy: 'oneshot'}]) {
+    const clip = R.normalizeClip(source);
+    assert.deepEqual(R.frameAt(source, clip.totalMs),
+      {frame: clip.frameCount - 1, localMs: clip.durationsMs.at(-1), cycle: 0, done: true});
+    assert.deepEqual(R.frameAt(source, clip.totalMs + 1), R.frameAt(clip, clip.totalMs + 1));
+    assert.equal(R.frameAt(source, clip.totalMs, 'cycle').frame, 0);
+  }
+});
+
 test('eventsCrossed fires each event exactly once per crossing', () => {
   const clip = R.normalizeClip({duration_ms: [100, 100, 100, 100], loop: true,
     events_ms: [{name: 'step_l', at_ms: 0, at: 0}, {name: 'step_r', at_ms: 200, at: 2}]});
@@ -75,6 +87,17 @@ test('eventsCrossed fires each event exactly once per crossing', () => {
     events_ms: [{name: 'custom:apex', at_ms: 200}]}, {pingpongExpanded: false});
   assert.equal(swing.mode, 'pingpong');
   assert.deepEqual(R.eventsCrossed(swing, 0, 1000).map(e => e.timeMs), [200, 600]);
+});
+
+test('eventsCrossed keeps the end event when an update starts on a loop boundary', () => {
+  // retime.py --ticks 4,4,4 at 60 Hz emits both in and end.
+  const clip = {durationsMs: [67, 66, 67], loop: true,
+    events: [{name: 'in', atMs: 0, frame: 0}, {name: 'end', atMs: 200, frame: 2}]};
+  const steps = [[0, 200], [200, 400], [400, 401]].flatMap(([a, b]) => R.eventsCrossed(clip, a, b));
+  assert.deepEqual(steps, R.eventsCrossed(clip, 0, 401));
+  assert.deepEqual(steps.map(e => [e.name, e.cycle, e.timeMs]), [
+    ['in', 0, 0], ['end', 0, 200], ['in', 1, 200], ['end', 1, 400], ['in', 2, 400],
+  ]);
 });
 
 // ----------------------------------------------------------------------------- manifests
