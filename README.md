@@ -13,7 +13,7 @@ Languages: [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体�
 <p align="center">
   <strong>Agent skills that turn a request into 2D game art: characters, moves, maps, and whole games you can play in the browser.</strong>
   <br />
-  For Claude Code, Codex, Grok and Antigravity. <a href="#one-ai-subscription-is-enough">One AI subscription is enough</a>, and you need no API key.
+  For Claude Code, Codex, Grok and Antigravity, and as a DeepSeek Harness (DSH) plugin bundle. <a href="#one-ai-subscription-is-enough">One AI subscription is enough</a>, and you need no API key.
 </p>
 
 <p align="center">
@@ -197,6 +197,18 @@ cd agent-sprite-forge
 python -m pip install -r requirements.txt
 python tools/install_skills.py --apply --host codex    # Grok: --host grok   Antigravity: --host agents
 ```
+
+In DeepSeek Harness (DSH), as a bundle:
+
+```bash
+git clone https://github.com/0x0funky/agent-sprite-forge.git
+cd agent-sprite-forge
+python -m pip install -r requirements.txt
+# In DSH, ask the agent to install the local bundle (or add dsh-plugin in the plugin manager):
+#   install the bundle at <repo>/dsh-plugin
+```
+
+After it is installed and reloaded, DSH lists the five Forge skills and two tools: `asf_doctor` (checks the toolchain and generation routes) and `asf_media` (generates images and clips). Without API keys it still uses the Codex, Grok or Antigravity CLI you are signed in to. The plugin reads the repository's `skills/` directory in place; full notes: [dsh-plugin/README.md](./dsh-plugin/README.md).
 
 **2. Open a new session** and say what you want. The agent paints with the Codex, Antigravity or Grok CLI you are signed in to; [API keys](./docs/routes-and-keys.md#setting-api-keys) are optional.
 

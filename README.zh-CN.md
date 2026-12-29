@@ -13,7 +13,7 @@
 <p align="center">
   <strong>让 AI agent 做 2D 游戏美术的 skills：角色、动作、地图，还有用浏览器就能玩的游戏。</strong>
   <br />
-  Claude Code、Codex、Grok、Antigravity 都能用。<a href="#只订一家-ai-就能做">只订一家 AI 就能做</a>，不用 API key。
+  Claude Code、Codex、Grok、Antigravity 都能用，也可作为 DeepSeek Harness（DSH）插件包安装。<a href="#只订一家-ai-就能做">只订一家 AI 就能做</a>，不用 API key。
 </p>
 
 <p align="center">
@@ -197,6 +197,18 @@ cd agent-sprite-forge
 python -m pip install -r requirements.txt
 python tools/install_skills.py --apply --host codex    # Grok 用 --host grok，Antigravity 用 --host agents
 ```
+
+DeepSeek Harness（DSH），作为 bundle：
+
+```bash
+git clone https://github.com/0x0funky/agent-sprite-forge.git
+cd agent-sprite-forge
+python -m pip install -r requirements.txt
+# 在 DSH 里让 agent 安装本地 bundle（或在插件管理里添加本地路径 dsh-plugin）：
+#   install the bundle at <repo>/dsh-plugin
+```
+
+装好并重载后，DSH 会多出 5 个 Forge skills，以及 `asf_doctor`（检查工具链与可用生成路线）和 `asf_media`（出图/视频）两个工具；不用 API key 时，仍可走本机已登录的 Codex / Grok / Antigravity CLI。插件直接读取仓库里的 `skills/`，不复制副本；完整说明见 [dsh-plugin/README.md](./dsh-plugin/README.md)。
 
 **2. 开一个新的 session**，直接说你要什么。Agent 会用你已经登录的 Codex、Antigravity 或 Grok CLI 来画；[API key](./docs/zh-CN/more.md#生成路径与-api-key) 可以不设。
 

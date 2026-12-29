@@ -1,0 +1,12 @@
+# Agent Sprite Forge bundle patch for DeepSeek Harness.
+#
+# Insert the host plugin row. Its `apply()` registers:
+#   - asf_doctor and asf_media tools (toolchain + media generation bridge)
+#   - a dedicated `ctx.skills` provider over the checkout's `skills/` directory,
+#     which contributes the five Forge skills to the DSH skill catalog without
+#     relying on the stock filesystem provider's host-installed roots (those
+#     are skipped when the desktop app treats the local execution host as the
+#     agent's only machine). `skillsDir` / ASF_SKILLS_DIR override the location.
+- insert:
+    - id: agent-sprite-forge
+      name: agent-sprite-forge-dsh

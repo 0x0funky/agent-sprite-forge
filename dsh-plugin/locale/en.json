@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Agent Sprite Forge",
+    "description": "2D game-art director for DeepSeek Harness. Exposes the five Agent Sprite Forge skills (generate2dsprite, generate2dmap, generate2dmedia, video2dsprite, codeart2d) from the repository checkout, and adds two tools: asf_doctor checks the local Python toolchain and generation routes without showing key values; asf_media generates one image or video clip through your configured API key (OpenAI, Gemini, xAI, fal.ai, BytePlus) or a signed-in local CLI, writing outputs and a ledger entry under <project>/.forge/. Generated media is billed by your provider per call; generated files stay in your project. Without a key, image generation can fall back to the code-drawn codeart2d skill."
+  }
+}
