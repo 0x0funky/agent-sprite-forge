@@ -226,3 +226,77 @@ def test_running_an_installed_skill_is_not_drift(source, home, capsys):
     report = forge_doctor.diagnose(skills_root=dest, project_dir=home, run_versions=False, console_encoding="utf-8")
     install_check = next(c for c in report["checks"] if c["id"] == "skills.install")
     assert install_check["status"] == "OK", install_check
+
+
+def test_partial_apply_keeps_the_other_skills_on_record(source, home, capsys):
+    """Applying one skill must not erase the other's manifest entries: the doctor and
+    --check keep covering the whole install, with each skill's own source recorded.
+    A manifest from before skillSources existed keeps its top-level source for the
+    preserved skill, and consecutive subset applies accumulate."""
+    dest = home / ".claude" / "skills"
+    assert run(capsys, "--apply", "--host", "claude", "--source", source)[0] == 0
+    legacy = json.loads((dest / install.MANIFEST).read_text(encoding="utf-8"))
+    legacy.pop("skillSources", None)
+    legacy["source"] = {"commit": "0ldc0mmit", "dirty": False}
+    (dest / install.MANIFEST).write_text(json.dumps(legacy), encoding="utf-8")
+    (dest / "beta" / "scripts" / "tool.py").write_text("print('edited')\n", encoding="utf-8")
+    code, summary, err = run(capsys, "--apply", "--host", "claude", "--source", source,
+                             "--skills", "alpha", "--backup-dir", home / "backup-alpha")
+    assert code == 0 and summary["skills"] == ["alpha"], err
+    manifest = json.loads((dest / install.MANIFEST).read_text(encoding="utf-8"))
+    assert manifest["skills"] == ["alpha", "beta"]
+    recorded = {f["path"]: f["sha256"] for f in manifest["files"]}
+    assert recorded["beta/scripts/tool.py"] == install.sha256_file(source / "beta" / "scripts" / "tool.py")
+    assert manifest["skillSources"]["beta"] == {"commit": "0ldc0mmit", "dirty": False}
+    # Beta's local edit is still seen as an edit, by --check and by the doctor alike.
+    code, _, err = run(capsys, "--check", "--host", "claude", "--source", source)
+    assert code == 1 and "changed (edited locally): beta/scripts/tool.py" in err
+    report = forge_doctor.diagnose(skills_root=dest, project_dir=home, run_versions=False, console_encoding="utf-8")
+    drift = next(c for c in report["checks"] if c["id"] == "skills.install")
+    assert drift["status"] == "WARN" and "1 changed, 0 missing, 0 extra" in drift["detail"]
+    # A second subset apply, of the other skill, still leaves a complete manifest.
+    code, _, err = run(capsys, "--apply", "--host", "claude", "--source", source,
+                       "--skills", "beta", "--backup-dir", home / "backup-beta")
+    assert code == 0, err
+    manifest = json.loads((dest / install.MANIFEST).read_text(encoding="utf-8"))
+    assert manifest["skills"] == ["alpha", "beta"] and set(manifest["skillSources"]) == {"alpha", "beta"}
+    assert run(capsys, "--check", "--host", "claude", "--source", source)[0] == 0
+
+
+def test_partial_apply_refuses_an_unreadable_or_malformed_manifest(source, home, capsys):
+    """A subset apply must not silently drop the other skills' records when the existing
+    manifest cannot be read or its preserved entries are malformed; applying every
+    skill remains the recovery path, and a refusal changes nothing."""
+    dest = home / ".claude" / "skills"
+    assert run(capsys, "--apply", "--host", "claude", "--source", source)[0] == 0
+    original = (dest / install.MANIFEST).read_text(encoding="utf-8")
+    for broken in ("{broken", None):
+        if broken is None:
+            data = json.loads(original)
+            data["files"] = [f if not f["path"].startswith("beta/") else {**f, "sha256": "nope"}
+                             for f in data["files"]]
+            broken = json.dumps(data)
+        (dest / install.MANIFEST).write_text(broken, encoding="utf-8")
+        code, _, err = run(capsys, "--apply", "--host", "claude", "--source", source,
+                           "--skills", "alpha", "--backup-dir", home / "backup-alpha")
+        assert code == 1 and ("cannot be read" in err or "is malformed" in err)
+        assert (dest / install.MANIFEST).read_text(encoding="utf-8") == broken
+        assert not (home / "backup-alpha").exists()
+    code, _, err = run(capsys, "--apply", "--host", "claude", "--source", source,
+                       "--backup-dir", home / "backup-full")
+    assert code == 0, err
+    manifest = json.loads((dest / install.MANIFEST).read_text(encoding="utf-8"))
+    assert manifest["skills"] == ["alpha", "beta"]
+
+
+def test_partial_apply_warns_about_an_unrecorded_skill(source, home, capsys):
+    """An install already damaged by the old behaviour (a skill folder with no manifest
+    record) is named, with the way to record it, instead of passing silently."""
+    dest = home / ".claude" / "skills"
+    (dest / "beta").mkdir(parents=True)
+    (dest / "beta" / "SKILL.md").write_text("---\nname: beta\n---\n", encoding="utf-8")
+    code, summary, err = run(capsys, "--apply", "--host", "claude", "--source", source,
+                             "--skills", "alpha")
+    assert code == 0, err
+    assert "warning: beta is installed but has no manifest record" in err
+    assert summary["warnings"] and "beta" in summary["warnings"][0]
