@@ -89,12 +89,21 @@
       "keyEnv": ["GOOGLE_API_KEY", "GEMINI_API_KEY"],
       "apiBase": "https://generativelanguage.googleapis.com/v1beta",
       "auth": "x-goog-api-key: <key> (GOOGLE_API_KEY wins when both are set)",
-      "kinds": ["image"],
+      "kinds": ["image", "video"],
       "verifiedAt": "2026-10-06",
       "docs": ["https://ai.google.dev/gemini-api/docs/generate-content/image-generation", "https://ai.google.dev/api/generate-content", "https://ai.google.dev/gemini-api/docs/api-key", "https://ai.google.dev/gemini-api/docs/generate-content/api-errors", "https://ai.google.dev/gemini-api/docs/pricing", "https://ai.google.dev/gemini-api/docs/deprecations"],
-      "tiers": {"image": {"draft": {"model": "gemini-3.1-flash-lite-image"}, "standard": {"model": "gemini-3.1-flash-image"}, "hero": {"model": "gemini-3-pro-image"}}},
+      "tiers": {"image": {"draft": {"model": "gemini-3.1-flash-lite-image"}, "standard": {"model": "gemini-3.1-flash-image"}, "hero": {"model": "gemini-3-pro-image"}},
+                "video": {"draft": {"model": "gemini-omni-1.2-flash"}, "standard": {"model": "gemini-omni-1.2-flash"}, "hero": {"model": "gemini-omni-1.2-flash"}}},
       "unknownModels": "image",
       "models": {
+        "gemini-omni-1.2-flash": {
+          "kind": "video", "verifiedAt": "2026-12-29", "docs": ["https://aistudio.google.com/docs/omni.md", "https://aistudio.google.com/docs/interactions-overview.md"],
+          "video": {"i2v": true, "last_frame": true, "durations": {"min": 3, "max": 15, "step": 1}, "resolutions": ["720p", "1080p"], "fps": 24, "aspect_1_1": "no", "audio_off": false},
+          "aspect_ratios": ["16:9", "9:16"],
+          "last_frame_max_duration": 10,
+          "note": "it also renders 360p and 4k; route_media.py has no such choice, so neither is offered here",
+          "async": "poll", "cost_unit": "second"
+        },
         "gemini-nano-banana-3": {
           "kind": "image", "verifiedAt": "2026-12-27", "docs": ["https://aistudio.google.com/docs/models/gemini-nano-banana-3", "https://aistudio.google.com/docs/image-generation?generate-content=true"],
           "image": {"generate": true, "edit": "instruct", "refs_max": 14, "transparent_bg": "native", "sizes": ["1K", "2K", "4K"]},

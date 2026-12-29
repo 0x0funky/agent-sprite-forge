@@ -1,6 +1,6 @@
 {
   "schema": "generate2dmedia.prices.v1",
-  "version": "2026-12-27",
+  "version": "2026-12-29",
   "currency": "USD",
   "notes": "List prices transcribed from the vendors' pricing pages on the day in each row's verifiedAt (provider-survey.md); no live call was made. Excludes tax, rejected or regenerated attempts and subscription quotas. A request whose provider, model, unit and qualifiers (resolution, quality, size) have no row is reported as unpriced; nothing is extrapolated. A row's note says how a price was derived when the page gives it in another unit. Re-verify before batches and update verifiedAt.",
   "rows": [
@@ -53,6 +53,8 @@
     {"provider": "openai", "model": "gpt-image-2.5-flare", "unit": "output_image", "size": "1024x1024", "quality": "high", "usd": 0.0527, "source": "https://developers.openai.com/api/docs/guides/image-generation", "verifiedAt": "2026-10-06", "note": "output image tokens of the guide's GPT Image 2.5 calculator x $30 per 1M; input tokens excluded"},
     {"provider": "openai", "model": "gpt-image-2.5-flare", "unit": "output_image", "size": "1024x1024", "quality": "xhigh", "usd": 0.0937, "source": "https://developers.openai.com/api/docs/guides/image-generation", "verifiedAt": "2026-10-06", "note": "output image tokens of the guide's GPT Image 2.5 calculator x $30 per 1M; input tokens excluded"},
     {"provider": "openai", "model": "gpt-image-2.5-flare", "unit": "output_image", "size": "1024x1024", "quality": "max", "usd": 0.2107, "source": "https://developers.openai.com/api/docs/guides/image-generation", "verifiedAt": "2026-10-06", "note": "output image tokens of the guide's GPT Image 2.5 calculator x $30 per 1M; input tokens excluded"},
+    {"provider": "gemini", "model": "gemini-omni-1.2-flash", "unit": "output_second", "resolution": "720p", "usd": 0.069504, "source": "https://aistudio.google.com/docs/pricing#gemini-omni-1.2-flash", "verifiedAt": "2026-12-29"},
+    {"provider": "gemini", "model": "gemini-omni-1.2-flash", "unit": "output_second", "resolution": "1080p", "usd": 0.104256, "source": "https://aistudio.google.com/docs/pricing#gemini-omni-1.2-flash", "verifiedAt": "2026-12-29"},
     {"provider": "gemini", "model": "gemini-nano-banana-3", "unit": "output_image", "resolution": "1K", "usd": 0.0336, "source": "https://aistudio.google.com/docs/models/gemini-nano-banana-3", "verifiedAt": "2026-12-27"},
     {"provider": "gemini", "model": "gemini-nano-banana-3", "unit": "output_image", "resolution": "2K", "usd": 0.0504, "source": "https://aistudio.google.com/docs/models/gemini-nano-banana-3", "verifiedAt": "2026-12-27"},
     {"provider": "gemini", "model": "gemini-nano-banana-3", "unit": "output_image", "resolution": "4K", "usd": 0.113, "source": "https://aistudio.google.com/docs/models/gemini-nano-banana-3", "verifiedAt": "2026-12-27"},

@@ -339,7 +339,7 @@ def test_strip_audio_on_a_real_clip(tmp_path):
 
 # --------------------------------------------------------------------------- capabilities.json and prices.json
 
-CHECKED = ("2026-10-06", "2026-12-27")   # the days on which rows were read off the vendors' pages
+CHECKED = ("2026-10-06", "2026-12-27", "2026-12-29")   # the days on which rows were read off the vendors' pages
 
 
 def test_capabilities_are_complete_dated_and_consistent():
@@ -427,13 +427,14 @@ def test_the_default_route_order_and_the_users_preference(project, monkeypatch, 
                                "local:antigravity-cli", "local:grok-cli"]
     assert result["available"] == ["api:openai", "api:gemini", "api:xai", "api:byteplus", "api:fal"]
     code, result, _ = run_route(capsys, "resolve", "--kind", "video")
-    assert result["order"] == ["api:xai", "api:byteplus", "api:fal", "local:grok-acp"] and result["pinsLastFrame"]
+    assert result["order"] == ["api:xai", "api:byteplus", "api:fal", "api:gemini", "local:grok-acp"]
+    assert result["pinsLastFrame"]
     configure(providers={"order": {"image": ["gemini", "nonsense"], "video": ["fal", "byteplus"]}})
     code, result, _ = run_route(capsys, "resolve", "--kind", "image", "--references", "1")
     assert result["order"][:3] == ["api:gemini", "api:openai", "api:xai"] and result["route"] == "api:gemini"
     assert "providers.order: unknown name 'nonsense' ignored" in result["skipped"]
     code, result, _ = run_route(capsys, "resolve", "--kind", "video")
-    assert result["order"] == ["api:fal", "api:byteplus", "api:xai", "local:grok-acp"]
+    assert result["order"] == ["api:fal", "api:byteplus", "api:xai", "api:gemini", "local:grok-acp"]
     assert (result["route"], result["model"]) == ("api:fal", "fal-ai/kling-video/v3/pro/image-to-video")
     configure(providers={"order": ["grok-acp", "codex-cli"]})  # one list for both kinds; local routes may lead
     assert run_route(capsys, "resolve", "--kind", "image")[1]["order"][0] == "local:codex-cli"
@@ -566,7 +567,7 @@ def test_the_doctor_lists_every_provider_and_the_resolved_order(project, tmp_pat
     assert report["providers"]["fal"] == {"label": "fal.ai API", "configured": False, "keyEnv": ["FAL_KEY"],
                                           "source": None, "variable": None, "kinds": ["image", "video"]}
     assert [r for r in report["routeOrder"]["image"] if r.startswith("api:")] == ["api:byteplus", "api:gemini"]
-    assert [r for r in report["routeOrder"]["video"] if r.startswith("api:")] == ["api:byteplus"]
+    assert [r for r in report["routeOrder"]["video"] if r.startswith("api:")] == ["api:byteplus", "api:gemini"]
     assert report["providerPreference"] == {"image": ["byteplus"], "video": ["byteplus"]}
     assert "GOOGLE_API_KEY is configured" in next(c for c in report["checks"] if c["id"] == "media.api.gemini")["detail"]
     text = doctor.render_text(report)

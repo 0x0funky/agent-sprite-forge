@@ -4,7 +4,8 @@ This survey is about integration, **not** a benchmark of quality or latency. Eac
 checked against the vendor's official documentation on 2026-10-06; on 2026-12-27 the image pages of
 OpenAI and Google were read again and `gpt-image-2.6-sunburst`, `gpt-image-2.6-flare` and
 `gemini-nano-banana-3` were added. The defaults were not changed: choose a newer model with `--model` or
-in the [user config](route-media.md). None of these routes was proven by a paid call, so the community
+in the [user config](route-media.md). On 2026-12-29 `gemini-omni-1.2-flash` was added for video from its
+documentation. None of these routes was proven by a paid call, so the community
 reports real-world differences. Machine-readable limits live in
 [capabilities.json](capabilities.json) (one record per model, with `verifiedAt` and doc URLs) and
 list prices in [prices.json](prices.json).
@@ -19,7 +20,7 @@ list prices in [prices.json](prices.json).
 | 2026-09-24 | Sora 2 API shut down | Never supported |
 | 2026-09-30 | Bedrock Nova Canvas and Nova Reel ended (Titan on 06-30) | Never supported |
 | 2026-10-02 | Gemini `gemini-2.5-flash-image` shut down | Refused |
-| **2026-10-22** | Veo 3.1 preview ids on the Gemini API shut down; the successor `gemini-omni-1.1-flash` has no 1:1 and no audio-off | Veo is **not** added through the Gemini API; use fal.ai's Veo 3.1 |
+| **2026-10-22** | Veo 3.1 preview ids on the Gemini API shut down; the successor, Gemini Omni, has no 1:1 and no audio-off | Veo is **not** added through the Gemini API; use fal.ai's Veo 3.1, or `gemini-omni-1.2-flash` (padded to 16:9, audio removed locally) |
 | **2026-10-23** | OpenAI `gpt-image-1` ends | Dropped now (refused); the default is `gpt-image-2.5-sunburst` |
 | 2026-10-26 | LTX v1 ends | ASF sends LTX-2.5 through fal.ai |
 | 2026-11-02 | xAI `grok-imagine-image-quality` retired (then served by `grok-imagine-image-2.0` at quality low) | Works with a warning until then |
@@ -33,7 +34,7 @@ Runway's own gen4.x models cannot pin a last frame, and Midjourney still has no 
 | Provider | Key | Images | Video (image to video) | How it answers |
 |---|---|---|---|---|
 | OpenAI | `OPENAI_API_KEY` | `gpt-image-2.5-sunburst` (default), `gpt-image-2.5-flare`, `gpt-image-2.6-sunburst`, `gpt-image-2.6-flare`, `gpt-image-2` | none | Synchronous base64 |
-| Google Gemini | `GOOGLE_API_KEY` or `GEMINI_API_KEY` (GOOGLE wins) | `gemini-3.1-flash-image` (default), `gemini-3-pro-image` (hero), `gemini-3.1-flash-lite-image` (draft), `gemini-nano-banana-3` | none (no Veo here) | Synchronous inline base64 |
+| Google Gemini | `GOOGLE_API_KEY` or `GEMINI_API_KEY` (GOOGLE wins) | `gemini-3.1-flash-image` (default), `gemini-3-pro-image` (hero), `gemini-3.1-flash-lite-image` (draft), `gemini-nano-banana-3` | `gemini-omni-1.2-flash` (no Veo here) | Images synchronous inline base64; video interaction, then poll |
 | xAI | `XAI_API_KEY` | `grok-imagine-image-2.0` (default), `grok-imagine-image` | `grok-imagine-video-1.5` (default), `grok-imagine-video-1.5-lite` (draft), `grok-imagine-video` | Images synchronous; video job, then poll |
 | BytePlus ModelArk | `ARK_API_KEY` | `dola-seedream-5-0-pro-260628` (default), `dola-seedream-5-0-flash-260915` (draft) | `dreamina-seedance-2-0-260128` (default), `-mini-260615` (draft), `-fast-260128`, `dreamina-seedance-2-5-260628` (hero) | Images synchronous; video task, then poll |
 | fal.ai | `FAL_KEY` | reference edits: `fal-ai/nano-banana-2/edit` (default), `fal-ai/nano-banana-pro/edit` (hero), `bytedance/seedream/v5/pro/edit`, `openai/gpt-image-2/edit` | `fal-ai/kling-video/v3/pro/image-to-video` (default), `.../v3/standard/...`, `fal-ai/veo3.1/first-last-frame-to-video` and `.../fast/...`, `luma/agent/ray/v3.2/image-to-video`, `minimax/h3/image-to-video`, `alibaba/wan-3.0/image-to-video` (draft), `fal-ai/vidu/q3/image-to-video`, `lightricks/ltx-2.5/image-to-video/pro` and `/fast` | Queue: submit, status, result |
@@ -43,7 +44,7 @@ What each provider can do for a sprite pipeline:
 | Provider | References | Native alpha | Last frame | Keyframes | Audio off | 1:1 |
 |---|---|---|---|---|---|---|
 | OpenAI | 16 (multipart `image[]`) | **yes** (`background: transparent`, PNG) | n/a | n/a | n/a | yes |
-| Gemini | 14 inline parts (Flash: 10 objects + 4 characters; Pro: 6 + 5 + 3 style) | `gemini-nano-banana-3` only (`imageConfig.background`) | n/a | n/a | n/a | yes (`imageConfig.aspectRatio`) |
+| Gemini | 14 inline parts (Flash: 10 objects + 4 characters; Pro: 6 + 5 + 3 style) | `gemini-nano-banana-3` only (`imageConfig.background`) | Omni: the second image, up to 10 s | no | no | images yes (`imageConfig.aspectRatio`); Omni 16:9 or 9:16 only (padded) |
 | xAI | images 5 on 2.0 (`images`), 1 on classic | no | `last_frame` on 1.5 at 480p or 720p | up to 4 (`keyframes` with `timestamp_s`), 1.5 only | `generate_audio: false` on 1.5 | follows the still |
 | BytePlus | Seedream 10 | only from one RGBA input | Seedance `role: last_frame` (identical frames allowed) | no | `generate_audio: false` | `ratio: "1:1"` (2.0); 2.5 is `adaptive` only |
 | fal.ai | Nano Banana 14, Seedream 10, GPT Image 2 16 | GPT Image 2 edit only | every curated video model | no | per model | per model; Veo and LTX are 16:9 only (padded) |
@@ -68,6 +69,11 @@ byte-identical; the download is kept as `provider-download.mp4`).
   is used up. A safety block is `promptFeedback.blockReason` or a `finishReason` such as
   `IMAGE_SAFETY`. All output carries SynthID. A file result (`fileData.fileUri`) is downloaded
   with the key on the API host only; any redirect is followed without it.
+- **Gemini Omni**: `POST /v1beta/interactions` with `background: true`, then
+  `GET /v1beta/interactions/{id}` until `status` is `completed`. `input` is the first frame, the
+  last frame if there is one, then the text; `response_format` carries the aspect ratio, duration,
+  resolution and `delivery: "uri"`. The clip is the last `video` part of `steps`; it is downloaded
+  with the key on the API host only.
 - **xAI**: video `POST /v1/videos/generations`, then `GET /v1/videos/{request_id}` until
   `status` is `done` (HTTP 202 while pending). The temporary video URL is downloaded at once.
   `aspect_ratio` is never sent for image-to-video (it would stretch the still). A reference-pinned
@@ -181,7 +187,7 @@ Gemini 3.1 Flash Image $0.067 at 1K, Pro $0.134; xAI image-2.0 $0.04 to $0.08 pl
 video 1.5 $0.08 / $0.14 / $0.25 per second at 480p / 720p / 1080p, Lite $0.02 / $0.03 / $0.14;
 Seedream 5.0 pro $0.045, flash $0.018; Seedance 2.0 $0.07 / $0.15 / $0.37 per second (16:9;
 square clips cost less), mini $0.04 / $0.08; fal.ai Kling v3 pro $0.112/s, Veo 3.1 $0.20/s,
-Wan 3.0 $0.10/s at 720p. A request without a matching row is reported as unpriced; nothing is
+Wan 3.0 $0.10/s at 720p; Gemini Omni 1.2 Flash $0.07 / $0.10 per second at 720p / 1080p. A request without a matching row is reported as unpriced; nothing is
 extrapolated. Re-check billing before a batch.
 
 ## Terms and output rights

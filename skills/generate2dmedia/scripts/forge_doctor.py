@@ -153,9 +153,9 @@ ROUTE_LABEL = {"codex-cli": "Codex (local CLI)", "antigravity-cli": "Antigravity
 ROUTE_SIGN_IN = {"antigravity-cli": "to sign in, open agy once in your own terminal"}
 API_LABEL = {"openai": "OpenAI API", "gemini": "Google Gemini API", "xai": "xAI API", "byteplus": "BytePlus ModelArk API",
              "fal": "fal.ai API"}
-API_KINDS = {"openai": ("image",), "gemini": ("image",), "xai": ("image", "video"), "byteplus": ("image", "video"),
+API_KINDS = {"openai": ("image",), "gemini": ("image", "video"), "xai": ("image", "video"), "byteplus": ("image", "video"),
              "fal": ("image", "video")}
-API_ROLE = {"openai": "an image route (GPT Image)", "gemini": "an image route (Gemini image models)",
+API_ROLE = {"openai": "an image route (GPT Image)", "gemini": "an image and video route (Gemini image models, Omni)",
             "xai": "an image and video route (Grok Imagine)", "byteplus": "an image and video route (Seedream, Seedance)",
             "fal": "a reference-edit and video route (Kling, Veo, Luma, MiniMax, Wan, Vidu, LTX)"}
 # The owner's route order (2026-10-06), as route_media.py runs it: per need, the host tool, the API providers
@@ -167,7 +167,7 @@ ROUTE_NEEDS = (
      ("codex-cli:image_gen", "antigravity-cli:image_gen", "grok-cli:image_gen")),
     ("image_edit", "image_edit", ("openai", "gemini", "xai", "byteplus", "fal"),
      ("codex-cli:image_gen", "antigravity-cli:image_gen", "grok-cli:image_edit")),
-    ("video", "image_to_video", ("xai", "byteplus", "fal"), ("grok-acp:image_to_video",)),
+    ("video", "image_to_video", ("xai", "byteplus", "fal", "gemini"), ("grok-acp:image_to_video",)),
 )
 MODEL_SLOT = {(need, provider): f"{provider}-{'video' if need == 'video' else 'image'}"
               for need, _tool, providers, _local in ROUTE_NEEDS for provider in providers}
