@@ -313,7 +313,7 @@ def read_set(folder: Path) -> tuple[dict, list[np.ndarray], list[int]]:
     if not path.is_file():
         raise ValueError(f"no motion.json in {folder.as_posix()}: a set is a folder that painted_motion.py join or hands wrote")
     record = forge_core.read_json(path, strict=True)
-    frames = [pixel_edit.load_cells(file) for file in sorted((folder / "clean").glob("*.png"))]
+    frames = [pixel_edit.load_cells(file) for file in sorted((folder / "clean").glob("*.png"), key=pm.by_number)]
     if not frames or not isinstance(record.get("anchor"), list):
         raise ValueError(f"{folder.as_posix()}: no drawings in clean/, or no \"anchor\" in motion.json")
     ticks = record.get("ticks")

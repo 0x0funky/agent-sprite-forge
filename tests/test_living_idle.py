@@ -467,3 +467,14 @@ def test_the_command_line():
     done = run_cli([SCRIPT, "--help"])
     for word in ("parts", "join", "measure", '"hangs"', '"seeds"', '"shown"', '"from"', '"lids"', '"carry"'):
         assert word in done.stdout
+
+
+def test_a_set_keeps_its_drawings_in_number_order_past_999(tmp_path):
+    clean = tmp_path / "set" / "clean"
+    for value, name in enumerate(("frame_100.png", "frame_999.png", "frame_1000.png"), 1):
+        page = np.zeros((6, 4, 4), np.uint8)
+        page[1:6, 1:3] = (value, 0, 0, 255)
+        write(clean / name, page)
+    (tmp_path / "set" / "motion.json").write_text(json.dumps({"anchor": [2, 6], "ticks": [2, 2, 2]}), encoding="utf-8")
+    _, frames, _ = IDLE.read_set(tmp_path / "set")
+    assert [int(frame[3, 1, 0]) for frame in frames] == [1, 2, 3]
