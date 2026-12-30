@@ -780,3 +780,66 @@ def test_unity_faint_fx_needs_no_subject_height(tmp_path):
     assert document["clips"][0]["loop"] is False
     assert_valid_sprite(document, "unity_sprites_v1")
     assert_valid_sprite(record, "engine_export_v1")
+
+
+UNITY_IMPORTER = (script_path("generate2dsprite", "export_engine").parents[1]
+                  / "assets" / "unity" / "AgentSpriteForgeUnityImporter.cs")
+
+
+def _parse_csharp_serializable_classes(source: str) -> dict[str, dict[str, str]]:
+    """Extract {class_name: {field_name: type_name}} for [Serializable] JsonUtility DTOs."""
+    classes: dict[str, dict[str, str]] = {}
+    pattern = re.compile(
+        r"\[(?:System\.)?Serializable\]\s*(?:public|internal|private)?\s*(?:sealed\s+)?class\s+(\w+)\s*\{([^}]*)\}",
+        re.S,
+    )
+    field_pattern = re.compile(r"\bpublic\s+([A-Za-z_][A-Za-z0-9_]*(?:\[\])?)\s+([A-Za-z_][A-Za-z0-9_]*)\s*;")
+    for match in pattern.finditer(source):
+        class_name, body = match.group(1), match.group(2)
+        classes[class_name] = {name: field_type for field_type, name in field_pattern.findall(body)}
+    return classes
+
+
+def test_unity_importer_schema_matches_export_engine():
+    """The C# Unity editor importer checks the exact schema string write_unity emits."""
+    assert UNITY_IMPORTER.is_file()
+    source = UNITY_IMPORTER.read_text(encoding="utf-8")
+    match = re.search(r'ExpectedSchema\s*=\s*"([^"]+)"', source)
+    assert match is not None, "ExpectedSchema constant not found in AgentSpriteForgeUnityImporter.cs"
+    assert match.group(1) == E.UNITY_SCHEMA
+
+
+def test_unity_importer_fields_match_write_unity(tmp_path):
+    """Every [Serializable] JsonUtility field in the C# importer matches the exact keys write_unity emits."""
+    source = UNITY_IMPORTER.read_text(encoding="utf-8")
+    classes = _parse_csharp_serializable_classes(source)
+    root_match = re.search(r"JsonUtility\.FromJson<(\w+)>", source)
+    assert root_match is not None, "JsonUtility.FromJson<...> call not found in AgentSpriteForgeUnityImporter.cs"
+    root_class = root_match.group(1)
+    assert root_class in classes
+
+    clips_path = hero(tmp_path)
+    output, _ = export(tmp_path, clips_path, "--target", "unity", "--name", "hero", "--sampling", "nearest",
+                       "--ppu", "16")
+    document = json.loads((output / "unity" / "hero.json").read_text(encoding="utf-8"))
+
+    visited: set[str] = set()
+
+    def check_object(class_name: str, obj: dict, trail: str) -> None:
+        visited.add(class_name)
+        fields = classes[class_name]
+        assert set(fields) == set(obj), f"{trail}: C# {class_name} fields {sorted(fields)} != JSON keys {sorted(obj)}"
+        for key, value in obj.items():
+            base_type = fields[key].removesuffix("[]")
+            if isinstance(value, dict):
+                assert base_type in classes, f"{trail}.{key}: expected [Serializable] class, got {fields[key]}"
+                check_object(base_type, value, f"{trail}.{key}")
+            elif isinstance(value, list) and value and isinstance(value[0], dict):
+                assert fields[key].endswith("[]") and base_type in classes, (
+                    f"{trail}.{key}: expected array of [Serializable] class, got {fields[key]}"
+                )
+                for index, item in enumerate(value):
+                    check_object(base_type, item, f"{trail}.{key}[{index}]")
+
+    check_object(root_class, document, "$")
+    assert visited == set(classes), f"Unvisited [Serializable] classes in C# importer: {sorted(set(classes) - visited)}"
