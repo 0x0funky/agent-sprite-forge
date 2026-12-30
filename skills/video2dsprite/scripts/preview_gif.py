@@ -83,6 +83,19 @@ def ms_from_fps(fps: float) -> int:
     return max(1, int(round(1000.0 / fps)))
 
 
+def gif_delays(durations: Sequence[int]) -> list[int]:
+    """GIF delays (10 ms units) whose running sum follows the requested timeline."""
+    delays: list[int] = []
+    elapsed = 0
+    previous = 0
+    for duration in durations:
+        elapsed += int(duration)
+        end = 10 * ((elapsed + 5) // 10)
+        delays.append(end - previous)
+        previous = end
+    return delays
+
+
 def require_positive_ms(values: Sequence[int], label: str) -> list[int]:
     durations = [int(value) for value in values]
     if not durations or any(value < 1 for value in durations):
@@ -293,7 +306,8 @@ def save_preview_gif(frames: Sequence[Image.Image], path: Path, durations: Seque
         for frame, mask in zip(out_frames[1:], opaque_masks[1:]):
             if not mask.any():
                 frame.putpalette([1, 1, 1] + palette)
-    delay = durations if len(set(durations)) > 1 else durations[0]
+    delays = gif_delays(durations)
+    delay = delays if len(set(delays)) > 1 else delays[0]
     out_frames[0].save(
         path,
         format="GIF",
@@ -311,7 +325,19 @@ def save_preview_gif(frames: Sequence[Image.Image], path: Path, durations: Seque
 
 def choose_durations(args: argparse.Namespace, packaged: list[int] | None, count: int) -> list[int]:
     if args.fps is not None:
-        return [ms_from_fps(parse_fps(args.fps))] * count
+        fps = parse_fps(args.fps)
+        nominal = ms_from_fps(fps)
+        period = 1000.0 / fps
+        if period <= 1 or period.is_integer():
+            return [nominal] * count
+        # Round the timeline, not each frame on its own, so long clips keep the requested speed.
+        durations: list[int] = []
+        previous = 0
+        for index in range(1, count + 1):
+            end = int(math.floor(index * 1000.0 / fps + 0.5))
+            durations.append(end - previous)
+            previous = end
+        return durations
     if args.duration_ms is not None:
         if args.duration_ms < 1:
             raise ValueError("--duration-ms must be a positive millisecond duration")
