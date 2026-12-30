@@ -85,7 +85,7 @@ from PIL import Image
 
 
 FORGE_CORE_API_VERSION = "1.2"
-FORGE_PACKAGE_VERSION = "1.1.3"  # the integrated release; QA envelopes record it as tool.version (D29)
+FORGE_PACKAGE_VERSION = "1.2.1"  # the integrated release; QA envelopes record it as tool.version (D29)
 ALPHA_GEOMETRY_THRESHOLD = 16
 BODY_ALPHA_THRESHOLD = 32
 
@@ -848,7 +848,7 @@ def save_png(img: Image.Image | np.ndarray, path: str | os.PathLike, *, zero_tra
         raise ValueError(f"save_png writes 8-bit RGBA, RGB, LA or L images; got mode {image.mode}.")
     if zero_transparent_rgb and image.mode in ("RGBA", "LA"):
         pixels = np.array(image)
-        pixels[pixels[..., -1] == 0] = 0
+        pixels *= pixels[..., -1:] != 0
         clean = Image.fromarray(pixels)
     else:
         clean = Image.frombytes(image.mode, image.size, image.tobytes())
@@ -1568,11 +1568,17 @@ def _unpremultiply(planes: list[np.ndarray]) -> Image.Image:
     overshoot (alpha above 1 next to an edge) cannot brighten it."""
     alpha = planes[3]
     alpha8 = np.floor(np.clip(alpha, 0.0, 1.0) * 255.0 + 0.5).astype(np.uint8)
-    premultiplied = np.clip(np.stack(planes[:3], axis=-1), 0.0, None)
-    rgb = np.floor(premultiplied / np.maximum(alpha, 1e-6)[..., None] + 0.5)
-    rgb = np.clip(rgb, 0, 255).astype(np.uint8)
-    rgb[alpha8 == 0] = 0
-    return Image.fromarray(np.dstack([rgb, alpha8]))
+    out = np.zeros((*alpha.shape, 4), np.uint8)
+    visible = alpha8 > 0
+    box = _mask_bbox(visible)
+    if box is not None:  # most of a sprite's canvas is empty: divide inside the visible box only
+        window = np.s_[box[1]:box[3], box[0]:box[2]]
+        divisor, shown = np.maximum(alpha[window], 1e-6), visible[window]
+        for channel, plane in enumerate(planes[:3]):
+            colour = np.floor(np.maximum(plane[window], 0.0) / divisor + 0.5)
+            out[window][..., channel] = np.minimum(colour, 255.0).astype(np.uint8) * shown
+        out[..., 3] = alpha8
+    return Image.fromarray(out)
 
 
 def _resample_nearest(pixels: np.ndarray, scale: float, anchor_src: tuple[float, float] | None,
@@ -1678,18 +1684,18 @@ def resample_rgba(img: Any, scale: float, resampler: str = "lanczos", *,
     span_x, span_y = size[0] / scale, size[1] / scale
     col0, row0 = math.floor(left) - pad, math.floor(top) - pad
     col1, row1 = math.ceil(left + span_x) + pad, math.ceil(top + span_y) + pad
-    canvas = np.zeros((row1 - row0, col1 - col0, 4), np.float32)
+    canvas = np.zeros((4, row1 - row0, col1 - col0), np.float32)
     src_x0, src_x1 = max(0, base_x + col0), min(width, base_x + col1)
     src_y0, src_y1 = max(0, base_y + row0), min(height, base_y + row1)
     if src_x0 < src_x1 and src_y0 < src_y1:
-        region = pixels[src_y0:src_y1, src_x0:src_x1].astype(np.float32)
-        region_alpha = region[..., 3:] / 255.0
+        region = pixels[src_y0:src_y1, src_x0:src_x1]
         cy, cx = src_y0 - (base_y + row0), src_x0 - (base_x + col0)
-        canvas[cy:cy + region.shape[0], cx:cx + region.shape[1], :3] = region[..., :3] * region_alpha
-        canvas[cy:cy + region.shape[0], cx:cx + region.shape[1], 3] = region_alpha[..., 0]
+        target = canvas[:, cy:cy + region.shape[0], cx:cx + region.shape[1]]
+        target[3] = alpha[src_y0:src_y1, src_x0:src_x1]
+        for channel in range(3):
+            np.multiply(region[..., channel], target[3], out=target[channel])
     box = (left - col0, top - row0, left - col0 + span_x, top - row0 + span_y)
-    resized = [np.asarray(Image.fromarray(np.ascontiguousarray(canvas[..., channel])).resize(
-        size, resample_filter, box=box)) for channel in range(4)]
+    resized = [np.asarray(Image.fromarray(plane).resize(size, resample_filter, box=box)) for plane in canvas]
     return _unpremultiply(resized)
 
 

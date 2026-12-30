@@ -560,10 +560,12 @@ def grid_reachability(placed: list[str], chunks: dict[str, Chunk], placements: d
             moves[ra[through], ca[through]] |= np.uint8(out)
             moves[rb[through], cb[through]] |= np.uint8(back)
         open_a, open_b = passable[ra, ca], passable[rb, cb]
-        if not (open_a & open_b).any():
+        openings = open_a & open_b
+        if not openings.any():
             problems.append(f"door {first.key} <-> {second.key} opens into a wall on "
                             f"{'both sides' if not open_a.any() and not open_b.any() else 'one side'}")
-        doors.append((first, second, ra, ca))
+            continue
+        doors.append((first, second, ra[openings], ca[openings]))
     start_chunk, point = start
     grid = chunks[start_chunk].grid
     if point is not None:
@@ -590,7 +592,7 @@ def grid_reachability(placed: list[str], chunks: dict[str, Chunk], placements: d
         elif count < walkable:
             warnings.append(f"chunk {ident}: {walkable - count} walkable cells cannot be reached (islands)")
     for first, second, ra, ca in doors:
-        if not reached[ra, ca].any() and not any(p.startswith(f"door {first.key}") for p in problems):
+        if not reached[ra, ca].any():
             problems.append(f"door {first.key} <-> {second.key} cannot be reached on foot")
     warnings += _open_edges_without_sockets(placed, chunks, placements)
     return {"status": "fail" if problems else ("warn" if warnings else "pass"), "cell": cell,

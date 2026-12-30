@@ -303,6 +303,18 @@ class PageTests(PreviewCase):
         for name in ("preview.html", "preview-qa.json"):
             self.assertEqual((self.root / "first" / name).read_bytes(), (self.root / "second" / name).read_bytes(), name)
 
+    def test_image_layer_offset_is_per_layer(self):
+        def add_overlay(bundle, root):
+            bundle["layers"].insert(1, dict(bundle["layers"][0], name="overlay", offset=[-8, 3.5]))
+
+        html_text, _, _ = self.built(add_overlay)
+        scene, _ = page_data(html_text)
+        ground, overlay, tiles = scene["layers"][:3]
+        self.assertEqual(overlay["image"], ground["image"])
+        self.assertEqual(overlay["offset"], [-8, 3.5])
+        self.assertEqual(ground["offset"], [0, 0])
+        self.assertEqual(tiles["offset"], [0, 0])
+
     def test_tile_layers_are_rendered_from_the_tileset_exactly(self):
         html_text, report, _ = self.built()
         scene, images = page_data(html_text)
@@ -636,7 +648,7 @@ class ContractTests(PreviewCase):
         assert_valid_contract(report, "common", "qaEnvelope", skill=SKILL)
         assert_valid_contract(report, "map", "scene_preview_qa_v1", skill=SKILL)
         self.assertEqual(report["schema"], "generate2dmap.scene_preview_qa.v1")
-        self.assertEqual(report["tool"], {"name": "build_scene_preview", "version": "1.1.3"}, "D29")
+        self.assertEqual(report["tool"], {"name": "build_scene_preview", "version": "1.2.1"}, "D29")
         self.assertTrue(report["notProven"])
         self.assertEqual(report["outputs"][0]["path"], "preview.html")
         self.assertEqual(report["outputs"][0]["sha256"], report["preview"]["sha256"])
@@ -766,7 +778,7 @@ class VerifyTests(PreviewCase):
         node = require_node()
         if not _playwright_resolvable(node, Path.cwd(), dict(os.environ)):
             self.skipTest("the playwright npm package is not resolvable; set NODE_PATH to run this test")
-        bundle = make_scene(self.root / "map")
+        bundle = make_scene(self.root / "map", lambda b, r: b["layers"][0].update(offset=[-8, 0]))
         out = self.root / "out"
         result = build(bundle, out, "--verify")
         if json.loads(result.stdout or "{}").get("verify") == "SKIPPED":
@@ -785,6 +797,10 @@ class VerifyTests(PreviewCase):
         for name in ("preview-screen.png", "preview-debug.png"):
             with Image.open(out / name) as image:
                 self.assertGreater(image.width, 100)
+        with Image.open(out / "preview-screen.png") as image:
+            # Shifting the ground left exposes a strip at the right edge.
+            self.assertEqual(image.getpixel((image.width // 2, image.height - 8))[:3], (70, 120, 60))
+            self.assertNotEqual(image.getpixel((image.width - 8, image.height - 8))[:3], (70, 120, 60))
         self.assertEqual(sorted(item["path"] for item in report["outputs"]),
                          ["preview-debug.png", "preview-screen.png", "preview.html", "scene-snapshot.json"])
         assert_valid_contract(report, "map", "scene_preview_qa_v1", skill=SKILL)

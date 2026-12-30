@@ -571,7 +571,7 @@ def timing(args: argparse.Namespace, kind: str, chosen: dict, fps: Fraction) -> 
     return result
 
 
-def build_events(args: argparse.Namespace, timeline: dict, impact: int | None, hold: int | None) -> list[dict]:
+def build_events(args: argparse.Namespace, timeline: dict, impact: int | None, hold: int | None, *, policy: str) -> list[dict]:
     """hit (impact) and hold events; tick mode adds in and end (unless --event end@...);
     plus every --event. Sorted by time."""
     edges, starts = timeline["tick_edges"], timeline["starts"]
@@ -583,9 +583,12 @@ def build_events(args: argparse.Namespace, timeline: dict, impact: int | None, h
             events.append({"name": name, "tick": edges[position]} if edges is not None
                           else {"name": name, "atMs": starts[position]})
     custom = [parse_event(text, edges is not None) for text in args.event]
-    if edges is not None and not any(event["name"] == "end" for event in custom):
-        events.append({"name": "end", "tick": edges[-1]})
     placed = [place_event(event, starts, edges, args.tick_hz) for event in events + custom]
+    if edges is not None and not any(event["name"] == "end" for event in custom):
+        end = place_event({"name": "end", "tick": edges[-1]}, starts, edges, args.tick_hz)
+        if policy == "pingpong":
+            end["cycleEnd"] = True  # Only the generated edge follows the return frames added by package.
+        placed.append(end)
     return sorted(placed, key=lambda event: (event["atMs"], event["name"]))
 
 
@@ -699,7 +702,7 @@ def retime(args: argparse.Namespace) -> dict:
     default_policy = "cycle" if kind in GAIT_KINDS or kind in AMBIENT_KINDS else "oneshot"
     policy = args.policy or (selection["policy"] if selection and selection["policy"] else default_policy)
     rules = check_policy(kind, policy, indices, impact)
-    events = build_events(args, timeline, impact, hold)
+    events = build_events(args, timeline, impact, hold, policy=policy)
     contact = suggest_contact(clip, kind, indices, starts)
 
     extra: dict[str, Any] = {}

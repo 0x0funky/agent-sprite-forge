@@ -150,7 +150,7 @@ LIGHT = {"sun": {"colour": "#ffffff", "power": 1.0, "shadow": [.5, .3]}, "sky": 
          "haze": {"colour": "#ffffff", "air": 0.0, "beams": 0.0}}
 WIND = {"strength": 1.0, "speed": 1.0, "to": "right"}
 LOOK = {"corners": 0.0, "soft": .6, "saturation": 1.0, "contrast": 0.0, "round": 1.0, "foot": 1.0}
-WATER_KEYS = {"what", "pattern", "deep", "thin", "foam", "glint", "shines", "speed", "flow", "fall", "mirror", "waves", "overhang"}
+WATER_KEYS = {"what", "pattern", "deep", "thin", "foam", "glint", "shines", "speed", "flow", "fall", "mirror", "waves", "overhang", "smooth"}
 
 
 def _keys(what: str, entry: Any, needed: set[str], more: set[str]) -> dict[str, Any]:
@@ -224,6 +224,8 @@ def read_map(path: Path) -> dict[str, Any]:
     liquid = any(data["kinds"][kind].get("liquid") for kind in [data["base"], *(shape["kind"] for shape in data["land"])])
     if liquid:
         _keys("water", data.get("water"), {"deep"}, WATER_KEYS)
+        if not isinstance(data["water"].get("smooth", False), bool):
+            raise ValueError("water smooth needs true or false")
         if not data["water"].get("what") and not data["water"].get("pattern"):
             raise ValueError("water needs what (words for the painter: what its surface looks like) or pattern (a painting that repeats)")
     data["light"] = {**LIGHT, **_keys("light", data.get("light", {}), set(), set(LIGHT))}
@@ -1366,6 +1368,7 @@ def water_record(data: dict[str, Any]) -> dict[str, Any]:
     top = max(max(deep[3]), .01)
     return {"deep": deep, "thin": ramp(how["thin"], "water thin") if how.get("thin") else ramp(how["deep"], "water deep", .28),
             "drop": ramp(fall["colours"], "water fall colours") if fall.get("colours") else deep, "foam": _part(how["foam"], "water foam") if how.get("foam") else [round(.5 + .5 * c, 4) for c in deep[5]],
+            "smooth": how.get("smooth", False),
             "glint": float(how.get("glint", .6)), "shines": float(how.get("shines", 0)), "speed": float(how.get("speed", 1)), "mirror": float(how.get("mirror", 1)), "waves": float(how.get("waves", 1)),
             "tint": [round(.4 + .5 * c / top, 4) for c in deep[3]]}
 
@@ -1835,7 +1838,7 @@ def _run(ready: bytes, job: dict[str, Any], program: Path, size: tuple[int, int]
             elif message["kind"] == "played":
                 end.update(message)
             elif message["kind"] == "done":
-                end["graphics"] = message.get("graphics", "")
+                end["graphics"] = message.get("graphics") or ""  # null when the page lost its WebGL context
     return end
 
 

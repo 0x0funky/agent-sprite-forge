@@ -59,6 +59,10 @@ drawing hangs. "order" lists drawings with their ticks (1/60 s); a loop without 
 foot goes back as evenly as the ground. The "anchor" of a set is [column, row] on its canvas: the middle of the feet, and the
 first row under them.
 
+"small" in a move is for a figure that stays in its stance, breathing or waiting: how far it goes between its highest and its
+lowest drawing, in its own measures ("the head sinks only by the distance from the eye to the chin"). The order then keeps the
+painter to the stance of the sprite; without it painters let a figure that breathes stand up straight and squat.
+
 Seldom needed. In the plan: "key" (green, magenta or blue, the ground everything is painted on; else the tool picks the one
 farthest from the sprite's colours), "loose": true (keeps bits of three to seven dots that float beside the figure, sparks or
 petals). In a mark: "signal", its dye. In a move: "room": [w, h], the dots kept free for each drawing of the "keys" sheet, for a
@@ -104,6 +108,7 @@ KEYS = kp.KEYS
 SHEET = (1536, 1024)            # points of a sheet; every painter tried gives this shape
 CELLS = (8, 4)                  # points a dot, the larger one that fits: a painter keeps to squares that go evenly into the sheet,
                                 # and leaves those of 5, 6 or 7 points for squares of its own
+SMALL = (3, 2)                  # for the free key drawings of a tall figure, which are not read as dots
 GAP = 5                         # dots of empty ground between two drawings, at least
 GROUND = 60                     # lead of the key's channels from which a pixel is ground, at least
 KINDS = ("keys", "fit", "between", "even", "swap", "mend")
@@ -562,7 +567,8 @@ def on_ground(rgba: np.ndarray, key: str) -> np.ndarray:
 def portrait(work: Work) -> Image.Image:
     """The finished sprite, enlarged."""
     high, wide = work.dyed.shape[:2]
-    zoom = max(3, min(16, 880 // max(high, wide)))
+    side = max(high, wide)
+    zoom = min(16, 880 // side) if side <= 293 else max(1, 944 // side)
     page = Image.new("RGB", (1024, 1024), KEYS[work.key])
     large = Image.fromarray(work.dyed, "RGBA").resize((wide * zoom, high * zoom), Image.Resampling.NEAREST)
     page.paste(large, ((1024 - large.width) // 2, 952 - large.height), large)
@@ -674,7 +680,15 @@ def ask_keys(work: Work, name: str, entry: dict, size: Sequence[int]) -> tuple[s
     count, (columns, rows) = len(texts), grid_of(len(texts))
     high, wide = work.dyed.shape[:2]
     room = move.get("room") or [round(max(1.3 * wide, .95 * high)), round(1.15 * high)]
-    cell = next((c for c in CELLS if columns * (room[0] + GAP) <= size[0] // c and rows * (room[1] + 4) <= size[1] // c), CELLS[-1])
+
+    def fits(cell: int, across: int, up: int) -> bool:
+        return columns * (across + GAP) <= size[0] // cell and rows * (up + 4) <= size[1] // cell
+    cell = next((c for c in CELLS if fits(c, *room)), CELLS[-1] if fits(CELLS[-1], wide, high) else next((c for c in SMALL if fits(c, *room)), 0))
+    if not cell:
+        raise ValueError(f"move {entry['keys']}: {WORDS[count]} drawings of a figure of {wide} x {high} dots do not fit on one sheet; say the move in fewer sentences")
+    small = move.get("small")
+    if small is not None and not (isinstance(small, str) and small.strip()):
+        raise ValueError(f"move {entry['keys']}: \"small\" says how far the figure moves, in its own measures: \"the head sinks only by the distance from the eye to the chin\"")
     measure = Page(size, cell, work.key)
     measure.lay(work.drawing("sprite"), (measure.columns // 2, round(measure.rows * .7)))
     text = "\n\n".join(part for part in [
@@ -683,13 +697,22 @@ def ask_keys(work: Work, name: str, entry: dict, size: Sequence[int]) -> tuple[s
         f"{WORDS[count]} drawings are this same figure by the same hand, {view_of(work)}, with the same shapes, materials, markings and "
         "colours, the same outline, the same face and the same amount of detail.",
         f"The SECOND attached picture is exactly as large as your sheet and shows the same figure once, at the size it must have in your "
-        f"sheet, on square pixels of {cell} x {cell} points. It is only a measure: head, body, limbs and held things of all drawings are "
-        "exactly as large as there. Do not repeat its stance: every drawing has a pose of its own.",
+        f"sheet, on square pixels of {cell} x {cell} points. " + (
+            "It is a measure: head, body, limbs and held things of all drawings are exactly as large as there. And it is the stance: in ALL "
+            "drawings the figure stays in it, on the same feet at the same places, its legs as long and as bent as there. It never stands up "
+            "straighter and never squats." if small else
+            "It is only a measure: head, body, limbs and held things of all drawings are "
+            "exactly as large as there. Do not repeat its stance: every drawing has a pose of its own."),
         f"The sheet shows {work.what(entry['keys'])}:\n{listed(work, texts)}",
+        small and f"THE MOVEMENT IS SMALL: {work.say(small.strip().rstrip('.'))}. But the whole body takes part: legs, hips, back, chest, "
+        "shoulders, every limb and the head are a little different in every drawing.",
         work.rules(),
         "What stands on the ground stands on one invisible line in each row; what is in the air hangs above that line. There is empty "
-        "ground between the drawings: none touches its neighbour or the edge, nothing is cut off. Clear strong silhouettes and true "
-        "weight, like the key drawings of a master animator: the hips lead, loose cloth, hair and tails follow a moment later.",
+        "ground between the drawings: none touches its neighbour or the edge, nothing is cut off. " + (
+            "Quiet drawings with true weight, as a careful animator draws a figure that breathes: the trunk leads, limbs and head follow a "
+            "moment later, what hangs loose comes last." if small else
+            "Clear strong silhouettes and true "
+            "weight, like the key drawings of a master animator: the hips lead, loose cloth, hair and tails follow a moment later."),
         manner(work, None)] if part)
     return text, [("sprite", portrait(work)), ("size", measure.picture())], {"count": count, "cell": cell}
 

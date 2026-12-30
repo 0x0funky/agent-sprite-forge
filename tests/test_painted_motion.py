@@ -796,5 +796,44 @@ def test_a_plan_without_an_order_or_hands_gets_a_next_step_too(tmp_path):
     assert "check --plan" in MOTION.after_read(work_of(plan), "a", plan, ["a1", "a2"])
 
 
+def test_a_figure_that_breathes_stays_in_the_stance_of_the_sprite(tmp_path):
+    small = {**PLAN["moves"]["thrust"], "what": "he stands and breathes", "small": "the head sinks only by the distance from the eye to the chin."}
+    plan = plan_in(tmp_path / "plan", moves={"thrust": small})
+    tool("ask", "--plan", plan, "--sheet", "k", "--output-dir", tmp_path / "ask")
+    said = (tmp_path / "ask" / "prompt.txt").read_text(encoding="utf-8")
+    assert "And it is the stance" in said and "THE MOVEMENT IS SMALL: the head sinks only by the distance from the eye to the chin. But the whole body" in said
+    assert "a pose of its own" not in said and "silhouettes" not in said
+    tool("ask", "--plan", plan_in(tmp_path / "wide"), "--sheet", "k", "--output-dir", tmp_path / "ask-2")
+    said = (tmp_path / "ask-2" / "prompt.txt").read_text(encoding="utf-8")
+    assert "every drawing has a pose of its own" in said and "Clear strong silhouettes" in said and "SMALL" not in said
+    for wrong in (True, "", 3):
+        plan = plan_in(tmp_path / "plan", moves={"thrust": {**small, "small": wrong}})
+        assert '"small" says how far the figure moves' in tool("ask", "--plan", plan, "--sheet", "k", "--output-dir", tmp_path / "no", code=1)
+
+
+def tall(rows, wide):
+    page = np.zeros((rows, wide, 4), np.uint8)
+    page[:, :] = (*INK, 255)
+    page[1:-1, 1:-1] = (*COAT, 255)
+    page[1:rows // 6, 1:-1] = (*SKIN, 255)
+    return page
+
+
+@pytest.mark.parametrize("rows, wide, cell", [(100, 60, 4), (190, 170, 2), (140, 100, 3), (560, 300, 0)])
+def test_a_tall_figure_gets_its_free_drawings_too(tmp_path, rows, wide, cell):
+    plan = plan_in(tmp_path / "plan", marks={}, measure=[0, 0, wide, rows // 6], moves={"thrust": {**PLAN["moves"]["thrust"], "keys": ["he breathes"] * 6}})
+    Image.fromarray(tall(rows, wide), "RGBA").save(plan.parent / "guard.png")
+    if not cell:
+        assert "do not fit on one sheet; say the move in fewer sentences" in tool("ask", "--plan", plan, "--sheet", "k", "--output-dir", tmp_path / "ask", code=1)
+        return
+    assert tool("ask", "--plan", plan, "--sheet", "k", "--output-dir", tmp_path / "ask")["cell"] == cell
+    with Image.open(tmp_path / "ask" / "2-size.png") as opened:
+        page = np.array(opened.convert("RGB")).astype(int)
+    figure = np.abs(page - page[0, 0]).sum(-1) > 60
+    assert np.nonzero(figure.any(1))[0].size == rows * cell and np.nonzero(figure.any(0))[0].size == wide * cell
+    with Image.open(tmp_path / "ask" / "1-sprite.png") as opened:
+        assert max(opened.size) <= 1024
+
+
 def test_the_command_line():
     assert_cli_help(SKILL, "painted_motion")

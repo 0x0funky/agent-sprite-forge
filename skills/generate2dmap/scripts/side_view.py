@@ -956,7 +956,7 @@ def play(page_file: Path, output_dir: Path, *, keys: str | None = None, seconds=
             elif message["kind"] in ("played", "drawn"):
                 end.update(message)
             elif message["kind"] == "done":
-                end["graphics"] = message.get("graphics", "")
+                end["graphics"] = message.get("graphics") or ""  # null when the page lost its WebGL context
     shots.sort(key=lambda item: item[0])
     with forge_core.staged_output(output_dir, prefix=".side-play-") as folder:
         labelled = list(zip([name for name, _ in shots] if places else moments([name for name, _ in shots]), [picture for _, picture in shots]))

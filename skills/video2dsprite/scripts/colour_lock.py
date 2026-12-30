@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -443,7 +444,10 @@ def foreign_drift(frame: np.ndarray, master: Any) -> dict[str, float]:
 def _frames_of(folder: Path) -> list[np.ndarray]:
     if (folder / "frames").is_dir():
         folder = folder / "frames"
-    files = sorted(path for path in folder.glob("*.png") if path.is_file())
+    # numbers by value, as finish_frames reads them: sheet-10.png comes after sheet-9.png, not after sheet-1.png
+    files = sorted((path for path in folder.glob("*.png") if path.is_file()),
+                   key=lambda path: [int(part) if part.isdigit() else part.lower()
+                                     for part in re.split(r"(\d+)", path.name)])
     if not files:
         raise ColourLockError(f"no PNG frames in {folder}")
     return [np.asarray(forge_core.load_rgba(path)[0], np.uint8) for path in files]

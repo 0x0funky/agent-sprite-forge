@@ -66,6 +66,7 @@ python tools/install_skills.py --apply --host codex
 | | `pixel_look.py` | pixel looks（需指定）：`ask-master`/`master`、`ask-cast`/`cast`、`ask-pose`/`pose`、`ask-view`/`view`、`lineup`：照著參考圖的 1x 像素小人，照圖裡自己的格線讀出來；整組角色、姿勢與視角都從一張母圖出發 |
 | | `key_poses.py` | 動作的每個姿勢都在核准的設計圖旁邊重畫，再讀到同一組格線上：`design`、`sheet`、`ask`、`read`；`sway` 讓定格姿勢的頭髮、尾巴、布料從不動的根部彎曲 |
 | | `painted_motion.py` | 由生圖模型設計動作，不用影片：`ask`、`read`、`check`、`hands`、`join`；關鍵姿勢、畫在 sprite 自己格子上的乾淨版、中間的畫、單張修補、手、時間和事件 |
+| | `living_idle.py` | 站著也活著的角色：`parts`、`join`、`measure`；呼吸由生圖模型畫，頭和腳保留 sprite 自己的格子，圍巾、尾巴慢半拍跟上，會眨眼；石頭、盔甲這種硬的角色改成搬動每一塊；也能量任何一組待機有多少地方在動 |
 | | `solid_forms.py` | 會轉、會受光、會散架的東西：`show`、`ask`、`read`、`turn`、`slices`、`break`、`page` |
 | | `eight_ways.py` | 八個方向的小角色，附法線貼圖：`show`、`ask`、`read`、`join`；`top_down.py` 可以把整組放上地圖 |
 | | `breakable_parts.py`、`pixel_edit.py` | Boss 可以打斷的部位（每一種組合）；一格一格修圖 |
@@ -76,6 +77,7 @@ python tools/install_skills.py --apply --host codex
 | | `prepare_i2v_input.py`、`register_clip.py` | 建構式對位：以記錄的轉換放置輸入，再用一次反向轉換拉回，並做 take QC |
 | | `gait_loop.py`、`retime.py`、`animation_review.py` | 量測挑選走路／跑步／idle 循環與步幅；單次動作自動重新計時，以及 tick 上的 impact/hold 計時；分類候選 |
 | | `engine_export.py`、`validate_animation.py` | animation.json 3.0 加 WebM alpha、packed MP4 與行動裝置分級，前面有殘留閘門；解碼驗證；契約檢查 |
+| | `preview_gif.py` | 把完成的 PNG 幀或 animation.json 動作包做成循環播放的預覽 GIF；沿用每幀的時間，可用整數倍放大，也可加純色底 |
 | | `references/runtime/forge-runtime.mjs`、`packed-alpha-webgl.mjs` | 依距離驅動的走路、hit-stop、轉場；WebGL packed-alpha compositor |
 | generate2dmap | `extract_prop_pack.py` | 有錨點、腳印與 despill 的透明道具（prop_pack.v2） |
 | | `extract_terrain_tiles.py`、`extract_platform_strip.py` | 地形填充、覆蓋層、等角／六角與 Wang 列；平台頂部的表面與接縫 QC |

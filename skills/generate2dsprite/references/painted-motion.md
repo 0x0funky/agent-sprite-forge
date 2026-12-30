@@ -10,7 +10,8 @@ For figures seen from the side, on two legs or four, about 50 to 130 dots tall. 
 | only Grok paints here, no Codex, no Antigravity, no image API | a clip ([pixel-looks.md](pixel-looks.md) section 5): its video model keeps the body's size and the hands on the handle better than its painted key drawings do |
 | long soft motion, HD figures, a clip that is there already | a clip ([pixel-looks.md](pixel-looks.md) section 5, [battle-figures.md](battle-figures.md)) |
 | a move that is worth two models, with a painter and a video model at hand: a hero's leap, long hair, a cape | the movement from a clip, every drawing painted (section 7) |
-| a figure that only breathes | `pixel_motion.py breath`, no picture |
+| a hero, a partner, a boss that stands and waits: the idle one looks at for minutes | [living-idle.md](living-idle.md): the breath is painted, head and feet stay the sprite's own |
+| a small figure or a crowd that only has to breathe | `pixel_motion.py breath`, no picture |
 | a small figure on a map, seen from above, four to eight directions | [eight-directions.md](eight-directions.md) |
 
 All of them end in the same kind of set, so one character can have moves of every kind.

@@ -394,6 +394,36 @@ def test_pingpong_is_baked_into_one_cycle(tmp_path):
     assert manifest["pingpongBaked"] is True and manifest["loop"] is True and manifest["frameCount"] == 6
 
 
+@pytest.mark.parametrize("policy, explicit, end_ms, end_frame", [
+    ("pingpong", False, 800, 7),
+    ("pingpong", True, 500, 5),
+    ("cycle", False, 500, 4),
+])
+def test_retime_end_follows_only_the_generated_cycle_edge(tmp_path, policy, explicit, end_ms, end_frame):
+    clean, timed = tmp_path / "clean", tmp_path / "timed"
+    write_frames(clean, [body(dx=d) for d in range(5)])
+    retime = load_script(SKILL, "retime")
+    args = ["--frames-dir", str(clean), "--fps", "10", "--kind", "idle", "--policy", policy,
+            "--spans", "0:5", "--ticks", "6,6,6,6,6", "--event", "custom:turn@30t", "--output-dir", str(timed)]
+    if explicit:
+        args.extend(["--event", "end@30t"])
+    assert retime.main(args) == 0
+    manifest = E.package(options(clean, tmp_path / "out", fps=None, selection=str(timed / "selection.json")))
+    events = manifest["events"]
+    assert [e for e in events if e["name"] == "end"] == [{"name": "end", "atMs": end_ms, "frame": end_frame}]
+    assert next(e for e in events if e["name"] == "custom:turn")["atMs"] == 500
+    assert [e["atMs"] for e in events] == [0, 500, end_ms]
+
+
+def test_unmarked_pingpong_end_keeps_the_authored_time(tmp_path):
+    clean = tmp_path / "clean"
+    frames = write_frames(clean, [body(dx=d) for d in range(5)])
+    selection = selection_v2(tmp_path / "sel.json", frames, 0, 5, list(range(5)), [100] * 5,
+                             loopPolicy="pingpong", events=[{"name": "end", "atMs": 500}])
+    manifest = E.package(options(clean, tmp_path / "out", fps=None, selection=str(selection)))
+    assert manifest["events"] == [{"name": "end", "atMs": 500, "frame": 5}]
+
+
 def test_review_verdict_binding(tmp_path):
     clean = tmp_path / "clean"
     frames = write_frames(clean, [body(dx=d) for d in range(3)])
@@ -934,6 +964,35 @@ def test_tick_rows_expand_into_repeated_frames_for_video(tmp_path, monkeypatch):
     assert V_module().validate([tmp_path / "video"], ffprobe=False)["failed"] == []
 
 
+@pytest.mark.parametrize("hz,ticks,ms,back_ms", [
+    (60, [1, 1, 3], [17, 16, 50], 17),
+    (24, [2, 1, 1], [83, 42, 42], 41),
+])
+def test_pingpong_mirrors_ticks_before_rounding_to_ms(tmp_path, monkeypatch, hz, ticks, ms, back_ms):
+    FakeEncoders(monkeypatch)
+    clean = tmp_path / "clean"
+    frames = write_frames(clean, [body(dx=d) for d in range(3)])
+    selection = selection_v2(tmp_path / "ticks.json", frames, 0, 3, [0, 1, 2], ms,
+                             loopPolicy="pingpong", ticks=ticks, tickHz=hz)
+    png = E.package(options(clean, tmp_path / "png", fps=None, selection=str(selection)))
+    assert png["sourceIndices"] == [0, 1, 2, 1]
+    assert png["durationsMs"] == [*ms, back_ms]
+    video = E.package(options(clean, tmp_path / "video", fps=None, selection=str(selection), formats="png,packed"))
+    assert video["tickExpansion"]["ticks"] == [*ticks, ticks[1]]
+    assert video["fpsRational"] == f"{hz}/1"
+    assert sum(video["durationsMs"]) == sum(png["durationsMs"])
+
+
+def test_pingpong_at_the_fps_cap_keeps_every_tick(tmp_path):
+    clean = tmp_path / "clean"
+    frames = write_frames(clean, [body(dx=d) for d in range(5)])
+    selection = selection_v2(tmp_path / "ticks.json", frames, 0, 5, range(5), [17, 16, 17, 17, 16],
+                             loopPolicy="pingpong", ticks=[1] * 5, tickHz=60, fps="15/1")
+    manifest = E.package(options(clean, tmp_path / "out", fps=None, selection=str(selection)))
+    assert manifest["sourceIndices"] == [0, 1, 2, 3, 4, 3, 2, 1]
+    assert manifest["fpsRational"] == "60/1"
+
+
 def test_held_frames_expand_at_the_source_rate(tmp_path, monkeypatch):
     """D21: gait_loop drops held duplicates and gives the kept frame their time; the durations are whole
     source frames (24 fps), so the video repeats the held frame at 24 fps."""
@@ -960,14 +1019,14 @@ def test_expand_ticks_rules():
 
 def test_cycles_stay_whole_and_tool_version_is_the_package_version(tmp_path):
     """Reviewer nit: a whole cycle count is re-emitted as an integer. D29: QA envelopes record the package
-    version 1.1.3."""
+    version 1.2.1."""
     clean = tmp_path / "clean"
     frames = write_frames(clean, [body(dx=d) for d in range(4)])
     selection = selection_v2(tmp_path / "sel.json", frames, 0, 4, [0, 1, 2, 3], [83, 83, 84, 83], cycles=2)
     manifest = E.package(options(clean, tmp_path / "out", fps=None, selection=str(selection)))
     assert manifest["cycles"] == 2 and isinstance(manifest["cycles"], int)
-    assert manifest["qa"]["tool"] == {"name": "engine_export.py", "version": "1.1.3"}
-    assert read(tmp_path / "out" / "provenance.json")["version"] == "1.1.3"
+    assert manifest["qa"]["tool"] == {"name": "engine_export.py", "version": "1.2.1"}
+    assert read(tmp_path / "out" / "provenance.json")["version"] == "1.2.1"
 
 
 def test_cli_summary_and_internal_errors(tmp_path, monkeypatch, capsys):

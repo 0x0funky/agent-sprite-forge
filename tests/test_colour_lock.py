@@ -143,3 +143,12 @@ def test_cli_measure_prints_one_ascii_json_line(tmp_path, master):
     assert result.stdout.isascii() and len(result.stdout.strip().splitlines()) == 1
     summary = json.loads(result.stdout)
     assert summary["sets"][0]["hueFlipsPerPair"] > 0 and summary["masterColours"] >= 10
+
+
+def test_frames_of_counts_numbers_by_value(tmp_path):
+    from PIL import Image
+    for index in range(1, 12):
+        frame = np.zeros((4, 4, 4), np.uint8)
+        frame[0, 0] = (index, 0, 0, 255)
+        Image.fromarray(frame, "RGBA").save(tmp_path / f"sheet-{index}.png")
+    assert [int(frame[0, 0, 0]) for frame in CL._frames_of(tmp_path)] == list(range(1, 12))

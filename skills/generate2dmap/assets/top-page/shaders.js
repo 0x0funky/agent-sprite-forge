@@ -80,10 +80,29 @@ void main() { ivec2 p = ivec2(gl_FragCoord.xy) + cam - at.xy;
 
   /* ---- the ground: painted, its tufts bent in the wind; the liquid in place of the painted blue */
   const groundF = head + wind + `
-uniform sampler2D ground, groundN, groundK, flow, water, mirrored; uniform ivec2 cam, land; uniform vec3 deep[6], thin[6], drop[6], foam, tint; uniform float glint, shines, speed, mirrors, waves;
+uniform sampler2D ground, groundN, groundK, flow, water, mirrored; uniform ivec2 cam, land; uniform vec3 deep[6], thin[6], drop[6], foam, tint; uniform float glint, shines, speed, mirrors, waves; uniform int smoothWater;
 layout(location = 0) out vec4 o0; layout(location = 1) out vec4 o1;
 ivec2 in_(ivec2 q) { return clamp(q, ivec2(0), land - 1); }
 float level(vec2 p, bool fall) { ivec2 q = ivec2(floor(p)) & 255; vec2 v = texelFetch(water, q, 0).rg; return floor((fall ? v.g : v.r) * 255. / 40. + .5); }
+/* Interpolate the painted levels across the repeat seam, still shading one logical cell at a time. */
+float surfaceAt(vec2 p) {
+  vec2 a = floor(p), u = fract(p);
+  return mix(mix(level(a, false), level(a + vec2(1, 0), false), u.x),
+             mix(level(a + vec2(0, 1), false), level(a + vec2(1, 1), false), u.x), u.y);
+}
+float rippleLevel(vec2 w, vec2 flowDir, float distanceToBank, float t) {
+  /* Slow near banks and rocks. Use the map's flow vector, including its magnitude for still water. */
+  float speedHere = mix(2., 6., smoothstep(0., 24., distanceToBank));
+  const float rate = .17;
+  float phase = t * rate + .12 * sin(dot(w, vec2(.038, .017)));
+  float a = fract(phase), b = fract(phase + .5);
+  vec2 scale = vec2(1.12, 1.45), delta = flowDir * speedHere * scale / rate;
+  vec2 uv = w * scale + vec2(1.5 * sin(w.y * .17 + t * .95), .65 * sin(w.x * .083 + t * 1.35));
+  /* Each sample has zero weight and zero weight derivative when its coordinates wrap. */
+  float la = surfaceAt(uv - delta * (a - .5)), lb = surfaceAt(uv - delta * (b - .5) + vec2(97., 41.));
+  float ripple = mix(lb, la, .5 - .5 * cos(6.2831853 * a));
+  return clamp(.58 + .72 * ripple + .4 * smoothstep(3.3, 4.8, ripple), 0., 5.);
+}
 void main() {
   ivec2 cell = ivec2(gl_FragCoord.xy) + cam, p = in_(cell); vec4 k = texelFetch(groundK, p, 0); int code = int(k.r * 255. + .5); vec2 w = vec2(cell);
   if ((code & 32) == 0) {
@@ -93,17 +112,39 @@ void main() {
     vec3 c = texelFetch(ground, from, 0).rgb; vec4 n = texelFetch(groundN, from, 0); if (!found && own.z > .12) c *= .78; if ((code & 16) != 0) c *= 1. + .17 * (g - .36 * wind.x);
     o0 = vec4(c, 0.); o1 = vec4(n.xy, 0., 0.); return;
   }
-  /* the liquid: two layers of the painted pattern drift with the flow, whole cell by whole cell */
+  /* the liquid: two layers of the painted pattern drift with the flow */
   bool fall = (code & 1) == 1; float t = time * speed, far = k.b * 255. / 4.; vec4 f4 = texture(flow, (w + .5) / vec2(land)); vec2 f = (f4.xy * 255. - 128.) / 100.; float up = f4.z * 255., l; vec3 c; float shine = 0.;
   if (fall) { float a = level(vec2(w.x, w.y - floor(t * 92.)), true), b = level(vec2(w.x * 1. + 71., w.y * .8 - floor(t * 61.)), true); l = max(a, b - 1.); float spray = texture(noise, vec2(w.x / 60. + t * .35, w.y / 60. + t * .8)).b; l = min(5., l + floor(k.g * 3.6 * (.45 + .8 * spray))); c = drop[int(max(l, 0.))]; c *= .80 + .20 * smoothstep(0., 5., min(far, 6.)); float lip = up - 1.5 - 3. * texelFetch(noise, ivec2(cell.x, 9) & 255, 0).b; if (lip < 0.) c = mix(thin[3], foam, .35); else if (lip < 2.) c = mix(c, foam, .30); }
   else {
-    float a = fract(t * .11), b = fract(t * .11 + .5), q = abs(a * 2. - 1.); vec2 d = f * 150.; float la = level(w - floor(d * a), false), lb = level(w - floor(d * b) + vec2(97., 41.), false), mixd = q + (texelFetch(noise, cell & 255, 0).b - .5) * .35; l = mixd < .5 ? la : lb;
-    float bottom = smoothstep(2., 20., far + (texture(noise, w / 90.).g - .5) * 9.); bottom = floor(bottom * 5. + .5) / 5.; float still = level(w * .5 + vec2(sin(t * .4) * 3., t * 2.), false);
-    int i = int(l); c = mix(thin[i], deep[i], bottom); int wob = int(round((sin(w.y * .62 + t * 3.1) * 1.1 + sin(w.y * .23 - t * 2.2) * .9) * waves)); ivec2 at = ivec2(gl_FragCoord.xy) + ivec2(wob, 0); vec4 r = texelFetch(mirrored, clamp(at, ivec2(0), textureSize(mirrored, 0) - 1), 0);
-    if (r.a > .5 && l < 3.5) c = mix(c, r.rgb * tint, .5 * mirrors); else if (l < 2.5) c = mix(c, thin[4], (.05 + .05 * still) * mirrors);
-    float edge = far + sin(t * 1.5 + texture(noise, w / 70.).g * 18.) * .9; if (edge < 1.7) c = mix(c, foam, .72); else { float ring = 4.6 + 1.7 * sin(t * .9 + texture(noise, w / 120. + .3).r * 12.), broken = texture(noise, w / 60. + vec2(t * .012, 0.)).g; if (abs(far - ring) < .55 && broken > .48) c = mix(c, foam, .46); }
+    if (smoothWater != 0) l = rippleLevel(w, f, far, t);
+    else {
+      float a = fract(t * .11), b = fract(t * .11 + .5), q = abs(a * 2. - 1.); vec2 d = f * 150.; float la = level(w - floor(d * a), false), lb = level(w - floor(d * b) + vec2(97., 41.), false), mixd = q + (texelFetch(noise, cell & 255, 0).b - .5) * .35; l = mixd < .5 ? la : lb;
+    }
+    float bottom = smoothstep(2., 20., far + (texture(noise, w / 90.).g - .5) * 9.); bottom = floor(bottom * 5. + .5) / 5.;
+    int i = int(l); c = mix(thin[i], deep[i], bottom);
+    int wob = int(round((sin(w.y * .62 + t * 3.1) * 1.1 + sin(w.y * .23 - t * 2.2) * .9) * waves)); ivec2 at = ivec2(gl_FragCoord.xy) + ivec2(wob, 0); vec4 r = texelFetch(mirrored, clamp(at, ivec2(0), textureSize(mirrored, 0) - 1), 0);
+    if (smoothWater != 0) {
+      int j = min(i + 1, 5);
+      c = mix(c, mix(thin[j], deep[j], bottom), smoothstep(.22, .78, fract(l)));
+      if (r.a > .5) c = mix(c, r.rgb * tint, .48 * mirrors * (1. - smoothstep(2.4, 4., l)));
+      else {
+        float still = surfaceAt(w * .5 + vec2(sin(t * .4) * 3., -t * 1.2));
+        c = mix(c, thin[4], (.04 + .035 * still) * mirrors * (1. - smoothstep(1.5, 3., l)));
+      }
+    } else {
+      float still = level(w * .5 + vec2(sin(t * .4) * 3., t * 2.), false);
+      if (r.a > .5 && l < 3.5) c = mix(c, r.rgb * tint, .5 * mirrors); else if (l < 2.5) c = mix(c, thin[4], (.05 + .05 * still) * mirrors);
+    }
+    float edge = far + sin(t * 1.5 + texture(noise, w / 70.).g * 18.) * .9;
+    float ring = 4.6 + 1.7 * sin(t * .9 + texture(noise, w / 120. + .3).r * 12.), broken = texture(noise, w / 60. + vec2(t * .012, 0.)).g;
+    if (smoothWater != 0) {
+      c = mix(c, foam, .58 * (1. - smoothstep(.8, 2.2, edge)));
+      c = mix(c, foam, .36 * (1. - smoothstep(.12, .86, abs(far - ring))) * smoothstep(.42, .61, broken));
+    } else if (edge < 1.7) c = mix(c, foam, .72);
+    else if (abs(far - ring) < .55 && broken > .48) c = mix(c, foam, .46);
     float spray = k.g; if (spray > .04) { float a = texture(noise, vec2(w.x / 74. + sin(t * 1.1) * .05, w.y / 48. - t * .16)).b, b = texture(noise, vec2(w.x / 40. - t * .09, w.y / 30. - t * .22)).b; float v = spray * 1.5 + a * .5 + b * .35 - .62; if (v > .62) c = mix(c, foam, .92); else if (v > .40) c = mix(c, foam, .55); else if (v > .26) c = mix(c, foam, .22); }
-    if (l > 4.5) { float tw = texelFetch(noise, (cell + ivec2(int(t * 3.) * 37, int(t * 3.) * 61)) & 255, 0).b; if (tw > .62) shine = glint; }
+    if (smoothWater != 0) shine = glint * .52 * smoothstep(3.65, 4.65, l) * (.55 + .45 * sin(t * 2.1 + w.x * .2 + w.y * .14));
+    else if (l > 4.5) { float tw = texelFetch(noise, (cell + ivec2(int(t * 3.) * 37, int(t * 3.) * 61)) & 255, 0).b; if (tw > .62) shine = glint; }
     if (up < 7.5) c *= mix(.56, 1., smoothstep(1.5, 8., up));
   }
   shine = max(shine, shines * (.40 + .12 * l)); o0 = vec4(c, min(shine, 1.)); o1 = vec4(.5, .5, 0., 1. / 255.);

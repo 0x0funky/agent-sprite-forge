@@ -423,6 +423,16 @@ def test_estimate_key_falls_back_to_native_alpha_or_declared():
     assert not info["valid"] and info["source"] == "declared" and key.tolist() == [255.0, 0.0, 255.0]
 
 
+def test_estimate_key_falls_back_when_no_pixel_is_near_the_median():
+    """Two equal panels can put the first median more than 48 away from either colour."""
+    rgb = np.full((32, 64, 3), (0, 255, 0), np.uint8)
+    rgb[:, 32:] = (0, 128, 0)
+    key, info = fm.estimate_key(rgb, "green")
+    assert not info["valid"] and info["source"] == "declared" and info["reason"]
+    assert key.tolist() == [0, 255, 0]
+    json.dumps(info, allow_nan=False)
+
+
 def test_key_material_share_counts_design_purple():
     """report v2 5.1 auto rule: a navy design owns no key material; purple and pink costumes do."""
     assert fm.key_material_share(fx.plain_body(), "#ff00ff") == 0.0
@@ -580,6 +590,25 @@ def test_soft_matte_green_key_and_native_alpha_bound():
     rgba = np.dstack([fx.outlined_disk()[0], np.full((96, 96), 255, np.uint8)])
     rgba[:, :48, 3] = 0
     assert fm.soft_matte(rgba, key="#ff00ff")[:, :48, 3].max() == 0
+
+
+@pytest.mark.parametrize("refine", ["none", "guided"])
+@pytest.mark.parametrize("local_background", [0, 12])
+def test_soft_matte_mattes_the_subject_box_only(monkeypatch, refine, local_background):
+    """Empty backdrop round a subject costs no matting, wherever the subject is, and never changes a byte."""
+    disk = fx.outlined_disk()[0]
+    params, options = replace(fm.KeyParams(), refine=refine), {"key": "#ff00ff", "local_background": local_background}
+    alone = fm.soft_matte(disk, params, **options)
+    real, shapes = fm.forge_core.distance_to, []
+    monkeypatch.setattr(fm.forge_core, "distance_to", lambda mask, cap: shapes.append(mask.shape) or real(mask, cap))
+    for top, left in ((0, 0), (90, 170), (204, 304)):
+        canvas = np.full((300, 400, 3), (255, 0, 255), np.uint8)
+        canvas[top:top + 96, left:left + 96] = disk
+        expected = np.zeros((300, 400, 4), np.uint8)
+        expected[top:top + 96, left:left + 96] = alone
+        assert np.array_equal(fm.soft_matte(canvas, params, **options), expected)
+    assert all(max(shape) <= 96 for shape in shapes), shapes
+    assert not fm.soft_matte(np.full((40, 50, 3), (255, 0, 255), np.uint8), params, **options).any()
 
 
 @pytest.mark.perf
@@ -822,6 +851,19 @@ def test_matte_qa_flags_residue():
     assert required <= set(soft) and json.loads(json.dumps(soft)) == soft
 
 
+def test_matte_qa_counts_pockets_on_visible_pixels_and_residue_on_opaque_ones():
+    # Three visible pixels exactly at the pocket threshold. The first has alpha below 128.
+    # Subtracting in uint8 would wrap the leftmost pixel's negative green dominance.
+    rgba = np.array([[(100, 75, 100, 255), (0, 241, 2, 0), (3, 241, 2, 127), (0, 241, 2, 128),
+                      (3, 241, 2, 255), (3, 241, 2, 0), (0, 241, 2, 255)]], np.uint8)
+    key = (1.5, 241, 2)
+    report = fm.matte_qa(rgba, key, key_tolerance=3, min_pocket_area=3)
+    assert report["opaque_key_px"] == 3 and report["outer_ring_spill_fraction"] == 4 / 5
+    assert report["enclosed_key_pockets"] == 1
+    cleaned, count = fm.remove_enclosed_pockets(rgba, key, min_area=3, max_dist=1.5)
+    assert count == 1 and cleaned[0, :, 3].tolist() == [255, 0, 0, 0, 0, 0, 255]
+
+
 def test_key_still_soft_has_soft_edges_and_no_magenta():
     """S24, report v2 P2-2: the still key has soft edges and leaves no magenta (Codex and Grok keys)."""
     for scene in (fx.codex_png_noisy(), fx.grok_jpeg_pink()):
@@ -832,6 +874,15 @@ def test_key_still_soft_has_soft_edges_and_no_magenta():
         assert info["qa"]["outer_ring_spill_fraction"] <= 0.01
         assert int((_visible_fringe(keyed) > 8).sum()) == 0
         assert np.abs(np.asarray(info["key"]) - scene["key"]).max() <= 3
+
+
+def test_key_still_keeps_native_alpha_when_the_border_median_has_no_neighbours():
+    """Both costumes are near magenta, but neither is near their median."""
+    rgba = np.zeros((64, 128, 4), np.uint8)
+    rgba[6:58, 8:56] = (255, 0, 102, 255)
+    rgba[6:58, 72:120] = (102, 0, 255, 255)
+    image, info = fm.key_still(rgba)
+    assert info["quality"] == "native_alpha" and np.array_equal(np.asarray(image), rgba)
 
 
 def test_key_still_auto_modes():

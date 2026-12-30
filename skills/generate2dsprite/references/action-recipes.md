@@ -26,7 +26,7 @@ Phase lists, grid shapes and project presets for sprite briefs. Combine them wit
 
 ### Idle
 
-Neutral stance with subtle motion: a weight shift or breathing, secondary hair and cloth motion, the strongest accent just before the loop returns. A massive grounded boss keeps both feet and the pelvis fixed: compress the torso, pulse an inner core, settle the shoulders and let attached ornaments follow a beat later; forbid whole-body sideways translation.
+Neutral stance with subtle motion: a weight shift or breathing, secondary hair and cloth motion, the strongest accent just before the loop returns. A massive grounded boss keeps both feet and the pelvis fixed: compress the torso, pulse an inner core, settle the shoulders and let attached ornaments follow a beat later; forbid whole-body sideways translation. (A sheet is for frames a user supplies or for a quick draft; the idle of a finished pixel sprite is made in [living-idle.md](living-idle.md).)
 
 ### Walk, run, hover
 

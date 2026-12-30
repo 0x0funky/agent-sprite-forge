@@ -51,6 +51,7 @@ if _HERE not in sys.path:
 import forge_av  # noqa: E402  (the skill's vendored copies)
 import forge_core  # noqa: E402
 import forge_matte  # noqa: E402
+import retime  # noqa: E402  (same skill: tick edges)
 
 ENGINE_EXPORT_VERSION = "3.0.0"  # the animation.json 3.0 writer; QA envelopes record the package version (D29)
 TOOL_VERSION = forge_core.FORGE_PACKAGE_VERSION
@@ -543,13 +544,23 @@ def cap_timeline(timeline: Timeline, max_fps: Fraction) -> tuple[Timeline, list[
     return capped, positions
 
 
-def bake_pingpong(timeline: Timeline) -> Timeline:
+def bake_pingpong(timeline: Timeline, selection: Mapping | None = None) -> Timeline:
     """Forward then back without repeating the end frames (0 1 2 3 2 1), as one cycle."""
     count = len(timeline.indices)
     if count < 3:
         return timeline
     order = list(range(count)) + list(range(count - 2, 0, -1))
     indices = [timeline.indices[i] for i in order]
+    if selection and selection.get("ticks"):
+        # One tick at 60 Hz can take 16 or 17 ms. Round the edges after mirroring the ticks.
+        hz = selection["tickHz"]
+        ticks = [selection["ticks"][i] for i in order]
+        durations, edges = retime.tick_durations(ticks, hz)
+        # Only trust the tick grid if it reproduces the selection's forward timing.
+        if tuple(durations[:count]) == timeline.durations and min(durations) > 0:
+            seconds = Fraction(edges[-1], hz)
+            return Timeline(tuple(indices), tuple(durations), len(indices) / seconds, seconds,
+                            constant=min(ticks) == max(ticks))
     if timeline.constant and timeline.uniform:
         return constant_timeline(indices, timeline.rate)
     return duration_timeline(indices, [timeline.durations[i] for i in order])
@@ -622,6 +633,8 @@ def _event_list(raw: Any, total_ms: int, label: str) -> list[dict]:
             raise ValueError(f"{label} event {name} at {at} ms lies outside the {total_ms} ms clip (events may sit "
                              f"at 0..{total_ms} ms, the end edge included)")
         event = {"name": name, "atMs": at}
+        if name == "end" and at == total_ms and item.get("cycleEnd") is True:
+            event["cycleEnd"] = True
         if "data" in item:
             event["data"] = item["data"]
         events.append(event)
@@ -706,7 +719,7 @@ def load_selection(path: Path, count: int, frame_hash: Any, declared: Fraction |
         if data.get(key) is not None:
             value = _finite(data[key], f"selection {key}", positive=True)
             extras[key] = value if isinstance(value, int) else float(value)  # a whole cycle count stays an integer
-    tick_hz = None
+    ticks = tick_hz = None
     if schema == SELECTION_V2 and data.get("ticks") is not None:
         ticks = data["ticks"]
         if not isinstance(ticks, list) or len(ticks) != len(timeline.indices):
@@ -719,7 +732,7 @@ def load_selection(path: Path, count: int, frame_hash: Any, declared: Fraction |
         "events": _event_list(raw_events, total, "selection"),
         "impactMs": _instant(data.get("impactMs"), total, "selection impactMs"),
         "holdMs": _instant(data.get("holdMs"), total, "selection holdMs"),
-        "extras": extras, "terminal": data.get("terminal") is True, "fps": rate, "tickHz": tick_hz,
+        "extras": extras, "terminal": data.get("terminal") is True, "fps": rate, "ticks": ticks, "tickHz": tick_hz,
         "summary": {"schema": schema, "start": start, "endExclusive": end, "status": status or None,
                     "method": data.get("method"), "loopPolicy": policy, "sha256": digest_sha},
     }
@@ -1320,7 +1333,7 @@ def _clip(opts: PackageOptions, paths: Sequence[Path], frame_hash: _FrameHashes)
             extras[key] = value
     baked = policy == "pingpong" and len(timeline.indices) >= 3
     if baked:
-        timeline, policy = bake_pingpong(timeline), "cycle"
+        timeline, policy = bake_pingpong(timeline, selection), "cycle"
     expansion = None
     if (opts.video_formats or opts.tiers) and not timeline.uniform:
         rates = _tick_rates(selection)
@@ -1334,6 +1347,15 @@ def _clip(opts: PackageOptions, paths: Sequence[Path], frame_hash: _FrameHashes)
         timeline, expansion = expanded
     input_rate = timeline.rate
     timeline, _ = cap_timeline(timeline, MAX_FPS)
+    # An authored end at the turn has the same timestamp as retime's generated end.
+    # Only the latter follows the final edge of the packaged timeline.
+    moved_end = False
+    for event in events:
+        if event.pop("cycleEnd", False) and baked:
+            event["atMs"] = timeline.total_ms
+            moved_end = True
+    if moved_end:
+        events.sort(key=lambda event: event["atMs"])
     return _Clip(timeline, policy, events, impact, hold, extras, selection and selection["summary"], baked,
                  timeline.rate != input_rate, input_rate, terminal, expansion)
 

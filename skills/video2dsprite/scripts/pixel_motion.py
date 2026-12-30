@@ -80,6 +80,7 @@ if str(HERE) not in sys.path:
 import forge_av  # noqa: E402  (this skill's vendored copies)
 import forge_core  # noqa: E402
 import forge_pixelgrid as pg  # noqa: E402
+import gait_loop  # noqa: E402
 
 TOOL_NAME = "pixel_motion"
 TOOL_VERSION = forge_core.FORGE_PACKAGE_VERSION
@@ -565,7 +566,7 @@ def load_frames(folder: Path) -> tuple[dict, list[np.ndarray], np.ndarray]:
     record = forge_core.read_json(record_path)
     if not isinstance(record, dict) or record.get("schema") != FRAMES_SCHEMA:
         raise MotionError(f"{record_path.name} is not a {FRAMES_SCHEMA}")
-    files = sorted((folder / "frames").glob("frame_*.png"))
+    files = sorted((folder / "frames").glob("frame_*.png"), key=gait_loop.natural_key)
     if len(files) != record["clip"]["frames"]:
         raise MotionError(f"{folder / 'frames'} holds {len(files)} frames, the record says {record['clip']['frames']}")
     frames = [np.array(Image.open(f).convert("RGBA")) for f in files]
@@ -1888,7 +1889,7 @@ def cmd_poses(o: argparse.Namespace) -> dict:
         if not (folder / "motion.json").is_file():
             raise MotionError(f"--from {text}: no motion.json in {folder} (finish, breath and walk4 write such a folder)")
         record = json.loads((folder / "motion.json").read_text(encoding="utf-8"))
-        files = sorted((folder / "clean").glob("*.png"))
+        files = sorted((folder / "clean").glob("*.png"), key=gait_loop.natural_key)
         if picks is not None and not all(0 <= pick < len(files) for pick in picks):
             raise MotionError(f"--from {text}: the set has the drawings 0 to {len(files) - 1}")
         wanted.append((name, record["anchor"], [files[pick] for pick in (picks if picks is not None else range(len(files)))]))

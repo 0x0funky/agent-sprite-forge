@@ -55,6 +55,7 @@ if _HERE not in sys.path:
 import forge_av as fa  # noqa: E402  (this skill's vendored copies; never a sibling skill's)
 import forge_core as fc  # noqa: E402
 import forge_matte as fm  # noqa: E402
+from gait_loop import natural_key  # noqa: E402
 
 TOOL_VERSION = fc.FORGE_PACKAGE_VERSION  # QA envelopes record the package version (D29)
 RAW_DIR, CLEAN_DIR = "frames-raw", "frames-clean"
@@ -993,6 +994,12 @@ def _matte_one(index: int, paths: Sequence[Path], settings: MatteSettings, plan:
     return pixels, keyed, stats, guard
 
 
+def _write_one(keyed: np.ndarray, target: Path) -> str:
+    """Write one keyed frame and return the sha256 of the file."""
+    fc.save_png(keyed, target)
+    return fc.sha256_file(target)
+
+
 def key_frames(raw_dir: Path, clean_dir: Path, settings: MatteSettings = MatteSettings(), *,
                reference: np.ndarray | None = None, profile: dict | None = None,
                despill_sample: tuple[list, list] | None = None, tool: str = "video2dsprite.py clean",
@@ -1009,13 +1016,13 @@ def key_frames(raw_dir: Path, clean_dir: Path, settings: MatteSettings = MatteSe
     rule judge the clip, not a trimmed window. Returns the matte report
     (video2dsprite.matte_report.v1, a QA envelope); a ``clean_dir`` that
     already holds keyed frames is refused. ``workers`` threads decode,
-    estimate and matte frames (None or 0: min(4, CPUs), see frame_workers);
-    the hysteresis, QA and writing stay in order, so the bytes never depend
-    on it.
+    estimate and matte frames (None or 0: min(4, CPUs), see frame_workers)
+    and one more writes them; the hysteresis, QA and writing stay in order,
+    so the bytes never depend on it.
     """
     settings.validate()
     raw_dir, clean_dir = Path(raw_dir), Path(clean_dir)
-    paths = sorted(raw_dir.glob("frame_*.png")) or sorted(raw_dir.glob("raw_*.png"))
+    paths = sorted(raw_dir.glob("frame_*.png"), key=natural_key) or sorted(raw_dir.glob("raw_*.png"), key=natural_key)
     if not paths:
         raise FrameInputError(f"no raw frames in {raw_dir} (expected frame_*.png or raw_*.png)")
     _ensure_dir(clean_dir)
@@ -1027,20 +1034,21 @@ def key_frames(raw_dir: Path, clean_dir: Path, settings: MatteSettings = MatteSe
         for warning in plan.warnings:
             log(f"warning: {warning}")
     hysteresis = _LocalAlphaHysteresis() if plan.temporal_active else None
-    rows, outputs, digests = [], [], []
+    rows, outputs, writes = [], [], []
     flips_before = flips_after = 0.0
     pairs = 0
     previous = None
     post_despill = settings.matte != "soft" and plan.despill_applied != "off"
     matte_one = functools.partial(_matte_one, paths=paths, settings=settings, plan=plan)
     # closing() stops the threads before an error leaves key_frames (and staged_output removes the stage)
-    with contextlib.closing(ordered_map(matte_one, range(len(paths)), workers)) as stream:
+    with (ThreadPoolExecutor(max_workers=1, thread_name_prefix="video2dsprite-write") as writer,
+          contextlib.closing(ordered_map(matte_one, range(len(paths)), workers)) as stream):
         for index, (pixels, keyed, stats, guard) in enumerate(stream):
             key_rgb = plan.keys[index]
             before = keyed[..., 3].copy()
             if hysteresis is not None:
                 keyed[..., 3] = hysteresis.push(before)
-                keyed[keyed[..., 3] == 0, :3] = 0
+                keyed[..., :3] *= keyed[..., 3:] != 0
             if previous is not None and previous[0].shape == pixels[..., :3].shape:
                 pair = _local_pair_flip_counts(previous[0], pixels[..., :3], previous[1], before, previous[2],
                                                keyed[..., 3])
@@ -1059,13 +1067,16 @@ def key_frames(raw_dir: Path, clean_dir: Path, settings: MatteSettings = MatteSe
                 qa = {**qa, **{name: final[name] for name in ("outer_ring_spill_fraction", "semitransparent_fraction",
                                                               "visible_px")}}
             target = clean_dir / f"clean_{index:04d}.png"
-            fc.save_png(keyed, target)
             outputs.append(target)
-            digests.append(fc.sha256_file(target))
+            writes.append(writer.submit(_write_one, keyed, target))
+            if index >= 2 * workers:
+                writes[index - 2 * workers].result()  # at most 2 x workers frames wait for the disk
             rows.append({"index": index, "key": _round_key(key_rgb), "passthrough": plan.passthrough[index],
                          **{name: qa[name] for name in _FRAME_FIELDS}, **stats})
-            if log and ((index + 1) % 25 == 0 or index + 1 == len(paths)):
-                log(f"  keyed {index + 1}/{len(paths)}")
+            if (index + 1) % 25 == 0 or index + 1 == len(paths):
+                digests = [write.result() for write in writes]  # a frame counts as keyed once it is written
+                if log:
+                    log(f"  keyed {index + 1}/{len(paths)}")
     flips = (flips_before / pairs, flips_after / pairs) if pairs else None
     report = _matte_report(settings, plan, rows, outputs, digests, flips, profile, clean_dir, tool)
     fc.write_json(clean_dir / MATTE_REPORT, report)
@@ -1092,7 +1103,7 @@ def clean_frames(
         old.unlink()
     (clean_dir / MATTE_REPORT).unlink(missing_ok=True)
     key_frames(raw_dir, clean_dir, MatteSettings.legacy(dist, key_mode, despill))
-    return sorted(clean_dir.glob("clean_*.png"))
+    return sorted(clean_dir.glob("clean_*.png"), key=natural_key)
 
 
 def _check_matte_gate(report: dict, settings: MatteSettings) -> None:
@@ -1231,7 +1242,7 @@ def sample_and_export(
     """Sample even-index frame sets from ``clean_dir`` into ``out_dir/sprite``; paths are output-relative."""
     if duration is not None and (not math.isfinite(duration) or duration <= 0):
         raise ValueError("playback-duration must be positive and finite")
-    cleans = sorted(Path(clean_dir).glob("clean_*.png"))
+    cleans = sorted(Path(clean_dir).glob("clean_*.png"), key=natural_key)
     if not cleans:
         raise FrameInputError(f"no cleaned frames in {clean_dir}")
     out_dir = Path(out_dir)

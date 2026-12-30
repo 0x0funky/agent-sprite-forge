@@ -42,7 +42,7 @@ The input is `generate2dmap.map_bundle.v2` (`references/schemas/map.schema.json#
 | tile `collision` | `physics_layer_0/polygon_N/points`, centred on the tile (rect 8x8 at 0,0 in a 16 px tile is -8,-8 .. 0,0); ellipses become 32-gons; a `walkable: false` tile without shapes gets its whole cell; shapes without area are dropped |
 | tile `properties.walkable` | custom data layer 0 `walkable` (bool) |
 | tiles layer | `TileMapLayer`, `tile_map_data` format 0 (x, y, source, atlas x, atlas y, alternative) |
-| image layer | `Sprite2D`, `centered = false` at 0,0 |
+| image layer | `Sprite2D`, `centered = false`, positioned at the layer's `offset` (default `[0, 0]`) |
 | objects | y-sorted `Node2D` of `Sprite2D`: `position = (x, sortY)`, `offset` puts `anchor_px` on (x, y), `scale` from the object; with `flip_x`, `flip_h = true` and `offset.x = anchor_x - image width` (Godot mirrors the texture inside its own rect); metadata `anchor_world`, `anchor_px`, `prop`, `sort_y`, `footprint`, `solid`, `occlusion`, `flip_x` |
 | collision solids and rects | `StaticBody2D` named `collision` with `CollisionShape2D` (rect, circle) or `CollisionPolygon2D`; walk regions as metadata `walk_regions` |
 | solid object footprints | `footprint_<id>` children of the same `StaticBody2D`: the shape forge_nav blocks, already scaled once with offset, rotation and `flip_x` applied (rect and circle as `CollisionShape2D`, other ellipses as 32-gons, rotated rects as `CollisionPolygon2D`); metadata `object` |

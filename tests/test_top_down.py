@@ -8,7 +8,9 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import zlib
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -91,6 +93,15 @@ def test_a_kit_has_what_maps_share_and_the_map_wins(tmp_path):
     (tmp_path / "kit.json").write_text(json.dumps({"size": [400, 240]}), encoding="utf-8")
     with pytest.raises(ValueError, match="has only what several maps share"):
         TOP.read_map(tmp_path / "shore.json")
+
+
+def test_smooth_water_is_opt_in(tmp_path):
+    assert TOP.water_record(TOP.read_map(top_sample.level(tmp_path)))["smooth"] is False
+    for enabled in (True, False):
+        data = TOP.read_map(top_sample.level(tmp_path, water={"smooth": enabled}))
+        assert TOP.water_record(data)["smooth"] is enabled
+    with pytest.raises(ValueError, match="water smooth needs true or false"):
+        TOP.read_map(top_sample.level(tmp_path, water={"smooth": "false"}))
 
 
 def test_names_and_pieces():
@@ -546,6 +557,26 @@ live = pytest.mark.skipif(not os.environ.get("FORGE_BROWSER"), reason="set FORGE
 
 
 @live
+def test_smooth_water_changes_the_surface_and_leaves_the_fall_alone(shore, tmp_path):
+    import shutil
+
+    data = shutil.copytree(shore / "data", tmp_path / "data")
+    record = packed(shore, "shore-map.json")
+    record["water"]["smooth"] = True
+    (data / "shore-map.json").write_text(json.dumps(record), encoding="utf-8")
+    page = tmp_path / "smooth.html"
+    built = run_cli([SCRIPT, "build", "--data", data, "--output", page])
+    assert built.returncode == 0, built.stderr
+    for source in (shore / "shore.html", page):
+        done = run_cli([SCRIPT, "play", "--page", source, "--whole", "--output-dir", tmp_path / source.stem], timeout=120)
+        assert done.returncode == 0, done.stderr
+    before, after = (picture(tmp_path / name / "shore.png").astype(float) for name in ("shore", "smooth"))
+    difference = np.abs(after - before)
+    assert difference[190:235, 490:540].mean() > 1
+    assert difference[45:95, 505:525].mean() < 1
+
+
+@live
 def test_plain_light_shows_the_ground_as_it_was_painted(shore, tmp_path):
     done = run_cli([SCRIPT, "play", "--page", shore / "shore.html", "--whole", "--output-dir", tmp_path / "whole", "--timeout", "90"], timeout=120)
     assert done.returncode == 0 and told(done)["status"] == "pass", done.stderr
@@ -592,3 +623,27 @@ def test_the_page_plays_and_is_filmed(shore, tmp_path):
     assert done.returncode == 0 and end["status"] == "pass" and end["visited"] == 5 and end["maps"][:2] == ["shore", "yard"] and end["pictures"] > 5, done.stderr
     filmed = run_cli([SCRIPT, "film", "--page", shore / "shore.html", "--output-dir", tmp_path / "film", "--seconds", "1.5", "--size", "320x180", "--timeout", "90"], timeout=120)
     assert filmed.returncode == 0 and told(filmed)["filmSeconds"] == 1.5 and (tmp_path / "film" / "film.mp4").stat().st_size > 5000, filmed.stderr
+
+
+class LostGraphics:
+    """A browser whose page lost its WebGL context: getParameter answers null, so the page names no graphics card."""
+
+    def __init__(self, *_, **__):
+        self.on_frame = None
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        return False
+
+    def messages(self, timeout):
+        yield {"kind": "error", "text": "the graphics card reports fault 37442"}
+        yield {"kind": "played", "speed": 20}
+        yield {"kind": "done", "graphics": None}
+
+
+def test_a_page_without_its_graphics_card_is_reported_not_a_crash(shore, tmp_path, monkeypatch):
+    monkeypatch.setattr(TOP.hd2d_page, "Running", LostGraphics)
+    end = TOP.play(shore / "shore.html", tmp_path / "play", browser=Path(sys.executable), timeout=5)
+    assert end["status"] == "fail" and end["problems"] == ["the graphics card reports fault 37442"] and end["graphics"] == ""

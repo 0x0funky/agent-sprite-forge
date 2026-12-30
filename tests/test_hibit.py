@@ -94,6 +94,15 @@ def test_kmeans_palette_recovers_flat_colours_and_is_deterministic():
     assert len(FH.kmeans_palette(pixels, 9, seed=1)) == 4             # never more colours than the image has
 
 
+def test_index_rgb_takes_the_nearest_weighted_colour_and_the_first_of_equals():
+    rng = np.random.default_rng(4)
+    pixels = rng.integers(0, 256, (60, 50, 3), np.uint8)
+    palette = np.concatenate([rng.integers(0, 256, (12, 3), np.uint8)] * 2)   # every colour twice: ties everywhere
+    difference = (pixels[:, :, None].astype(np.float32) - palette.astype(np.float32)) * FH.RGB_WEIGHTS
+    indexed = FH.index_rgb(pixels, palette)
+    assert np.array_equal(indexed % 12, (difference ** 2).sum(-1).argmin(-1) % 12) and indexed.max() < 12
+
+
 def test_majority_downsample_votes_never_blends_and_cuts_low_coverage():
     sub = np.full((8, 16), -1, np.int32)
     sub[:, :8] = 0
@@ -475,6 +484,24 @@ def test_hibit_fx_pixelizes_registered_frames_into_one_palette(tmp_path):
                        tmp_path / "bad", "--target-px", "40", "--colors", "4", "--palette", tmp_path / "fx" /
                        "palette.json"], "cp1252")
     assert refused.returncode == 1 and "drop it" in refused.stderr and not (tmp_path / "bad").exists()
+
+
+@pytest.mark.parametrize("naming", [["--mode", "impact"], ["--mode", "sheet", "--label-prefix", "burst"]])
+def test_hibit_fx_reads_process_output_under_any_frame_name(tmp_path, naming):
+    sheet = np.full((3 * 128, 4 * 128, 3), (255, 0, 255), np.uint8)
+    for i in range(12):
+        y, x = i // 4 * 128 + 56, i % 4 * 128 + 16
+        sheet[y:y + 16, x:x + 8 * (i + 1)] = (247, 194, 72)
+    Image.fromarray(sheet).save(tmp_path / "fx-sheet.png")
+    done = run_cli([script_path("generate2dsprite", "generate2dsprite"), "process", "--input", tmp_path / "fx-sheet.png",
+                    "--target", "asset", *naming, "--rows", "3", "--cols", "4", "--scale-strategy", "registered",
+                    "--cell-size", "128", "--output-dir", tmp_path / "burst"], "cp1252")
+    assert done.returncode == 0, done.stderr
+    result = run_cli([script_path("generate2dsprite", "hibit_fx"), "pixelize", "--frames", tmp_path / "burst",
+                      "--output-dir", tmp_path / "fx", "--target-px", "24", "--colors", "2"], "cp1252")
+    assert result.returncode == 0, result.stderr
+    widths = [int((frame[..., 3] > 0).any(0).sum()) for frame in frames_of(tmp_path / "fx" / "frames")]
+    assert len(widths) == 12 and widths == sorted(widths) and widths[-1] > widths[0]   # frame 10 after frame 9
 
 
 def test_new_clis_print_ascii_help():

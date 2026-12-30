@@ -45,7 +45,7 @@ Two ways lead to the poses. **From a clip**, as below: good for heavy creatures 
 2. **The key poses.** `key_poses.py sheet --clip` numbers the frames. Choose by eye what holds the movement: the wind-up, the moment before the blow, the blow, the follow-through, the recovery; 6 to 10 for a great attack, 3 to 5 for a small one. A pose must read as a black shape.
 3. **The paintings.** `key_poses.py ask --plan` writes for each pose a picture and a prompt: the pose, the approved design beside it, one scale. Send them through `route_media.py image` with both references, up to four side by side. Say in "say" what the body does (which feet stand, where the weight is, where the weapon points), never what it should feel like.
 4. **One set.** `key_poses.py read` reads every painting at one scale, in one palette, each where it stands. Look at `overview.png` at the size of the game: number of limbs, hands on the weapon, the face, a colour in the wrong place.
-5. **Life.** `key_poses.py sway` makes a loop of every pose that is held: hair, tails, cloth, chains bend from a still root and the chest breathes. It never cuts a part out.
+5. **Life.** `key_poses.py sway` makes a loop of every pose that is held: hair, tails, cloth, chains bend from a still root and the chest breathes. It never cuts a part out. The stance in which a hero or a boss waits for its turn is seen longer than all blows together: there the whole body should breathe ([living-idle.md](living-idle.md)).
 
 ```json
 {"design": "gen/boss.png", "rows": 235, "palette": ["boss/design/sprite.png"],

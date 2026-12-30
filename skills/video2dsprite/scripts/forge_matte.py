@@ -193,6 +193,8 @@ def _dominance(rgb: np.ndarray, model: _KeyModel) -> np.ndarray:
     low = [rgb[..., c] for c in model.low]
     lead = high[0] if len(high) == 1 else np.minimum(high[0], high[1])
     rest = low[0] if len(low) == 1 else np.maximum(low[0], low[1])
+    if rgb.dtype == np.uint8:  # subtract in float, without expanding the whole RGB image
+        return np.subtract(lead, rest, dtype=np.float32)
     return lead - rest
 
 
@@ -230,6 +232,17 @@ def _split(image: Any) -> tuple[np.ndarray, np.ndarray | None]:
     if array.shape[2] == 3:
         return array, None
     return array[..., :3], array[..., 3]
+
+
+def _key_distance2(rgb: np.ndarray, key: np.ndarray) -> np.ndarray:
+    """Squared RGB distance to the key, with two float32 planes even on a large sheet."""
+    distance = np.subtract(rgb[..., 0], key[0], dtype=np.float32)
+    np.square(distance, out=distance)
+    delta = np.empty_like(distance)
+    for channel in (1, 2):
+        np.subtract(rgb[..., channel], key[channel], out=delta)
+        distance += np.square(delta, out=delta)
+    return distance
 
 
 def _alpha01(plane: Any) -> np.ndarray:
@@ -368,8 +381,8 @@ def estimate_key(rgb: Any, declared: Any = "magenta", ring: int = 8) -> tuple[np
     are at least 12% of the ring, the key is their median, refined by the
     median of the ring pixels within 48 of it. Generated media drift: Grok
     JPEGs give (235, 21, 175), Codex PNGs (249, 5, 249), image-to-video frames
-    (202, 80, 177). The estimate is valid when it still leans to the declared
-    key's channels (dominance >= 60); otherwise the declared key is returned.
+    (202, 80, 177). If no pixel is within 48 of the first median or the
+    refined key's dominance is below 60, the declared key is returned.
 
     ``rgb`` may carry alpha (RGBA array or image). Transparent ring pixels are
     ignored, and an image with real transparency whose key coverage is below
@@ -387,15 +400,14 @@ def estimate_key(rgb: Any, declared: Any = "magenta", ring: int = 8) -> tuple[np
         raise ValueError("ring must be at least 1 px.")
     colour, alpha = _split(rgb)
     model = _key_model(declared)
-    pixels = colour.astype(np.float32)
-    height, width = pixels.shape[:2]
+    height, width = colour.shape[:2]
     opaque = None if alpha is None else alpha >= _OPAQUE
     native = alpha is not None and bool((alpha < 255).any())
     ring_mask = _ring_mask(height, width, min(ring, max(1, height // 2), max(1, width // 2)))
     ring_all = int(ring_mask.sum())
     if opaque is not None:
         ring_mask &= opaque
-    samples = pixels[ring_mask].reshape(-1, 3)
+    samples = colour[ring_mask].astype(np.float32)
     info: dict[str, Any] = {
         "declared": declared if isinstance(declared, str) else _hex(model.rgb),
         "declared_rgb": [int(v) for v in model.rgb],
@@ -412,13 +424,15 @@ def estimate_key(rgb: Any, declared: Any = "magenta", ring: int = 8) -> tuple[np
     else:
         first = np.median(samples[near], axis=0).astype(np.float32)
         close = np.sqrt(((samples - first) ** 2).sum(-1)) <= KEY_TOLERANCE
-        key = np.median(samples[close], axis=0).astype(np.float32)
-        if float(_dominance(key, model)) < _MIN_KEY_DOMINANCE:
-            reason = f"the border median {_hex(key)} is not key-coloured (dominance below {_MIN_KEY_DOMINANCE:g})"
-            key = model.rgb.copy()
+        if not close.any():
+            reason = f"no border pixel is within {KEY_TOLERANCE:g} of the first median {_hex(first)}"
+        else:
+            key = np.median(samples[close], axis=0).astype(np.float32)
+            if float(_dominance(key, model)) < _MIN_KEY_DOMINANCE:
+                reason = f"the border median {_hex(key)} is not key-coloured (dominance below {_MIN_KEY_DOMINANCE:g})"
+                key = model.rgb.copy()
     valid = reason is None
-    offset = pixels - key
-    covered = (offset * offset).sum(-1) <= KEY_TOLERANCE * KEY_TOLERANCE
+    covered = _key_distance2(colour, key) <= KEY_TOLERANCE * KEY_TOLERANCE
     considered = opaque if opaque is not None else np.ones((height, width), bool)
     coverage = float((covered & considered).sum() / max(1, int(considered.sum())))
     ring_share = float(np.mean(np.sqrt(((samples - key) ** 2).sum(-1)) <= KEY_TOLERANCE)) if samples.size else 0.0
@@ -460,16 +474,15 @@ def key_material_share(rgb: Any, key: Any = None, *, min_excess: float = 8.0,
     ``key`` None or a name estimates the key from the border.
     """
     colour, alpha = _split(rgb)
-    pixels = colour.astype(np.float32)
     if key is None or (isinstance(key, str) and key.strip().lower() in DECLARED_KEYS):
         key_rgb, _ = estimate_key(rgb, "magenta" if key is None else key)
     else:
         key_rgb = _key_rgb(key)
     model = _key_model(key_rgb)
-    subject = np.sqrt(((pixels - key_rgb) ** 2).sum(-1)) >= subject_distance
+    subject = np.sqrt(_key_distance2(colour, key_rgb)) >= subject_distance
     if alpha is not None:
         subject &= alpha >= _OPAQUE
-    return _material_share(pixels, subject, model, min_excess)
+    return _material_share(colour, subject, model, min_excess)
 
 
 def auto_interior_despill(reference: Any = None, frames: Sequence[Any] = (), *, key: Any = None,
@@ -869,6 +882,17 @@ def soft_matte(rgb: Any, params: KeyParams = KeyParams(), key: Any = None, *,
         bg = (dW <= p.t_bg) | ((m_C >= p.keylike * _dominance(local, model)) & (dW < p.t_fg))
     if guard is not None:
         bg &= ~guard
+    bg_px, protected_px = int(bg.sum()), 0 if guard is None else int(guard.sum())
+
+    # Background stays (0, 0, 0, 0), and all steps below see it as zeros, so matting only the box of the rest
+    # (plus the 8 px that refine="guided" reads round the zone) gives the same bytes.
+    x0, y0, x1, y1 = forge_core.subject_bbox(~bg) or (0, 0, w, h)
+    window = np.s_[max(0, y0 - 8):y1 + 8, max(0, x0 - 8):x1 + 8]
+    rgba = np.zeros((h, w, 4), np.uint8)
+    C, S, D, dW, m_C, bg = (plane[window] for plane in (C, S, D, dW, m_C, bg))
+    SKmap, guard, native = (None if plane is None else plane[window] for plane in (SKmap, guard, native))
+    h, w = bg.shape
+
     dist = forge_core.distance_to(bg, max(p.r_c, p.r_a + p.radius))
     zone_a = (~bg) & ((dist <= p.r_a) | (dW < p.t_fg))
     if guard is not None:
@@ -892,18 +916,19 @@ def soft_matte(rgb: Any, params: KeyParams = KeyParams(), key: Any = None, *,
     for dy, dx in _disk(p.radius):
         yy = np.clip(ys + dy, 0, h - 1)
         xx = np.clip(xs + dx, 0, w - 1)
-        ok = (dist[yy, xx] > dp) & subject_like[yy, xx]
-        if not ok.any():
+        at = np.flatnonzero((dist[yy, xx] > dp) & subject_like[yy, xx])  # zone pixels with a candidate here
+        if not at.size:
             continue
-        V = D[yy, xx] if SKmap is None else S[yy, xx] - SKu
-        a = (Du * V).sum(-1) / np.maximum((V * V).sum(-1), 1e-3)
-        R = Du - a[:, None] * V
+        yy, xx, Da = yy[at], xx[at], Du[at]
+        V = D[yy, xx] if SKmap is None else S[yy, xx] - SKu[at]
+        a = (Da * V).sum(-1) / np.maximum((V * V).sum(-1), 1e-3)
+        R = Da - a[:, None] * V
         res = np.sqrt((R * R).sum(-1))
-        ok &= (a > 0.0) & (a <= 1.0) & (res <= allow)
+        ok = (a > 0.0) & (a <= 1.0) & (res <= allow[at])
         wgt = np.where(ok, np.exp(-np.clip(a, 0.0, 1.0) / p.temp), 0.0).astype(np.float32)
-        wsum += wgt
-        asum += wgt * a
-        csum += wgt[:, None] * C[yy, xx]
+        wsum[at] += wgt
+        asum[at] += wgt * a
+        csum[at] += wgt[:, None] * C[yy, xx]
     have = wsum > 0
     a_nc = np.where(du >= p.t_fg, 1.0, 0.0)  # no candidate: the subject's own extreme, or smear/haze
     a = np.where(have, asum / np.maximum(wsum, 1e-30), a_nc).astype(np.float32)
@@ -960,12 +985,11 @@ def soft_matte(rgb: Any, params: KeyParams = KeyParams(), key: Any = None, *,
             keep = _grow(keep) & pos
         alpha[pos & ~keep] = 0.0
 
-    rgba = _finish(alpha, out, native)
+    rgba[window] = _finish(alpha, out, native)
     if return_debug:
         return rgba, {"K": [round(float(v), 2) for v in K], "zone_a_px": int(n),
-                      "no_candidate_px": int((~have).sum()), "bg_px": int(bg.sum()),
-                      "local_background": int(radius_lb),
-                      "protected_px": 0 if guard is None else int(guard.sum())}
+                      "no_candidate_px": int((~have).sum()), "bg_px": bg_px,
+                      "local_background": int(radius_lb), "protected_px": protected_px}
     return rgba
 
 
@@ -1045,8 +1069,7 @@ def soft_matte_regions(rgb: Any, params: KeyParams = KeyParams(), key: Any = Non
         return soft_matte(pixels, p, K)
     M, _ = _matting_space(p.w_chroma)
     safe = 0.999 * p.t_bg / float(np.sqrt(np.square(M.astype(np.float64)).sum()))  # |M v| <= ||M||_F |v|
-    squares = np.square(np.arange(256, dtype=np.float32)[:, None] - K)  # (c - K)^2 per channel value
-    distance2 = squares[colour[..., 0], 0] + squares[colour[..., 1], 1] + squares[colour[..., 2], 2]
+    distance2 = _key_distance2(colour, K)
     content_rgb = distance2 > np.float32(safe * safe)  # False: within safe of the key, so surely background
     content = content_rgb if pixels.shape[2] == 3 else content_rgb & (pixels[..., 3] > 0)
     tile = _REGION_TILE
@@ -1122,11 +1145,9 @@ def dominance_matte(rgb: Any, key: Any = "magenta", lo: float = 20.0, hi: float 
     return rgba
 
 
-def _key_pockets(rgba: np.ndarray, key_rgb: np.ndarray, min_area: int, max_dist: float) -> tuple[np.ndarray, int]:
+def _key_pockets(visible: np.ndarray, distance: np.ndarray, min_area: int, max_dist: float) -> tuple[np.ndarray, int]:
     """Visible key-coloured regions: 8-connected pixels within ``2 * max_dist`` of the key that hold
     at least ``min_area`` pixels within ``max_dist`` (so codec noise inside a hole goes with it)."""
-    visible = rgba[..., 3] > 0
-    distance = np.sqrt(((rgba[..., :3].astype(np.float32) - key_rgb) ** 2).sum(-1))
     loose = visible & (distance <= 2 * max_dist)
     labels, count = forge_core.label_components(loose, 8)
     if count == 0:
@@ -1148,7 +1169,8 @@ def remove_enclosed_pockets(rgba: Any, key: Any, min_area: int = 16,
     (report v2 P0-1). Returns ``(rgba, pockets_removed)``.
     """
     pixels = _rgba(rgba)
-    pockets, count = _key_pockets(pixels, _key_rgb(key), operator.index(min_area), float(max_dist))
+    distance = np.sqrt(_key_distance2(pixels, _key_rgb(key)))
+    pockets, count = _key_pockets(pixels[..., 3] > 0, distance, operator.index(min_area), float(max_dist))
     pixels[pockets] = 0
     return pixels, count
 
@@ -1478,14 +1500,14 @@ def matte_qa(rgba: Any, key: Any, *, key_tolerance: float = KEY_TOLERANCE, spill
     dominance >= 100: glow or design colour; informational), ``visible_px``,
     ``outer_ring_px`` and the thresholds. Pass the key the matte used.
     """
-    pixels = _rgba(rgba)
+    colour, alpha = _split(rgba)
+    if alpha is None:
+        alpha = np.full(colour.shape[:2], 255, np.uint8)
     key_rgb = _key_rgb(key)
     model = _key_model(key_rgb)
-    alpha = pixels[..., 3]
-    colour = pixels[..., :3].astype(np.float32)
     visible = alpha > 0
     opaque = alpha >= 128
-    distance = np.sqrt(((colour - key_rgb) ** 2).sum(-1))
+    distance = np.sqrt(_key_distance2(colour, key_rgb))
     dominance = _dominance(colour, model)
     key_hue = dominance > spill_threshold
     if len(model.high) == 2:
@@ -1493,12 +1515,12 @@ def matte_qa(rgba: Any, key: Any, *, key_tolerance: float = KEY_TOLERANCE, spill
         # crimson such as (186, 12, 33) also beats G by more than the threshold, but it is a
         # design colour, not key spill.
         first, second = colour[..., model.high[0]], colour[..., model.high[1]]
-        balance = np.minimum(first, second) / np.maximum(np.maximum(first, second), 1.0)
+        balance = np.divide(np.minimum(first, second), np.maximum(np.maximum(first, second), 1), dtype=np.float32)
         key_hue &= balance >= SPILL_HUE_BALANCE
     padded = np.pad(visible, 1)
     inner = padded[1:-1, 1:-1] & padded[:-2, 1:-1] & padded[2:, 1:-1] & padded[1:-1, :-2] & padded[1:-1, 2:]
     ring = visible & ~inner
-    _, pockets = _key_pockets(pixels, key_rgb, min_pocket_area, key_tolerance / 2.0)
+    _, pockets = _key_pockets(visible, distance, min_pocket_area, key_tolerance / 2.0)
     visible_px = int(visible.sum())
     return {
         "key": [round(float(v), 2) for v in key_rgb],
