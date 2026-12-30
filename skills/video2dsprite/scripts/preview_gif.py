@@ -282,6 +282,10 @@ def save_preview_gif(frames: Sequence[Image.Image], path: Path, durations: Seque
         paletted.putpalette([0, 0, 0] + palette)
         save_options = {"transparency": 0, "background": 0}
 
+    # GIF stores repeats after the initial play. No extension means play once.
+    if loop != 1:
+        save_options["loop"] = 0 if loop == 0 else loop - 1
+
     out_frames = [
         paletted.crop((0, index * height, width, (index + 1) * height))
         for index in range(len(prepared))
@@ -300,7 +304,6 @@ def save_preview_gif(frames: Sequence[Image.Image], path: Path, durations: Seque
         save_all=True,
         append_images=out_frames[1:],
         duration=delay,
-        loop=loop,
         disposal=2,
         optimize=False,
         **save_options,

@@ -198,7 +198,18 @@ def test_oneshot_package_defaults_loop_once(tmp_path):
     summary = run("--package", package, "--output-dir", out)
     assert summary["loop"] == 1
     with Image.open(out / "preview.gif") as gif:
-        assert gif.info.get("loop") == 1
+        assert "loop" not in gif.info
+
+
+@pytest.mark.parametrize(("plays", "repeats"), [(0, 0), (1, None), (2, 1), (3, 2)])
+def test_loop_counts_include_the_first_play(tmp_path, plays, repeats):
+    folder = write_frames(tmp_path / "frames", [(200, 9, 9), (9, 9, 200)])
+    out = tmp_path / "preview"
+    summary = run("--frames-dir", folder, "--duration-ms", "100", "--loop", str(plays), "--output-dir", out)
+    assert summary["loop"] == plays
+    with Image.open(out / "preview.gif") as gif:
+        assert gif.info.get("loop") == repeats
+        assert gif.n_frames == 2
 
 
 def test_missing_timing_exits_1(tmp_path):
