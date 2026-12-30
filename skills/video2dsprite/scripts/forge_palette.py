@@ -762,7 +762,7 @@ def build_palette(samples: Any, k: int, *, reserved: Any = None, weights: Any = 
             learned = from_oklab(centres).reshape(-1, 3)
         kept = np.unique(_pack(learned), return_index=True)[1]
         learned = learned[np.sort(kept)]
-        learned = learned[~np.isin(_pack(learned), _pack(reserved_rgb))]
+        learned = learned[~np.isin(_pack(learned), _pack(anchors))]
         learned = _sort_by_lightness(learned)
     colours_out = np.concatenate([reserved_rgb, learned]).astype(np.uint8)
     if not len(colours_out):

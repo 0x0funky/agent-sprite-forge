@@ -207,6 +207,31 @@ def test_build_palette_extends_a_locked_base_without_moving_it():
         fp.build_palette(shaded_sprite(5, flip_hue=True), 10, reserved=compact)
 
 
+@pytest.mark.parametrize("slot", [0, 1])
+@pytest.mark.parametrize("has_opaque_black", [False, True])
+def test_build_palette_can_learn_transparent_placeholder_as_opaque(slot, has_opaque_black):
+    black = (0, 0, 0)
+    white = (255, 255, 255)
+    colors = [white, white]
+    colors[slot] = black
+    if has_opaque_black:
+        colors.append(black)
+    base = fp.Palette(tuple(colors), transparent_index=slot, locked=True)
+    pixels = np.array([[[*black, 255], [*white, 255], [*black, 0]]], dtype=np.uint8)
+
+    grown = fp.build_palette(pixels, 4 if has_opaque_black else 3, reserved=base)
+
+    assert grown.colors[:len(base)] == base.colors
+    assert grown.transparent_index == slot
+    assert len(grown) == 3
+    index = fp.quantize_image(pixels, grown)
+    assert int(index[0, 0]) != slot
+    assert grown.colors[int(index[0, 0])] == black
+    assert grown.colors[int(index[0, 1])] == white
+    assert int(index[0, 2]) == slot
+    np.testing.assert_array_equal(fp.render_indices(index, grown), pixels)
+
+
 def test_build_palette_refuses_empty_samples_and_bad_k():
     empty = np.zeros((4, 4, 4), np.uint8)
     with pytest.raises(fp.PaletteError, match="no samples"):
