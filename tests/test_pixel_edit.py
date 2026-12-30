@@ -94,6 +94,9 @@ def test_what_is_to_be_kept_is_kept():
 @pytest.mark.parametrize("edit, said", [
     ({"paint": [0, 0, 4, 4]}, "an edit has one of"),
     ({"erase": [0, 0, 4, 4]}, "no such cell"),
+    ({"erase": [4, 3, 14, 12], "only": []}, "erase: no such cell"),
+    ({"fill": [4, 3, 14, 12], "only": [], "color": "#ffffff"}, "fill: no such cell"),
+    ({"recolor": [4, 3, 14, 12], "only": [], "map": {EDIT.hex_of(RED): "#ffffff"}}, "recolor: no such cell"),
     ({"erase": [30, 30, 40, 40]}, "holds no cell"),
     ({"erase": [4, 3, 14, 12], "colour": "#ffffff"}, "erase has no colour"),
     ({"move": [17, 13, 20, 16], "by": [5, 0]}, "leaves the drawing"),

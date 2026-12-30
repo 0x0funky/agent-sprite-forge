@@ -136,7 +136,7 @@ def one_edit(cells: np.ndarray, edit: dict) -> np.ndarray:
         out[rows + dy, columns + dx] = cells[rows, columns]
         return out
     chosen = area & of_colours(cells, edit.get("only"))
-    if not chosen.any():
+    if edit.get("only") == [] or not chosen.any():
         raise ValueError(f"{verb}: no such cell in {what!r}")
     if verb == "erase":
         out[chosen] = 0
