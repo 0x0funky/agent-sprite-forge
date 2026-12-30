@@ -1,0 +1,642 @@
+{
+  "schema": "generate2dsprite.npc_presets.v1",
+  "version": 1,
+  "description": "Built-in NPC cast packs for batch_variants.py. Each pack lists archetypes that recolor the same base action skeleton through one skin-<id> LUT row: baseColors name the source sprite's role colours, palettes hold the target colour pools, and jitter holds the safe OKLab ranges used only when --seed is not 0 (or when --count cycles past the pack). Add a pack by editing this file; no code change is needed.",
+  "defaults": {
+    "baseColors": {
+      "skin": "#f0c8a0",
+      "cloth": "#3f6f8f",
+      "accent": "#d9a441"
+    },
+    "tolerance": 0.1,
+    "jitter": {
+      "lightness": 0.035,
+      "chroma": 0.1,
+      "hue": 6.0
+    },
+    "palettes": {
+      "skin": {
+        "fair": {"hex": "#f7d9bd", "zh": "白皙", "en": "fair"},
+        "peach": {"hex": "#f0c8a0", "zh": "蜜桃", "en": "peach"},
+        "warm": {"hex": "#e5b183", "zh": "暖麦", "en": "warm wheat"},
+        "tan": {"hex": "#cf9668", "zh": "小麦", "en": "tan"},
+        "bronze": {"hex": "#b3774b", "zh": "古铜", "en": "bronze"},
+        "ochre": {"hex": "#96603b", "zh": "赭褐", "en": "ochre"},
+        "deep": {"hex": "#7a4a30", "zh": "深棕", "en": "deep brown"},
+        "pale": {"hex": "#f2e3d0", "zh": "苍白", "en": "pale"},
+        "ashen": {"hex": "#b9a89a", "zh": "灰败", "en": "ashen"},
+        "moss": {"hex": "#8fa070", "zh": "苔绿", "en": "moss green"},
+        "crimson": {"hex": "#b04a3a", "zh": "赤红", "en": "crimson"},
+        "violet": {"hex": "#7a5a9a", "zh": "幽紫", "en": "violet"},
+        "bone": {"hex": "#d8cfb8", "zh": "骨白", "en": "bone white"},
+        "stone": {"hex": "#8c8c88", "zh": "石灰", "en": "stone grey"},
+        "iron": {"hex": "#8a8f98", "zh": "铁灰", "en": "iron grey"},
+        "shadow": {"hex": "#4a3f5a", "zh": "暗影紫", "en": "shadow purple"}
+      },
+      "cloth": {
+        "slate-blue": {"hex": "#3f6f8f", "zh": "灰蓝", "en": "slate blue"},
+        "indigo": {"hex": "#33487a", "zh": "靛青", "en": "indigo"},
+        "navy": {"hex": "#2b3550", "zh": "深藏青", "en": "navy"},
+        "azure": {"hex": "#3a7f9f", "zh": "天青", "en": "azure"},
+        "teal": {"hex": "#2f6f6a", "zh": "青碧", "en": "teal"},
+        "jade": {"hex": "#3f7f6f", "zh": "玉青", "en": "jade"},
+        "field-green": {"hex": "#5f7f45", "zh": "田野绿", "en": "field green"},
+        "moss-green": {"hex": "#4a6b4a", "zh": "苔绿", "en": "moss green"},
+        "olive": {"hex": "#6f6a3a", "zh": "橄榄褐", "en": "olive"},
+        "linen": {"hex": "#c9b790", "zh": "本白麻", "en": "undyed linen"},
+        "white": {"hex": "#e8e4d8", "zh": "素白", "en": "off-white"},
+        "brown": {"hex": "#6b4a34", "zh": "土褐", "en": "earth brown"},
+        "rust": {"hex": "#9a4f32", "zh": "赭红", "en": "rust red"},
+        "charcoal": {"hex": "#3a3a40", "zh": "炭灰", "en": "charcoal"},
+        "ash": {"hex": "#6f6f76", "zh": "烟灰", "en": "ash grey"},
+        "black": {"hex": "#26262c", "zh": "玄黑", "en": "near-black"},
+        "crimson": {"hex": "#8f2f2f", "zh": "暗红", "en": "crimson"},
+        "burgundy": {"hex": "#5c2a3a", "zh": "酒红", "en": "burgundy"},
+        "plum": {"hex": "#4a2f55", "zh": "梅紫", "en": "plum"},
+        "purple": {"hex": "#5b3f7a", "zh": "紫袍", "en": "purple"},
+        "gold": {"hex": "#b98f3a", "zh": "金褐", "en": "gold-brown"}
+      },
+      "accent": {
+        "straw": {"hex": "#d9b45a", "zh": "草黄", "en": "straw"},
+        "amber": {"hex": "#d9a441", "zh": "琥珀", "en": "amber"},
+        "gold": {"hex": "#e0b84a", "zh": "亮金", "en": "bright gold"},
+        "cinnabar": {"hex": "#c44b35", "zh": "朱砂", "en": "cinnabar"},
+        "vermilion": {"hex": "#d1603a", "zh": "朱红", "en": "vermilion"},
+        "crimson": {"hex": "#b03a3a", "zh": "绯红", "en": "crimson red"},
+        "blood": {"hex": "#a32f2f", "zh": "血红", "en": "blood red"},
+        "coral": {"hex": "#e07a5f", "zh": "珊瑚", "en": "coral"},
+        "rose": {"hex": "#d97a9a", "zh": "玫红", "en": "rose"},
+        "cream": {"hex": "#e8d9b0", "zh": "米白", "en": "cream"},
+        "bone": {"hex": "#d8cfb8", "zh": "骨白", "en": "bone white"},
+        "silver": {"hex": "#c0c4cc", "zh": "银灰", "en": "silver"},
+        "iron": {"hex": "#8a8f98", "zh": "铁灰", "en": "iron grey"},
+        "bronze": {"hex": "#a9773f", "zh": "青铜", "en": "bronze"},
+        "copper": {"hex": "#b86b3f", "zh": "紫铜", "en": "copper"},
+        "turquoise": {"hex": "#4fb3a5", "zh": "松石绿", "en": "turquoise"},
+        "jade": {"hex": "#6fbf8f", "zh": "翠玉", "en": "jade green"},
+        "sky": {"hex": "#6fa8d9", "zh": "天蓝", "en": "sky blue"},
+        "violet": {"hex": "#9a6fbf", "zh": "紫罗兰", "en": "violet"},
+        "poison": {"hex": "#8fbf3f", "zh": "毒绿", "en": "poison green"},
+        "ember": {"hex": "#e0642f", "zh": "余烬橙", "en": "ember orange"},
+        "shadow": {"hex": "#4a3f5a", "zh": "暗影紫", "en": "shadow purple"}
+      }
+    }
+  },
+  "packs": {
+    "villager": {
+      "name": "村民",
+      "nameEn": "Villager",
+      "description": "村民 NPC：农夫、渔夫、樵夫、老人、孩童、货郎、铁匠、采药人、客栈掌柜、猎户。",
+      "archetypes": [
+        {
+          "id": "farmer",
+          "name": "农夫",
+          "nameEn": "Farmer",
+          "role": "farmer",
+          "tags": ["villager", "laborer", "field"],
+          "colors": {"skin": "tan", "cloth": "field-green", "accent": "straw"},
+          "promptZh": "粗布短打，草帽与草绳，裤脚沾泥，肩搭汗巾",
+          "promptEn": "coarse linen tunic, straw hat and rope belt, muddy cuffs and a sweat towel over one shoulder"
+        },
+        {
+          "id": "fisherman",
+          "name": "渔夫",
+          "nameEn": "Fisherman",
+          "role": "fisherman",
+          "tags": ["villager", "fisher", "waterfront"],
+          "colors": {"skin": "bronze", "cloth": "teal", "accent": "sky"},
+          "promptZh": "蓑衣与斗笠，腰间鱼篓，卷起的裤腿，被海风晒黑的皮肤",
+          "promptEn": "straw rain cape and conical hat, creel at the hip, rolled trousers, sea-weathered skin"
+        },
+        {
+          "id": "woodcutter",
+          "name": "樵夫",
+          "nameEn": "Woodcutter",
+          "role": "woodcutter",
+          "tags": ["villager", "woodcutter", "forest"],
+          "colors": {"skin": "warm", "cloth": "brown", "accent": "iron"},
+          "promptZh": "短褐束袖，斧柄缠布，肩背柴绳，腰间挂着磨刀石",
+          "promptEn": "short hemp jacket with bound sleeves, cloth-wrapped axe handle, cord of firewood on the back, whetstone at the belt"
+        },
+        {
+          "id": "elder",
+          "name": "村中长者",
+          "nameEn": "Village Elder",
+          "role": "elder",
+          "tags": ["villager", "elder", "storyteller"],
+          "colors": {"skin": "fair", "cloth": "linen", "accent": "cream"},
+          "promptZh": "灰白长须，宽袖麻袍，木杖与旧布囊，沉稳佝偻",
+          "promptEn": "long grey beard, loose linen robe with wide sleeves, wooden staff and worn cloth satchel, stooped and calm"
+        },
+        {
+          "id": "child",
+          "name": "孩童",
+          "nameEn": "Village Child",
+          "role": "child",
+          "tags": ["villager", "child", "young"],
+          "colors": {"skin": "fair", "cloth": "teal", "accent": "rose"},
+          "promptZh": "短褂与改短的裤子，红绳系铃，个头矮小，圆脸短发",
+          "promptEn": "short cotton jacket and cropped trousers, red cord with a tiny bell, small stature, round face and bowl-cut hair"
+        },
+        {
+          "id": "peddler",
+          "name": "货郎",
+          "nameEn": "Peddler",
+          "role": "peddler",
+          "tags": ["villager", "merchant", "peddler"],
+          "colors": {"skin": "warm", "cloth": "indigo", "accent": "gold"},
+          "promptZh": "对襟短衫外罩马甲，挑着货担，腰间钱袋，精明笑脸",
+          "promptEn": "buttoned short shirt under a vest, carrying a peddler's pole with baskets, coin pouch at the waist, shrewd smiling face"
+        },
+        {
+          "id": "blacksmith",
+          "name": "铁匠",
+          "nameEn": "Blacksmith",
+          "role": "blacksmith",
+          "tags": ["villager", "smith", "craft"],
+          "colors": {"skin": "ochre", "cloth": "charcoal", "accent": "ember"},
+          "promptZh": "皮围裙与护腕，肩臂肌肉结实，腰间铁锤，炉火映红皮肤",
+          "promptEn": "leather apron and bracers, sturdy arms and shoulders, hammer at the belt, forge-warmed skin"
+        },
+        {
+          "id": "herbalist",
+          "name": "采药人",
+          "nameEn": "Herbalist",
+          "role": "herbalist",
+          "tags": ["villager", "herbalist", "healer"],
+          "colors": {"skin": "tan", "cloth": "moss-green", "accent": "jade"},
+          "promptZh": "青布药囊，斜挎竹篓，斗笠与草药束，袖口扎紧",
+          "promptEn": "green cloth herb satchel, bamboo basket slung across the back, straw hat and bundles of herbs, tight-bound cuffs"
+        },
+        {
+          "id": "innkeeper",
+          "name": "客栈掌柜",
+          "nameEn": "Innkeeper",
+          "role": "innkeeper",
+          "tags": ["villager", "innkeeper", "host"],
+          "colors": {"skin": "warm", "cloth": "burgundy", "accent": "cream"},
+          "promptZh": "干净围裙系在酒红长衫外，肩搭抹布，手托酒壶，和气生财",
+          "promptEn": "clean apron over a burgundy long shirt, towel over the shoulder, wine pot in one hand, hospitable expression"
+        },
+        {
+          "id": "hunter",
+          "name": "猎户",
+          "nameEn": "Hunter",
+          "role": "hunter",
+          "tags": ["villager", "hunter", "forest"],
+          "colors": {"skin": "bronze", "cloth": "olive", "accent": "copper"},
+          "promptZh": "兽皮护肩，绑腿与箭囊，腰间猎刀，目光警觉",
+          "promptEn": "fur shoulder guard, leg wraps and quiver, hunting knife at the belt, alert gaze"
+        }
+      ]
+    },
+    "guard": {
+      "name": "守卫",
+      "nameEn": "Guard",
+      "description": "守卫与士兵：城门卫兵、巡街捕快、盾卫、弩手、卫队长、斥候、狱卒、旗手、更夫、老兵。",
+      "archetypes": [
+        {
+          "id": "gate-guard",
+          "name": "城门卫兵",
+          "nameEn": "Gate Guard",
+          "role": "gate-guard",
+          "tags": ["guard", "soldier", "gate"],
+          "colors": {"skin": "tan", "cloth": "navy", "accent": "iron"},
+          "promptZh": "蓝布号衣外罩皮甲，长枪拄地，腰悬铜牌，站姿笔挺",
+          "promptEn": "blue tabard over a leather cuirass, spear planted by the foot, bronze token at the belt, ramrod posture"
+        },
+        {
+          "id": "patrol-constable",
+          "name": "巡街捕快",
+          "nameEn": "Patrol Constable",
+          "role": "patrol-constable",
+          "tags": ["guard", "patrol", "city"],
+          "colors": {"skin": "warm", "cloth": "charcoal", "accent": "silver"},
+          "promptZh": "玄色短打，腰挎朴刀，令牌系于铜镜，绑腿步靴",
+          "promptEn": "near-black short jacket, broad saber at the hip, token hung from a bronze mirror, wrapped boots"
+        },
+        {
+          "id": "shield-bearer",
+          "name": "盾卫",
+          "nameEn": "Shield Bearer",
+          "role": "shield-bearer",
+          "tags": ["guard", "shield", "defender"],
+          "colors": {"skin": "bronze", "cloth": "indigo", "accent": "bronze"},
+          "promptZh": "靛青战袍，大木盾铁箍加身，肩甲厚重，稳如磐石",
+          "promptEn": "indigo war coat, great wooden shield banded with iron, heavy shoulder plates, rock-steady"
+        },
+        {
+          "id": "crossbow-guard",
+          "name": "弩手",
+          "nameEn": "Crossbow Guard",
+          "role": "crossbow-guard",
+          "tags": ["guard", "archer", "ranged"],
+          "colors": {"skin": "tan", "cloth": "olive", "accent": "straw"},
+          "promptZh": "轻便皮甲，背负弩箭，箭囊与护臂，目光锐利",
+          "promptEn": "light leather armour, crossbow bolts on the back, quiver and bracer, sharp-eyed"
+        },
+        {
+          "id": "guard-captain",
+          "name": "卫队长",
+          "nameEn": "Guard Captain",
+          "role": "captain",
+          "tags": ["guard", "captain", "officer"],
+          "colors": {"skin": "warm", "cloth": "crimson", "accent": "gold"},
+          "promptZh": "绯红披风配金边甲胄，腰佩长剑，盔缨鲜明",
+          "promptEn": "crimson cape over gilded armour, longsword at the hip, bright helmet plume"
+        },
+        {
+          "id": "scout",
+          "name": "斥候",
+          "nameEn": "Scout",
+          "role": "scout",
+          "tags": ["guard", "scout", "stealth"],
+          "colors": {"skin": "ochre", "cloth": "moss-green", "accent": "jade"},
+          "promptZh": "紧身夜行衣，蒙面巾，短匕首与轻便腰包，步履轻捷",
+          "promptEn": "close-fitting dark garb, face wrap, short dagger and light belt pouches, light-footed"
+        },
+        {
+          "id": "jailer",
+          "name": "狱卒",
+          "nameEn": "Jailer",
+          "role": "jailer",
+          "tags": ["guard", "jailer", "prison"],
+          "colors": {"skin": "stone", "cloth": "brown", "accent": "iron"},
+          "promptZh": "厚布短袍，腰间钥匙串，臂缠锁链，神色严厉",
+          "promptEn": "thick cloth tunic, ring of keys at the belt, chains wrapped around the forearm, stern face"
+        },
+        {
+          "id": "standard-bearer",
+          "name": "旗手",
+          "nameEn": "Standard Bearer",
+          "role": "standard-bearer",
+          "tags": ["guard", "standard", "banner"],
+          "colors": {"skin": "fair", "cloth": "navy", "accent": "cinnabar"},
+          "promptZh": "号衣外披战袍，手擎赤色军旗，肩背挺直",
+          "promptEn": "war coat over the tabard, a red war banner held aloft, upright shoulders"
+        },
+        {
+          "id": "night-watch",
+          "name": "更夫",
+          "nameEn": "Night Watch",
+          "role": "night-watch",
+          "tags": ["guard", "watch", "night"],
+          "colors": {"skin": "fair", "cloth": "ash", "accent": "gold"},
+          "promptZh": "灰布棉袍，提灯与铜锣，斗笠边角湿润，夜露微凉",
+          "promptEn": "grey padded robe, lantern and copper gong, damp straw hat brim, cool night-dew mood"
+        },
+        {
+          "id": "veteran",
+          "name": "老兵",
+          "nameEn": "Veteran Guard",
+          "role": "veteran",
+          "tags": ["guard", "veteran", "scarred"],
+          "colors": {"skin": "ochre", "cloth": "rust", "accent": "bronze"},
+          "promptZh": "旧皮甲缝补痕迹，缺口长刀与铜护心镜，鬓角斑白",
+          "promptEn": "patched old leather armour, notched blade and bronze chest mirror, greying temples"
+        }
+      ]
+    },
+    "cultivator": {
+      "name": "修士",
+      "nameEn": "Cultivator",
+      "description": "修仙者：外门弟子、内门弟子、剑修、丹修、符修、散修、阵修、御兽师、长老、苦修者。",
+      "archetypes": [
+        {
+          "id": "outer-disciple",
+          "name": "外门弟子",
+          "nameEn": "Outer Disciple",
+          "role": "outer-disciple",
+          "tags": ["cultivator", "disciple", "outer-sect"],
+          "colors": {"skin": "fair", "cloth": "teal", "accent": "jade"},
+          "promptZh": "青碧弟子服，束袖布带，腰间木牌，身姿端正",
+          "promptEn": "teal sect disciple robe, bound sleeve cloths, wooden token at the waist, upright bearing"
+        },
+        {
+          "id": "inner-disciple",
+          "name": "内门弟子",
+          "nameEn": "Inner Disciple",
+          "role": "inner-disciple",
+          "tags": ["cultivator", "disciple", "inner-sect"],
+          "colors": {"skin": "pale", "cloth": "white", "accent": "sky"},
+          "promptZh": "素白道袍滚天青边，玉冠束发，腰佩短剑",
+          "promptEn": "white daoist robe with sky-blue trim, jade hair crown, short sword at the waist"
+        },
+        {
+          "id": "sword-cultivator",
+          "name": "剑修",
+          "nameEn": "Sword Cultivator",
+          "role": "sword-cultivator",
+          "tags": ["cultivator", "swordsman", "disciple"],
+          "colors": {"skin": "warm", "cloth": "azure", "accent": "silver"},
+          "promptZh": "天青劲装，背负长剑，剑穗银白，衣袂利落",
+          "promptEn": "azure fitted robe, longsword on the back, silver sword tassel, crisp hem"
+        },
+        {
+          "id": "alchemist",
+          "name": "丹修",
+          "nameEn": "Alchemist",
+          "role": "alchemist",
+          "tags": ["cultivator", "alchemist", "pills"],
+          "colors": {"skin": "tan", "cloth": "plum", "accent": "cinnabar"},
+          "promptZh": "梅紫药袍，腰挂丹葫芦，袖口药渍，指尖微红",
+          "promptEn": "plum alchemist robe, gourd of pills at the waist, herb stains on the cuffs, slightly reddened fingertips"
+        },
+        {
+          "id": "talisman-master",
+          "name": "符修",
+          "nameEn": "Talisman Master",
+          "role": "talisman-master",
+          "tags": ["cultivator", "talisman", "scholar"],
+          "colors": {"skin": "pale", "cloth": "indigo", "accent": "gold"},
+          "promptZh": "靛青道袍，袖藏朱砂符纸，手持符笔，眉目清冷",
+          "promptEn": "indigo daoist robe, cinnabar talismans tucked in the sleeve, talisman brush in hand, cool gaze"
+        },
+        {
+          "id": "wandering-cultivator",
+          "name": "散修",
+          "nameEn": "Wandering Cultivator",
+          "role": "wandering-cultivator",
+          "tags": ["cultivator", "rogue", "wanderer"],
+          "colors": {"skin": "bronze", "cloth": "linen", "accent": "straw"},
+          "promptZh": "半旧麻布道袍，斗笠与葫芦，短剑缠布，风尘仆仆",
+          "promptEn": "worn hemp robe, conical hat and gourd, cloth-wrapped short sword, travel-worn"
+        },
+        {
+          "id": "formation-master",
+          "name": "阵修",
+          "nameEn": "Formation Master",
+          "role": "formation-master",
+          "tags": ["cultivator", "formation", "array"],
+          "colors": {"skin": "warm", "cloth": "purple", "accent": "turquoise"},
+          "promptZh": "紫袍绘阵纹，手持阵盘与令旗，腰间玉珏，气度沉稳",
+          "promptEn": "purple robe painted with array patterns, formation disc and signal flag in hand, jade pendant at the belt, composed"
+        },
+        {
+          "id": "beast-tamer",
+          "name": "御兽师",
+          "nameEn": "Beast Tamer",
+          "role": "beast-tamer",
+          "tags": ["cultivator", "tamer", "beast"],
+          "colors": {"skin": "ochre", "cloth": "moss-green", "accent": "copper"},
+          "promptZh": "兽皮护肩配苔绿短袍，臂缠驯兽铃，腰间骨哨",
+          "promptEn": "fur shoulder guard with a moss-green short robe, beast bells wound on the arm, bone whistle at the belt"
+        },
+        {
+          "id": "sect-elder",
+          "name": "长老",
+          "nameEn": "Sect Elder",
+          "role": "elder",
+          "tags": ["cultivator", "elder", "sect-leader"],
+          "colors": {"skin": "fair", "cloth": "white", "accent": "gold"},
+          "promptZh": "白袍金纹，鹤发长须，拂尘与玉杖，仙风道骨",
+          "promptEn": "white robe with gold patterns, crane-white hair and long beard, horsetail whisk and jade staff, sage-like"
+        },
+        {
+          "id": "ascetic",
+          "name": "苦修者",
+          "nameEn": "Ascetic",
+          "role": "ascetic",
+          "tags": ["cultivator", "ascetic", "hermit"],
+          "colors": {"skin": "stone", "cloth": "brown", "accent": "bone"},
+          "promptZh": "粗褐百衲衣，赤足草鞋，背负蒲团与经卷，面容枯瘦",
+          "promptEn": "patched coarse brown robe, bare feet in straw sandals, meditation mat and scriptures on the back, gaunt face"
+        }
+      ]
+    },
+    "enemy": {
+      "name": "妖物",
+      "nameEn": "Enemy",
+      "description": "敌方单位，按难度分级：小妖(minion)、精英(elite)、首领(boss)。每个变体带 fx.hitflash / fx.accent 提示，并写入 luts.json 的 hitflash 行。",
+      "archetypes": [
+        {
+          "id": "imp",
+          "name": "小妖·灰毛山魈",
+          "nameEn": "Imp - Grey-furred Mountain Sprite",
+          "role": "imp",
+          "tier": "minion",
+          "tags": ["enemy", "minion", "imp"],
+          "colors": {"skin": "ashen", "cloth": "moss-green", "accent": "poison"},
+          "fx": {"hitflash": "#fff6c8", "accent": "#8fbf3f", "silhouette": "#141414"},
+          "promptZh": "矮小山魈，灰绿杂毛，破布缠身，毒绿眼睛，动作敏捷",
+          "promptEn": "small mountain sprite with mottled grey-green fur, ragged cloth wraps, poison-green eyes, nimble"
+        },
+        {
+          "id": "night-bat",
+          "name": "小妖·夜蝠精",
+          "nameEn": "Night Bat Sprite",
+          "role": "night-bat",
+          "tier": "minion",
+          "tags": ["enemy", "minion", "bat", "night"],
+          "colors": {"skin": "shadow", "cloth": "plum", "accent": "violet"},
+          "fx": {"hitflash": "#f0e0ff", "accent": "#9a6fbf", "silhouette": "#120e18"},
+          "promptZh": "夜蝠精，暗紫绒毛，薄翼收拢如披风，紫瞳与尖耳",
+          "promptEn": "night bat sprite, dark violet fur, thin wings folded like a cloak, purple eyes and pointed ears"
+        },
+        {
+          "id": "bone-soldier",
+          "name": "小妖·枯骨兵",
+          "nameEn": "Bone Soldier",
+          "role": "bone-soldier",
+          "tier": "minion",
+          "tags": ["enemy", "minion", "undead"],
+          "colors": {"skin": "bone", "cloth": "ash", "accent": "crimson"},
+          "fx": {"hitflash": "#fff2f0", "accent": "#b03a3a", "silhouette": "#151515"},
+          "promptZh": "枯骨兵，残破灰布甲，骨白皮肤，眼窝暗红微光，锈蚀短刃",
+          "promptEn": "bone soldier in tattered grey cloth armour, bone-white skin, dim red glow in the eye sockets, rusted short blade"
+        },
+        {
+          "id": "goblin-raider",
+          "name": "小妖·绿皮喽啰",
+          "nameEn": "Goblin Raider",
+          "role": "goblin",
+          "tier": "minion",
+          "tags": ["enemy", "minion", "goblin"],
+          "colors": {"skin": "moss", "cloth": "olive", "accent": "copper"},
+          "fx": {"hitflash": "#fff0c0", "accent": "#b86b3f", "silhouette": "#101408"},
+          "promptZh": "绿皮喽啰，破皮甲与尖耳，腰间短斧，狡猾咧嘴",
+          "promptEn": "green-skinned goblin raider, ragged leather scraps and pointed ears, hand axe at the belt, sly grin"
+        },
+        {
+          "id": "bandit-chief",
+          "name": "精英·悍匪头目",
+          "nameEn": "Elite Bandit Chief",
+          "role": "bandit",
+          "tier": "elite",
+          "tags": ["enemy", "elite", "bandit"],
+          "colors": {"skin": "ochre", "cloth": "burgundy", "accent": "iron"},
+          "fx": {"hitflash": "#ffe9c8", "accent": "#e0642f", "silhouette": "#140c08"},
+          "promptZh": "悍匪头目，酒红破披风，肩甲与鬼头刀，满脸横肉",
+          "promptEn": "bandit chief in a ragged burgundy cape, spiked shoulder guard and broad cleaver, scarred rugged face"
+        },
+        {
+          "id": "blood-cultist",
+          "name": "精英·血袍祭司",
+          "nameEn": "Elite Blood Cultist",
+          "role": "cultist",
+          "tier": "elite",
+          "tags": ["enemy", "elite", "cultist"],
+          "colors": {"skin": "pale", "cloth": "black", "accent": "blood"},
+          "fx": {"hitflash": "#ffe0e0", "accent": "#e04a3a", "silhouette": "#120608"},
+          "promptZh": "血袍祭司，玄黑底袍外披暗红法衣，苍白皮肤，骨杖滴血",
+          "promptEn": "blood cultist in a near-black robe with dark crimson vestments, pale skin, dripping bone staff"
+        },
+        {
+          "id": "blood-swordsman",
+          "name": "精英·嗜血剑客",
+          "nameEn": "Elite Bloodthirsty Swordsman",
+          "role": "swordsman",
+          "tier": "elite",
+          "tags": ["enemy", "elite", "swordsman"],
+          "colors": {"skin": "stone", "cloth": "charcoal", "accent": "crimson"},
+          "fx": {"hitflash": "#ffe6e6", "accent": "#d1603a", "silhouette": "#0f0f12"},
+          "promptZh": "嗜血剑客，炭黑劲装，血色剑穗，斗笠压眉，杀气凛然",
+          "promptEn": "bloodthirsty swordsman in charcoal garb, blood-red sword tassel, low conical hat shading the eyes, menacing"
+        },
+        {
+          "id": "stone-golem",
+          "name": "精英·石甲傀儡",
+          "nameEn": "Elite Stone-armoured Golem",
+          "role": "golem",
+          "tier": "elite",
+          "tags": ["enemy", "elite", "golem", "construct"],
+          "colors": {"skin": "iron", "cloth": "ash", "accent": "gold"},
+          "fx": {"hitflash": "#fff0b0", "accent": "#d9a441", "silhouette": "#16161a"},
+          "promptZh": "石甲傀儡，灰岩身躯嵌铁箍，胸口琥珀符文发光，动作沉重",
+          "promptEn": "stone-armoured golem, grey rock body bound in iron bands, glowing amber runes on the chest, heavy movements"
+        },
+        {
+          "id": "demon-general",
+          "name": "首领·赤瞳魔将",
+          "nameEn": "Boss Crimson-Eyed Demon General",
+          "role": "general",
+          "tier": "boss",
+          "tags": ["enemy", "boss", "demon", "general"],
+          "colors": {"skin": "crimson", "cloth": "black", "accent": "ember"},
+          "fx": {"hitflash": "#fff0d0", "accent": "#ff5a2f", "silhouette": "#1a0a0a"},
+          "promptZh": "赤瞳魔将，玄黑重甲镶余烬金边，赤红皮肤，双角与巨刃，威压逼人",
+          "promptEn": "crimson-eyed demon general, near-black heavy armour with ember-gold trim, crimson skin, horns and a great blade, overwhelming presence"
+        },
+        {
+          "id": "demon-lord",
+          "name": "首领·黑风山君",
+          "nameEn": "Boss Blackwind Demon Lord",
+          "role": "lord",
+          "tier": "boss",
+          "tags": ["enemy", "boss", "demon-lord", "final"],
+          "colors": {"skin": "violet", "cloth": "plum", "accent": "poison"},
+          "fx": {"hitflash": "#f2ffe0", "accent": "#8fbf3f", "silhouette": "#0e0e12"},
+          "promptZh": "黑风山君，梅紫大氅配玄黑内甲，幽紫皮肤，毒绿妖火缠身，头生双角",
+          "promptEn": "Blackwind Demon Lord, plum greatcloak over near-black inner armour, violet skin, poison-green demon fire swirling, horned"
+        }
+      ]
+    },
+    "merchant": {
+      "name": "商旅",
+      "nameEn": "Merchant",
+      "description": "商旅与市井生意人：行商、当铺掌柜、香料商、绸缎商、茶商、珠宝商、镖师、药材商、酒坊东家、海商。",
+      "archetypes": [
+        {
+          "id": "traveling-merchant",
+          "name": "行商",
+          "nameEn": "Traveling Merchant",
+          "role": "trader",
+          "tags": ["merchant", "traveler", "trader"],
+          "colors": {"skin": "warm", "cloth": "indigo", "accent": "gold"},
+          "promptZh": "靛蓝行袍，背货箱，腰间算盘与钱袋，风尘仆仆",
+          "promptEn": "indigo travel robe, pack frame with goods, abacus and coin pouch at the belt, road-worn"
+        },
+        {
+          "id": "pawnbroker",
+          "name": "当铺掌柜",
+          "nameEn": "Pawnbroker",
+          "role": "pawnbroker",
+          "tags": ["merchant", "shopkeeper", "pawn"],
+          "colors": {"skin": "fair", "cloth": "burgundy", "accent": "gold"},
+          "promptZh": "酒红绸衫，袖口算盘珠，鼻梁小眼镜，精打细算",
+          "promptEn": "burgundy silk shirt, abacus beads at the cuff, small spectacles, calculating look"
+        },
+        {
+          "id": "spice-dealer",
+          "name": "香料商",
+          "nameEn": "Spice Dealer",
+          "role": "spice-dealer",
+          "tags": ["merchant", "spice", "exotic"],
+          "colors": {"skin": "tan", "cloth": "rust", "accent": "copper"},
+          "promptZh": "赭红异域长袍，头巾缠金线，腰间香囊与铜秤",
+          "promptEn": "rust-red foreign robe, headscarf wound with gold thread, spice sachets and brass scales at the belt"
+        },
+        {
+          "id": "silk-merchant",
+          "name": "绸缎商",
+          "nameEn": "Silk Merchant",
+          "role": "silk-merchant",
+          "tags": ["merchant", "silk", "clothier"],
+          "colors": {"skin": "pale", "cloth": "teal", "accent": "rose"},
+          "promptZh": "青碧绸袍，衣料垂顺有光泽，肩搭锦缎样本，手持折扇",
+          "promptEn": "teal silk robe with a smooth sheen, brocade swatches over the shoulder, folding fan in hand"
+        },
+        {
+          "id": "tea-master",
+          "name": "茶商",
+          "nameEn": "Tea Master",
+          "role": "tea-master",
+          "tags": ["merchant", "tea", "connoisseur"],
+          "colors": {"skin": "warm", "cloth": "olive", "accent": "jade"},
+          "promptZh": "橄榄色茶人衫，腰挂茶筒与竹夹，袖口素净，神态闲适",
+          "promptEn": "olive tea master's jacket, tea canister and bamboo tongs at the belt, clean cuffs, relaxed demeanour"
+        },
+        {
+          "id": "jewel-trader",
+          "name": "珠宝商",
+          "nameEn": "Jewel Trader",
+          "role": "jewel-trader",
+          "tags": ["merchant", "jewel", "luxury"],
+          "colors": {"skin": "fair", "cloth": "purple", "accent": "turquoise"},
+          "promptZh": "紫袍绣金线，颈挂珠链，腰间锦盒，指尖抚过宝石",
+          "promptEn": "purple robe with gold embroidery, bead necklace, brocade box at the belt, fingers brushing a gem"
+        },
+        {
+          "id": "caravan-escort",
+          "name": "镖师",
+          "nameEn": "Caravan Escort",
+          "role": "escort",
+          "tags": ["merchant", "escort", "martial"],
+          "colors": {"skin": "bronze", "cloth": "charcoal", "accent": "cinnabar"},
+          "promptZh": "炭灰短打，外罩护心皮甲，背负长刀，腰系镖旗红带",
+          "promptEn": "charcoal short jacket with a leather chest guard, long saber on the back, red escort-company sash at the waist"
+        },
+        {
+          "id": "herb-trader",
+          "name": "药材商",
+          "nameEn": "Herb Trader",
+          "role": "herb-trader",
+          "tags": ["merchant", "herbs", "apothecary"],
+          "colors": {"skin": "ochre", "cloth": "moss-green", "accent": "cream"},
+          "promptZh": "苔绿布袍，大药篓与纸包，腰间小秤，指间药香",
+          "promptEn": "moss-green cloth robe, large herb basket and paper packets, small scale at the belt, apothecary air"
+        },
+        {
+          "id": "wine-brewer",
+          "name": "酒坊东家",
+          "nameEn": "Wine Brewer",
+          "role": "brewer",
+          "tags": ["merchant", "wine", "brewer"],
+          "colors": {"skin": "tan", "cloth": "brown", "accent": "straw"},
+          "promptZh": "土褐短袍系围裙，肩挑酒坛，腰挂酒勺，面色红润",
+          "promptEn": "earth-brown short robe with an apron, wine jars on a shoulder pole, ladle at the belt, ruddy complexion"
+        },
+        {
+          "id": "sea-trader",
+          "name": "海商",
+          "nameEn": "Sea Trader",
+          "role": "sea-trader",
+          "tags": ["merchant", "sea", "trade-wind"],
+          "colors": {"skin": "bronze", "cloth": "navy", "accent": "sky"},
+          "promptZh": "深藏青海商袍，头戴宽檐帽，腰挂罗盘与海图筒，皮肤海风色",
+          "promptEn": "navy sea trader's coat, wide-brimmed hat, compass and chart tube at the belt, sea-weathered skin"
+        }
+      ]
+    }
+  }
+}

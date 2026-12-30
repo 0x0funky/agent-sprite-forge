@@ -255,7 +255,7 @@ python tools/install_skills.py --apply --host codex    # Grok 用 --host grok，
   </tr>
 </table>
 
-还有：[地图](./docs/maps.md)（含碰撞，可导出到 Tiled、Godot 4、LDtk）、图标、道具和特效。
+还有：[地图](./docs/maps.md)（含碰撞，可导出到 Tiled、Godot 4、LDtk）、图标、道具和特效。一组已经通过的动作骨架，可以用 `batch_variants.py` 批量换色成整套 NPC：每包 10 个村民、守卫、修士、分等级的小妖／精英／首领或商旅，附 manifest、对照表和中英文提示词，方便再拿提示词去真正重画；它只换颜色，姿势和轮廓不变（[用法与限制](./skills/generate2dsprite/references/npc-variants.md)）。
 
 ## 怎么开口
 

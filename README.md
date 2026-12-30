@@ -257,7 +257,7 @@ python tools/install_skills.py --apply --host codex    # Grok: --host grok   Ant
   </tr>
 </table>
 
-Also: [maps](./docs/maps.md) with collision for Tiled, Godot 4 and LDtk, and icons, props and effects.
+Also: [maps](./docs/maps.md) with collision for Tiled, Godot 4 and LDtk, and icons, props and effects. One approved action skeleton can be recoloured into a whole NPC cast with `batch_variants.py`: 10 villagers, guards, cultivators, tiered enemies or merchants per pack, each with a manifest, a contact sheet and Chinese + English prompt fragments for regenerating a real redesign ([how it works](./skills/generate2dsprite/references/npc-variants.md)); it is a palette swap only, so pose and silhouette stay the same.
 
 ## What to say
 
