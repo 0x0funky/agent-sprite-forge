@@ -320,6 +320,8 @@ The game in the film is ours, [HUNDRED BONES](https://bones.suixu.ai/?lang=en&fr
   <a href="./docs/showcase.md"><img src="./src/which-ai/earlier.webp" alt="Three earlier pieces: a fox mage between glowing lava rocks, a tower-defence map with a river, a small party facing an ice dragon in a ruined castle" width="820" /></a>
   <br />
   <a href="./docs/showcase.md">Earlier games and pieces →</a>
+  <br />
+  <sub>Made something playable in the browser with ASF? <a href="./docs/community-showcase.md">Add it to the community showcase →</a></sub>
 </p>
 
 ## All pages
@@ -336,6 +338,7 @@ The game in the film is ours, [HUNDRED BONES](https://bones.suixu.ai/?lang=en&fr
 | [Install, skills, tools, requirements](./docs/tools.md) | Everything that is in the box |
 | [Suggested prompts](./docs/prompts.md) | To copy |
 | [Games and pieces from earlier releases](./docs/showcase.md) | Prototypes, effect sheets, art drawn by code |
+| [Community showcase](./docs/community-showcase.md) | Browser-playable games made with ASF; submit yours |
 | [Live tests](./docs/validation-2026-12-27.md), [older ones](./docs/validation-2026-10-06.md), [known limitations](./docs/known-limitations.md) | What was tried and what was not |
 
 ## License and credits
