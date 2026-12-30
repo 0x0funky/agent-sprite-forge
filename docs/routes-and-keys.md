@@ -6,7 +6,7 @@ Every generated image or clip goes through `generate2dmedia/scripts/route_media.
 
 | Order | Route | Images | Video | Used when |
 |---|---|---|---|---|
-| 1 | **API**: a key you configured | OpenAI, Google Gemini, xAI, BytePlus Seedream, fal.ai (reference edits) | xAI, BytePlus Seedance, fal.ai (Kling v3, Veo 3.1, Luma, MiniMax, Wan, Vidu, LTX) | A key is configured. The key is your consent, so there is no per-call question |
+| 1 | **API**: a key you configured | OpenAI, Google Gemini, xAI, BytePlus Seedream, fal.ai (reference edits), SiliconFlow, Zhipu BigModel, DashScope Wanx, Volcengine Ark China | xAI, BytePlus Seedance, fal.ai (Kling v3, Veo 3.1, Luma, MiniMax, Wan, Vidu, LTX) | A key is configured. The key is your consent, so there is no per-call question |
 | 2 | **Local CLI**: your own signed-in Codex, Antigravity or Grok | Codex `image_gen` (up to 8 references), then Antigravity's image generator (references as files; its JPEG is published as PNG), then Grok one-shot image or edit | Grok image-to-video in ACP mode (6 or 10 s) | No key, or every API route refused for an account reason (no key, auth, quota, rate limit). Uses your subscription quota, never an API key |
 | 3 | **Code art** (`codeart2d`) | Code-drawn pixel sprites, vector art, FX, tiles | Rigged animation | The last resort: only when no route exists (`no-route`, exit 3) or when you ask for code-drawn art. Always disclosed as code-drawn |
 
@@ -21,6 +21,10 @@ Every generated image or clip goes through `generate2dmedia/scripts/route_media.
 | xAI | `XAI_API_KEY` | generate and edit, 5 references | 1–15 s, 480p–1080p | yes (1.5 at 480p or 720p), up to 4 keyframes | Lite model for drafts |
 | BytePlus ModelArk | `ARK_API_KEY` | Seedream generate and edit, 10 references | Seedance, 4–15 s | yes | activate the models first; no real faces |
 | fal.ai | `FAL_KEY` | reference edits (Nano Banana 2 and Pro, Seedream 5, GPT Image 2) | Kling v3, Veo 3.1, Luma Ray 3.2, MiniMax H3, Wan 3.0, Vidu Q3, LTX-2.5 | yes, on every curated model | Veo and LTX get the still padded to 16:9; the crop box is recorded |
+| SiliconFlow | `SILICONFLOW_API_KEY` | Kolors generate and 1-reference edit; Qwen-Image generate; Qwen-Image-Edit up to 3 references | none | n/a | 1 h URLs; explicit AI watermark on by default |
+| Zhipu BigModel | `ZHIPUAI_API_KEY` or `ZHIPU_API_KEY` | GLM-Image and CogView-4, text-to-image; 0 references | none | n/a | 30-day URLs; size rules per model; AI watermark on by default |
+| DashScope Wanx | `DASHSCOPE_API_KEY` | Wan 2.6-t2i and Wanx 2.1-turbo, text-to-image; 0 references | none | n/a | async create and poll; Wan 2.6 size raised to its pixel range; 24 h URLs |
+| Volcengine Ark (China) | `VOLCENGINE_ARK_API_KEY` or shared `ARK_API_KEY` | Seedream 5.5 / 5.0, generate and up to 10 references; native alpha on 5.5 | none | n/a | China endpoint and `doubao-*` ids; shares `ARK_API_KEY` with BytePlus unless `VOLCENGINE_ARK_API_KEY` is set |
 
 Each model's limits are checked against [capabilities.json](../skills/generate2dmedia/references/capabilities.json) before anything is sent; a request the model cannot take is skipped with the reason or adapted with a note (for example a video length snapped to one the model renders). Every clip is published without audio. Details: [route-media.md](../skills/generate2dmedia/references/route-media.md), [api-usage.md](../skills/generate2dmedia/references/api-usage.md), [provider-survey.md](../skills/generate2dmedia/references/provider-survey.md), [cli-routes.md](../skills/generate2dmedia/references/cli-routes.md).
 
@@ -40,6 +44,10 @@ Each provider reads only its own key, from the environment or from one JSON file
   "XAI_API_KEY": "xai-...",
   "ARK_API_KEY": "...",
   "FAL_KEY": "key-id:key-secret",
+  "SILICONFLOW_API_KEY": "sk-...",
+  "ZHIPUAI_API_KEY": "...",
+  "DASHSCOPE_API_KEY": "sk-...",
+  "VOLCENGINE_ARK_API_KEY": "...",
   "providers": {"order": {"image": ["gemini", "openai"], "video": ["byteplus"]}}
 }
 ```

@@ -9,14 +9,20 @@ folder, outside every project:
 
   {"OPENAI_API_KEY": "sk-...", "GEMINI_API_KEY": "...", "XAI_API_KEY": "xai-...",
    "ARK_API_KEY": "...", "FAL_KEY": "key-id:key-secret",
+   "SILICONFLOW_API_KEY": "sk-...", "ZHIPUAI_API_KEY": "...", "DASHSCOPE_API_KEY": "sk-...",
    "models": {"gemini-image": "gemini-3.1-flash-image", "gemini-image-hero": "gemini-3-pro-image",
               "xai-video-draft": "grok-imagine-video-1.5-lite"},
    "providers": {"order": ["gemini", "openai"]}}
 
 Each provider has its own key variables (the vendors' official names): OpenAI OPENAI_API_KEY;
 Google Gemini GOOGLE_API_KEY or GEMINI_API_KEY (GOOGLE_API_KEY wins when both are set, as in
-Google's own SDK); xAI XAI_API_KEY; BytePlus ModelArk ARK_API_KEY; fal.ai FAL_KEY. A provider
-never falls back to another provider's key. The environment wins over the file.
+Google's own SDK); xAI XAI_API_KEY; BytePlus ModelArk ARK_API_KEY; fal.ai FAL_KEY; SiliconFlow
+SILICONFLOW_API_KEY; Zhipu BigModel ZHIPUAI_API_KEY or ZHIPU_API_KEY (ZHIPUAI_API_KEY wins);
+Alibaba Cloud DashScope DASHSCOPE_API_KEY; Volcengine Ark (China) VOLCENGINE_ARK_API_KEY or
+ARK_API_KEY (VOLCENGINE_ARK_API_KEY wins). ARK_API_KEY is the one intentional shared variable:
+the same Volcengine Ark key works on the BytePlus ModelArk international endpoint and on the
+China endpoint; setting VOLCENGINE_ARK_API_KEY alone keeps BytePlus ModelArk unconfigured.
+No other provider falls back to another provider's key. The environment wins over the file.
 
 Every field is optional; unknown fields are ignored. "models" slots are <provider>-<kind> (the
 standard tier) and <provider>-<kind>-draft / -hero; the slot "antigravity-cli" names the model of
@@ -46,6 +52,10 @@ PROVIDER_KEYS = {
     "xai": ("XAI_API_KEY",),
     "byteplus": ("ARK_API_KEY",),
     "fal": ("FAL_KEY",),
+    "siliconflow": ("SILICONFLOW_API_KEY",),
+    "zhipu": ("ZHIPUAI_API_KEY", "ZHIPU_API_KEY"),
+    "dashscope": ("DASHSCOPE_API_KEY",),
+    "volcengine": ("VOLCENGINE_ARK_API_KEY", "ARK_API_KEY"),
 }
 # Provider -> how to name its key to a person (route_media's "no ... configured" reasons).
 PROVIDERS = {name: " or ".join(names) for name, names in PROVIDER_KEYS.items()}
@@ -61,6 +71,10 @@ MODEL_DEFAULTS = {
     "byteplus-video": "dreamina-seedance-2-0-260128",
     "fal-image": "fal-ai/nano-banana-2/edit",
     "fal-video": "fal-ai/kling-video/v3/pro/image-to-video",
+    "siliconflow-image": "Kwai-Kolors/Kolors",
+    "zhipu-image": "glm-image",
+    "dashscope-image": "wan2.6-t2i",
+    "volcengine-image": "doubao-seedream-5-0-pro-260628",
 }
 LOCAL_ROUTES = ("codex-cli", "antigravity-cli", "grok-cli", "grok-acp")
 MODEL_ID = re.compile(r"[A-Za-z0-9_.:/-]{1,160}")

@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
-"""Provider adapters behind one interface: the image and video APIs ASF supports (owner request 2026-10-06).
+"""Provider adapters behind one interface: the image and video APIs ASF supports (owner request 2026-10-06;
+China-accessible image providers added 2026-12-29).
 
   python media_providers.py list                       providers, key variables, models, tiers
   python media_providers.py show PROVIDER [MODEL]      one capability record as JSON
 
-Providers, each with its own key (never another provider's): OpenAI images (OPENAI_API_KEY);
-Google Gemini images (GOOGLE_API_KEY or GEMINI_API_KEY; GOOGLE_API_KEY wins); xAI images and
-video (XAI_API_KEY); BytePlus ModelArk, Seedream images and Seedance video (ARK_API_KEY); fal.ai,
-an aggregator with curated image edits and image-to-video models (FAL_KEY).
+Providers: OpenAI images (OPENAI_API_KEY); Google Gemini images (GOOGLE_API_KEY or GEMINI_API_KEY;
+GOOGLE_API_KEY wins); xAI images and video (XAI_API_KEY); BytePlus ModelArk, Seedream images and
+Seedance video (ARK_API_KEY); fal.ai, an aggregator with curated image edits and image-to-video
+models (FAL_KEY); and the China-accessible image providers: SiliconFlow (SILICONFLOW_API_KEY; Kolors,
+Qwen-Image and Qwen-Image-Edit), Zhipu BigModel (ZHIPUAI_API_KEY or ZHIPU_API_KEY; GLM-Image,
+CogView-4), Alibaba Cloud DashScope (DASHSCOPE_API_KEY; Wanx wan2.6-t2i and wanx2.1-t2i-turbo,
+asynchronous tasks) and Volcengine Ark China (VOLCENGINE_ARK_API_KEY or the shared ARK_API_KEY;
+Seedream). ARK_API_KEY is the one shared variable: VOLCENGINE_ARK_API_KEY alone keeps BytePlus
+ModelArk unconfigured. No other provider falls back to another provider's key.
 
 Every model has a capability record in references/capabilities.json, stamped with verifiedAt and
 the vendor's doc URLs. Every adapter implements the same steps:
@@ -45,12 +51,12 @@ import media_config  # noqa: E402  (sibling in this skill's scripts/)
 
 CAPABILITIES_PATH = HERE.parent / "references" / "capabilities.json"
 CAPABILITIES_SCHEMA = "generate2dmedia.capabilities.v1"
-ORDER = ("openai", "gemini", "xai", "byteplus", "fal")
+ORDER = ("openai", "gemini", "xai", "byteplus", "fal", "siliconflow", "zhipu", "dashscope", "volcengine")
 KINDS = ("image", "video")
 TIERS = ("draft", "standard", "hero")
 VIDEO_RESOLUTIONS = ("480p", "720p", "1080p")
 SIZE = re.compile(r"auto|[1-9]\d{1,4}x[1-9]\d{1,4}")
-MODEL_ID = re.compile(r"[A-Za-z0-9_.:-]{1,120}")
+MODEL_ID = re.compile(r"[A-Za-z0-9_.:/-]{1,120}")  # vendor/model ids too (SiliconFlow: Qwen/Qwen-Image)
 FAL_ID = re.compile(r"[a-z0-9][a-z0-9_.-]{0,60}(?:/[a-z0-9][a-z0-9_.-]{0,60}){1,6}")
 OPTION_KEY = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,63}(?:\.[A-Za-z_][A-Za-z0-9_]{0,63}){0,3}")
 REQUEST_ID = re.compile(r"[A-Za-z0-9_-]{1,200}")
@@ -255,7 +261,7 @@ def apply_options(fields, options, reserved):
     for key, value in options.items():
         if not OPTION_KEY.fullmatch(key):
             raise refuse(f"--provider-option {key!r}: use KEY=VALUE with a letter-and-digit key (dots nest)")
-        if key.split(".")[0] in reserved:
+        if key.split(".")[0] in reserved or key in reserved:
             raise refuse(f"--provider-option {key} is set by ASF itself; it cannot be overridden")
         target, parts = fields, key.split(".")
         for part in parts[:-1]:
@@ -399,6 +405,10 @@ class Adapter:
 
     def auth_meta(self):
         return {"authHeader": self.auth_header, "authScheme": self.auth_scheme}
+
+    def submit_headers(self, kind, model):
+        """Extra headers on the one paid POST only (never on polls or downloads)."""
+        return {}
 
     def models(self, kind=None):
         found = self.record.get("models", {})
@@ -903,10 +913,12 @@ def byteplus_code(code):
 class BytePlusAdapter(Adapter):
     name = "byteplus"
     reserved = frozenset({"model", "prompt", "image", "content", "response_format"})
+    native_transparent = False  # China Seedream-5.5 supports text-to-image RGBA; BytePlus records do not
+    reference_note = "reference images are free on this model"
 
     def _check_image(self, req, record, warnings):
         super()._check_image(req, record, warnings)
-        if req.transparent:
+        if req.transparent and not self.native_transparent:
             raise refuse("Seedream returns transparency only for one RGBA input image; use a flat key colour")
         if req.quality or req.resolution or req.aspect_ratio:
             raise refuse("Seedream takes --size only (WIDTHxHEIGHT or auto)")
@@ -944,6 +956,8 @@ class BytePlusAdapter(Adapter):
             fields["image"] = data_uri(*req.references[0])
         elif req.references:
             fields["image"] = [data_uri(*ref) for ref in req.references]
+        if req.transparent and self.native_transparent:
+            fields["background"] = "transparent"
         apply_options(fields, req.options, self.reserved)
         options = strip_images({k: v for k, v in fields.items() if k != "prompt"})
         if req.model.startswith("dola-seedream-5-0-pro"):
@@ -953,7 +967,7 @@ class BytePlusAdapter(Adapter):
                        "note": "the first reference image is free"}
         else:
             pricing = {"unit": "output_image", "quantity": 1, "qualifiers": {}, "inputs": None,
-                       "note": "reference images are free on this model"}
+                       "note": self.reference_note}
         return Built(base + "/images/generations", json.dumps(fields).encode(), "application/json", options, pricing,
                      warnings=warnings)
 
@@ -1030,6 +1044,327 @@ class BytePlusAdapter(Adapter):
 
     def classify(self, status, fields):
         return byteplus_code(fields.get("code"))
+
+
+# --------------------------------------------------------------------------- SiliconFlow
+
+class SiliconFlowAdapter(Adapter):
+    """SiliconFlow (硅基流动) OpenAI-compatible image endpoint: synchronous, URL results."""
+
+    name = "siliconflow"
+    reserved = frozenset({"model", "prompt", "images", "image_size"})
+
+    def _check_image(self, req, record, warnings):
+        if req.quality or req.resolution or req.aspect_ratio:
+            raise refuse("SiliconFlow takes --size only (WIDTHxHEIGHT or auto)")
+        if req.size and not SIZE.fullmatch(req.size):
+            raise refuse("Size must be auto or WIDTHxHEIGHT")
+        if record is None:
+            super()._check_image(req, record, warnings)
+            return
+        image = record.get("image") or {}
+        if req.references and image.get("edit") == "none":
+            raise refuse(f"{req.model} generates images from text only; drop --reference")
+        if not req.references and not image.get("generate"):
+            raise refuse(f"{req.model} edits reference images; pass --reference")
+        super()._check_image(req, record, warnings)
+
+    def build(self, req, base):
+        record = self.model_record(req.model) or {}
+        fields = {"model": req.model, "prompt": req.prompt}
+        if req.size and req.size != "auto" and record.get("image_size", True):
+            fields["image_size"] = req.size
+        if req.references:
+            fields["images"] = [{"url": data_uri(meta, data)} for meta, data in req.references]
+        apply_options(fields, req.options, self.reserved)
+        options = strip_images({k: v for k, v in fields.items() if k != "prompt"})
+        pricing = {"unit": "output_image", "quantity": 1, "qualifiers": {}, "inputs": None,
+                   "note": "one image per request; input images are not included (CNY list price; no USD row)"}
+        return Built(base + "/images/generations", json.dumps(fields).encode(), "application/json", options, pricing)
+
+    def read_submit(self, result, kind):
+        items = result.get("images")
+        if not isinstance(items, list) or len(items) != 1 or not isinstance(items[0], dict):
+            raise MediaError("Expected exactly one generated image", code="bad_response")
+        if not _https(items[0].get("url")):
+            raise MediaError("SiliconFlow returned no HTTPS image URL", code="bad_response")
+        return MediaRef(url=items[0]["url"], returned_model=result.get("model"))
+
+    def classify(self, status, fields):
+        text = _text(fields)
+        if any(word in text for word in ("insufficient", "balance", "quota", "billing", "余额")):
+            return "quota"
+        if any(word in text for word in ("sensitive", "moderation", "content_policy", "content policy",
+                                         "content_filter", "content filter")):
+            return "moderation"
+        if any(word in text for word in ("api key", "apikey", "unauthorized", "invalid token")):
+            return "auth"
+        return None
+
+
+# --------------------------------------------------------------------------- Zhipu / BigModel
+
+def zhipu_code(code, message=""):
+    code = str(code or "")
+    text = (code + " " + str(message or "")).lower()
+    if code == "1113" or any(word in text for word in ("insufficient", "balance", "quota", "余额", "欠费")):
+        return "quota"
+    if code in ("1000", "1001", "1002", "1003", "1004") or any(word in text for word in ("api key", "令牌", "unauthorized")):
+        return "auth"
+    if code in ("1301", "1302", "1303", "1304", "1305") or any(word in text for word in ("sensitive", "敏感", "审核")):
+        return "moderation"
+    if code in ("1211", "1214") or any(word in text for word in ("model not", "未开通", "not open")):
+        return "entitlement"
+    return None
+
+
+class ZhipuAdapter(Adapter):
+    """Zhipu BigModel (智谱) images/generations: synchronous, text-to-image only, URL results."""
+
+    name = "zhipu"
+    reserved = frozenset({"model", "prompt", "size"})
+
+    def _check_image(self, req, record, warnings):
+        if req.resolution or req.aspect_ratio:
+            raise refuse("Zhipu takes --size only (WIDTHxHEIGHT or auto)")
+        if req.size and not SIZE.fullmatch(req.size):
+            raise refuse("Size must be auto or WIDTHxHEIGHT")
+        if req.references:
+            raise refuse(f"{req.model} generates images from text only; drop --reference")
+        if req.quality:
+            raise refuse("Zhipu quality is set with --provider-option quality=hd or standard, not --quality")
+        super()._check_image(req, record, warnings)
+        if record is None:
+            return
+        size = parse_size(req.size)
+        rule = record.get("size_rule")
+        if size and rule:
+            width, height = size
+            if width % rule["multiple"] or height % rule["multiple"]:
+                raise refuse(f"{req.model}: width and height must both be divisible by {rule['multiple']}")
+            if not all(rule["min_edge"] <= side <= rule["max_edge"] for side in size):
+                raise refuse(f"{req.model}: each side must be {rule['min_edge']}..{rule['max_edge']} px")
+            if width * height > rule["max_pixels"]:
+                raise refuse(f"{req.model} renders at most {rule['max_pixels']:,} pixels; {req.size} is larger")
+
+    def build(self, req, base):
+        record = self.model_record(req.model) or {}
+        fields = {"model": req.model, "prompt": req.prompt}
+        if req.quality:
+            fields["quality"] = req.quality
+        if req.size and req.size != "auto":
+            fields["size"] = req.size
+        apply_options(fields, req.options, self.reserved)
+        allowed = record.get("qualities")
+        quality = fields.get("quality")
+        if quality is not None and allowed is not None and quality not in allowed:
+            raise refuse(f"{req.model} quality is one of {', '.join(allowed)}")
+        options = {k: v for k, v in fields.items() if k != "prompt"}
+        pricing = {"unit": "output_image", "quantity": 1,
+                   "qualifiers": {"quality": fields.get("quality"), "size": fields.get("size")}, "inputs": None,
+                   "note": "one image per request; the AI watermark is on by default (watermark_enabled: false "
+                           "only works on accounts that signed the vendor's disclaimer); CNY list price, no USD row"}
+        return Built(base + "/images/generations", json.dumps(fields).encode(), "application/json", options, pricing)
+
+    def refusal(self, result):
+        if not result.get("data") and result.get("content_filter"):
+            raise MediaError("Zhipu withheld the image (content_filter); no regeneration attempted",
+                             code="moderation", sent=True, provider={"httpStatus": 200})
+
+    def read_submit(self, result, kind):
+        items = result.get("data")
+        if not isinstance(items, list) or len(items) != 1 or not isinstance(items[0], dict):
+            raise MediaError("Expected exactly one generated image", code="bad_response")
+        if not _https(items[0].get("url")):
+            raise MediaError("Zhipu returned no HTTPS image URL", code="bad_response")
+        return MediaRef(url=items[0]["url"])
+
+    def classify(self, status, fields):
+        return zhipu_code(fields.get("code"), fields.get("message"))
+
+
+# --------------------------------------------------------------------------- Alibaba Cloud DashScope (Wanx)
+
+DASHSCOPE_MODERN_PREFIX = "wan2.6"
+
+
+def dashscope_code(code, message=""):
+    code = str(code or "")
+    text = (code + " " + str(message or "")).lower()
+    if any(word in text for word in ("datainspection", "ipinfringement", "sensitive", "moderation", "content_filter",
+                                     "content policy", "内容安全", "敏感")):
+        return "moderation"
+    if any(word in text for word in ("arrearage", "quota", "balance", "insufficient", "free tier", "欠费")):
+        return "quota"
+    if any(word in text for word in ("throttl", "rate limit", "ratelimit", "flow control")):
+        return "rate_limit"
+    if any(word in text for word in ("invalidapikey", "invalid access key", "unauthorized", "authentication",
+                                     "invalid_api_key")):
+        return "auth"
+    if any(word in text for word in ("modelnotopen", "accessdenied", "entitlement", "permission", "not open")):
+        return "entitlement"
+    return None
+
+
+class DashScopeAdapter(Adapter):
+    """Alibaba Cloud DashScope / Bailian Wanx (通义万相): asynchronous image tasks (create, poll).
+
+    wan2.6-t2i uses the new protocol (messages input, W*H size, image-generation/generation); the older
+    wanx2.1-t2i-turbo uses text2image/image-synthesis with a prompt input. Both need X-DashScope-Async: enable
+    on the create request and return output.results[].url when the task SUCCEEDS.
+    """
+
+    name = "dashscope"
+    reserved = frozenset({"model", "input.messages", "input.prompt", "parameters.n", "parameters.size"})
+
+    def submit_headers(self, kind, model):
+        return {"X-DashScope-Async": "enable"}
+
+    def _check_image(self, req, record, warnings):
+        if req.quality or req.resolution or req.aspect_ratio:
+            raise refuse("DashScope Wanx takes --size only (WIDTHxHEIGHT or auto)")
+        if req.size and not SIZE.fullmatch(req.size):
+            raise refuse("Size must be auto or WIDTHxHEIGHT")
+        if req.references:
+            raise refuse(f"{req.model} generates images from text only; drop --reference")
+        super()._check_image(req, record, warnings)
+
+    def _size(self, req, record, warnings):
+        """WIDTHxHEIGHT -> the provider's WIDTH*HEIGHT, raising/lowering wan2.6 sizes into its pixel range."""
+        size = parse_size(req.size)
+        if not size:
+            return None
+        width, height = size
+        span = (record or {}).get("pixel_range")
+        if span:
+            low, high = span
+            if not 1 / 4 <= width / height <= 4:
+                raise refuse(f"{req.model} needs an aspect ratio between 1:4 and 4:1")
+            pixels = width * height
+            if pixels < low or pixels > high:
+                target = low if pixels < low else high
+                scale = math.sqrt(target / pixels)
+                if pixels < low:
+                    width = max(16, int(math.ceil(width * scale / 16)) * 16)
+                    height = max(16, int(math.ceil(height * scale / 16)) * 16)
+                else:
+                    width = max(16, int(math.floor(width * scale / 16)) * 16)
+                    height = max(16, int(math.floor(height * scale / 16)) * 16)
+                for _ in range(200):
+                    if width * height < low:
+                        width, height = width + 16, height + 16
+                    elif width * height > high:
+                        width, height = max(16, width - 16), max(16, height - 16)
+                    else:
+                        break
+                else:
+                    raise refuse(f"{req.model} could not fit {req.size} into {low:,}..{high:,} pixels")
+                warnings.append(f"{req.model} renders {low:,}..{high:,} pixels: {req.size} was adjusted to "
+                                f"{width}x{height}")
+        return f"{width}*{height}"
+
+    def build(self, req, base):
+        record = self.model_record(req.model) or {}
+        warnings = []
+        size = self._size(req, record, warnings)
+        modern = req.model.startswith(DASHSCOPE_MODERN_PREFIX)
+        if modern:
+            fields = {"model": req.model,
+                      "input": {"messages": [{"role": "user", "content": [{"text": req.prompt}]}]},
+                      "parameters": {"n": 1}}
+            endpoint = base + "/services/aigc/image-generation/generation"
+        else:
+            fields = {"model": req.model, "input": {"prompt": req.prompt}, "parameters": {"n": 1}}
+            endpoint = base + "/services/aigc/text2image/image-synthesis"
+        if size:
+            fields["parameters"]["size"] = size
+        apply_options(fields, req.options, self.reserved)
+        fields["parameters"]["n"] = 1  # one paid image per request, whatever the provider default (4 for wan2.6)
+        options = {"model": fields["model"], "parameters": dict(fields["parameters"])}
+        extra_input = {k: v for k, v in fields["input"].items() if k not in ("messages", "prompt")}
+        if extra_input:
+            options["input"] = strip_images(extra_input)
+        pricing = {"unit": "output_image", "quantity": 1, "qualifiers": {"size": size} if size else {},
+                   "inputs": None,
+                   "note": "one image per request (n=1); prompt rewriting is on by default for wan2.6; "
+                           "CNY list price, no USD row yet"}
+        return Built(endpoint, json.dumps(fields).encode(), "application/json", options, pricing, warnings=warnings)
+
+    def refusal(self, result):
+        output = result.get("output") if isinstance(result.get("output"), dict) else {}
+        code = output.get("code") or result.get("code")
+        if code and not (result.get("task_id") or output.get("task_id")):
+            outcome = dashscope_code(code, output.get("message") or result.get("message")) or "failed"
+            raise MediaError(f"DashScope returned no image task ({_short(code)}); no regeneration attempted",
+                             code=outcome, sent=True, provider={"httpStatus": 200, "code": _short(code)})
+
+    def read_submit(self, result, kind):
+        output = result.get("output") if isinstance(result.get("output"), dict) else {}
+        task_id = result.get("task_id") if isinstance(result.get("task_id"), str) else output.get("task_id")
+        if not isinstance(task_id, str) or not REQUEST_ID.fullmatch(task_id):
+            raise MediaError("Submit response omitted a valid task id; check the DashScope console before any new "
+                             "submission", code="bad_response")
+        return JobRef(task_id)
+
+    def status_url(self, job, base):
+        return base + "/tasks/" + job["requestId"]
+
+    @staticmethod
+    def _urls(result):
+        output = result.get("output") if isinstance(result.get("output"), dict) else {}
+        found = []
+        results = output.get("results")
+        if isinstance(results, list):
+            for item in results:
+                if isinstance(item, dict) and _https(item.get("url")):
+                    found.append(item["url"])
+        choices = output.get("choices")
+        if isinstance(choices, list):
+            for choice in choices:
+                message = choice.get("message") if isinstance(choice, dict) else None
+                content = message.get("content") if isinstance(message, dict) else None
+                if isinstance(content, list):
+                    for part in content:
+                        if isinstance(part, dict) and _https(part.get("image")):
+                            found.append(part["image"])
+        if _https(output.get("image")):
+            found.append(output["image"])
+        if _https(result.get("image")):
+            found.append(result["image"])
+        return found
+
+    def status(self, result, job, http_status=None):
+        output = result.get("output") if isinstance(result.get("output"), dict) else {}
+        state = str(output.get("task_status") or result.get("task_status") or result.get("status") or "").upper()
+        if state in ("PENDING", "RUNNING"):
+            return "pending", None
+        if state == "SUCCEEDED":
+            urls = self._urls(result)
+            if not urls:
+                raise MediaError("Completed task has no downloadable image URL", code="bad_response")
+            return "done", MediaRef(url=urls[0])
+        if state in ("FAILED", "CANCELED", "CANCELLED", "UNKNOWN", "EXPIRED"):
+            raw = output.get("code") or result.get("code")
+            message = output.get("message") or result.get("message")
+            terminal = "expired" if state in ("UNKNOWN", "EXPIRED") else "failed"
+            code = dashscope_code(raw, message) or terminal
+            provider = {"httpStatus": int(http_status or 200), "code": _short(raw)} if raw else None
+            raise JobFailure(f"Image task {state}; no regeneration attempted", status=terminal, code=code,
+                             provider=provider)
+        raise MediaError("Unknown task status; task id retained, no regeneration attempted", code="bad_response")
+
+    def classify(self, status, fields):
+        return dashscope_code(fields.get("code"), fields.get("message"))
+
+
+# --------------------------------------------------------------------------- Volcengine Ark (China)
+
+class VolcengineAdapter(BytePlusAdapter):
+    """Volcengine Ark China (火山方舟): the BytePlus adapter on the cn-beijing endpoint with doubao models."""
+
+    name = "volcengine"
+    native_transparent = True  # Seedream-5.5 documents text-to-image and image-to-image RGBA via background
+    reference_note = "billed per output image; input images are not included (CNY list price; no USD row yet)"
 
 
 # --------------------------------------------------------------------------- fal.ai
@@ -1279,12 +1614,13 @@ class FalAdapter(Adapter):
 
 
 ADAPTER_CLASSES = {"openai": OpenAIAdapter, "gemini": GeminiAdapter, "xai": XAIAdapter, "byteplus": BytePlusAdapter,
-                   "fal": FalAdapter}
+                   "fal": FalAdapter, "siliconflow": SiliconFlowAdapter, "zhipu": ZhipuAdapter,
+                   "dashscope": DashScopeAdapter, "volcengine": VolcengineAdapter}
 _ADAPTERS = {}
 
 
 def adapter(name) -> Adapter:
-    """The adapter of a provider (openai, gemini, xai, byteplus or fal)."""
+    """The adapter of a provider (see ORDER)."""
     if name not in _ADAPTERS:
         record = capabilities()["providers"].get(name)
         if name not in ADAPTER_CLASSES or record is None:

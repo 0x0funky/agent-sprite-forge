@@ -2,7 +2,7 @@
   "schema": "generate2dmedia.prices.v1",
   "version": "2026-12-27",
   "currency": "USD",
-  "notes": "List prices transcribed from the vendors' pricing pages on the day in each row's verifiedAt (provider-survey.md); no live call was made. Excludes tax, rejected or regenerated attempts and subscription quotas. A request whose provider, model, unit and qualifiers (resolution, quality, size) have no row is reported as unpriced; nothing is extrapolated. A row's note says how a price was derived when the page gives it in another unit. Re-verify before batches and update verifiedAt.",
+  "notes": "List prices transcribed from the vendors' pricing pages on the day in each row's verifiedAt (provider-survey.md); no live call was made. Excludes tax, rejected or regenerated attempts and subscription quotas. A request whose provider, model, unit and qualifiers (resolution, quality, size) have no row is reported as unpriced; nothing is extrapolated. A row's note says how a price was derived when the page gives it in another unit. Re-verify before batches and update verifiedAt. The four China providers (siliconflow, zhipu, dashscope, volcengine) publish CNY list prices and have no USD row here, so they report as unpriced and need --max-calls; nothing is extrapolated.",
   "rows": [
     {"provider": "openai", "model": "gpt-image-2", "unit": "output_image", "size": "1024x1024", "quality": "low", "usd": 0.006, "source": "https://developers.openai.com/api/docs/guides/image-generation", "verifiedAt": "2026-10-06"},
     {"provider": "openai", "model": "gpt-image-2", "unit": "output_image", "size": "1024x1024", "quality": "medium", "usd": 0.053, "source": "https://developers.openai.com/api/docs/guides/image-generation", "verifiedAt": "2026-10-06"},

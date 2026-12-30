@@ -10,7 +10,10 @@ lower-level tools stay available: [`generate_media.py`](api-usage.md) for the pa
 1. **API**, every provider whose key is configured, in this order:
    - images: OpenAI (`gpt-image-2.5-sunburst`), Google Gemini (`gemini-3.1-flash-image`), xAI
      (`grok-imagine-image-2.0`), BytePlus ModelArk (`dola-seedream-5-0-pro-260628`), fal.ai
-     (reference edits, `fal-ai/nano-banana-2/edit`);
+     (reference edits, `fal-ai/nano-banana-2/edit`), SiliconFlow (`Kwai-Kolors/Kolors`; hero
+     `Qwen/Qwen-Image`), Zhipu BigModel (`glm-image`; draft `cogview-4-250304`), DashScope Wanx
+     (`wan2.6-t2i`; draft `wanx2.1-t2i-turbo`), Volcengine Ark China
+     (`doubao-seedream-5-0-pro-260628`; hero `doubao-seedream-5-5-261028`);
    - video: xAI (`grok-imagine-video-1.5`), BytePlus ModelArk (Seedance
      `dreamina-seedance-2-0-260128`), fal.ai (`fal-ai/kling-video/v3/pro/image-to-video`).
 
@@ -30,7 +33,8 @@ The user's preference comes first: `"providers": {"order": [...]}` in the user c
 lists providers (and, if wanted, local routes) to try before the rest, which keep this order.
 
 `--route auto` (default) walks the order. `--route api` or `--route local` keeps one group;
-`openai`, `gemini`, `xai`, `byteplus`, `fal`, `codex-cli`, `antigravity-cli`, `grok-cli` or `grok-acp`
+`openai`, `gemini`, `xai`, `byteplus`, `fal`, `siliconflow`, `zhipu`, `dashscope`,
+`volcengine`, `codex-cli`, `antigravity-cli`, `grok-cli` or `grok-acp`
 names one route, and `fal:<endpoint-id>` one fal.ai model. Every API route is checked against its model's record in
 [capabilities.json](capabilities.json) before anything runs. A route that cannot take the request
 is skipped with the reason: too many references, a resolution it does not render, a first frame it
@@ -69,16 +73,16 @@ python "<skill-dir>/scripts/route_media.py" video --prompt-file prompts/run.txt 
 | Option | Meaning |
 |---|---|
 | `--prompt-file` | UTF-8 prompt the agent wrote. Local routes take the size and every instruction from it |
-| `--reference` | image: repeatable, in the order the prompt names them (OpenAI 16, Gemini 14, BytePlus 10, Codex 8, Antigravity 8, xAI 5, Grok one-shot 1; fal.ai image models need at least one); video: the first frame (the approved still) |
-| `--size` | image: `WIDTHxHEIGHT` or `auto` (default `1024x1024`); each provider gets its own form (OpenAI `size`, Gemini aspect ratio and `1K`/`2K`/`4K`, xAI aspect ratio and `1k`/`2k`, Seedream `WxH`) |
-| `--transparent` | image: a native transparent background where the model has one (OpenAI GPT Image); elsewhere a note says to key the backdrop |
+| `--reference` | image: repeatable, in the order the prompt names them (OpenAI 16, Gemini 14, BytePlus/Volcengine 10, Codex 8, Antigravity 8, xAI 5, Grok one-shot 1, SiliconFlow 1 or 3 for `Qwen/Qwen-Image-Edit-2509`; fal.ai image models need at least one; Zhipu and DashScope are text-only); video: the first frame (the approved still) |
+| `--size` | image: `WIDTHxHEIGHT` or `auto` (default `1024x1024`); each provider gets its own form (OpenAI `size`, Gemini aspect ratio and `1K`/`2K`/`4K`, xAI aspect ratio and `1k`/`2k`, Seedream and SiliconFlow `WxH`, Zhipu `size`, DashScope `W*H` with Wan 2.6 raised into its pixel range, SiliconFlow edit models omit it) |
+| `--transparent` | image: a native transparent background where the model has one (OpenAI GPT Image, Volcengine `doubao-seedream-5-5-261028`); elsewhere a note says to key the backdrop |
 | `--last-frame` | video: pins the end frame (same canvas as the first frame) where the route can; the result says `lastFrameUsed` |
 | `--keyframe PATH@SECONDS` | video: an intermediate frame, up to 4 (xAI `grok-imagine-video-1.5` at 480p or 720p; other routes drop them with a note) |
 | `--upload-url URL` | video, xAI only: the https `output.upload_url` that zero-data-retention teams must supply; `job.json` keeps only its host and hash (a signed URL's signature is never stored) |
 | `--duration`, `--resolution` | video: 1..15 seconds (default 6, snapped per model; Grok (local CLI) 6 or 10); `480p`, `720p` (default) or `1080p` |
 | `--model` | the API model (fal.ai: its endpoint id); with `auto`, only providers that list it are tried. The local CLIs choose their own model; the Antigravity agent's model is `FORGE_AGY_MODEL` or `models.antigravity-cli` in the user config file |
 | `--tier` | `draft`, `standard` (default) or `hero`: each provider's model for that tier, for example Gemini Pro for hero masters and xAI 1.5 Lite for draft clips |
-| `--provider-option [PROVIDER:]KEY=VALUE` | a request field passed as is (VALUE is JSON when it parses: `seed=7`, `safety_tolerance="5"`); `PROVIDER:` limits it to one provider; dotted keys nest; fields ASF sets itself are refused |
+| `--provider-option [PROVIDER:]KEY=VALUE` | a request field passed as is (VALUE is JSON when it parses: `seed=7`, `safety_tolerance="5"`); `PROVIDER:` limits it to one provider; dotted keys nest (`parameters.seed=7` for DashScope); fields ASF sets itself are refused |
 | `--out-dir` | a new folder: `generated.<ext>`, `job.json`, `prompt.txt`; an existing folder is refused |
 | `--route` | `auto` (default), `api`, `local`, one route, or `fal:<endpoint-id>` |
 | `--project-dir` | project root holding `.forge/` (ledger, run records, proofs); default the current folder |
@@ -93,7 +97,8 @@ Success, exit 0 (one ASCII JSON line; the first five keys are the contract):
 {"status":"ok","route":"api:openai","artifact":"outputs/hero-master/generated.png","sha256":"<64 hex>","estimateUsd":null,"kind":"image","label":"OpenAI API (gpt-image-2.5-sunburst)","model":"gpt-image-2.5-sunburst","job":"outputs/hero-master/job.json"}
 ```
 
-- `route` is `api:openai`, `api:gemini`, `api:xai`, `api:byteplus`, `api:fal`, `local:codex-cli`,
+- `route` is `api:openai`, `api:gemini`, `api:xai`, `api:byteplus`, `api:fal`,
+  `api:siliconflow`, `api:zhipu`, `api:dashscope`, `api:volcengine`, `local:codex-cli`,
   `local:antigravity-cli`, `local:grok-cli` or `local:grok-acp`.
 - `estimateUsd` is the list-price estimate from [prices.json](prices.json), `null` when no verified
   price row exists, `0.0` for a local route (subscription quota).
@@ -117,7 +122,10 @@ cannot be sent is also an error, never a no-route); a usage error exits 2; Ctrl+
 
 ## Keys and the user config file
 
-Each provider reads only its own key, the vendor's official variable name:
+Each provider reads only its own key, the vendor's official variable name, with one
+deliberate shared variable: `ARK_API_KEY` is the Volcengine Ark key on both BytePlus
+ModelArk and Volcengine Ark (China); `VOLCENGINE_ARK_API_KEY` overrides it for the
+China route only, leaving BytePlus on `ARK_API_KEY`:
 
 | Provider | Key variable | Get a key |
 |---|---|---|
@@ -126,6 +134,10 @@ Each provider reads only its own key, the vendor's official variable name:
 | xAI | `XAI_API_KEY` | console.x.ai |
 | BytePlus ModelArk | `ARK_API_KEY` | console.byteplus.com, ModelArk; activate the Seedream and Seedance models first |
 | fal.ai | `FAL_KEY` (`key-id:key-secret`) | fal.ai/dashboard/keys |
+| SiliconFlow | `SILICONFLOW_API_KEY` | cloud.siliconflow.cn (硅基流动) |
+| Zhipu BigModel | `ZHIPUAI_API_KEY` or `ZHIPU_API_KEY` (`ZHIPUAI_API_KEY` wins when both are set) | open.bigmodel.cn (智谱开放平台) |
+| DashScope Wanx | `DASHSCOPE_API_KEY` | bailian.console.aliyun.com (Alibaba Cloud Bailian / 百炼; use a Beijing-region key) |
+| Volcengine Ark (China) | `VOLCENGINE_ARK_API_KEY` or shared `ARK_API_KEY` (`VOLCENGINE_ARK_API_KEY` wins) | console.volcengine.com/ark (火山方舟; activate the Seedream models first) |
 
 A key comes from the environment, or from one JSON file in the user's own configuration folder,
 never inside a project; the environment wins over the file:
@@ -142,6 +154,10 @@ never inside a project; the environment wins over the file:
   "XAI_API_KEY": "xai-...",
   "ARK_API_KEY": "...",
   "FAL_KEY": "key-id:key-secret",
+  "SILICONFLOW_API_KEY": "sk-...",
+  "ZHIPUAI_API_KEY": "...",
+  "DASHSCOPE_API_KEY": "sk-...",
+  "VOLCENGINE_ARK_API_KEY": "...",
   "models": {"gemini-image-hero": "gemini-3-pro-image", "xai-video-draft": "grok-imagine-video-1.5-lite", "fal-video": "luma/agent/ray/v3.2/image-to-video"},
   "providers": {"order": {"image": ["gemini", "openai"], "video": ["byteplus"]}}
 }
@@ -154,7 +170,8 @@ agy uses its own default); `providers.order` is one list for both kinds or one p
 On macOS and Linux keep the file private (`chmod 600`; the doctor warns otherwise). Keys are read
 in-process only: they are never printed, logged, written, passed on a command line or given to a
 child process, and a Codex, Antigravity or Grok CLI sign-in is never used as an API key. A provider never falls
-back to another provider's key. `forge_doctor.py` reports each provider as configured yes or no
+back to another provider's key; the one shared variable is `ARK_API_KEY` (BytePlus
+ModelArk and Volcengine Ark China), as noted above. `forge_doctor.py` reports each provider as configured yes or no
 (`apiKeys`, `providers`), never a key, and shows the resolved order (`routeOrder`).
 
 ## What each provider supports
@@ -166,8 +183,14 @@ back to another provider's key. `forge_doctor.py` reports each provider as confi
 | xAI | generate and edit, 5 references | 1 to 15 s, 480p to 1080p | yes, 1.5 at 480p or 720p; up to 4 keyframes | silent generation on 1.5; Lite is the draft model |
 | BytePlus ModelArk | Seedream generate and edit, 10 references | Seedance 4 to 15 s | yes, any resolution (identical frames allowed) | first frame 300 to 6000 px; no real faces |
 | fal.ai | reference edits only | Kling, Veo 3.1, Luma, MiniMax, Wan, Vidu, LTX | yes on every curated model | inputs go to the fal CDN first; Veo and LTX are padded to 16:9 |
+| SiliconFlow | Kolors generate and 1-reference edit; Qwen-Image generate; Qwen-Image-Edit up to 3 references | none | n/a | 1 h URLs; explicit AI watermark on by default |
+| Zhipu BigModel | GLM-Image and CogView-4, text-to-image; 0 references | none | n/a | 30-day URLs; size rules per model; AI watermark on by default |
+| DashScope Wanx | Wan 2.6-t2i and Wanx 2.1-turbo, text-to-image; 0 references | none | n/a | async create and poll; Wan 2.6 size raised to its pixel range; 24 h URLs |
+| Volcengine Ark (China) | Seedream 5.5 / 5.0, generate and up to 10 references; native alpha on 5.5 | none | n/a | China endpoint and `doubao-*` ids; shares `ARK_API_KEY` with BytePlus unless `VOLCENGINE_ARK_API_KEY` is set |
 
-The full survey, with the shutdown dates, is [provider-survey.md](provider-survey.md).
+The full survey, with the shutdown dates, is [provider-survey.md](provider-survey.md);
+the four China providers, their endpoints and request mappings are in
+[china-providers.md](china-providers.md).
 
 ## Spend records, no caps by default
 

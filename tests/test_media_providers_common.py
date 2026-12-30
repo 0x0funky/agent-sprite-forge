@@ -45,6 +45,11 @@ KEYS = {
     "XAI_API_KEY": "xai-adapter-canary-" + "3123456789abcdef" * 2,
     "ARK_API_KEY": "ark-adapter-canary-" + "4123456789abcdef" * 2,
     "FAL_KEY": "fal-key-id-canary-5123:" + "fal-secret-canary-" + "6123456789abcdef" * 2,
+    "SILICONFLOW_API_KEY": "sk-siliconflow-canary-" + "7123456789abcdef" * 2,
+    "ZHIPUAI_API_KEY": "zhipuai-canary-" + "8123456789abcdef" * 2,
+    "ZHIPU_API_KEY": "zhipu-canary-" + "9123456789abcdef" * 2,
+    "DASHSCOPE_API_KEY": "sk-dashscope-canary-" + "a123456789abcdef" * 2,
+    "VOLCENGINE_ARK_API_KEY": "volcengine-ark-canary-" + "b123456789abcdef" * 2,
 }
 MP4_HEADER = b"\x00\x00\x00\x18ftypmp42"
 
@@ -410,7 +415,9 @@ def test_each_provider_has_its_own_keys_and_fal_key_halves_are_redacted(project,
     monkeypatch.setenv("FAL_KEY", KEYS["FAL_KEY"])
     secrets = media_config.known_secrets()
     assert {KEYS["FAL_KEY"], *KEYS["FAL_KEY"].split(":")} <= set(secrets)
-    assert media_config.configured() == {"openai": False, "gemini": False, "xai": False, "byteplus": False, "fal": True}
+    assert media_config.configured() == {"openai": False, "gemini": False, "xai": False, "byteplus": False,
+                                         "fal": True, "siliconflow": False, "zhipu": False, "dashscope": False,
+                                         "volcengine": False}
     assert media_config.api_key("byteplus") is None  # never another provider's key
     assert route_media.redact(f"echo {KEYS['FAL_KEY'].split(':')[1]}") == "echo [redacted]"
 
@@ -423,9 +430,11 @@ def every_key(monkeypatch, *names):
 def test_the_default_route_order_and_the_users_preference(project, monkeypatch, capsys):
     every_key(monkeypatch)
     code, result, _ = run_route(capsys, "resolve", "--kind", "image", "--references", "1")
-    assert result["order"] == ["api:openai", "api:gemini", "api:xai", "api:byteplus", "api:fal", "local:codex-cli",
-                               "local:antigravity-cli", "local:grok-cli"]
-    assert result["available"] == ["api:openai", "api:gemini", "api:xai", "api:byteplus", "api:fal"]
+    assert result["order"] == ["api:openai", "api:gemini", "api:xai", "api:byteplus", "api:fal",
+                               "api:siliconflow", "api:zhipu", "api:dashscope", "api:volcengine",
+                               "local:codex-cli", "local:antigravity-cli", "local:grok-cli"]
+    assert result["available"] == ["api:openai", "api:gemini", "api:xai", "api:byteplus", "api:fal",
+                                   "api:volcengine"]
     code, result, _ = run_route(capsys, "resolve", "--kind", "video")
     assert result["order"] == ["api:xai", "api:byteplus", "api:fal", "local:grok-acp"] and result["pinsLastFrame"]
     configure(providers={"order": {"image": ["gemini", "nonsense"], "video": ["fal", "byteplus"]}})
@@ -513,6 +522,12 @@ SECRET_CASES = {  # provider -> (key variable, kind, the paid endpoint, extra ro
     "byteplus": ("ARK_API_KEY", "video", "https://ark.ap-southeast.bytepluses.com/api/v3/contents/generations/tasks", []),
     "fal": ("FAL_KEY", "video", "https://queue.fal.run/fal-ai/kling-video/v3/pro/image-to-video",
             ["--provider-option", "fal_upload=data"]),
+    "siliconflow": ("SILICONFLOW_API_KEY", "image", "https://api.siliconflow.cn/v1/images/generations", []),
+    "zhipu": ("ZHIPUAI_API_KEY", "image", "https://open.bigmodel.cn/api/paas/v4/images/generations", []),
+    "dashscope": ("DASHSCOPE_API_KEY", "image",
+                  "https://dashscope.aliyuncs.com/api/v1/services/aigc/image-generation/generation", []),
+    "volcengine": ("VOLCENGINE_ARK_API_KEY", "image",
+                   "https://ark.cn-beijing.volces.com/api/v3/images/generations", []),
 }
 
 
@@ -561,16 +576,19 @@ def test_the_doctor_lists_every_provider_and_the_resolved_order(project, tmp_pat
     monkeypatch.setenv("GOOGLE_API_KEY", KEYS["GOOGLE_API_KEY"])
     configure(providers={"order": ["byteplus"]})
     report = doctor.diagnose(host_tools="none", project_dir=project, run_versions=False, console_encoding="utf-8")
-    assert report["apiKeys"] == {"openai": False, "gemini": True, "xai": False, "byteplus": True, "fal": False}
+    assert report["apiKeys"] == {"openai": False, "gemini": True, "xai": False, "byteplus": True, "fal": False,
+                                 "siliconflow": False, "zhipu": False, "dashscope": False, "volcengine": True}
     assert report["providers"]["gemini"]["variable"] == "GOOGLE_API_KEY"
     assert report["providers"]["fal"] == {"label": "fal.ai API", "configured": False, "keyEnv": ["FAL_KEY"],
                                           "source": None, "variable": None, "kinds": ["image", "video"]}
-    assert [r for r in report["routeOrder"]["image"] if r.startswith("api:")] == ["api:byteplus", "api:gemini"]
+    assert [r for r in report["routeOrder"]["image"] if r.startswith("api:")] == ["api:byteplus", "api:gemini",
+                                                                                   "api:volcengine"]
     assert [r for r in report["routeOrder"]["video"] if r.startswith("api:")] == ["api:byteplus"]
     assert report["providerPreference"] == {"image": ["byteplus"], "video": ["byteplus"]}
     assert "GOOGLE_API_KEY is configured" in next(c for c in report["checks"] if c["id"] == "media.api.gemini")["detail"]
     text = doctor.render_text(report)
-    assert "openai=no  gemini=yes  xai=no  byteplus=yes  fal=no" in text
+    assert ("openai=no  gemini=yes  xai=no  byteplus=yes  fal=no  siliconflow=no  zhipu=no  dashscope=no  "
+            "volcengine=yes") in text
     assert "preference  image: byteplus (providers.order in the user config file)" in text
     assert_valid_contract(report, "media", "doctor_v1", skill="generate2dmedia")
     assert_no_secret(json.dumps(report), text)
