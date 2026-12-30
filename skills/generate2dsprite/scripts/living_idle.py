@@ -320,8 +320,10 @@ def read_set(folder: Path) -> tuple[dict, list[np.ndarray], list[int]]:
     if not ticks:
         edges = np.rint(np.cumsum([0] + list(record.get("durationsMs") or [])) / pm.TICK_MS).astype(int)
         ticks = np.diff(edges).tolist()
-    if len(ticks) != len(frames) or min(ticks) < 1:
+    if len(ticks) != len(frames):
         raise ValueError(f"{folder.as_posix()}: {len(frames)} drawings, but times for {len(ticks)}")
+    if not all(isinstance(t, (int, float)) and not isinstance(t, bool) and float(t).is_integer() and t >= 1 for t in ticks):
+        raise ValueError(f"{folder.as_posix()}: every drawing lasts a whole number of ticks, 1 or more: {ticks}")
     return record, frames, [int(t) for t in ticks]
 
 
@@ -891,7 +893,10 @@ def alive(frames: Sequence[np.ndarray], ticks: Sequence[int]) -> tuple[dict, np.
     how many rows its highest dot goes up and down. And a map of how often every dot changes."""
     pages = np.stack(frames)
     there = solid(pages)
-    rows = np.nonzero(there[0].any(1))[0]
+    shown = [one for one in there if one.any()]                                      # a drawing may be empty: the figure has left it
+    if not shown:
+        raise ValueError("every drawing is empty")
+    rows = np.nonzero(shown[0].any(1))[0]
     top, ground = int(rows.min()), int(rows.max()) + 1
     changes = (pages != np.roll(pages, -1, 0)).any(-1)
     ever, figure = changes.any(0), there.any(0)
@@ -900,7 +905,7 @@ def alive(frames: Sequence[np.ndarray], ticks: Sequence[int]) -> tuple[dict, np.
     for name, low, high in BANDS:
         band = figure & ((level >= low) | (low == 0))[:, None] & ((level < high) | (high == 1))[:, None]
         share[name] = round(100 * float((ever & band).sum()) / max(1, int(band.sum())))
-    peak = [int(np.nonzero(one.any(1))[0].min()) for one in there]
+    peak = [int(np.nonzero(one.any(1))[0].min()) for one in shown]
     step = [100 * float(change.sum()) / max(1, int(one.sum())) for change, one in zip(changes, there)]
     return {"drawings": len(frames), "seconds": round(sum(ticks) / 60, 2), "everMoves": round(100 * float(ever.sum()) / max(1, int(figure.sum()))), **share,
             "fromOneToTheNext": round(float(np.median(step))) if len(step) > 1 else 0, "rowsUpAndDown": max(peak) - min(peak)}, changes.mean(0)

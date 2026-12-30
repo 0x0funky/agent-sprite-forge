@@ -439,6 +439,20 @@ def test_measure_reads_the_sets_of_a_clip_too(tmp_path):
     assert told(run_cli([SCRIPT, "measure", "--set", folder]))["seconds"] == 1.13
 
 
+
+def test_measure_counts_a_set_with_an_empty_drawing(tmp_path):
+    figure = [traveller(s) for s in (0, 1, 3)]
+    gone = told(run_cli([SCRIPT, "measure", "--set", a_set(tmp_path / "gone", [np.zeros_like(figure[0]), *figure], [2] * 4)]))
+    assert gone["drawings"] == 4 and gone["rowsUpAndDown"] == 3
+    done = run_cli([SCRIPT, "measure", "--set", a_set(tmp_path / "none", [np.zeros_like(figure[0])] * 2, [2, 2])])
+    assert done.returncode == 1 and "every drawing is empty" in done.stderr and "internal error" not in done.stderr
+
+
+@pytest.mark.parametrize("ticks", [[2, 0, 2], ["2", "2", "2"], [2, 2.5, 2]])
+def test_measure_says_which_times_are_wrong(tmp_path, ticks):
+    done = run_cli([SCRIPT, "measure", "--set", a_set(tmp_path / "set", [traveller(s) for s in (0, 1, 3)], ticks)])
+    assert done.returncode == 1 and "a whole number of ticks, 1 or more" in done.stderr and "internal error" not in done.stderr
+
 # ------------------------------------------------------------------ the file of parts, the set, the command line
 @pytest.mark.parametrize("change, said", [
     ({"sets": None}, 'needs "sets"'), ({"sets": {"breath": "nowhere"}}, "no motion.json"), ({"course": "breath sleep"}, '"course" names sets'),
