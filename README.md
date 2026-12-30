@@ -300,7 +300,7 @@ show me four manners to choose from.
 3. **Tools measure and mend**: background, pixel grid, size, colours, timing, feet that must not slide. Only the bad drawing is painted again.
 4. **You get files for your engine**: PNG frames and sheets with timing, Aseprite, Godot 4, WebM and MP4 for the web, Tiled and LDtk for maps, one HTML file for a playable page.
 
-Three things to know. Look at hands and faces yourself: the tools cannot judge them. Playable pages are web pages, not engine projects, and were tried in Chrome and Edge on one Windows PC. And what is proven, and what is not, stands in the [known limitations](./docs/known-limitations.md).
+Three things to know. Look at hands and faces yourself: the tools cannot judge them; the optional `visual_qa.py` can run a multimodal model over frames as a first pass, but it is advisory and does not replace your approval. Playable pages are web pages, not engine projects, and were tried in Chrome and Edge on one Windows PC. And what is proven, and what is not, stands in the [known limitations](./docs/known-limitations.md).
 
 ## Games made with it
 

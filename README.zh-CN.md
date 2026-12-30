@@ -298,7 +298,7 @@ show me four manners to choose from.
 3. **工具负责量和修**：去背景、像素网格、大小、颜色、时间，还有脚不能滑。只有画坏的那一格重画。
 4. **你拿到引擎能用的文件**：PNG 和 sprite sheet（含时间）、Aseprite、Godot 4、网页用的 WebM 和 MP4；地图有 Tiled 和 LDtk；能玩的页面是一个 HTML 文件。
 
-三件事先知道。手和脸请自己看，工具判断不了。能玩的页面是网页，不是引擎项目，目前只在一台 Windows 电脑的 Chrome 和 Edge 上试过。哪些证明过、哪些还没有，写在[已知限制](./docs/known-limitations.md)（英文）。
+三件事先知道。手和脸默认仍请自己看，工具判断不了；可选的 `visual_qa.py` 能先用多模态模型检查一遍手指、脸和姿势，但只作提醒，不能代替你点头。能玩的页面是网页，不是引擎项目，目前只在一台 Windows 电脑的 Chrome 和 Edge 上试过。哪些证明过、哪些还没有，写在[已知限制](./docs/known-limitations.md)（英文）。
 
 ## 用它做的游戏
 
