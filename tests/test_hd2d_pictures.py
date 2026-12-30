@@ -94,6 +94,15 @@ def test_a_painting_becomes_a_tile_that_repeats(made):
     assert height[tone < 60].mean() + 60 < height[tone > 90].mean()           # dark joints lie low
 
 
+def test_a_square_is_measured_once_an_axis_whatever_the_overlaps_it_tries(monkeypatch):
+    cells = np.asarray(slabs(120, 120, 1)).astype(float)
+    real, measured = TOOL.oklab, []
+    monkeypatch.setattr(TOOL, "oklab", lambda colour: measured.append(np.shape(colour)) or real(colour))
+    tile, _ = TOOL.close_square(cells)
+    assert tile.shape[0] == tile.shape[1] and 80 <= tile.shape[0] <= 120
+    assert len(measured) == 4                                                 # both axes to choose the overlap, then each once more to join it
+
+
 def test_objects_of_a_sheet_come_one_by_one_with_light_maps(made):
     folder, pictures = made
     assert [pictures[f"props_{k}"]["size"] for k in range(3)] == [[12, 22], [12, 12], [12, 17]]

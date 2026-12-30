@@ -154,8 +154,9 @@ def _cut(cells: np.ndarray, overlap: int) -> tuple[np.ndarray, float]:
     rows, columns = cells.shape[:2]
     cost = ((cells[:, :overlap] - cells[:, columns - overlap:]) ** 2).sum(-1) + 1e-6
     total = cost.copy()
+    above = np.full(overlap + 2, 1e9)
     for row in range(1, rows):
-        above = np.pad(total[row - 1], 1, constant_values=1e9)
+        above[1:-1] = total[row - 1]
         total[row] += np.minimum(np.minimum(above[:-2], above[1:-1]), above[2:])
     path = np.zeros(rows, int)
     path[-1] = int(total[-1].argmin())
@@ -202,18 +203,20 @@ def close_square(cells: np.ndarray) -> tuple[np.ndarray, float]:
     side = min(cells.shape[:2])
     cells = cells[:side, :side]
 
-    def joint(square: np.ndarray, overlap: int) -> tuple[float, Any]:              # how much it shows, and the path
+    def measured(square: np.ndarray) -> tuple[np.ndarray, float]:                  # its colours, and how much neighbours differ
         lab = oklab(square)
-        inside = float(((lab[:, 1:] - lab[:, :-1]) ** 2).sum(-1).mean()) + 1e-9
+        return lab, float(((lab[:, 1:] - lab[:, :-1]) ** 2).sum(-1).mean()) + 1e-9
+
+    def joint(lab: np.ndarray, inside: float, overlap: int) -> tuple[float, Any]:  # how much it shows, and the path
         if not overlap:
             return max(0., float(((lab[:, 0] - lab[:, -1]) ** 2).sum(-1).mean()) - inside) / inside, None
         path, cost = _cut(lab, overlap)
         return cost / inside, path
-    turned = cells.transpose(1, 0, 2)
-    overlap = min([0, *range(2, min(MOST_OVERLAP, side // 3) + 1)], key=lambda n: max(joint(cells, n)[0], joint(turned, n)[0]))
+    across, down = measured(cells), measured(cells.transpose(1, 0, 2))
+    overlap = min([0, *range(2, min(MOST_OVERLAP, side // 3) + 1)], key=lambda n: max(joint(*across, n)[0], joint(*down, n)[0]))
     shows = []
     for _ in range(2):                                                             # one axis, then the other
-        much, path = joint(cells, overlap)
+        much, path = joint(*measured(cells), overlap)
         shows.append(much)
         cells = (_joined(cells, overlap, path) if overlap else cells).transpose(1, 0, 2)
     return cells, max(shows)
