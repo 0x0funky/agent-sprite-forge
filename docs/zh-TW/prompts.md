@@ -1,6 +1,6 @@
 # 建議 prompt
 
-[README](../../README.zh-TW.md) · [English](../prompts.md) | 繁體中文
+[README](../../README.zh-TW.md) · [English](../prompts.md) | 繁體中文 | [简体中文](../zh-CN/prompts.md)
 
 ## 可以玩的遊戲
 

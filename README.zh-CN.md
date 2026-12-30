@@ -331,6 +331,7 @@ show me four manners to choose from.
 | [Pixel styles](./docs/pixel-styles.md) | 真像素、pixel looks、hibit 和它的特效 |
 | [One still, a whole set of actions](./docs/sprite-sets.md) | 用视频的做法，一步一步来，还有引擎导出 |
 | [Maps](./docs/maps.md)、[Routes and API keys](./docs/routes-and-keys.md)、[Tools](./docs/tools.md)、[Prompts](./docs/prompts.md) | 地图、生成路径与 key、工具与需求、可以直接复制的 prompt |
+| [国风游戏中文提示词模板库](./skills/generate2dsprite/references/zh-prompt-templates.md) | 30 个中文提示词模板：修仙/仙侠、武侠/江湖、国风/古风等 8 个题材，帧表/静帧/场景/立绘/视频 5 种用途；附 `zh_templates.py` 命令行 |
 | [Games and pieces from earlier releases](./docs/showcase.md) | 游戏原型、特效图、用代码画的素材 |
 | [Live tests](./docs/validation-2026-12-27.md)、[Known limitations](./docs/known-limitations.md) | 试过什么、没试过什么 |
 

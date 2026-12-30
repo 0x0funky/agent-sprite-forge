@@ -335,6 +335,7 @@ The game in the film is ours, [HUNDRED BONES](https://bones.suixu.ai/?lang=en&fr
 | [Routes, providers and API keys](./docs/routes-and-keys.md) | Which image and video models are used, in which order; keys; spending |
 | [Install, skills, tools, requirements](./docs/tools.md) | Everything that is in the box |
 | [Suggested prompts](./docs/prompts.md) | To copy |
+| [Chinese prompt templates](./skills/generate2dsprite/references/zh-prompt-templates.md) | 30 Chinese prompt templates for xianxia, wuxia, guofeng and other genres; CLI `zh_templates.py` |
 | [Games and pieces from earlier releases](./docs/showcase.md) | Prototypes, effect sheets, art drawn by code |
 | [Live tests](./docs/validation-2026-12-27.md), [older ones](./docs/validation-2026-10-06.md), [known limitations](./docs/known-limitations.md) | What was tried and what was not |
 
