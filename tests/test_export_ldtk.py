@@ -189,6 +189,46 @@ class ExportLdtkTests(unittest.TestCase):
         self.assertEqual([item["__identifier"] for item in level["layerInstances"]], ["Markers", "Objects", "Ground"])
         self.assertEqual(level["bgRelPath"], "assets/layers/base.png")
 
+    def background_with(self, offset, size):
+        Image.new("RGBA", size, (90, 140, 60, 255)).save(self.bundle.parent / "backdrop.png")
+        self.data["layers"][0] = {"name": "base", "kind": "image", "image": "backdrop.png", "offset": offset}
+        self.bundle.write_text(json.dumps(self.data), encoding="utf-8")
+        summary = self.run_export()
+        level = self.project()["levels"][0]
+        report = json.loads((self.out / "ldtk-export.json").read_text(encoding="utf-8"))
+        self.assertEqual(LDTK.ldtk_spec_errors(self.project()), [])
+        return level, report["warnings"], summary
+
+    def test_background_keeps_the_offset_of_its_layer(self):
+        # LDtk shows an unscaled background narrower than the level at int(pivot * (level - image))
+        level, warnings, _ = self.background_with([8, 4], (144, 88))
+        self.assertEqual((level["pxWid"], level["pxHei"]), (160, 96))
+        self.assertEqual((level["bgPivotX"], level["bgPivotY"]), (0.5, 0.5))
+        self.assertEqual(level["__bgPos"], {"topLeftPx": [8, 4], "scale": [1, 1], "cropRect": [0, 0, 144, 88]})
+        self.assertEqual(warnings, [])
+
+    def test_background_wider_than_the_level_is_cropped_by_its_offset(self):
+        # ... and one wider than the level cropped from pivot * (image - level)
+        level, warnings, _ = self.background_with([-8, -16], (176, 112))
+        self.assertEqual((level["bgPivotX"], level["bgPivotY"]), (0.5, 1.0))
+        self.assertEqual(level["__bgPos"], {"topLeftPx": [0, 0], "scale": [1, 1], "cropRect": [8, 16, 160, 96]})
+        self.assertEqual(warnings, [])
+
+    def test_background_whole_pixels_after_ldtk_cuts_them(self):
+        for at in (15, 21):                                                  # 15 / 22 * 22 is a little less than 15
+            self.out = self.root / f"ldtk-{at}"
+            level, _, _ = self.background_with([at, 0], (138, 96))
+            self.assertEqual(int(level["bgPivotX"] * (160 - 138)), at)
+            self.assertEqual(level["__bgPos"]["topLeftPx"], [at, 0])
+
+    def test_background_offset_ldtk_cannot_show_is_reported(self):
+        for offset in ([8, 4], [3.5, 0]):
+            self.out = self.root / f"ldtk-{offset[0]}"
+            level, warnings, _ = self.background_with(offset, (160, 96))
+            self.assertEqual(level["__bgPos"]["topLeftPx"], [0, 0])
+            self.assertEqual(len(warnings), 1)
+            self.assertIn("cannot show", warnings[0])
+
     def test_props_atlas_holds_each_prop_image(self):
         self.run_export()
         project = self.project()

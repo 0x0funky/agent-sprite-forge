@@ -59,7 +59,7 @@ Paths inside the files are relative, so copy the whole output folder into the Go
 |---|---|
 | tileset | tileset definition (`tileGridSize` = tile size; square tiles and an atlas that is a multiple of the tile are required); per-tile wang, blob, collision and walkable JSON in `customData` |
 | tiles layer | Tiles layer with `gridTiles` (exact placement) |
-| bottom image layer | level background (`bgPos: Unscaled`); other image layers are reported, not exported |
+| bottom image layer | level background (`bgPos: Unscaled`), its `offset` as `bgPivotX/Y` where LDtk can show it (within the level, whole pixels), else at 0, 0 with a warning; other image layers are reported, not exported |
 | objects | Entities layer; one entity definition per prop image and anchor, rendered from `assets/props-atlas.png`; pivot = `anchor_px` / image size, so `px` = (x, y) |
 | spawns, portals, interactions, anchors | `Markers` Entities layer: `Spawn` (pivot bottom centre), `Portal` (rect, or a circle's bounding box with `Shape = circle`), `Interaction` (`Reach`), `Anchor` (`Slots`, `Approach` as JSON) |
 | objects with `flip_x` | their own entity definition (`Prop_<prop>_flip_x`) drawn from a mirrored copy in the atlas, with the mirrored pivot (`(width - anchor_x) / width`), so `px` is still (x, y); field `FlipX` |

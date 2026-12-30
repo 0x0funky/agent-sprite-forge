@@ -12,7 +12,8 @@ Writes into a new --output-dir:
                            so an entity's px is the bundle's (x, y); a flip_x prop
                            uses a mirrored atlas copy with the mirrored pivot),
                          - a Markers Entities layer: Spawn, Portal, Interaction, Anchor,
-                         - the bottom image layer as the level background.
+                         - the bottom image layer as the level background, at its offset
+                           where LDtk can show it.
   assets/...           byte-identical tileset and background copies, plus
                        props-atlas.png (the prop images packed on the tile grid)
   ldtk-export.json     what was written, what was not, and the QA
@@ -458,6 +459,28 @@ def _prop_key(item: dict[str, Any]) -> tuple[str, str, float, float, bool]:
             float(item["anchor_px"][1]), item.get("flip_x") is True)
 
 
+def _background_at(offset: Sequence[float], image: Sequence[int], level: Sequence[int]
+                   ) -> tuple[list[float], list[int], list[float]] | None:
+    """Pivot, top left and crop of an unscaled LDtk level background whose upper left corner lies at ``offset``.
+
+    LDtk 1.5 (Level.getBgTileInfos) shows the part of the image that fits the level: an image narrower than the
+    level at int(pivot * (level - image)), a wider one cropped from pivot * (image - level). None when the offset
+    cannot be shown so."""
+    pivot, top_left, crop = [], [], []
+    for at, size, room in zip(offset, image, level):
+        shown, spare = min(size, room), room - size
+        if at != int(at) or not (0 <= at <= spare if spare > 0 else spare <= at <= 0):
+            return None
+        share = at / spare if at else 0.0
+        while spare > 0 and int(share * spare) < at:                                  # LDtk cuts the place to whole pixels
+            share = math.nextafter(share, 1.0)
+        pivot.append(share)
+        top_left.append(int(share * (room - shown)))
+        cut = share * (size - shown)
+        crop.append(int(cut) if cut == int(cut) else cut)
+    return pivot, top_left, [crop[0], crop[1], min(image[0], level[0]), min(image[1], level[1])]
+
+
 def build_project(bundle: BundleInfo, name: str, stage: Path) -> tuple[dict[str, Any], dict[str, Any]]:
     """The LDtk project dict plus what QA needs to read it back."""
     if bundle.tile_size is not None and bundle.tile_size[0] != bundle.tile_size[1]:
@@ -515,7 +538,8 @@ def build_project(bundle: BundleInfo, name: str, stage: Path) -> tuple[dict[str,
         if layer["kind"] != "image":
             continue
         if position == 0 and background is None:
-            background = (copy("layer", layer["name"], layer["image"], "layers"), layer["image"])
+            background = (copy("layer", layer["name"], layer["image"], "layers"), layer["image"], layer.get("offset", (0, 0)),
+                          layer["name"])
         else:
             warnings.append(f"image layer {layer['name']} is not the bottom layer; LDtk has one level background, "
                             f"so it was not exported")
@@ -561,11 +585,15 @@ def build_project(bundle: BundleInfo, name: str, stage: Path) -> tuple[dict[str,
              "bgPivotY": 0.0, "__smartColor": "#ADADB5", "__bgPos": None, "externalRelPath": None,
              "fieldInstances": [], "layerInstances": [], "__neighbours": []}
     if background is not None:
-        relative, info = background
-        level.update(bgRelPath=relative, bgPos="Unscaled",
-                     __bgPos={"topLeftPx": [0, 0], "scale": [1, 1],
-                              "cropRect": [0, 0, min(info.size[0], level["pxWid"]),
-                                           min(info.size[1], level["pxHei"])]})
+        relative, info, offset, layer_name = background
+        placed = _background_at(offset, info.size, (level["pxWid"], level["pxHei"]))
+        if placed is None:
+            warnings.append(f"image layer {layer_name} has the offset {list(offset)}, which an LDtk level background "
+                            "cannot show (it moves only within the level, by whole pixels); it lies at 0, 0")
+            placed = _background_at((0, 0), info.size, (level["pxWid"], level["pxHei"]))
+        pivot, top_left, crop = placed
+        level.update(bgRelPath=relative, bgPos="Unscaled", bgPivotX=pivot[0], bgPivotY=pivot[1],
+                     __bgPos={"topLeftPx": top_left, "scale": [1, 1], "cropRect": crop})
 
     expected_entities: dict[str, dict[str, Any]] = {}
     expected_tiles: dict[str, dict[str, Any]] = {}
