@@ -584,3 +584,18 @@ def test_lineup_puts_sprites_and_sets_on_one_ground_line_and_reports_the_heights
     assert "no motion set" in fails("lineup", "--master", master, "--item", tmp_path / "empty", "--output-dir", tmp_path / "l2")
     assert "does not exist" in fails("lineup", "--master", master, "--item", tmp_path / "none.png", "--output-dir", tmp_path / "l3")
     assert not any((tmp_path / name).exists() for name in ("l1", "l2", "l3"))
+
+
+def _numbered_drawings(folder, names=("frame_100.png", "frame_999.png", "frame_1000.png")):
+    """Drawings whose red says where they stand: 1, 2, 3 in the order of their numbers."""
+    folder.mkdir(parents=True, exist_ok=True)
+    for value, name in enumerate(names, 1):
+        page = np.zeros((6, 4, 4), np.uint8)
+        page[1:6, 1:3] = (value, 0, 0, 255)
+        Image.fromarray(page, "RGBA").save(folder / name)
+
+
+def test_lineup_takes_the_drawings_of_a_set_in_number_order_past_999(tmp_path):
+    _numbered_drawings(tmp_path / "set" / "clean")
+    (tmp_path / "set" / "motion.json").write_text(json.dumps({"anchor": [2, 6]}), encoding="utf-8")
+    assert [int(drawing[3, 1, 0]) for _, drawing, _ in look._set_drawings(tmp_path / "set")] == [1, 2, 3]

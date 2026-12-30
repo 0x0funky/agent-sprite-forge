@@ -837,3 +837,20 @@ def test_a_tall_figure_gets_its_free_drawings_too(tmp_path, rows, wide, cell):
 
 def test_the_command_line():
     assert_cli_help(SKILL, "painted_motion")
+
+
+def _numbered_drawings(folder, names=("frame_100.png", "frame_999.png", "frame_1000.png")):
+    """Drawings whose red says where they stand: 1, 2, 3 in the order of their numbers."""
+    folder.mkdir(parents=True, exist_ok=True)
+    for value, name in enumerate(names, 1):
+        page = np.zeros((6, 4, 4), np.uint8)
+        page[1:6, 1:3] = (value, 0, 0, 255)
+        Image.fromarray(page, "RGBA").save(folder / name)
+
+
+def test_hands_reads_a_set_in_number_order_past_999(tmp_path):
+    for part in ("clean", "dyed"):
+        _numbered_drawings(tmp_path / "set" / part)
+    (tmp_path / "set" / "motion.json").write_text(json.dumps({"schema": MOTION.SET_SCHEMA}), encoding="utf-8")
+    _, clean, dyed = MOTION.load_set(tmp_path / "set")
+    assert [int(frame[3, 1, 0]) for frame in clean] == [int(frame[3, 1, 0]) for frame in dyed] == [1, 2, 3]

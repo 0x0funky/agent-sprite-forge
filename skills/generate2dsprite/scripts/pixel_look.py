@@ -75,6 +75,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -1124,7 +1125,8 @@ def _set_drawings(folder: Path) -> list[tuple[str, np.ndarray, tuple[float, int]
         ax, ay = (float(v) for v in record["anchor"])
     except (ValueError, KeyError, TypeError):
         raise LookError(f"{folder}/motion.json is not the record of a motion set with an anchor (the point of the feet)") from None
-    files = sorted((folder / "clean").glob("frame_*.png"))
+    files = sorted((folder / "clean").glob("frame_*.png"),           # numbers by value: frame_1000 after frame_999
+                   key=lambda path: [int(part) if part.isdigit() else part.lower() for part in re.split(r"(\d+)", path.name)])
     if not files:
         raise LookError(f"{folder} holds no clean/frame_*.png")
     name = str(record.get("name") or folder.name)

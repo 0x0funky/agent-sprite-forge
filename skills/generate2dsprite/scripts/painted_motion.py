@@ -2252,12 +2252,17 @@ def cmd_join(o: argparse.Namespace) -> dict:
 
 
 # ------------------------------------------------------------------ hands
+def by_number(path: Path) -> list[Any]:
+    """Numbers by value: frame_1000.png comes after frame_999.png, not after frame_100.png."""
+    return [int(part) if part.isdigit() else part.lower() for part in re.split(r"(\d+)", path.name)]
+
+
 def load_set(folder: Path) -> tuple[dict, list[np.ndarray], list[np.ndarray]]:
     record = forge_core.read_json(folder / "motion.json", strict=True)
     if record.get("schema") != SET_SCHEMA:
         raise ValueError(f"{folder} is not a set of painted_motion.py join")
-    clean = [pixel_edit.load_cells(path) for path in sorted((folder / "clean").glob("*.png"))]
-    dyed = [pixel_edit.load_cells(path) for path in sorted((folder / "dyed").glob("*.png"))]
+    clean = [pixel_edit.load_cells(path) for path in sorted((folder / "clean").glob("*.png"), key=by_number)]
+    dyed = [pixel_edit.load_cells(path) for path in sorted((folder / "dyed").glob("*.png"), key=by_number)]
     if len(dyed) != len(clean):
         raise ValueError(f"{folder} has no dyed drawings: only parts named in \"marks\" can be painted again")
     return record, clean, dyed

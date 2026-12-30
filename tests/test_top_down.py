@@ -647,3 +647,19 @@ def test_a_page_without_its_graphics_card_is_reported_not_a_crash(shore, tmp_pat
     monkeypatch.setattr(TOP.hd2d_page, "Running", LostGraphics)
     end = TOP.play(shore / "shore.html", tmp_path / "play", browser=Path(sys.executable), timeout=5)
     assert end["status"] == "fail" and end["problems"] == ["the graphics card reports fault 37442"] and end["graphics"] == ""
+
+
+def _numbered_drawings(folder, names=("frame_100.png", "frame_999.png", "frame_1000.png")):
+    """Drawings whose red says where they stand: 1, 2, 3 in the order of their numbers."""
+    folder.mkdir(parents=True, exist_ok=True)
+    for value, name in enumerate(names, 1):
+        page = np.zeros((6, 4, 4), np.uint8)
+        page[1:6, 1:3] = (value, 0, 0, 255)
+        Image.fromarray(page, "RGBA").save(folder / name)
+
+
+def test_a_figure_set_keeps_its_drawings_in_number_order_past_999(tmp_path):
+    _numbered_drawings(tmp_path / "walk" / "clean")
+    (tmp_path / "walk" / "motion.json").write_text(json.dumps({"anchor": [2, 6], "durationsMs": [100, 100, 100]}), encoding="utf-8")
+    frames, ms = TOP._frames({"home": tmp_path}, "walk", "walk")
+    assert [int(drawing[3, 1, 0]) for drawing, _, _ in frames] == [1, 2, 3] and ms == [100, 100, 100]

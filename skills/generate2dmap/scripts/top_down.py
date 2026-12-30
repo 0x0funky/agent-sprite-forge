@@ -1045,7 +1045,8 @@ def _frames(data: dict[str, Any], what: str, source: Any) -> tuple[list[tuple[np
             raise ValueError(f"{what}: no motion.json in {source} (pixel_motion.py finish, walk4 or breath writes such a folder)")
         motion = forge_core.read_json(paths[0] / "motion.json", strict=True)
         anchor, ms = motion["anchor"], [int(value) for value in motion["durationsMs"]]
-        paths = sorted((paths[0] / "clean").rglob("*.png"))
+        paths = sorted((paths[0] / "clean").rglob("*.png"),            # numbers by value: frame_1000 after frame_999
+                       key=lambda path: [int(part) if part.isdigit() else part.lower() for part in re.split(r"(\d+)", path.as_posix())])
     frames = []
     for path in paths:
         try:
