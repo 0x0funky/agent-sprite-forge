@@ -10,7 +10,8 @@ lower-level tools stay available: [`generate_media.py`](api-usage.md) for the pa
 1. **API**, every provider whose key is configured, in this order:
    - images: OpenAI (`gpt-image-2.5-sunburst`), Google Gemini (`gemini-3.1-flash-image`), xAI
      (`grok-imagine-image-2.0`), BytePlus ModelArk (`dola-seedream-5-0-pro-260628`), fal.ai
-     (reference edits, `fal-ai/nano-banana-2/edit`);
+     (reference edits, `fal-ai/nano-banana-2/edit`), Atlas Cloud (text to image,
+     `google/nano-banana-2/text-to-image`);
    - video: xAI (`grok-imagine-video-1.5`), BytePlus ModelArk (Seedance
      `dreamina-seedance-2-0-260128`), fal.ai (`fal-ai/kling-video/v3/pro/image-to-video`).
 
@@ -30,7 +31,7 @@ The user's preference comes first: `"providers": {"order": [...]}` in the user c
 lists providers (and, if wanted, local routes) to try before the rest, which keep this order.
 
 `--route auto` (default) walks the order. `--route api` or `--route local` keeps one group;
-`openai`, `gemini`, `xai`, `byteplus`, `fal`, `codex-cli`, `antigravity-cli`, `grok-cli` or `grok-acp`
+`openai`, `gemini`, `xai`, `byteplus`, `fal`, `atlascloud`, `codex-cli`, `antigravity-cli`, `grok-cli` or `grok-acp`
 names one route, and `fal:<endpoint-id>` one fal.ai model. Every API route is checked against its model's record in
 [capabilities.json](capabilities.json) before anything runs. A route that cannot take the request
 is skipped with the reason: too many references, a resolution it does not render, a first frame it
@@ -93,7 +94,7 @@ Success, exit 0 (one ASCII JSON line; the first five keys are the contract):
 {"status":"ok","route":"api:openai","artifact":"outputs/hero-master/generated.png","sha256":"<64 hex>","estimateUsd":null,"kind":"image","label":"OpenAI API (gpt-image-2.5-sunburst)","model":"gpt-image-2.5-sunburst","job":"outputs/hero-master/job.json"}
 ```
 
-- `route` is `api:openai`, `api:gemini`, `api:xai`, `api:byteplus`, `api:fal`, `local:codex-cli`,
+- `route` is `api:openai`, `api:gemini`, `api:xai`, `api:byteplus`, `api:fal`, `api:atlascloud`, `local:codex-cli`,
   `local:antigravity-cli`, `local:grok-cli` or `local:grok-acp`.
 - `estimateUsd` is the list-price estimate from [prices.json](prices.json), `null` when no verified
   price row exists, `0.0` for a local route (subscription quota).
@@ -126,6 +127,7 @@ Each provider reads only its own key, the vendor's official variable name:
 | xAI | `XAI_API_KEY` | console.x.ai |
 | BytePlus ModelArk | `ARK_API_KEY` | console.byteplus.com, ModelArk; activate the Seedream and Seedance models first |
 | fal.ai | `FAL_KEY` (`key-id:key-secret`) | fal.ai/dashboard/keys |
+| Atlas Cloud | `ATLASCLOUD_API_KEY` | [console.atlascloud.ai](https://console.atlascloud.ai/api-keys?utm_source=github&utm_medium=link&utm_campaign=agent-sprite-forge) |
 
 A key comes from the environment, or from one JSON file in the user's own configuration folder,
 never inside a project; the environment wins over the file:
@@ -166,6 +168,7 @@ back to another provider's key. `forge_doctor.py` reports each provider as confi
 | xAI | generate and edit, 5 references | 1 to 15 s, 480p to 1080p | yes, 1.5 at 480p or 720p; up to 4 keyframes | silent generation on 1.5; Lite is the draft model |
 | BytePlus ModelArk | Seedream generate and edit, 10 references | Seedance 4 to 15 s | yes, any resolution (identical frames allowed) | first frame 300 to 6000 px; no real faces |
 | fal.ai | reference edits only | Kling, Veo 3.1, Luma, MiniMax, Wan, Vidu, LTX | yes on every curated model | inputs go to the fal CDN first; Veo and LTX are padded to 16:9 |
+| Atlas Cloud | text to image only, no references | none | n/a | asynchronous (polled); `--size` picks the aspect ratio and 1k, 2k or 4k |
 
 The full survey, with the shutdown dates, is [provider-survey.md](provider-survey.md).
 

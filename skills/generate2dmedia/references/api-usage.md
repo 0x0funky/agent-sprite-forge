@@ -21,6 +21,7 @@ writes nothing.
 | `xai` | `XAI_API_KEY` | yes | yes |
 | `byteplus` | `ARK_API_KEY` | yes (Seedream) | yes (Seedance) |
 | `fal` | `FAL_KEY` | reference edits | yes |
+| `atlascloud` | `ATLASCLOUD_API_KEY` | yes (text to image, no references) | no |
 
 Keys come from the environment, else from the user config file
 (`%APPDATA%\agent-sprite-forge\config.json` on Windows,
@@ -98,6 +99,11 @@ python "<skill-dir>/scripts/generate_media.py" image --provider fal --model fal-
   `fal-ai/nano-banana-pro/edit`, `bytedance/seedream/v5/pro/edit`,
   `openai/gpt-image-2/edit`). The references are uploaded to the fal CDN first (free
   requests, before the paid one); `--provider-option fal_upload=data` sends data URIs.
+- **Atlas Cloud**: text to image only (`google/nano-banana-2/text-to-image`); the model ids
+  contain slashes. `--size WxH` becomes the nearest `aspect_ratio` and a `1k`, `2k` or `4k`
+  `resolution`; no references, quality or transparency. An asynchronous job: `POST
+  /model/generateImage` returns a prediction id, which is polled at
+  `/model/prediction/<id>` (and can be resumed) until the image URL is ready.
 - `--provider-option KEY=VALUE` adds a request field the adapter does not set, for
   example `moderation=low` (OpenAI), `generationConfig.seed=7` (Gemini; dots nest) or
   `safety_tolerance="5"` (fal.ai Veo; VALUE is JSON when it parses). Fields ASF sets

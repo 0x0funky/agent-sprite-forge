@@ -11,7 +11,7 @@ user config file, see media_config.py):
   1. api: every provider whose key is configured, in this order. The configured key is the
      owner's consent, so the request is sent at once through generate_media.py.
        images  OpenAI (gpt-image), Google Gemini, xAI (grok-imagine-image), BytePlus ModelArk
-               (Seedream), fal.ai (reference edits)
+               (Seedream), fal.ai (reference edits), Atlas Cloud (text to image)
        video   xAI (grok-imagine-video), BytePlus ModelArk (Seedance), fal.ai (Kling, Veo, Luma,
                MiniMax, Wan, Vidu, LTX)
   2. local: the user's own signed-in CLI through cli_media.py (subscription quota, never an API
@@ -23,7 +23,7 @@ user config file, see media_config.py):
   3. none: prints {"status":"no-route","fallback":"codeart2d"} and exits 3. Use codeart2d only
      then, or when the user asks for code-drawn art.
 
---route api or local keeps one group; openai, gemini, xai, byteplus, fal, codex-cli, antigravity-cli,
+--route api or local keeps one group; openai, gemini, xai, byteplus, fal, atlascloud, codex-cli, antigravity-cli,
 grok-cli or grok-acp names one route; fal:<endpoint-id> names one fal.ai model. --model picks a model (auto then
 keeps the providers that list it), --tier draft|standard|hero picks each provider's model tier,
 --provider-option KEY=VALUE passes a request field (PROVIDER:KEY=VALUE for one provider only).

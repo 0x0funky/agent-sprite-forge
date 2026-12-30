@@ -21,7 +21,7 @@ ROUTES follows the owner's order (2026-10-06), the order route_media.py uses:
   1. API, when a key is configured (in the environment or the user config file):
      images OpenAI (OPENAI_API_KEY), Google Gemini (GOOGLE_API_KEY or
      GEMINI_API_KEY), xAI (XAI_API_KEY), BytePlus ModelArk (ARK_API_KEY), fal.ai
-     (FAL_KEY, reference edits); video xAI, BytePlus, fal.ai. A configured key is
+     (FAL_KEY, reference edits), Atlas Cloud (ATLASCLOUD_API_KEY, text to image); video xAI, BytePlus, fal.ai. A configured key is
      the owner's consent; providers.order in the user config file goes first.
   2. local: the calling agent's own media tool, then the user's signed-in
      CLIs: Codex (local CLI) image_gen, then Antigravity (local CLI, agy and its
@@ -99,12 +99,13 @@ HOST_TOOL_ALIASES = {
 # Every API provider and its key variables, in the owner's route order (a copy of media_config.PROVIDER_KEYS,
 # kept here because the doctor imports no sibling at start-up; a test keeps the two equal).
 API_PROVIDERS = {"openai": ("OPENAI_API_KEY",), "gemini": ("GOOGLE_API_KEY", "GEMINI_API_KEY"),
-                 "xai": ("XAI_API_KEY",), "byteplus": ("ARK_API_KEY",), "fal": ("FAL_KEY",)}
+                 "xai": ("XAI_API_KEY",), "byteplus": ("ARK_API_KEY",), "fal": ("FAL_KEY",),
+                 "atlascloud": ("ATLASCLOUD_API_KEY",)}
 API_KEYS = tuple((" or ".join(names), provider) for provider, names in API_PROVIDERS.items())
 # Removed from every CLI child: the CLI routes run on the user's sign-in (subscription
 # quota), never on a paid API key, and Grok login tokens are never reused for REST.
 STRIPPED_ENV = ("OPENAI_API_KEY", "CODEX_API_KEY", "XAI_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY", "ARK_API_KEY",
-                "FAL_KEY")
+                "FAL_KEY", "ATLASCLOUD_API_KEY")
 # Also removed: anything that looks like a credential, and the calling agent's own session
 # variables (a nested CLI must not inherit the host's identity, sandbox or lifecycle
 # settings). The CLIs keep their own sign-in in CODEX_HOME / GROK_HOME (agy: ~/.gemini, read by agy only).
@@ -152,18 +153,19 @@ ROUTE_LABEL = {"codex-cli": "Codex (local CLI)", "antigravity-cli": "Antigravity
 # How the user signs a local route in, where it is not its CLI's login command (shown in ROUTES).
 ROUTE_SIGN_IN = {"antigravity-cli": "to sign in, open agy once in your own terminal"}
 API_LABEL = {"openai": "OpenAI API", "gemini": "Google Gemini API", "xai": "xAI API", "byteplus": "BytePlus ModelArk API",
-             "fal": "fal.ai API"}
+             "fal": "fal.ai API", "atlascloud": "Atlas Cloud API"}
 API_KINDS = {"openai": ("image",), "gemini": ("image",), "xai": ("image", "video"), "byteplus": ("image", "video"),
-             "fal": ("image", "video")}
+             "fal": ("image", "video"), "atlascloud": ("image",)}
 API_ROLE = {"openai": "an image route (GPT Image)", "gemini": "an image route (Gemini image models)",
             "xai": "an image and video route (Grok Imagine)", "byteplus": "an image and video route (Seedream, Seedance)",
-            "fal": "a reference-edit and video route (Kling, Veo, Luma, MiniMax, Wan, Vidu, LTX)"}
+            "fal": "a reference-edit and video route (Kling, Veo, Luma, MiniMax, Wan, Vidu, LTX)",
+            "atlascloud": "a text-to-image route (Nano Banana 2)"}
 # The owner's route order (2026-10-06), as route_media.py runs it: per need, the host tool, the API providers
 # in order, the local CLI capabilities in order (codex-cli and antigravity-cli take reference images, so they
 # also edit) and the model slot of each provider (media_config.MODEL_DEFAULTS). fal.ai's image models are
 # reference edits only.
 ROUTE_NEEDS = (
-    ("image", "image_gen", ("openai", "gemini", "xai", "byteplus"),
+    ("image", "image_gen", ("openai", "gemini", "xai", "byteplus", "atlascloud"),
      ("codex-cli:image_gen", "antigravity-cli:image_gen", "grok-cli:image_gen")),
     ("image_edit", "image_edit", ("openai", "gemini", "xai", "byteplus", "fal"),
      ("codex-cli:image_gen", "antigravity-cli:image_gen", "grok-cli:image_edit")),
@@ -860,7 +862,7 @@ def api_key_state() -> tuple[dict, dict, Check, dict]:
         check = Check("media.config", "WARN", f"{where} can be read by other users", f"chmod 600 {where}")
     elif extra["problems"]:
         check = Check("media.config", "WARN", f"{where}: " + "; ".join(extra["problems"]),
-                      "use provider names (openai, gemini, xai, byteplus, fal) or local routes (codex-cli, "
+                      "use provider names (openai, gemini, xai, byteplus, fal, atlascloud) or local routes (codex-cli, "
                       "antigravity-cli, grok-cli, grok-acp) in providers.order")
     else:
         check = Check("media.config", "OK", f"user config file {where} (key values are never shown)")

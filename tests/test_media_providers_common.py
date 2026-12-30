@@ -45,6 +45,7 @@ KEYS = {
     "XAI_API_KEY": "xai-adapter-canary-" + "3123456789abcdef" * 2,
     "ARK_API_KEY": "ark-adapter-canary-" + "4123456789abcdef" * 2,
     "FAL_KEY": "fal-key-id-canary-5123:" + "fal-secret-canary-" + "6123456789abcdef" * 2,
+    "ATLASCLOUD_API_KEY": "atlas-adapter-canary-" + "7123456789abcdef" * 2,
 }
 MP4_HEADER = b"\x00\x00\x00\x18ftypmp42"
 
@@ -339,7 +340,7 @@ def test_strip_audio_on_a_real_clip(tmp_path):
 
 # --------------------------------------------------------------------------- capabilities.json and prices.json
 
-CHECKED = ("2026-10-06", "2026-12-27")   # the days on which rows were read off the vendors' pages
+CHECKED = ("2026-10-06", "2026-12-27", "2026-12-30")   # the days on which rows were read off the vendors' pages
 
 
 def test_capabilities_are_complete_dated_and_consistent():
@@ -350,7 +351,7 @@ def test_capabilities_are_complete_dated_and_consistent():
         assert record["keyEnv"] == list(media_config.PROVIDER_KEYS[name]) == list(
             route_media.forge_doctor.API_PROVIDERS[name])
         assert record["label"] == route_media.forge_doctor.API_LABEL[name]
-        assert record["apiBase"].startswith("https://") and record["verifiedAt"] == "2026-10-06"
+        assert record["apiBase"].startswith("https://") and record["verifiedAt"] in CHECKED
         assert record["docs"] and all(url.startswith("https://") for url in record["docs"])
         for kind, tiers in record["tiers"].items():
             for tier in media_providers.TIERS:
@@ -377,7 +378,7 @@ def test_capabilities_are_complete_dated_and_consistent():
 
 def test_every_price_row_names_a_capability_record():
     prices = media_ledger.load_prices()
-    assert prices["version"] == CHECKED[-1]
+    assert prices["version"] == "2026-12-27"
     for row in prices["rows"]:
         assert row["model"] in media_providers.adapter(row["provider"]).models(), row
         assert row["verifiedAt"] in CHECKED and row["source"].startswith("https://")
@@ -410,21 +411,23 @@ def test_each_provider_has_its_own_keys_and_fal_key_halves_are_redacted(project,
     monkeypatch.setenv("FAL_KEY", KEYS["FAL_KEY"])
     secrets = media_config.known_secrets()
     assert {KEYS["FAL_KEY"], *KEYS["FAL_KEY"].split(":")} <= set(secrets)
-    assert media_config.configured() == {"openai": False, "gemini": False, "xai": False, "byteplus": False, "fal": True}
+    assert media_config.configured() == {"openai": False, "gemini": False, "xai": False, "byteplus": False, "fal": True,
+                                           "atlascloud": False}
     assert media_config.api_key("byteplus") is None  # never another provider's key
     assert route_media.redact(f"echo {KEYS['FAL_KEY'].split(':')[1]}") == "echo [redacted]"
 
 
 def every_key(monkeypatch, *names):
-    for name in names or ("OPENAI_API_KEY", "GEMINI_API_KEY", "XAI_API_KEY", "ARK_API_KEY", "FAL_KEY"):
+    for name in names or ("OPENAI_API_KEY", "GEMINI_API_KEY", "XAI_API_KEY", "ARK_API_KEY", "FAL_KEY",
+                         "ATLASCLOUD_API_KEY"):
         monkeypatch.setenv(name, KEYS[name])
 
 
 def test_the_default_route_order_and_the_users_preference(project, monkeypatch, capsys):
     every_key(monkeypatch)
     code, result, _ = run_route(capsys, "resolve", "--kind", "image", "--references", "1")
-    assert result["order"] == ["api:openai", "api:gemini", "api:xai", "api:byteplus", "api:fal", "local:codex-cli",
-                               "local:antigravity-cli", "local:grok-cli"]
+    assert result["order"] == ["api:openai", "api:gemini", "api:xai", "api:byteplus", "api:fal", "api:atlascloud",
+                               "local:codex-cli", "local:antigravity-cli", "local:grok-cli"]
     assert result["available"] == ["api:openai", "api:gemini", "api:xai", "api:byteplus", "api:fal"]
     code, result, _ = run_route(capsys, "resolve", "--kind", "video")
     assert result["order"] == ["api:xai", "api:byteplus", "api:fal", "local:grok-acp"] and result["pinsLastFrame"]
@@ -513,6 +516,7 @@ SECRET_CASES = {  # provider -> (key variable, kind, the paid endpoint, extra ro
     "byteplus": ("ARK_API_KEY", "video", "https://ark.ap-southeast.bytepluses.com/api/v3/contents/generations/tasks", []),
     "fal": ("FAL_KEY", "video", "https://queue.fal.run/fal-ai/kling-video/v3/pro/image-to-video",
             ["--provider-option", "fal_upload=data"]),
+    "atlascloud": ("ATLASCLOUD_API_KEY", "image", "https://api.atlascloud.ai/api/v1/model/generateImage", []),
 }
 
 
@@ -561,7 +565,8 @@ def test_the_doctor_lists_every_provider_and_the_resolved_order(project, tmp_pat
     monkeypatch.setenv("GOOGLE_API_KEY", KEYS["GOOGLE_API_KEY"])
     configure(providers={"order": ["byteplus"]})
     report = doctor.diagnose(host_tools="none", project_dir=project, run_versions=False, console_encoding="utf-8")
-    assert report["apiKeys"] == {"openai": False, "gemini": True, "xai": False, "byteplus": True, "fal": False}
+    assert report["apiKeys"] == {"openai": False, "gemini": True, "xai": False, "byteplus": True, "fal": False,
+                                 "atlascloud": False}
     assert report["providers"]["gemini"]["variable"] == "GOOGLE_API_KEY"
     assert report["providers"]["fal"] == {"label": "fal.ai API", "configured": False, "keyEnv": ["FAL_KEY"],
                                           "source": None, "variable": None, "kinds": ["image", "video"]}
@@ -570,7 +575,7 @@ def test_the_doctor_lists_every_provider_and_the_resolved_order(project, tmp_pat
     assert report["providerPreference"] == {"image": ["byteplus"], "video": ["byteplus"]}
     assert "GOOGLE_API_KEY is configured" in next(c for c in report["checks"] if c["id"] == "media.api.gemini")["detail"]
     text = doctor.render_text(report)
-    assert "openai=no  gemini=yes  xai=no  byteplus=yes  fal=no" in text
+    assert "openai=no  gemini=yes  xai=no  byteplus=yes  fal=no  atlascloud=no" in text
     assert "preference  image: byteplus (providers.order in the user config file)" in text
     assert_valid_contract(report, "media", "doctor_v1", skill="generate2dmedia")
     assert_no_secret(json.dumps(report), text)

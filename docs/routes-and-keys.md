@@ -21,6 +21,7 @@ Every generated image or clip goes through `generate2dmedia/scripts/route_media.
 | xAI | `XAI_API_KEY` | generate and edit, 5 references | 1–15 s, 480p–1080p | yes (1.5 at 480p or 720p), up to 4 keyframes | Lite model for drafts |
 | BytePlus ModelArk | `ARK_API_KEY` | Seedream generate and edit, 10 references | Seedance, 4–15 s | yes | activate the models first; no real faces |
 | fal.ai | `FAL_KEY` | reference edits (Nano Banana 2 and Pro, Seedream 5, GPT Image 2) | Kling v3, Veo 3.1, Luma Ray 3.2, MiniMax H3, Wan 3.0, Vidu Q3, LTX-2.5 | yes, on every curated model | Veo and LTX get the still padded to 16:9; the crop box is recorded |
+| Atlas Cloud | `ATLASCLOUD_API_KEY` | text to image (Nano Banana 2), no references | none | n/a | key at [console.atlascloud.ai](https://console.atlascloud.ai/api-keys?utm_source=github&utm_medium=link&utm_campaign=agent-sprite-forge) |
 
 Each model's limits are checked against [capabilities.json](../skills/generate2dmedia/references/capabilities.json) before anything is sent; a request the model cannot take is skipped with the reason or adapted with a note (for example a video length snapped to one the model renders). Every clip is published without audio. Details: [route-media.md](../skills/generate2dmedia/references/route-media.md), [api-usage.md](../skills/generate2dmedia/references/api-usage.md), [provider-survey.md](../skills/generate2dmedia/references/provider-survey.md), [cli-routes.md](../skills/generate2dmedia/references/cli-routes.md).
 

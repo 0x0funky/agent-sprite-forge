@@ -95,7 +95,7 @@ Run from your project root as `python "<skill-dir>/scripts/<tool>.py" ...`. Ever
 | | `top_down.py` | The living map from above: `plan`, `things`, `ground`, `pack`, `build`, `play`, `film`; `bundle` gives the same map to `map_bundle.py` and the exporters |
 | | `scene_words.py` | The words of every painting of such a scene: `draw` (lots among the agent's own ideas, for what you leave open), `manners` (one place in several manners), `lay` (side by side), `ask` (view, ground colour, even light and grid from the tool; what is seen and how it is drawn from you, or it stops) |
 | generate2dmedia | `route_media.py` | `image`, `video`, `resolve`: API key first, then the local CLIs, then `no-route` |
-| | `media_providers.py` | The five API adapters (OpenAI, Gemini, xAI, BytePlus, fal.ai) behind one interface; `list` prints the models |
+| | `media_providers.py` | The six API adapters (OpenAI, Gemini, xAI, BytePlus, fal.ai, Atlas Cloud) behind one interface; `list` prints the models |
 | | `forge_doctor.py` | Capability check, configured keys (yes/no) and the route order; `--verify-route` |
 | | `cli_media.py` | Local Codex, Antigravity and Grok CLI image and edit routes, Grok video; `resume`, `adopt --codex-thread`, `batch` |
 | | `generate_media.py`, `media_ledger.py` | One paid API call with a dry run, caps and receipts; ledger summary and settle |

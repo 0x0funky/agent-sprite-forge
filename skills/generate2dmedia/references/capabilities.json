@@ -403,6 +403,28 @@
           "url_ttl_s": 604800, "async": "poll", "cost_unit": "image"
         }
       }
+    },
+    "atlascloud": {
+      "label": "Atlas Cloud API",
+      "keyEnv": ["ATLASCLOUD_API_KEY"],
+      "apiBase": "https://api.atlascloud.ai/api/v1",
+      "auth": "Authorization: Bearer <key>",
+      "kinds": ["image"],
+      "verifiedAt": "2026-12-30",
+      "docs": ["https://www.atlascloud.ai/docs?utm_source=github&utm_medium=link&utm_campaign=agent-sprite-forge", "https://api.atlascloud.ai/api/v1/models"],
+      "tiers": {"image": {"draft": {"model": "google/nano-banana-2/text-to-image"}, "standard": {"model": "google/nano-banana-2/text-to-image"}, "hero": {"model": "google/nano-banana-2/text-to-image"}}},
+      "unknownModels": "none",
+      "models": {
+        "google/nano-banana-2/text-to-image": {
+          "kind": "image", "verifiedAt": "2026-12-30", "docs": ["https://static.atlascloud.ai/model/schema/google-nano-banana-2-text-to-image.json"],
+          "image": {"generate": true, "edit": "none", "refs_max": 0, "transparent_bg": "none", "sizes": ["1k", "2k", "4k"]},
+          "atlascloud": {"size": {"kind": "aspect_resolution", "aspect_field": "aspect_ratio", "aspects": ["21:9", "16:9", "3:2", "4:3", "5:4", "1:1", "4:5", "3:4", "2:3", "9:16"],
+                                  "resolution_field": "resolution", "resolutions": {"1k": 1024, "2k": 2048, "4k": 4096}, "default": "1k"},
+                         "fixed": {"output_format": "png"}},
+          "note": "text to image only: the edit endpoint takes image URLs, which ASF does not upload to Atlas Cloud, so no reference is accepted",
+          "async": "poll", "cost_unit": "image"
+        }
+      }
     }
   }
 }

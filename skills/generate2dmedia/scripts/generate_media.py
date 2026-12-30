@@ -10,7 +10,7 @@ committed with its outcome, the provider's job id and the artifact's sha256.
 An asynchronous job's id is saved before polling and its media is downloaded
 as soon as it is done; every clip is published without audio. Keys come from
 each provider's own variables (OPENAI_API_KEY, GOOGLE_API_KEY or
-GEMINI_API_KEY, XAI_API_KEY, ARK_API_KEY, FAL_KEY) or the user config file
+GEMINI_API_KEY, XAI_API_KEY, ARK_API_KEY, FAL_KEY, ATLASCLOUD_API_KEY) or the user config file
 (media_config.py); route_media.py is the entry point that sends at once when
 a key is configured. Uses stdlib HTTP and Pillow.
 """
@@ -436,7 +436,7 @@ def prepare(args):
     if not prompt or len(prompt) > 30000:
         raise MediaError("Prompt must contain 1..30000 characters")
     adapter = media_providers.adapter(args.provider)
-    pattern = media_providers.FAL_ID if args.provider == "fal" else media_providers.MODEL_ID
+    pattern = media_providers.FAL_ID if args.provider in ("fal", "atlascloud") else media_providers.MODEL_ID
     if not pattern.fullmatch(args.model) or ".." in args.model:
         raise MediaError("Specify a concrete provider model identifier")
     try:
@@ -1386,7 +1386,7 @@ def parser(parser_class=argparse.ArgumentParser):
                             "JSON when it parses, else text); fields ASF sets itself are refused")
         _add_job_options(c)
         if name == "image":
-            c.add_argument("--size", help="WIDTHxHEIGHT or auto (OpenAI, Gemini, BytePlus, fal.ai)")
+            c.add_argument("--size", help="WIDTHxHEIGHT or auto (OpenAI, Gemini, BytePlus, fal.ai, Atlas Cloud)")
             c.add_argument("--resolution", choices=("512", "1k", "1.5k", "2k", "4k"),
                            help="xAI resolution (1k, 1.5k, 2k) or Gemini image size (512, 1k, 2k, 4k)")
             c.add_argument("--aspect-ratio", choices=("1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3"))

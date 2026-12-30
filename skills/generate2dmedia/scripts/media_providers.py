@@ -45,7 +45,7 @@ import media_config  # noqa: E402  (sibling in this skill's scripts/)
 
 CAPABILITIES_PATH = HERE.parent / "references" / "capabilities.json"
 CAPABILITIES_SCHEMA = "generate2dmedia.capabilities.v1"
-ORDER = ("openai", "gemini", "xai", "byteplus", "fal")
+ORDER = ("openai", "gemini", "xai", "byteplus", "fal", "atlascloud")
 KINDS = ("image", "video")
 TIERS = ("draft", "standard", "hero")
 VIDEO_RESOLUTIONS = ("480p", "720p", "1080p")
@@ -1278,13 +1278,94 @@ class FalAdapter(Adapter):
         return None
 
 
+# --------------------------------------------------------------------------- Atlas Cloud
+
+class AtlasCloudAdapter(Adapter):
+    """Atlas Cloud image generation: POST /model/generateImage returns a prediction id, polled at
+    GET /model/prediction/<id> until its outputs hold the image URL. Text to image only."""
+
+    name = "atlascloud"
+    reserved = frozenset({"model", "prompt", "enable_base64_output", "enable_sync_mode"})
+
+    def _check_image(self, req, record, warnings):
+        super()._check_image(req, record, warnings)
+        if req.resolution or req.aspect_ratio:
+            raise refuse("Atlas Cloud image models take --size (WIDTHxHEIGHT or auto)")
+        if req.quality:
+            raise refuse(f"{req.model} has no quality option")
+
+    def build(self, req, base):
+        if not FAL_ID.fullmatch(req.model) or ".." in req.model:
+            raise refuse(f"Not an Atlas Cloud model id: {req.model}")
+        spec = self.model_record(req.model)["atlascloud"]
+        fields = {"model": req.model, "prompt": req.prompt}
+        sizing, size = spec["size"], parse_size(req.size)
+        resolution = sizing["default"]
+        if size:
+            fields[sizing["aspect_field"]] = nearest_ratio(size[0], size[1], sizing["aspects"])
+            ladder = sorted(sizing["resolutions"].items(), key=lambda item: item[1])
+            resolution = next((name for name, px in ladder if px >= max(size)), ladder[-1][0])
+        fields[sizing["resolution_field"]] = resolution
+        fields.update(spec.get("fixed") or {})
+        apply_options(fields, req.options, self.reserved)
+        pricing = {"unit": "output_image", "quantity": 1, "qualifiers": {"resolution": resolution}, "inputs": None,
+                   "note": "list price on Atlas Cloud"}
+        options = {k: v for k, v in fields.items() if k != "prompt"}
+        return Built(f"{base}/model/generateImage", json.dumps(fields).encode(), "application/json", options, pricing)
+
+    @staticmethod
+    def _prediction(result):
+        data = result.get("data")
+        return data if isinstance(data, dict) else {}
+
+    def read_submit(self, result, kind):
+        rid = self._prediction(result).get("id")
+        if not isinstance(rid, str) or not REQUEST_ID.fullmatch(rid):
+            raise MediaError("Submit response omitted a valid prediction id; check the Atlas Cloud console before any "
+                             "new submission", code="bad_response")
+        return JobRef(rid)
+
+    def status_url(self, job, base):
+        return base + "/model/prediction/" + job["requestId"]
+
+    def status(self, result, job, http_status=None):
+        data = self._prediction(result)
+        state = data.get("status")
+        if state in ("created", "starting", "processing", "queued", "running"):
+            return "pending", None
+        if state in ("completed", "succeeded"):
+            outputs = data.get("outputs")
+            url = outputs[0] if isinstance(outputs, list) and outputs else None
+            if not _https(url):
+                raise MediaError("The Atlas Cloud prediction has no downloadable image URL", code="bad_response")
+            return "done", MediaRef(url=url)
+        if state in ("failed", "canceled", "cancelled"):
+            text = str(data.get("error") or "").lower()
+            code = "moderation" if any(w in text for w in ("moderat", "content polic", "safety", "sensitive")) else "failed"
+            provider = {"httpStatus": int(http_status or 200), "type": _short(state)}
+            raise JobFailure(f"Atlas Cloud prediction {state}; no regeneration attempted", status="failed", code=code,
+                             provider=provider)
+        raise MediaError("Unknown Atlas Cloud prediction status; prediction id retained, no regeneration attempted",
+                         code="bad_response")
+
+    def classify(self, status, fields):
+        text = _text(fields)
+        if status == 401:
+            return "auth"
+        if status == 402 or any(w in text for w in ("insufficient", "balance", "billing")):
+            return "quota"
+        if status == 429:
+            return "rate_limit"
+        return None
+
+
 ADAPTER_CLASSES = {"openai": OpenAIAdapter, "gemini": GeminiAdapter, "xai": XAIAdapter, "byteplus": BytePlusAdapter,
-                   "fal": FalAdapter}
+                   "fal": FalAdapter, "atlascloud": AtlasCloudAdapter}
 _ADAPTERS = {}
 
 
 def adapter(name) -> Adapter:
-    """The adapter of a provider (openai, gemini, xai, byteplus or fal)."""
+    """The adapter of a provider (openai, gemini, xai, byteplus, fal or atlascloud)."""
     if name not in _ADAPTERS:
         record = capabilities()["providers"].get(name)
         if name not in ADAPTER_CLASSES or record is None:
