@@ -74,6 +74,50 @@ def test_find_cells_keeps_the_cell_where_every_second_edge_is_stronger():
     assert all(abs(v - 8.0) < 0.05 for v in found["cell"]) and min(found["strength"]) >= pg.FFT_SURE
 
 
+@pytest.mark.parametrize("size,cell", [(90, 5.6), (301, 12.0), (640, 31.7)])
+def test_the_comb_reads_the_profile_in_order_and_finds_the_same_cell(monkeypatch, size, cell):
+    """np.interp is several times slower on positions that jump back and forth; the order must not change the answer."""
+    profile = np.random.default_rng(size).random(size) * 60
+    profile[np.arange(0, size, cell).astype(int)] += 900
+    q = np.clip(pg._smooth(pg._detrend(profile)), 0.0, None)
+    best, best_score = cell, -1.0
+    for per in np.arange(cell * (1.0 - pg.COMB_SPAN), cell * (1.0 + pg.COMB_SPAN), pg.COMB_STEP):
+        at = np.arange(0.0, per, 0.25)[:, None] + np.arange(int((size - 1) / per)) * per           # a row a phase
+        inside = at < size - 1
+        score = (np.interp(at, np.arange(size), q) * inside).sum(axis=1) / np.maximum(inside.sum(axis=1), 1)
+        if score.max() > best_score:
+            best, best_score = float(per), float(score.max())
+    real, ordered = np.interp, []
+
+    def interp(at, *rest):
+        ordered.append(bool((np.diff(np.ravel(at)) >= 0).all()))
+        return real(at, *rest)
+
+    monkeypatch.setattr(np, "interp", interp)
+    assert pg.comb_cell(profile, cell) == best
+    assert ordered and all(ordered)
+
+
+@pytest.mark.parametrize("size,period", [(120, 4.0), (333, 6.4), (500, 7.7)])
+def test_the_lattice_search_takes_every_shift_at_once_and_finds_the_same_lines(monkeypatch, size, period):
+    profile = (np.random.default_rng(size).random(size) * 60).astype(np.float32)
+    profile[np.arange(1, size, period).astype(int)] += 900
+    periods, best = np.arange(period * 0.97, period * 1.03 + 1e-9, 0.005), (-1.0, 0.0, 0.0)
+    for per in periods:
+        lines = np.arange(int((size - 10) / per) + 2)
+        for phase in np.arange(0, per, 0.25):
+            best = max(best, (float(pg._profile_at(profile, 5 + phase + lines * per).mean()), float(per), float(5 + phase)),
+                       key=lambda found: found[0])                                                 # the first of equals
+    shifts = 1.5 + np.arange(-period / 2, period / 2, 0.25)
+    score = np.array([pg._profile_at(profile, 3.0 + np.arange(2, 15) * period + shift).mean() for shift in shifts])
+    real, calls = np.interp, []
+    monkeypatch.setattr(np, "interp", lambda *args, **more: calls.append(1) or real(*args, **more))
+    assert pg._regular_lattice(profile, 5, size - 5, period) == best[1:]
+    assert len(calls) == len(periods)
+    assert pg._tile_shift(profile, 3.0, period, 2, 14, 1.5) == (shifts[score.argmax()], score.max() / score.mean() - 1.0)
+    assert len(calls) == len(periods) + 1
+
+
 def test_snap_picture_falls_back_to_the_autocorrelation_and_takes_a_given_period(monkeypatch):
     sprite = toy_sprite()
     picture = fake_picture(sprite, 12, 1)

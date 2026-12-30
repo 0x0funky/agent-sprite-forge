@@ -295,9 +295,11 @@ def comb_cell(profile: np.ndarray, cell: float, span: float = COMB_SPAN, step: f
         count = int((n - 1) / per)
         if count < 2:
             continue
-        at = np.arange(0.0, per, 0.25)[:, None] + np.arange(count)[None, :] * per
+        # a row a tooth, so that the positions only rise: np.interp is several times slower when they jump
+        at = np.arange(count)[:, None] * per + np.arange(0.0, per, 0.25)
         inside = at < n - 1
-        score = (np.interp(at, xs, q) * inside).sum(axis=1) / np.maximum(inside.sum(axis=1), 1)
+        change = np.ascontiguousarray((np.interp(at, xs, q) * inside).T)       # a row a phase: summed in the same order
+        score = change.sum(axis=1) / np.maximum(inside.sum(axis=0), 1)
         j = int(score.argmax())
         if score[j] > best_score:
             best, best_score = float(per), float(score[j])
@@ -359,15 +361,21 @@ def _profile_at(p: np.ndarray, pos: Any) -> np.ndarray:
     return np.interp(np.asarray(pos, np.float64) - 1.0, np.arange(len(p)), p, left=0.0, right=0.0)
 
 
+def _mean_change(p: np.ndarray, pos: np.ndarray) -> np.ndarray:
+    """The mean of the profile over the lines of every shift: ``pos`` has a row a line and a column a shift."""
+    return np.ascontiguousarray(_profile_at(p, pos).T).mean(axis=1)
+
+
 def _regular_lattice(p: np.ndarray, lo: int, hi: int, period: float) -> tuple[float, float]:
     """The regular lattice (a period within 3 percent of ``period``, and its first line) on the most colour change."""
     best = (-1.0, period, float(lo))
     for per in np.arange(period * 0.97, period * 1.03 + 1e-9, 0.005):
         k = np.arange(0, int((hi - lo) / per) + 2)
-        for phase in np.arange(0, per, 0.25):
-            score = float(_profile_at(p, lo + phase + k * per).mean())
-            if score > best[0]:
-                best = (score, float(per), float(lo + phase))
+        first = lo + np.arange(0, per, 0.25)
+        score = _mean_change(p, first + k[:, None] * per)
+        j = int(score.argmax())
+        if score[j] > best[0]:
+            best = (float(score[j]), float(per), float(first[j]))
     return best[1], best[2]
 
 
@@ -375,7 +383,7 @@ def _tile_shift(p: np.ndarray, origin: float, per: float, k0: int, k1: int, cent
     """The shift within half a cell of ``centre`` that puts the lines k0..k1 on the most change, and how sure."""
     k = np.arange(k0, k1 + 1)
     shifts = centre + np.arange(-per / 2, per / 2, 0.25)
-    score = np.array([_profile_at(p, origin + k * per + d).mean() for d in shifts])
+    score = _mean_change(p, origin + k[:, None] * per + shifts)
     mean = float(score.mean())
     if mean <= 1e-6:
         return centre, 0.0
