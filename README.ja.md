@@ -192,7 +192,7 @@ python -m pip install "numpy>=1.26" "Pillow>=10.1" "scipy>=1.11"
 Codex、Grok、Antigravity では：
 
 ```bash
-git clone https://github.com/0x0funky/agent-sprite-forge.git
+git clone --branch v1.2.1 https://github.com/0x0funky/agent-sprite-forge.git
 cd agent-sprite-forge
 python -m pip install -r requirements.txt
 python tools/install_skills.py --apply --host codex    # Grok は --host grok、Antigravity は --host agents
