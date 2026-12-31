@@ -90,10 +90,14 @@ approve             gates, retakes, soft     --auto-oneshot          pixel, colo
 
 | Target | What you get | Tool |
 |---|---|---|
-| Web and any engine | `animation.json` 3.0 (whole-ms durations, events, anchor), PNG atlas, VP9-alpha WebM, packed-alpha H.264 MP4 for iPhone, poster; `forge-runtime.mjs` and a WebGL packed-alpha compositor | `engine_export.py package`, then `verify` |
+| Web and any engine | `animation.json` 3.0 (whole-ms durations, events, anchor), PNG atlas, VP9-alpha WebM, packed-alpha H.264 MP4 for iPhone, poster; `forge-runtime.mjs` and a WebGL packed-alpha compositor | `engine_export.py package` (checks below) |
 | Godot 4 | SpriteFrames `.tres` with an AnimatedSprite2D `.tscn`; an AnimatedSprite3D package | `export_engine.py --target godot-spriteframes`, `godot-sprite3d` |
 | Aseprite, Phaser, PixiJS | Aseprite JSON array atlas with frame tags, events and the pivot | `export_engine.py --target aseprite-json` |
 | Maps | Tiled 1.10, Godot 4.3+ (TileMapLayer scene), LDtk 1.5.3 | `export_tiled.py`, `export_godot.py`, `export_ldtk.py` |
+
+**Checking a PNG atlas.** `engine_export.py package` defaults to PNG. For a PNG-only package, check the manifest with `python validate_animation.py <package-dir>` from `skills/video2dsprite/scripts/`. Inspect the atlas and playback separately. This check does not produce `verify-qa.json`.
+
+**Checking encoded video.** Request an encoded format when packaging (for example, `--formats png,webm`). Then run `python engine_export.py verify --package <package-dir>` to compare the decoded video with the atlas, followed by `python validate_animation.py <package-dir> --require-verify` to check the report. Use a fresh output directory when repackaging.
 
 <p align="center">
   <img src="../src/v040/fox-new-sheet-4x.png" alt="The new pixel fox run as an 8-frame sprite sheet, 48x64 cells, shown at 4x" width="768" />
