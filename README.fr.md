@@ -212,7 +212,7 @@ Ici, quatre configurations ont reçu le même sprite terminé et la même demand
 
 | Vous avez | Qui fait quoi | Ce coup de pied et cette course ont pris |
 |---|---|---|
-| **Codex** | Il dirige et peint. | 6 images, 13 minutes |
+| **Codex** | Il dirige et il peint. | 6 images, 13 minutes |
 | **Grok** | Il dirige, et son modèle vidéo la fait bouger. | 3 clips, 22 minutes |
 | **Claude Code + Codex** | Claude dirige, Codex peint. | 12 images, 101 minutes |
 | **Claude Code + Codex + Grok**<br />notre choix | Un clip Grok montre le mouvement, Codex peint chaque dessin, Claude dirige et vérifie. | 13 images et 2 clips, 65 minutes |
