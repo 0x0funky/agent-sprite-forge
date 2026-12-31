@@ -21,7 +21,7 @@ SKIP = {".git", ".tmp", "outputs", "__pycache__", ".pytest_cache", "venv", ".ven
         ".agents", ".forge", "node_modules", "handoff"}
 
 MD_LINK = re.compile(r"!?\[(?:[^\]\[]|\[[^\]]*\])*\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
-HTML_ATTR = re.compile(r"\b(?:src|href|srcset)\s*=\s*\"([^\"]+)\"")
+HTML_ATTR = re.compile(r"\b(src|href|srcset)\s*=\s*\"([^\"]+)\"")
 REF_DEF = re.compile(r"^\s{0,3}\[[^\]]+\]:\s*(\S+)", re.M)
 FENCE = re.compile(r"^(```|~~~).*?^\1", re.M | re.S)
 INLINE_CODE = re.compile(r"`[^`\n]*`")
@@ -68,9 +68,11 @@ def check(root: Path, files=None) -> list[tuple[Path, str, str]]:
     for doc in (files if files is not None else md_files(root)):
         text = FENCE.sub("", doc.read_text(encoding="utf-8", errors="replace"))
         text = INLINE_CODE.sub("", text)
-        targets = MD_LINK.findall(text) + HTML_ATTR.findall(text) + REF_DEF.findall(text)
-        for target in targets:
-            for t in target.split(","):  # srcset
+        targets = ([(target, False) for target in MD_LINK.findall(text)]
+                   + [(value, attr == "srcset") for attr, value in HTML_ATTR.findall(text)]
+                   + [(target, False) for target in REF_DEF.findall(text)])
+        for target, is_srcset in targets:
+            for t in target.split(",") if is_srcset else [target]:
                 t = t.strip().split(" ")[0]
                 if not t or "://" in t or t.startswith(("mailto:", "data:", "{", "$")):
                     continue
