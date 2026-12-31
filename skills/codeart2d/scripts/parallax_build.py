@@ -714,6 +714,8 @@ def build(args: argparse.Namespace) -> dict:
                 checks.append({"id": f"periodic:{layer.id}", "status": "pass" if mismatches == 0 else "fail",
                                "value": mismatches, "threshold": 0})
                 image, layer.rolled = roll_to_calmest(image)
+                # the offset takes the roll back, in (-width, 0] so that the first copy covers the left edge
+                layer.offset = (-float(-layer.rolled % layer.width), layer.offset[1])
             images[layer.id] = image
             if layer.kind == "sky" and int(image[..., 3].min()) != 255:
                 raise ParallaxError(f"layer {layer.id}: the sky came out with transparent pixels")

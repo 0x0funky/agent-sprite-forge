@@ -205,6 +205,22 @@ def test_periodicity_proof_and_calm_origin():
     assert report["seam"] <= report["adjacent_median"] + 1e-9
 
 
+def test_a_rolled_layer_keeps_its_place_on_the_screen(tmp_path):
+    """The sun of a scrolling sky stands at its x at camera 0, wherever the canvas was cut."""
+    spec = json.loads((EXAMPLES / "parallax-gen.json").read_text(encoding="utf-8"))
+    spec["layers"] = [dict(spec["layers"][0], scroll=0.05, sun={"x": 360, "y": 60, "radius": 20, "color": "#ffee00"})]
+    spec["sweep_frames"] = 0
+    out = tmp_path / "bg"
+    result = parallax(write_json(tmp_path / "spec.json", spec), out, "--strict-qc", "--validate")
+    assert result.returncode == 0, result.stderr
+    layer = json.loads((out / "parallax-plan.json").read_text(encoding="utf-8"))["layers"][0]
+    sky = rgba(out / "sky.png")
+    assert -sky.shape[1] < layer["offset"][0] <= 0          # the first copy covers the left edge of the screen
+    screen = np.roll(sky, layer["offset"][0], axis=1)
+    columns = np.nonzero((screen[..., :3] == (255, 238, 0)).all(-1).any(axis=0))[0]
+    assert [columns.min(), columns.max()] == [340, 379]
+
+
 def test_smooth_layers_stay_periodic(tmp_path):
     spec = json.loads((EXAMPLES / "parallax-gen.json").read_text(encoding="utf-8"))
     spec["pixel_art"] = False
