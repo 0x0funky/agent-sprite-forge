@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "agent-sprite-forge",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Game-ready 2D sprites, maps, code-drawn pixel art, video-derived animation and API media generation as agent skills, with deterministic Python processors.",
   "author": { "name": "0x0funky" },
   "homepage": "https://github.com/0x0funky/agent-sprite-forge",

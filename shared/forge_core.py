@@ -85,7 +85,7 @@ from PIL import Image
 
 
 FORGE_CORE_API_VERSION = "1.2"
-FORGE_PACKAGE_VERSION = "1.2.1"  # the integrated release; QA envelopes record it as tool.version (D29)
+FORGE_PACKAGE_VERSION = "1.2.2"  # the integrated release; QA envelopes record it as tool.version (D29)
 ALPHA_GEOMETRY_THRESHOLD = 16
 BODY_ALPHA_THRESHOLD = 32
 

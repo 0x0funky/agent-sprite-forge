@@ -1,5 +1,37 @@
 # Changelog
 
+## 1.2.2 — 2027-01-01 — ten improvements, sent in by nine people
+
+Thank you! Four repairs, ASF as a plugin for Codex, clips with Gemini Omni for those who name it, and the README in Turkish. What came out right before comes out the same.
+
+### Fixed
+
+- **`preview_gif.py --loop 1` plays once.** It played twice, because a GIF stores the repeats after the first time. ([Mnilax](https://github.com/Mnilax), [#85](https://github.com/0x0funky/agent-sprite-forge/pull/85))
+- **A preview GIF keeps the length you asked for.** Every drawing was rounded to a hundredth of a second by itself, and the errors added up; now the running sum is rounded. ([TaVanTuan24](https://github.com/TaVanTuan24), [#80](https://github.com/0x0funky/agent-sprite-forge/pull/80))
+- **Godot and LDtk: every object stays in the objects layer it names.** All of them went into the first one, so the crown of a tree that belongs above a bridge lay under it, and the export still said `pass`. A `layer` that names no objects layer is an error now, as in `map_bundle.py` and the Tiled export. ([FMsongX2](https://github.com/FMsongX2), [#101](https://github.com/0x0funky/agent-sprite-forge/pull/101))
+- **`install_skills.py --skills NAME --apply` keeps the other skills on record.** The next check called them unmanaged. ([rawnak6585](https://github.com/rawnak6585), [#67](https://github.com/0x0funky/agent-sprite-forge/pull/67))
+
+### Added
+
+- **ASF is a plugin for Codex too**: two commands, no clone ([README](README.md#quickstart)). Installing by hand works as before. ([Maker-Wen](https://github.com/Maker-Wen), [#93](https://github.com/0x0funky/agent-sprite-forge/pull/93))
+- **Clips with Gemini Omni 1.2 Flash** through the Gemini API, only when you name it (`--route gemini`). The automatic order never picks it, so a Gemini key that is there for pictures does not start to pay for clips. ([kuangltw](https://github.com/kuangltw), [#45](https://github.com/0x0funky/agent-sprite-forge/pull/45))
+- **README in [Turkish](README.tr.md)** ([keremuysal](https://github.com/keremuysal), [#42](https://github.com/0x0funky/agent-sprite-forge/pull/42)), and a French one that reads better ([Juste012](https://github.com/Juste012), [#69](https://github.com/0x0funky/agent-sprite-forge/pull/69)), ([Juste012](https://github.com/Juste012), [#102](https://github.com/0x0funky/agent-sprite-forge/pull/102)).
+- **[One fight, eight styles](docs/pixel-styles.md#eight-styles-of-one-fight)**: the same hunter, beast and place as an 8-bit, a 16-bit, a handheld, a Hi-bit, an HD-2D, a phone RPG, a 1-bit and an ink picture, all moving.
+- **[CONTRIBUTING.md](CONTRIBUTING.md)**: what goes in and what doesn't.
+
+### Changed
+
+- The guide to sprite sets says how to check a PNG atlas and how an encoded video; it sent both to `verify`, which only knows videos. ([tosin2013](https://github.com/tosin2013), [#70](https://github.com/0x0funky/agent-sprite-forge/pull/70))
+
+### How it was checked
+
+- Every repair of a tool has a test that fails on 1.2.1 and passes now, and the whole suite passes.
+- **Old against new**: 1.2.1 and this version made the same 3,015 pictures from our own paintings and clips, and not one dot differs.
+- The Codex plugin was installed from GitHub into an empty Codex home; all five skills are there.
+- A map with a bridge and a tree crown above it was exported before and after and loaded in Godot 4.5.1 (we) and 4.8 (the author). Nobody has opened the LDtk project in the editor.
+- The clips with Gemini Omni were made by the author, with paid calls. We made none.
+- The parts we added to the Turkish page ourselves have not been read by anybody who speaks the language. Corrections are welcome.
+
 ## 1.2.1 — 2026-12-30 — twenty-one improvements, sent in by nine people
 
 Thank you! Fourteen repairs, three tools that are faster or need less memory, a preview GIF, calmer water for those who want it, and the README in French and Vietnamese. What came out right before comes out the same.
