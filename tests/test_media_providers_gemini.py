@@ -208,13 +208,11 @@ def test_capability_gating(project, http, key, capsys, extra, message):
     assert not http.requests and not (project / "out").exists()
 
 
-def test_gemini_never_serves_video(project, key, capsys):
+def test_gemini_serves_video_with_omni_only(project, http, key, capsys):
     """Veo through the Gemini API is not added (its previews shut down 2026-10-22)."""
-    with pytest.raises(SystemExit) as usage:
-        generate_media.main(["video", "--provider", "gemini", "--model", "veo-3.1-generate-preview", "--prompt-file",
-                             "prompt.txt", "--reference", "master.png", "--out-dir", "out/v"])
-    assert usage.value.code == 2
+    assert generate_media.main(["video", "--provider", "gemini", "--model", "veo-3.1-generate-preview", "--prompt-file",
+                                "prompt.txt", "--reference", "master.png", "--out-dir", "out/v"]) != 0
     capsys.readouterr()
-    code, result, _ = run_route(capsys, "resolve", "--kind", "video")
-    assert code == 3 and not any(reason.startswith("api:gemini") for reason in result["skipped"])
-    assert "api:gemini" not in route_media.ORDER["video"] and media_providers.adapter("gemini").kinds == ("image",)
+    assert not http.requests
+    code, result, _ = run_route(capsys, "resolve", "--kind", "video", "--route", "gemini")
+    assert code == 0 and (result["route"], result["model"]) == ("api:gemini", "gemini-omni-1.2-flash")

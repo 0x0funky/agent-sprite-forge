@@ -13,6 +13,8 @@ lower-level tools stay available: [`generate_media.py`](api-usage.md) for the pa
      (reference edits, `fal-ai/nano-banana-2/edit`);
    - video: xAI (`grok-imagine-video-1.5`), BytePlus ModelArk (Seedance
      `dreamina-seedance-2-0-260128`), fal.ai (`fal-ai/kling-video/v3/pro/image-to-video`).
+     Google Gemini Omni (`gemini-omni-1.2-flash`) is never picked by `auto`, `api` or
+     `providers.order`: it runs only with `--route gemini`.
 
    A configured key is the owner's consent: the request is sent at once, with no per-call question.
 2. **Local**: the user's own signed-in CLI (subscription quota, never an API key). Images: Codex
@@ -162,7 +164,7 @@ back to another provider's key. `forge_doctor.py` reports each provider as confi
 | Provider | Images | Video | Pins the last frame | Notes |
 |---|---|---|---|---|
 | OpenAI | generate and edit, 16 references, native alpha | none | n/a | sizes in multiples of 16 |
-| Google Gemini | generate and edit, 14 references | none (Veo through Gemini is not added; its previews end 2026-10-22) | n/a | SynthID watermark; Pro for hero masters |
+| Google Gemini | generate and edit, 14 references | Omni, only with `--route gemini`: 3 to 15 s, 720p or 1080p (Veo through Gemini is not added) | yes, up to 10 s | SynthID watermark; Pro for hero masters; Omni is padded to 16:9 |
 | xAI | generate and edit, 5 references | 1 to 15 s, 480p to 1080p | yes, 1.5 at 480p or 720p; up to 4 keyframes | silent generation on 1.5; Lite is the draft model |
 | BytePlus ModelArk | Seedream generate and edit, 10 references | Seedance 4 to 15 s | yes, any resolution (identical frames allowed) | first frame 300 to 6000 px; no real faces |
 | fal.ai | reference edits only | Kling, Veo 3.1, Luma, MiniMax, Wan, Vidu, LTX | yes on every curated model | inputs go to the fal CDN first; Veo and LTX are padded to 16:9 |

@@ -46,6 +46,9 @@ import media_config  # noqa: E402  (sibling in this skill's scripts/)
 CAPABILITIES_PATH = HERE.parent / "references" / "capabilities.json"
 CAPABILITIES_SCHEMA = "generate2dmedia.capabilities.v1"
 ORDER = ("openai", "gemini", "xai", "byteplus", "fal")
+# Served only when --route names the provider, never by auto, api or providers.order: a Gemini key may be
+# there for images, and must not start paying for clips unasked.
+NAMED_ONLY = {"image": (), "video": ("gemini",)}
 KINDS = ("image", "video")
 TIERS = ("draft", "standard", "hero")
 VIDEO_RESOLUTIONS = ("480p", "720p", "1080p")
@@ -606,13 +609,14 @@ class OpenAIAdapter(Adapter):
 GEMINI_BLOCKED = frozenset({"SAFETY", "IMAGE_SAFETY", "PROHIBITED_CONTENT", "IMAGE_PROHIBITED_CONTENT", "BLOCKLIST",
                             "SPII", "RECITATION", "IMAGE_RECITATION"})
 GEMINI_SIZES = {"512": 512, "1K": 1024, "2K": 2048, "4K": 4096}
+GEMINI_VIDEO_FAILED = frozenset({"failed", "cancelled", "incomplete", "budget_exceeded"})
 
 
 class GeminiAdapter(Adapter):
     name = "gemini"
     auth_header = "x-goog-api-key"
     auth_scheme = ""
-    reserved = frozenset({"contents", "model"})
+    reserved = frozenset({"contents", "model", "input", "response_format", "background"})
 
     def _image_config(self, req, record):
         """{"aspectRatio", "imageSize"} from --size (or --aspect-ratio / --resolution)."""
@@ -653,9 +657,45 @@ class GeminiAdapter(Adapter):
         if total > 14 * 1024 * 1024:
             raise refuse("Gemini inline references must stay under about 20 MB per request; use fewer or smaller images")
 
+    def _check_video(self, req, record, warnings):
+        super()._check_video(req, record, warnings)
+        longest = record.get("last_frame_max_duration")
+        if req.last_frame is not None and longest and req.duration > longest:
+            raise refuse(f"{req.model} takes at most {longest} s with --last-frame")
+        if req.aspect_ratio and req.aspect_ratio not in record["aspect_ratios"]:
+            raise refuse(f"{req.model} takes the aspect ratios {', '.join(record['aspect_ratios'])}")
+
+    def _build_video(self, req, base):
+        """An image-to-video job of the Interactions API (Omni): asynchronous, the clip comes back as a file URI."""
+        frames = [req.references[0], *([req.last_frame] if req.last_frame is not None else [])]
+        aspect, extra, warnings = req.aspect_ratio or "16:9", {}, []
+        width, height = frames[0][0]["size"]
+        if abs(width / height - ratio_value(aspect)) > 0.01:
+            frames, extra["inputTransform"], extra["crop"] = pad_to_aspect(frames, aspect)
+            warnings.append(f"{req.model} renders 16:9 or 9:16: the frames were padded with "
+                            f"{extra['inputTransform']['fill']} and job.json records the crop back to {width}x{height}")
+        prompt = req.prompt
+        if not re.search(r"(?:starting|first) frame", prompt, re.IGNORECASE):  # the prompt may say it already
+            prompt += (" Use the first image as the starting frame and the second image as the final frame."
+                       if len(frames) > 1 else " Use this image as the starting frame.")
+        fields = {"model": req.model,
+                  "input": [*({"type": "image", "data": base64.b64encode(data).decode("ascii"), "mime_type": meta["mime"]}
+                              for meta, data in frames), {"type": "text", "text": prompt}],
+                  "response_format": {"type": "video", "delivery": "uri", "aspect_ratio": aspect,
+                                      "duration": f"{req.duration}s", "resolution": req.resolution},
+                  "background": True}
+        apply_options(fields, req.options, self.reserved)
+        options = strip_images({k: v for k, v in fields.items() if k != "input"})
+        pricing = {"unit": "output_second", "quantity": req.duration, "qualifiers": {"resolution": req.resolution},
+                   "inputs": None, "note": "input image, prompt and thinking tokens are not included"}
+        return Built(f"{base}/interactions", json.dumps(fields).encode(), "application/json", options, pricing,
+                     extra=extra, warnings=warnings)
+
     def build(self, req, base):
         if "/" in req.model:
             raise refuse("A Gemini model id has no slash")
+        if req.kind == "video":
+            return self._build_video(req, base)
         record = self.model_record(req.model)
         parts = [{"text": req.prompt}]
         parts += [{"inlineData": {"mimeType": meta["mime"], "data": base64.b64encode(data).decode("ascii")}}
@@ -677,7 +717,43 @@ class GeminiAdapter(Adapter):
                        "" if priced_inputs is not None else "; input image tokens are not included")}
         return Built(endpoint, json.dumps(fields).encode(), "application/json", options, pricing)
 
+    @staticmethod
+    def _video_error(result):
+        errors = result.get("errors") if isinstance(result.get("errors"), list) else []
+        first = errors[0] if errors else result.get("status")
+        return _short(first.get("message") or first.get("code") if isinstance(first, dict) else first)
+
+    def _video(self, result):
+        """The clip of a completed interaction: output_video, or the last video in steps or outputs."""
+        found = [result.get("output_video")]
+        for step in result.get("steps") if isinstance(result.get("steps"), list) else []:
+            content = step.get("content") if isinstance(step, dict) else None
+            found += content if isinstance(content, list) else []
+        found += result.get("outputs") if isinstance(result.get("outputs"), list) else []
+        clips = [item for item in found if isinstance(item, dict) and item.get("type", "video") == "video"]
+        uri = (clips[0] if isinstance(result.get("output_video"), dict) else clips[-1]).get("uri") if clips else None
+        if not _https(uri):
+            raise MediaError("Gemini returned no video with an HTTPS URI", code="bad_response")
+        same_host = parse.urlsplit(uri).hostname == parse.urlsplit(self.api_base).hostname
+        usage = result.get("usage") if isinstance(result.get("usage"), dict) else None
+        return MediaRef(url=uri, auth=same_host, returned_model=result.get("model"), usage=usage)
+
+    def status_url(self, job, base):
+        return f"{base}/interactions/{job['requestId']}"
+
+    def status(self, result, job, http_status=None):
+        status = result.get("status")
+        if status in GEMINI_VIDEO_FAILED:
+            reason = self._video_error(result)
+            raise JobFailure(f"Gemini interaction {status} ({reason})", status="failed", code="failed",
+                             provider={"httpStatus": http_status, "code": reason})
+        return ("done", self._video(result)) if status == "completed" else ("pending", None)
+
     def refusal(self, result):
+        if result.get("status") in GEMINI_VIDEO_FAILED:
+            reason = self._video_error(result)
+            raise MediaError(f"Gemini interaction {result['status']} ({reason})", code="failed", sent=True,
+                             provider={"httpStatus": 200, "code": reason})
         feedback = result.get("promptFeedback") if isinstance(result.get("promptFeedback"), dict) else {}
         block = feedback.get("blockReason")
         if isinstance(block, str) and block:
@@ -709,6 +785,12 @@ class GeminiAdapter(Adapter):
         return found
 
     def read_submit(self, result, kind):
+        if kind == "video":
+            if result.get("status") == "completed":
+                return self._video(result)
+            if not isinstance(result.get("id"), str) or not REQUEST_ID.fullmatch(result["id"]):
+                raise MediaError("Gemini returned no interaction id", code="bad_response")
+            return JobRef(id=result["id"])
         candidates = result.get("candidates")
         candidate = candidates[0] if isinstance(candidates, list) and candidates and isinstance(candidates[0], dict) else {}
         images = self._images(candidate)

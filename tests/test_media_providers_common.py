@@ -339,7 +339,7 @@ def test_strip_audio_on_a_real_clip(tmp_path):
 
 # --------------------------------------------------------------------------- capabilities.json and prices.json
 
-CHECKED = ("2026-10-06", "2026-12-27")   # the days on which rows were read off the vendors' pages
+CHECKED = ("2026-10-06", "2026-12-27", "2026-12-29")   # the days on which rows were read off the vendors' pages
 
 
 def test_capabilities_are_complete_dated_and_consistent():

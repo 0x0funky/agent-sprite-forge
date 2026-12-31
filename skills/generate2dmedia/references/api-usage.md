@@ -17,7 +17,7 @@ writes nothing.
 | `--provider` | Key (environment or the user config file) | `image` | `video` |
 |---|---|---|---|
 | `openai` | `OPENAI_API_KEY` | yes | no |
-| `gemini` | `GOOGLE_API_KEY` or `GEMINI_API_KEY` (`GOOGLE_API_KEY` wins) | yes | no |
+| `gemini` | `GOOGLE_API_KEY` or `GEMINI_API_KEY` (`GOOGLE_API_KEY` wins) | yes | yes (Omni) |
 | `xai` | `XAI_API_KEY` | yes | yes |
 | `byteplus` | `ARK_API_KEY` | yes (Seedream) | yes (Seedance) |
 | `fal` | `FAL_KEY` | reference edits | yes |
@@ -136,6 +136,12 @@ python "<skill-dir>/scripts/generate_media.py" resume --job outputs/idle-api/job
   3.2 (an identical last frame becomes `loop: true`), MiniMax H3, Wan 3.0, Vidu Q3,
   LTX-2.5 (`camera_motion: static`; padded like Veo). Audio is turned off where the
   model has a switch.
+- **Gemini Omni** (`gemini-omni-1.2-flash`; `route_media.py` uses it only with
+  `--route gemini`): 3 to 15 s, at most 10 s with `--last-frame`;
+  720p or 1080p (upscaled). It renders 16:9 or 9:16 only, so ASF pads any other still onto a
+  16:9 canvas in its own key colour and records `crop`. The API has no field for the role of a
+  frame, so ASF adds one sentence to the prompt, unless the prompt itself says "first frame" or
+  "starting frame". It has no switch for audio.
 - First and last frame canvas sizes must match; durations a model cannot render are
   refused here (`route_media.py` snaps them).
 - **Every clip loses its audio locally** before it is published: the sound tracks are

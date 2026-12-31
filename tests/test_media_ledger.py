@@ -142,7 +142,7 @@ def test_dry_run_prints_estimate(video_cli, tmp_path, capsys):
     plan = json.loads(printed)
     assert len(printed.splitlines()) == 1 and printed.isascii()
     assert plan["execution"] == "dry-run" and plan["estimate"]["usd"] == 0.57
-    assert plan["estimate"]["pricesVersion"] == "2026-12-27" and "verified 2026-10-06" in plan["estimate"]["basis"]
+    assert plan["estimate"]["pricesVersion"] == "2026-12-29" and "verified 2026-10-06" in plan["estimate"]["basis"]
     assert plan["consent"] == {"provider": "xai", "model": "grok-imagine-video-1.5", "calls": 1,
                                "estimateUsd": 0.57, "apiHost": "api.x.ai"}
     assert plan["ledger"]["calls"] == 0 and plan["warnings"] == []
@@ -154,7 +154,7 @@ def test_dry_run_prints_estimate(video_cli, tmp_path, capsys):
 
 def test_prices_rows_carry_source_and_verified_at():
     prices = ml.load_prices()
-    assert prices["rows"] and ml.prices_version(prices) == "2026-12-27"
+    assert prices["rows"] and ml.prices_version(prices) == "2026-12-29"
     for row in prices["rows"]:
         assert row["source"].startswith("https://") and ml.DATE.fullmatch(row["verifiedAt"])
     bad = {"rows": [{"provider": "x", "model": "m", "unit": "output_image", "usd": 1}]}

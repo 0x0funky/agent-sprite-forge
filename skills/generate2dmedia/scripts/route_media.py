@@ -13,7 +13,7 @@ user config file, see media_config.py):
        images  OpenAI (gpt-image), Google Gemini, xAI (grok-imagine-image), BytePlus ModelArk
                (Seedream), fal.ai (reference edits)
        video   xAI (grok-imagine-video), BytePlus ModelArk (Seedance), fal.ai (Kling, Veo, Luma,
-               MiniMax, Wan, Vidu, LTX)
+               MiniMax, Wan, Vidu, LTX). Google Gemini Omni only with --route gemini
   2. local: the user's own signed-in CLI through cli_media.py (subscription quota, never an API
      key). Images: Codex (codex exec image_gen, references attached), then Antigravity (agy and
      its image generator, references named by path; the agent's model is FORGE_AGY_MODEL or
@@ -78,6 +78,8 @@ FALLBACK = "codeart2d"
 API_ORDER = {kind: tuple(f"api:{name}" for name in media_providers.providers_for(kind)) for kind in media_providers.KINDS}
 ORDER = {"image": (*API_ORDER["image"], "local:codex-cli", "local:antigravity-cli", "local:grok-cli"),
          "video": (*API_ORDER["video"], "local:grok-acp")}
+NAMED_ONLY = {kind: tuple(f"api:{name}" for name in names) for kind, names in media_providers.NAMED_ONLY.items()}
+AUTO_ORDER = {kind: tuple(name for name in ORDER[kind] if name not in NAMED_ONLY[kind]) for kind in ORDER}
 ROUTE_CHOICES = {kind: ("auto", "api", "local", *(name.split(":", 1)[1] for name in ORDER[kind]))
                  for kind in media_providers.KINDS}
 LOCAL_REFERENCES = {"local:codex-cli": cli_media.MAX_IMAGE_REFERENCES,
@@ -228,14 +230,14 @@ def apply_preference(order: list, preferred: list) -> list:
 
 
 def requested_routes(kind: str, route: str, preferred: list | None = None) -> list:
-    order = apply_preference(list(ORDER[kind]), preferred or [])
+    order = apply_preference(list(AUTO_ORDER[kind]), preferred or [])
     if route == "auto":
         return order
     if route in ("api", "local"):
         return [name for name in order if name.startswith(route + ":")]
     if FAL_ROUTE.fullmatch(route):
         return ["api:fal"] if "api:fal" in ORDER[kind] else []
-    return [name for name in order if name.split(":", 1)[1] == route]
+    return [name for name in ORDER[kind] if name.split(":", 1)[1] == route]
 
 
 def xai_image_options(size: str | None, references: int) -> list:
@@ -287,6 +289,9 @@ def fit_api(kind: str, candidate: Candidate, wanted: Wanted, explicit: bool) -> 
             candidate.notes.append(f"{candidate.model} has no native transparent background: key the backdrop")
     else:
         video = record["video"]
+        longest = record.get("last_frame_max_duration")
+        if wanted.last_frame is not None and longest:
+            video = {**video, "durations": {"values": [v for v in media_providers.durations(video) if v <= longest]}}
         candidate.duration = media_providers.snap_duration(wanted.duration, video)
         if candidate.duration != wanted.duration:
             candidate.notes.append(f"{candidate.model} renders {candidate.duration} s, the nearest allowed length to "
@@ -340,6 +345,10 @@ def resolve(kind: str, route: str = "auto", *, references: int | None = None, re
     if problem and any(name.startswith("api:") for name in order):
         skipped.append(f"user config file ignored: {problem}")
     skipped += problems
+    if route in ("auto", "api"):
+        for target in (name.split(":", 1)[1] for name in NAMED_ONLY[kind]):
+            if media_config.api_key(target, settings):
+                skipped.append(f"api:{target}: serves {kind} only when it is named (--route {target})")
     fal_model = FAL_ROUTE.fullmatch(route)
     for name in order:
         family, target = name.split(":", 1)
@@ -658,7 +667,7 @@ def generate(args: argparse.Namespace, resolution: Resolution, transport=None) -
 # --------------------------------------------------------------------------- CLI
 
 def _route_help(kind):
-    return ("auto (default): " + " > ".join(ORDER[kind]) + " (after providers.order in the user config file); "
+    return ("auto (default): " + " > ".join(AUTO_ORDER[kind]) + " (after providers.order in the user config file); "
             "api or local: one group; " + ", ".join(ROUTE_CHOICES[kind][3:]) + ": one route; fal:<endpoint-id>: "
             "one fal.ai model")
 
