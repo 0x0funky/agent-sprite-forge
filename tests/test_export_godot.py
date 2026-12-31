@@ -258,6 +258,21 @@ class ExportGodotTests(unittest.TestCase):
         self.assertIs(overlay["centered"], False)
         self.assertEqual(overlay["position"].args, (-8, 3.5))
 
+    def test_objects_stay_in_their_objects_layer(self):
+        bundle = json.loads(self.bundle.read_text(encoding="utf-8"))
+        bundle["layers"] += [dict(bundle["layers"][1], name="bridge"), {"name": "canopy", "kind": "objects"}]
+        bundle["objects"][1]["layer"] = "canopy"
+        self.bundle.write_text(json.dumps(bundle), encoding="utf-8")
+        self.run_export()
+        nodes, _ = self.scene_nodes()
+        self.assertEqual([name for parent, name in nodes if parent == "."][:5],
+                         ["base", "ground", "objects", "bridge", "canopy"])
+        self.assertEqual([name for parent, name in nodes if parent == "objects"], ["tree-1", "rock-1"])
+        self.assertEqual([name for parent, name in nodes if parent == "canopy"], ["tree-2"])
+        report = json.loads((self.out / "godot-export.json").read_text(encoding="utf-8"))
+        self.assertEqual({layer["name"]: layer["count"] for layer in report["layers"] if layer["kind"] == "objects"},
+                         {"objects": 2, "canopy": 1})
+
     def test_props_are_sprite2d_with_anchor_offsets(self):
         self.run_export()
         sections = GODOT.parse_godot_text((self.out / "town.tscn").read_text(encoding="utf-8"))
@@ -355,6 +370,7 @@ class ExportGodotTests(unittest.TestCase):
             "sha": lambda b: b["tilesets"][0].update(sha256="0" * 64),
             "tile": lambda b: (b["layers"][1].update(data=[[99] * 10] * 6), b["layers"][1].pop("sha256")),
             "image": lambda b: b.update(prop_packs=[]),
+            "layer": lambda b: b["objects"][0].update(layer="ground"),
         }
         for name, mutate in cases.items():
             with self.subTest(name):

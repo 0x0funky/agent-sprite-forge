@@ -165,6 +165,18 @@ class ExportLdtkTests(unittest.TestCase):
         self.assertEqual(by_id["corner"]["__grid"], [9, 5])
         self.assertEqual(by_id["top"]["__grid"], [1, 0])
 
+    def test_objects_stay_in_their_objects_layer(self):
+        self.data["layers"] += [dict(self.data["layers"][1], name="bridge"), {"name": "canopy", "kind": "objects"}]
+        self.data["objects"][1]["layer"] = "canopy"
+        self.bundle.write_text(json.dumps(self.data), encoding="utf-8")
+        self.run_export()
+        layers = self.project()["levels"][0]["layerInstances"]
+        self.assertEqual([layer["__identifier"] for layer in layers],
+                         ["Markers", "Canopy", "Bridge", "Objects", "Ground"])
+        placed = {layer["__identifier"]: [fields(entity)["BundleId"] for entity in layer["entityInstances"]]
+                  for layer in layers}
+        self.assertEqual((placed["Objects"], placed["Canopy"]), (["tree-1", "rock-1"], ["tree-2"]))
+
     def test_tiles_layer_matches_bundle_grid(self):
         self.run_export()
         project = self.project()

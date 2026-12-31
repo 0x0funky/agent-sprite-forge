@@ -9,7 +9,8 @@ Writes into a new --output-dir:
                         each tile's collision shapes and a `walkable` custom data layer
   <name>.tscn           Node2D scene: bundle layers in draw order (TileMapLayer per
                         tiles layer, Sprite2D per image layer, a y-sorted Node2D of
-                        Sprite2D props whose origin is the prop's ground anchor),
+                        Sprite2D props per objects layer, each prop's origin its
+                        ground anchor),
                         StaticBody2D collision, Marker2D spawns and anchors, Area2D
                         portals and interactions, all carrying their bundle data as
                         metadata
@@ -133,7 +134,7 @@ class BundleInfo:
     tile_size: tuple[int, int] | None
     tilesets: dict[str, TilesetInfo]
     layers: list[dict[str, Any]]  # name, kind, tiles (TileLayerInfo) or image (ImageInfo) with its offset
-    objects: list[dict[str, Any]]  # bundle objects plus "_image": ImageInfo
+    objects: list[dict[str, Any]]  # bundle objects with their layer, plus "_image": ImageInfo
     blocking: Any = None  # forge_nav.BlockingSet (D2)
     warnings: list[str] = field(default_factory=list)
 
@@ -477,6 +478,7 @@ def _local_read_bundle(path: Path, prop_packs: Sequence[Path] = ()) -> BundleInf
     pack_paths += list(prop_packs)
     packs = _local_prop_pack_images(pack_paths)
     registry = _local_prop_registry(base, data)
+    object_layers = [layer["name"] for layer in layers if layer["kind"] == "objects"]
     objects = []
     seen: set[str] = set()
     for position, item in enumerate(data.get("objects") or []):
@@ -496,6 +498,9 @@ def _local_read_bundle(path: Path, prop_packs: Sequence[Path] = ()) -> BundleInf
             _number(item["sortY"], f"object {item['id']} sortY")
         if not isinstance(item.get("flip_x", False), bool):
             raise ValueError(f"object {item['id']}: flip_x must be true or false.")
+        layer = item.get("layer", object_layers[0] if object_layers else None)
+        if "layer" in item and layer not in object_layers:
+            raise ValueError(f"object {item['id']}: layer {layer!r} is not an objects layer.")
         if isinstance(item.get("image"), str):
             image = _local_png_info(_local_rel_path(base, item["image"], f"object {item['id']} image"),
                                     item.get("image_sha256"), f"object {item['id']} image")
@@ -513,7 +518,7 @@ def _local_read_bundle(path: Path, prop_packs: Sequence[Path] = ()) -> BundleInf
         if not (0 <= ax <= image.size[0] and 0 <= ay <= image.size[1]):
             raise ValueError(f"object {item['id']}: anchor_px {item['anchor_px']} lies outside its "
                              f"{image.size[0]}x{image.size[1]} image {image.path.name}.")
-        objects.append({**item, "_image": image})
+        objects.append({**item, "layer": layer, "_image": image})
     return BundleInfo(path, forge_core.sha256_bytes(raw), data, data["schema"], world, tile_size, tilesets, layers,
                       objects, _local_blocking_set(path, data))
 
@@ -1130,11 +1135,11 @@ def build_scene(bundle: BundleInfo, name: str, plans: dict[str, TilesetPlan], ti
     tileset_ref = writer.ext_resource("TileSet", tileset_path) if tileset_path else None
     objects_done = False
 
-    def add_props(layer_name: str) -> None:
+    def add_props(layer_name: str, items: list[dict[str, Any]]) -> None:
         props_node = _node_name(layer_name, top)
         nodes.append((props_node, "Node2D", ".", [("y_sort_enabled", True)]))
         taken: set[str] = set()
-        for item in bundle.objects:
+        for item in items:
             child = _node_name(item["id"], taken)
             placed = prop_transform(item)
             properties: list[tuple[str, Any]] = [("position", vec2(*placed["position"]))]
@@ -1161,7 +1166,7 @@ def build_scene(bundle: BundleInfo, name: str, plans: dict[str, TilesetPlan], ti
                                            "width": item["_image"].size[0],
                                            "texture": asset_paths[item["_image"].sha256]}
         layout["layers"].append({"name": layer_name, "kind": "objects", "node": props_node,
-                                 "count": len(bundle.objects)})
+                                 "count": len(items)})
 
     for layer in bundle.layers:
         if layer["kind"] == "tiles":
@@ -1182,11 +1187,11 @@ def build_scene(bundle: BundleInfo, name: str, plans: dict[str, TilesetPlan], ti
             nodes.append((node, "Sprite2D", ".", properties))
             layout["layers"].append({"name": layer["name"], "kind": "image", "node": node,
                                      "texture": asset_paths[layer["image"].sha256]})
-        elif not objects_done:
-            add_props(layer["name"])
+        else:
+            add_props(layer["name"], [item for item in bundle.objects if item["layer"] == layer["name"]])
             objects_done = True
     if bundle.objects and not objects_done:
-        add_props("props")
+        add_props("props", bundle.objects)
 
     collision = bundle.data.get("collision") or {}
     footprints = bundle.blocking.footprints if bundle.blocking is not None else []
