@@ -89,7 +89,7 @@ def test_duration_ms_and_fps(tmp_path):
     assert gif_durations(out / "preview.gif") == [80, 80]
     fps = tmp_path / "fps"
     run("--frames-dir", folder, "--fps", "12", "--output-dir", fps)
-    assert sidecar(fps)["durationsMs"] == [83, 83]
+    assert sidecar(fps)["durationsMs"] == [83, 84]
 
 
 def test_uneven_packaged_durations(tmp_path):
@@ -222,3 +222,60 @@ def test_frames_dir_that_is_a_package_is_refused(tmp_path):
     result = run_cli([SCRIPT, "--frames-dir", folder, "--fps", "10", "--output-dir", tmp_path / "out"])
     assert result.returncode == 1 and "use --package" in result.stderr
     assert not (tmp_path / "out").exists()
+
+
+@pytest.mark.parametrize("timing,count,expected_total", [
+    (("--fps", "12"), 12, 1000),
+    (("--fps", "15"), 15, 1000),
+    (("--fps", "24"), 24, 1000),
+    (("--fps", "30"), 30, 1000),
+    (("--fps", "60"), 60, 1000),
+    (("--fps", "24000/1001"), 24, 1000),
+    (("--duration-ms", "83"), 12, 1000),
+    (("--duration-ms", "100"), 4, 400),
+])
+def test_gif_does_not_accumulate_timing_error(tmp_path, timing, count, expected_total):
+    colours = [(20 + 3 * index, 220 - 3 * index, 30 + index) for index in range(count)]
+    folder = write_frames(tmp_path / "frames", colours)
+    out = tmp_path / "gif"
+    summary = run("--frames-dir", folder, *timing, "--output-dir", out)
+    decoded = gif_durations(out / "preview.gif")
+    assert len(decoded) == count
+    assert sum(decoded) == expected_total
+    recorded = sidecar(out)["durationsMs"]
+    elapsed = 0
+    played = 0
+    for index, (duration, delay) in enumerate(zip(recorded, decoded), start=1):
+        elapsed += duration
+        played += delay
+        assert abs(played - elapsed) <= 5
+        if timing[0] == "--fps":
+            numerator, _, denominator = timing[1].partition("/")
+            exact = index * 1000 * float(denominator or 1) / float(numerator)
+            assert abs(elapsed - exact) <= 0.5
+    assert summary["durationMs"] == sidecar(out)["durationMs"] == sum(recorded)
+
+
+def test_uneven_package_rounds_cumulative_gif_time(tmp_path):
+    package = write_frames(tmp_path / "package", [(200, 30, 30), (30, 200, 30), (30, 30, 200), (200, 200, 30)])
+    durations = [83, 83, 67, 67]
+    original = json.dumps({
+        "frames": [{"file": f"frame_{index}.png"} for index in range(4)],
+        "durationsMs": durations,
+        "loopPolicy": "cycle",
+    })
+    (package / "animation.json").write_text(original, encoding="utf-8")
+    out = tmp_path / "gif"
+    run("--package", package, "--output-dir", out)
+    # The timeline ends at 83, 166, 233 and 300 ms.
+    assert gif_durations(out / "preview.gif") == [80, 90, 60, 70]
+    assert sidecar(out)["durationsMs"] == durations
+    assert (package / "animation.json").read_text(encoding="utf-8") == original
+
+
+def test_repeated_frames_keep_cumulative_gif_time(tmp_path):
+    red, blue = (200, 30, 30), (30, 30, 200)
+    folder = write_frames(tmp_path / "frames", [red, red, red, blue, blue, blue])
+    out = tmp_path / "gif"
+    run("--frames-dir", folder, "--fps", "30", "--output-dir", out)
+    assert sum(gif_durations(out / "preview.gif")) == 200
