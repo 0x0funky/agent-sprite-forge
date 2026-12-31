@@ -39,7 +39,7 @@ https://github.com/user-attachments/assets/bb634632-095b-49b0-a449-2b556d8c60c4
 </p>
 
 <p align="center">
-  <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-fr"><img src="./src/bones/giant.webp" alt="Le jeu : un cadre choisit le bras d'un géant de pierre, une épée de lumière aussi longue que la scène le brise, un petit forgeron le forge, puis le jeu demande s'il faut prendre la nouvelle lame" width="410" /></a>
+  <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-fr"><img src="./src/bones/giant.webp" alt="Le jeu : un cadre de sélection désigne le bras d'un géant de pierre, une épée de lumière aussi longue que la scène le sectionne, un petit forgeron le forge, puis le jeu demande s'il faut prendre la nouvelle lame" width="410" /></a>
   <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-fr"><img src="./src/bones/beetle.webp" alt="Le deuxième boss, un scarabée dont la carapace est une armoire à livres, envoie une vague d'encre lumineuse à travers une bibliothèque en ruine dans le désert ; puis une tempête de pages le brise" width="410" /></a>
   <br />
   <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-fr"><strong>▶ Jouer au jeu du film : HUNDRED BONES, dans votre navigateur</strong></a>
@@ -48,7 +48,7 @@ https://github.com/user-attachments/assets/bb634632-095b-49b0-a449-2b556d8c60c4
 </p>
 
 <p align="center">
-  <strong>Vous le voulez sans l'installation ?</strong> Nous réfléchissons à une version navigateur : décrivez un personnage, récupérez-le avec tous ses mouvements. <a href="https://asf.suixu.ai/?from=readme-fr"><strong>Vous l'utiliseriez ? 3 questions →</strong></a>
+  <strong>Vous le voulez sans rien installer ?</strong> Nous réfléchissons à une version navigateur : décrivez un personnage, récupérez-le avec tous ses mouvements. <a href="https://asf.suixu.ai/?from=readme-fr"><strong>Vous l'utiliseriez ? 3 questions →</strong></a>
   <br />
   <strong>Vous utilisez ASF dans votre produit ?</strong> Nous pouvons l'adapter et le maintenir pour vous. <a href="https://x.com/0x0funky"><strong>Parlez-nous sur X</strong></a> ou écrivez à <a href="mailto:hello@suixu.ai"><strong>hello@suixu.ai</strong></a>.
 </p>
@@ -111,7 +111,7 @@ https://github.com/user-attachments/assets/2452fae0-4704-4f11-8a1f-2895732bad3b
 
 ## Le film, morceau par morceau
 
-Tout ce que montre le film en haut de la page, un élément à la fois. Les images bougent toutes seules, il n'y a rien à lancer. Elles viennent de HUNDRED BONES, notre jeu en préparation ; un script les met en scène pour la caméra. Les liens « Comment c'est fait » mènent à des pages en anglais.
+Tout ce que montre le film en haut de la page, un élément à la fois. Les images bougent toutes seules, il n'y a rien à cliquer. Elles viennent de HUNDRED BONES, notre jeu en préparation ; un script les met en scène pour la caméra. Les liens « Comment c'est fait » mènent à des pages en anglais.
 
 <p align="center">
   <img src="./src/film/layers-en.webp" alt="Un combat de boss sous la pleine lune s'ouvre en éventail en onze panneaux ; chacun s'allume à son tour sous son nom, de l'arrière-plan aux effets, puis ils se referment en une seule image" width="820" />
@@ -127,7 +127,7 @@ Tout ce que montre le film en haut de la page, un élément à la fois. Les imag
   <br />
   <strong>Des peintures plates, une vraie lumière</strong>
   <br />
-  Le sanctuaire : la peinture, sa profondeur, son relief, puis la lumière. Le second lieu est une bibliothèque dans le désert. <a href="./docs/playable-games.md#one-painting-real-depth">Comment&nbsp;c'est&nbsp;fait</a>
+  Le sanctuaire : la peinture, sa profondeur, son relief, puis la lumière. La seconde image montre une bibliothèque dans le désert. <a href="./docs/playable-games.md#one-painting-real-depth">Comment&nbsp;c'est&nbsp;fait</a>
 </p>
 
 <p align="center">
@@ -140,7 +140,7 @@ Tout ce que montre le film en haut de la page, un élément à la fois. Les imag
 </p>
 
 <p align="center">
-  <img src="./src/film/blows.webp" alt="Les quinze frappent une arme après l'autre, puis sautent toutes dans la nuit et retombent dans un feu doré et bleu" width="410" />
+  <img src="./src/film/blows.webp" alt="Les quinze frappent, une arme après l'autre, puis sautent toutes dans la nuit et retombent dans un feu doré et bleu" width="410" />
   <img src="./src/film/effects.webp" alt="Les effets seuls au-dessus d'une eau sombre : anneaux de feu, croissants de lumière, un pilier de flamme bleue, des explosions, un éventail de pages et un soleil qui tombe" width="410" />
   <br />
   <strong>Chaque arme frappe à sa façon</strong>
@@ -157,7 +157,7 @@ Tout ce que montre le film en haut de la page, un élément à la fois. Les imag
 </p>
 
 <p align="center">
-  <img src="./src/film/great-1.webp" alt="Six grandes attaques contre le géant de pierre au sanctuaire : une épée ardente aussi longue que la scène, une rafale de coupes, un tourbillon de feu, une épée tombée du ciel, une coupe à travers la lune et un soleil qui tombe" width="410" />
+  <img src="./src/film/great-1.webp" alt="Six grandes attaques contre le géant de pierre au sanctuaire : une épée ardente aussi longue que la scène, une volée de coups tranchants, un tourbillon de feu, une épée tombée du ciel, un coup qui tranche la lune et un soleil qui tombe" width="410" />
   <img src="./src/film/great-2.webp" alt="Quatre grandes attaques contre le scarabée dans la bibliothèque : deux traits de lumière croisés, des lames faites de pages, une estocade éclatante et une tempête de pages" width="410" />
   <br />
   <strong>Dix grandes attaques</strong>
@@ -166,12 +166,12 @@ Tout ce que montre le film en haut de la page, un élément à la fois. Les imag
 </p>
 
 <p align="center">
-  <img src="./src/film/colossus.webp" alt="Le géant de pierre dort, s'éveille et se lève ; son bras au pilier, le toit de sa lanterne et une jambe se brisent l'un après l'autre, et chaque fois il se tient autrement" width="410" />
-  <img src="./src/film/colossus-attacks.webp" alt="Le géant abat son pilier, frappe du pied et trace une ligne de feu bleu au sol, tire un rayon, charge et fait surgir des piliers de flamme bleue" width="410" />
+  <img src="./src/film/colossus.webp" alt="Le géant de pierre dort, s'éveille et se lève ; son bras au pilier, le toit de sa lanterne et une jambe se brisent l'un après l'autre, et chaque fois sa posture change" width="410" />
+  <img src="./src/film/colossus-attacks.webp" alt="Le géant abat son pilier, fait jaillir une ligne de feu bleu au sol en frappant du pied, tire un rayon, charge et fait surgir des piliers de flamme bleue" width="410" />
   <br />
   <strong>Lantern Colossus</strong>
   <br />
-  Il respire même endormi. Brisez son bras, sa lanterne ou sa jambe, et son attente change. Il a cinq attaques.
+  Il respire même endormi. Brisez son bras, sa lanterne ou sa jambe, et son animation d'attente change. Il a cinq attaques.
 </p>
 
 <p align="center">
@@ -180,16 +180,16 @@ Tout ce que montre le film en haut de la page, un élément à la fois. Les imag
   <br />
   <strong>Inkhorn Beetle</strong>
   <br />
-  Sa corne, une patte avant et une porte de l'armoire à livres se brisent, et son attente change à chaque fois. Cinq attaques ; la dernière est une mer d'encre.
+  Sa corne, une patte avant et une porte de l'armoire à livres se brisent, et son animation d'attente change à chaque fois. Cinq attaques ; la dernière est une mer d'encre.
 </p>
 
 <p align="center">
-  <img src="./src/film/gear.webp" alt="Cinq armes se plantent dans l'eau l'une après l'autre, puis 24 petites icônes apparaissent au-dessus d'elles" width="410" />
+  <img src="./src/film/gear.webp" alt="Cinq armes atterrissent à la verticale dans l'eau l'une après l'autre, puis 24 petites icônes apparaissent au-dessus d'elles" width="410" />
   <img src="./src/film/companions.webp" alt="Neuf petits compagnons sur l'eau, dont un renard de pierre, un faucon de pierre, un esprit de lampe, un dragon de papier et un petit forgeron ; ils attaquent l'un après l'autre" width="410" />
   <br />
   <strong>Équipement et compagnons</strong>
   <br />
-  Cinq armes et 24 icônes. Neuf compagnons, chacun avec sa propre attente et sa propre attaque.
+  Cinq armes et 24 icônes. Neuf compagnons, chacun avec sa propre animation d'attente et sa propre attaque.
 </p>
 
 <p align="center">
