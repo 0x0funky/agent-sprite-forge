@@ -11,12 +11,13 @@ Languages: [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体�
 </p>
 
 <p align="center">
-  <strong>Agent skills that turn a request into 2D game art: characters, moves, maps, and whole games you can play in the browser.</strong>
+  <strong>Agent skills that turn a request into 2D game art in the style you want: characters, moves, maps, and whole games you can play in the browser.</strong>
   <br />
   For Claude Code, Codex, Grok and Antigravity. <a href="#one-ai-subscription-is-enough">One AI subscription is enough</a>, and you need no API key.
 </p>
 
 <p align="center">
+  <a href="#one-fight-eight-styles">Eight styles</a> ·
   <a href="#the-film-piece-by-piece">See it move</a> ·
   <a href="#one-ai-subscription-is-enough">Which AI?</a> ·
   <a href="#quickstart">Quickstart</a> ·
@@ -50,9 +51,65 @@ https://github.com/user-attachments/assets/bb634632-095b-49b0-a449-2b556d8c60c4
   <strong>Using ASF in your product?</strong> We can adapt and maintain it for you. <a href="https://x.com/0x0funky"><strong>Talk to us on X</strong></a> or write to <a href="mailto:hello@suixu.ai"><strong>hello@suixu.ai</strong></a>.
 </p>
 
+## One fight, eight styles
+
+Say which style your game should have, or show a picture of it. Here the same hunter meets the same beast in eight of them, and each style has its own figures, place, moves and effects.
+
+<p align="center">
+  <img src="./src/styles/fight-en.webp" alt="A hunter with a long blade runs at a huge bear with a stag's skull and antlers of ice, in front of a frozen waterfall. With every blow a ring opens, and inside it the same fight goes on in the next style: 8-bit, 16-bit, cute handheld, hi-bit, HD-2D, mobile RPG, black and white, ink" width="820" />
+  <br />
+  <strong>Every blow opens the next style</strong>
+  <br />
+  Claude directs and mends single pixels, Codex paints. No video model.
+</p>
+
+<p align="center">
+  <img src="./src/styles/8-bit.webp" alt="The fight in 8-bit: a black sky, purple cliffs, a cyan icefall; the beast strikes, the hunter leaps away and answers with her blade" width="410" />
+  <img src="./src/styles/16-bit.webp" alt="The same fight in 16-bit: an evening sky, brown cliffs under snow, an icefall in many blues" width="410" />
+  <br />
+  <strong>8-bit and 16-bit</strong>
+  <br />
+  The 8-bit hunter is 29 pixels tall and has 8 colours. The 16-bit one is 48 pixels tall and has 44.
+</p>
+
+<p align="center">
+  <img src="./src/styles/handheld.webp" alt="The same fight for a small screen: the hunter has a big head, the beast is round and cream-coloured" width="410" />
+  <img src="./src/styles/hi-bit.webp" alt="The same fight in big, quiet pixels; the light of the camp fire moves over rock, snow and figures" width="410" />
+  <br />
+  <strong>Cute handheld, and hi-bit</strong>
+  <br />
+  A big head and fresh colours, easy to read on a small screen. Then big, quiet pixels in firelight that moves.
+</p>
+
+<p align="center">
+  <img src="./src/styles/hd-2d.webp" alt="The same fight on a stage with depth: a glowing icefall, dark pines, snow that blurs towards the front" width="410" />
+  <img src="./src/styles/mobile-rpg.webp" alt="The same fight in small pixels: long tufts of fur, leather straps, an icefall full of fine lines" width="410" />
+  <br />
+  <strong>HD-2D, and a mobile RPG</strong>
+  <br />
+  Pixel figures on a stage with real depth. Then small pixels, where every strap and tuft of fur is drawn.
+</p>
+
+<p align="center">
+  <img src="./src/styles/1-bit.webp" alt="The same fight in two colours, cream and a very dark blue" width="410" />
+  <img src="./src/styles/ink.webp" alt="The same fight as ink on paper, black and grey; the fire, the sash and the blow are red" width="410" />
+  <br />
+  <strong>Black and white, and ink</strong>
+  <br />
+  Two colours and nothing between them. Then brush strokes made of pixels, with a single red.
+</p>
+
+These are eight we tried, not a list to choose from: ASF has [no look of its own](./docs/playable-games.md#your-world-not-ours). Your agent first paints one small place from your game in three or four styles; you pick one, and everything after that follows it. [How the eight were made](./docs/pixel-styles.md#eight-styles-of-one-fight). The camera and the moving light of the hi-bit one come from a small script of ours, not from ASF.
+
+https://github.com/user-attachments/assets/2452fae0-4704-4f11-8a1f-2895732bad3b
+
+<p align="center">
+  The whole fight as a film (1:01, with sound).
+</p>
+
 ## The film, piece by piece
 
-Everything the film shows, one piece at a time. The pictures move by themselves, so there is nothing to press. The art is from HUNDRED BONES, our game in the making; a script sets it up for the camera.
+Everything the film at the top of the page shows, one piece at a time. The pictures move by themselves, so there is nothing to press. The art is from HUNDRED BONES, our game in the making; a script sets it up for the camera.
 
 <p align="center">
   <img src="./src/film/layers-en.webp" alt="A boss fight under a full moon opens like a fan into eleven panes; each lights up in turn under its name, from the backdrop to the effects, then they close into one picture again" width="820" />
@@ -329,7 +386,7 @@ The game in the film is ours, [HUNDRED BONES](https://bones.suixu.ai/?lang=en&fr
 | [Which AI do you have?](./docs/which-ai.md) | Every comparison, with numbers and weak spots |
 | [Moves from words, idles that breathe, things that turn, eight directions](./docs/moves-things-directions.md) | New in v1.1; the idles are new in v1.2 |
 | [From one hero to a playable game](./docs/playable-games.md) | New in v1.0: HD-2D battles, side-scrollers, living maps |
-| [Pixel styles](./docs/pixel-styles.md) | Real pixels (v0.7), pixel looks (v0.6), hibit and its effects (v0.5) |
+| [Pixel styles](./docs/pixel-styles.md) | Eight styles of one fight, real pixels (v0.7), pixel looks (v0.6), hibit and its effects (v0.5) |
 | [One still, a whole set of actions](./docs/sprite-sets.md) | The way by clips (v0.4), step by step, and engine exports |
 | [Maps](./docs/maps.md) | Kinds of maps, checks, exports |
 | [Routes, providers and API keys](./docs/routes-and-keys.md) | Which image and video models are used, in which order; keys; spending |

@@ -11,12 +11,13 @@
 </p>
 
 <p align="center">
-  <strong>AI 에이전트가 2D 게임 아트를 만들게 하는 skills. 캐릭터, 동작, 맵, 그리고 브라우저에서 플레이하는 게임까지.</strong>
+  <strong>AI 에이전트가 원하는 화풍으로 2D 게임 아트를 만들게 하는 skills. 캐릭터, 동작, 맵, 그리고 브라우저에서 플레이하는 게임까지.</strong>
   <br />
   Claude Code, Codex, Grok, Antigravity에서 쓸 수 있습니다. <a href="#ai-구독은-하나면-충분합니다">AI 구독은 하나면 충분합니다</a>. API 키도 필요 없습니다.
 </p>
 
 <p align="center">
+  <a href="#하나의-전투-여덟-가지-화풍">여덟 가지 화풍</a> ·
   <a href="#영상-속-장면-하나씩-보기">움직이는 예시</a> ·
   <a href="#ai-구독은-하나면-충분합니다">어떤 AI로?</a> ·
   <a href="#빠른-시작">빠른 시작</a> ·
@@ -50,9 +51,65 @@ https://github.com/user-attachments/assets/bb634632-095b-49b0-a449-2b556d8c60c4
   <strong>제품에 ASF를 넣고 싶다면?</strong> 맞춤 조정과 유지보수를 해 드립니다. <a href="https://x.com/0x0funky"><strong>X</strong></a>나 <a href="mailto:hello@suixu.ai"><strong>hello@suixu.ai</strong></a>로 연락해 주세요.
 </p>
 
+## 하나의 전투, 여덟 가지 화풍
+
+원하는 화풍을 말로 설명하거나, 그림 한 장을 보여 주세요. 여기서는 같은 사냥꾼이 같은 짐승과 여덟 가지 화풍으로 싸웁니다. 인물, 장소, 동작, 이펙트를 화풍마다 새로 그렸습니다.
+
+<p align="center">
+  <img src="./src/styles/fight-en.webp" alt="긴 칼을 든 사냥꾼이 얼어붙은 폭포 앞에서, 사슴 두개골과 얼음 뿔을 가진 거대한 곰에게 달려든다. 벨 때마다 고리가 열리고, 그 안에서 같은 전투가 다음 화풍으로 이어진다: 8비트, 16비트, 귀여운 휴대용 게임기풍, Hi-bit, HD-2D, 모바일 RPG, 흑백 두 색, 수묵" width="820" />
+  <br />
+  <strong>한 번 벨 때마다 다음 화풍이 열립니다</strong>
+  <br />
+  지휘와 픽셀 손질은 Claude, 그림은 Codex. 영상 모델은 쓰지 않았습니다.
+</p>
+
+<p align="center">
+  <img src="./src/styles/8-bit.webp" alt="8비트 전투: 검은 하늘, 보라색 절벽, 하늘색 얼음 폭포. 짐승이 앞발을 휘두르자 사냥꾼이 뛰어 피하고 칼로 되받아친다" width="410" />
+  <img src="./src/styles/16-bit.webp" alt="같은 전투를 16비트로: 저녁 하늘, 눈 덮인 갈색 절벽, 여러 푸른색의 얼음 폭포" width="410" />
+  <br />
+  <strong>8비트와 16비트</strong>
+  <br />
+  8비트 사냥꾼은 키 29픽셀에 8색, 16비트 사냥꾼은 48픽셀에 44색입니다.
+</p>
+
+<p align="center">
+  <img src="./src/styles/handheld.webp" alt="같은 전투를 작은 화면에 맞춰: 사냥꾼은 머리가 크고, 짐승은 둥글고 크림색이다" width="410" />
+  <img src="./src/styles/hi-bit.webp" alt="같은 전투를 크고 차분한 픽셀로. 모닥불 빛이 바위와 눈, 인물 위에서 움직인다" width="410" />
+  <br />
+  <strong>귀여운 휴대용 게임기풍과 Hi-bit</strong>
+  <br />
+  작은 화면에서도 잘 보이는 큰 머리와 산뜻한 색. 다른 하나는 큰 픽셀 위에서 불빛이 움직입니다.
+</p>
+
+<p align="center">
+  <img src="./src/styles/hd-2d.webp" alt="같은 전투를 깊이가 있는 무대에서: 빛나는 얼음 폭포, 어두운 소나무, 앞쪽에서 흐려지는 눈" width="410" />
+  <img src="./src/styles/mobile-rpg.webp" alt="같은 전투를 작은 픽셀로: 긴 털 뭉치, 가죽끈, 가는 선으로 가득한 얼음 폭포" width="410" />
+  <br />
+  <strong>HD-2D와 모바일 RPG</strong>
+  <br />
+  픽셀 인물이 진짜 깊이가 있는 무대에 섭니다. 다른 하나는 작은 픽셀로 가죽끈 하나, 털 한 뭉치까지 그렸습니다.
+</p>
+
+<p align="center">
+  <img src="./src/styles/1-bit.webp" alt="같은 전투를 두 가지 색으로만: 크림색과 아주 짙은 남색" width="410" />
+  <img src="./src/styles/ink.webp" alt="같은 전투를 종이에 그린 수묵처럼. 검은색과 회색 속에서 불과 허리띠와 칼자국만 붉다" width="410" />
+  <br />
+  <strong>흑백 두 색과 수묵</strong>
+  <br />
+  색은 단 두 가지, 중간색은 없습니다. 다른 하나는 픽셀로 그린 붓 자국에 붉은색 하나뿐입니다.
+</p>
+
+이 여덟 가지는 저희가 시험해 본 것이지, 고르는 목록이 아닙니다. ASF에는 [정해진 화풍이 없습니다](./docs/playable-games.md#your-world-not-ours). 에이전트가 먼저 여러분 게임의 작은 장소 하나를 서너 가지 화풍으로 그리고, 여러분이 하나를 고르면 그 뒤의 그림은 모두 그것을 따릅니다. [여덟 가지를 만든 방법](./docs/pixel-styles.md#eight-styles-of-one-fight)(영어). 카메라 움직임과 Hi-bit의 움직이는 빛은 ASF가 아니라 저희가 따로 만든 작은 스크립트입니다.
+
+https://github.com/user-attachments/assets/2452fae0-4704-4f11-8a1f-2895732bad3b
+
+<p align="center">
+  전투 전체 영상입니다(1분 1초, 소리 있음, 글자는 영어).
+</p>
+
 ## 영상 속 장면, 하나씩 보기
 
-영상에서 보여 준 것을 하나씩 나누어 모았습니다. 그림이 저절로 움직이니 재생을 누를 필요가 없습니다. 아트는 저희가 만들고 있는 게임 HUNDRED BONES(百骸)의 것이고, 연출은 스크립트로 짰습니다.
+맨 위 영상에서 보여 준 것을 하나씩 나누어 모았습니다. 그림이 저절로 움직이니 재생을 누를 필요가 없습니다. 아트는 저희가 만들고 있는 게임 HUNDRED BONES(百骸)의 것이고, 연출은 스크립트로 짰습니다.
 
 <p align="center">
   <img src="./src/film/layers-en.webp" alt="보름달 아래 보스전이 부채처럼 열한 장으로 펼쳐지고, 원경부터 이펙트까지 차례로 이름과 함께 밝아진 뒤 다시 한 장의 그림으로 합쳐진다" width="820" />
@@ -328,7 +385,7 @@ show me four manners to choose from.
 | [Which AI do you have?](./docs/which-ai.md) | 모든 비교, 숫자와 약점(여기부터 영어) |
 | [Moves from words, idles that breathe, things that turn, eight directions](./docs/moves-things-directions.md) | v1.1 새 기능. 대기 동작은 v1.2부터 |
 | [From one hero to a playable game](./docs/playable-games.md) | v1.0 새 기능: HD-2D 전투, 횡스크롤, 살아 움직이는 맵 |
-| [Pixel styles](./docs/pixel-styles.md) | 진짜 픽셀, pixel looks, hibit와 그 이펙트 |
+| [Pixel styles](./docs/pixel-styles.md) | 여덟 가지 화풍을 만든 방법, 진짜 픽셀, pixel looks, hibit와 그 이펙트 |
 | [One still, a whole set of actions](./docs/sprite-sets.md) | 영상을 쓰는 방법을 차례대로, 그리고 엔진 내보내기 |
 | [Maps](./docs/maps.md), [Routes and API keys](./docs/routes-and-keys.md), [Tools](./docs/tools.md), [Prompts](./docs/prompts.md) | 맵, 생성 경로와 키, 도구와 요구 사항, 그대로 쓰는 프롬프트 |
 | [Games and pieces from earlier releases](./docs/showcase.md) | 게임 시제품, 이펙트 시트, 코드로 그린 소재 |

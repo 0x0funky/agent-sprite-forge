@@ -11,12 +11,13 @@
 </p>
 
 <p align="center">
-  <strong>让 AI agent 做 2D 游戏美术的 skills：角色、动作、地图，还有用浏览器就能玩的游戏。</strong>
+  <strong>让 AI agent 做 2D 游戏美术的 skills，画风你决定：角色、动作、地图，还有用浏览器就能玩的游戏。</strong>
   <br />
   Claude Code、Codex、Grok、Antigravity 都能用。<a href="#只订一家-ai-就能做">只订一家 AI 就能做</a>，不用 API key。
 </p>
 
 <p align="center">
+  <a href="#一场战斗八种画风">八种画风</a> ·
   <a href="#视频里的每一样分开看">动图展示</a> ·
   <a href="#只订一家-ai-就能做">要用哪家 AI？</a> ·
   <a href="#快速开始">快速开始</a> ·
@@ -50,9 +51,65 @@ https://github.com/user-attachments/assets/291156b2-5cc5-48bb-abd3-f28af9187d18
   <strong>想把 ASF 放进你的产品？</strong>我们可以帮你调整和维护。<a href="https://x.com/0x0funky"><strong>在 X 上找我们聊</strong></a>，或写信到 <a href="mailto:hello@suixu.ai"><strong>hello@suixu.ai</strong></a>。
 </p>
 
+## 一场战斗，八种画风
+
+想要什么画风，用说的，或给一张图。下面是同一个猎人打同一只魔兽，做成八种画风：人物、场景、动作、特效，每一种都重新画过。
+
+<p align="center">
+  <img src="./src/styles/fight-zh.webp" alt="拿长刀的猎人在结冰的瀑布前，冲向一只顶着鹿头骨和冰角的巨熊。每砍一刀就打开一个圆圈，圈里同一场战斗换成下一种画风：8 位、16 位、掌机可爱风、Hi-bit、HD-2D、精致手游、黑白两色、水墨" width="820" />
+  <br />
+  <strong>每砍一刀，就打开下一种画风</strong>
+  <br />
+  Claude 指挥、修图，Codex 作画，没用视频模型。
+</p>
+
+<p align="center">
+  <img src="./src/styles/8-bit.webp" alt="8 位的战斗：黑色天空、紫色山壁、亮蓝色冰瀑；魔兽挥爪，猎人跳开后一刀砍回去" width="410" />
+  <img src="./src/styles/16-bit.webp" alt="同一场战斗，16 位：傍晚的天空、积雪的褐色山壁、深深浅浅的蓝色冰瀑" width="410" />
+  <br />
+  <strong>8 位、16 位</strong>
+  <br />
+  8 位的猎人只有 29 像素高、8 种颜色；16 位的 48 像素高、44 种颜色。
+</p>
+
+<p align="center">
+  <img src="./src/styles/handheld.webp" alt="同一场战斗，掌机可爱风：猎人的头很大，魔兽圆滚滚的，毛是奶油色" width="410" />
+  <img src="./src/styles/hi-bit.webp" alt="同一场战斗，大颗而安静的像素；营火的光在岩石、雪地和人物身上移动" width="410" />
+  <br />
+  <strong>掌机可爱风、Hi-bit</strong>
+  <br />
+  一张头大、颜色清爽，小屏幕也看得清楚；一张是大颗的像素，火光会在人身上移动。
+</p>
+
+<p align="center">
+  <img src="./src/styles/hd-2d.webp" alt="同一场战斗，站在有景深的舞台上：发亮的冰瀑、深色的松树，最前面的雪微微模糊" width="410" />
+  <img src="./src/styles/mobile-rpg.webp" alt="同一场战斗，像素更小：一束一束的长毛、皮带，冰瀑上满是细线" width="410" />
+  <br />
+  <strong>HD-2D、精致手游</strong>
+  <br />
+  一张是像素人物站上有真实景深的舞台；一张像素更小，每条皮带、每撮毛都画出来。
+</p>
+
+<p align="center">
+  <img src="./src/styles/1-bit.webp" alt="同一场战斗，只有两种颜色：米白和很深的蓝黑" width="410" />
+  <img src="./src/styles/ink.webp" alt="同一场战斗，像画在纸上的水墨，只有黑和灰；火、腰带和刀光是红色" width="410" />
+  <br />
+  <strong>黑白两色、水墨</strong>
+  <br />
+  一张只有两种颜色，中间没有灰；一张用像素画出笔触，全图只有一种红。
+</p>
+
+这是我们试过的八种，不是菜单：ASF [没有自己的画风](./docs/playable-games.md#your-world-not-ours)。agent 会先把你游戏里的一个小场景画成三、四种画风，你挑一种，之后都照它画。[八种是怎么做的](./docs/pixel-styles.md#eight-styles-of-one-fight)（英文）。运镜，还有 Hi-bit 那张会动的光，是我们另外写的小程序，不是 ASF 的功能。
+
+https://github.com/user-attachments/assets/3a7fe5c2-d9a4-46ab-bc50-c9b7d0e7fcdd
+
+<p align="center">
+  整场战斗的视频（1 分 1 秒，有声音）。
+</p>
+
 ## 视频里的每一样，分开看
 
-视频里展示的东西，一样一样拆开放在这里，图会自己动，不用点播放。美术取自我们开发中的游戏《百骸》，由程序安排演出。
+最上面那支视频里的东西，一样一样拆开放在这里，图会自己动，不用点播放。美术取自我们开发中的游戏《百骸》，由程序安排演出。
 
 <p align="center">
   <img src="./src/film/layers-zh.webp" alt="满月下的魔王战像扇子一样展开成十一片，每一片轮流亮起并标出名字，从远景到特效，最后又合成一张图" width="820" />
@@ -328,7 +385,7 @@ show me four manners to choose from.
 | [Which AI do you have?](./docs/which-ai.md) | 所有比较，附数字和缺点（英文，以下同） |
 | [Moves from words, idles that breathe, things that turn, eight directions](./docs/moves-things-directions.md) | v1.1 的新功能；待机是 v1.2 新加的 |
 | [From one hero to a playable game](./docs/playable-games.md) | v1.0 的新功能：HD-2D 战斗、横版卷轴、会动的地图 |
-| [Pixel styles](./docs/pixel-styles.md) | 真像素、pixel looks、hibit 和它的特效 |
+| [Pixel styles](./docs/pixel-styles.md) | 八种画风的做法、真像素、pixel looks、hibit 和它的特效 |
 | [One still, a whole set of actions](./docs/sprite-sets.md) | 用视频的做法，一步一步来，还有引擎导出 |
 | [Maps](./docs/maps.md)、[Routes and API keys](./docs/routes-and-keys.md)、[Tools](./docs/tools.md)、[Prompts](./docs/prompts.md) | 地图、生成路径与 key、工具与需求、可以直接复制的 prompt |
 | [Games and pieces from earlier releases](./docs/showcase.md) | 游戏原型、特效图、用代码画的素材 |

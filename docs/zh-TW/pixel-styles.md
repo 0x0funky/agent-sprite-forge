@@ -2,6 +2,44 @@
 
 [README](../../README.zh-TW.md) · [English](../pixel-styles.md) | 繁體中文
 
+## 一場戰鬥，八種畫風
+
+<p align="center">
+  <img src="../../src/styles/fight-zh.webp" alt="拿長刀的獵人在結冰的瀑布前，衝向一隻頂著鹿頭骨和冰角的巨熊。每砍一刀就打開一個圓圈，圈裡同一場戰鬥換成下一種畫風：8 位元、16 位元、掌機可愛風、Hi-bit、HD-2D、精緻手遊、黑白兩色、水墨" width="800" />
+  <br />
+  <em>同一個獵人、同一隻魔獸、同一座冰瀑，做成八種畫風（2026-12-31，用 v1.2.1）。這不是套濾鏡：每一種畫風的人物、場景、動作和特效，都各自畫過。</em>
+</p>
+
+每一種單獨的動圖在 [README](../../README.zh-TW.md#一場戰鬥八種畫風)。下面的數字是從成品量出來的，大小以像素計：
+
+| 畫風 | 畫面 | 獵人：高、色數 | 魔獸：高、色數 |
+|---|---|---|---|
+| 8 位元 | 192 × 108 | 29、8 | 52、5 |
+| 16 位元 | 320 × 180 | 48、44 | 82、27 |
+| 掌機可愛風 | 320 × 180 | 49、29 | 70、27 |
+| Hi-bit | 320 × 180 | 48、29 | 91、23 |
+| HD-2D | 3D 舞台 | 79、36 | 110、28 |
+| 精緻手遊 | 480 × 270 | 76、70 | 141、33 |
+| 黑白兩色 | 384 × 216 | 60、2 | 101、2 |
+| 水墨 | 480 × 270 | 72、10 | 117、12 |
+
+1. **一個場景，八段描述。** 場景只描述一次，每種畫風各寫一段話，生圖模型就把同一個場景各畫一次（`scene_words.py manners`，[指南](../../skills/generate2dmap/references/own-look.md)）。那段話要講清楚：一顆像素多大、一種材質用幾個色階、東西的邊緣怎麼收、光怎麼表現。黑白兩色那段是這樣寫的：
+
+   > Pixel art with exactly two colours, a warm off-white and a very dark blue-black, and nothing between them. The whole picture is about 300 squares wide. Tone is made only by patterns of single squares: evenly spaced dots, short slanting strokes, checkers. Dark things are filled dark and drawn inside with thin light lines; light things are left empty with a dark contour.
+
+2. **兩個角色單獨再畫一次。** 拿剛才那張圖當範例，把獵人和魔獸畫在純洋紅底上，再把畫出來的方格讀成真正的像素。
+3. **動作和待機從文字開始**，用 [`painted_motion.py`](../../skills/generate2dsprite/references/painted-motion.md) 和 [`living_idle.py`](../../skills/generate2dsprite/references/living-idle.md)；特效另外畫。都沒有用影片。
+4. **HD-2D 那一張**站在真的立體舞台上，用 [`hd2d_stage.py`](../../skills/generate2dmap/references/hd2d-stage.md) 算出來。
+
+八種加起來，Codex 畫了大約 240 張圖，包含被退掉的。Claude 負責指揮，也自己動手修像素，主要是手和手臂：這兩處請你親眼看過，工具判斷不出來。運鏡、前後景錯開的移動，還有 Hi-bit 那張會動的光，是我們另外寫的小程式，不屬於 ASF。
+
+想看你自己的遊戲有哪些畫風可以選，可以這樣說：
+
+```text
+用 $generate2dmap 把我遊戲裡的一個小場景畫成四種差很多的畫風：[什麼地方]、[誰在那裡]、
+[只有那裡才有的東西]。我挑一種，之後全部照它畫。
+```
+
 ## AI 圖轉真像素（v0.7）
 
 <p align="center">

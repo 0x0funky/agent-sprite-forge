@@ -2,6 +2,45 @@
 
 [README](../README.md) · English | [繁體中文](./zh-TW/pixel-styles.md)
 
+## Eight styles of one fight
+
+<p align="center">
+  <img src="../src/styles/fight-en.webp" alt="A hunter with a long blade runs at a huge bear with a stag's skull and antlers of ice, in front of a frozen waterfall. With every blow a ring opens, and inside it the same fight goes on in the next style: 8-bit, 16-bit, cute handheld, hi-bit, HD-2D, mobile RPG, black and white, ink" width="800" />
+  <br />
+  <em>One hunter, one beast, one frozen waterfall, in eight styles (made on 2026-12-31 with v1.2.1). Nothing here is a filter over another picture: every style has its own paintings of the figures, the place, the moves and the effects.</em>
+</p>
+
+Each style alone, moving, is in the [README](../README.md#one-fight-eight-styles). In numbers, measured on the finished sprites, sizes in pixels:
+
+| Style | Screen | Hunter: height, colours | Beast: height, colours |
+|---|---|---|---|
+| 8-bit | 192 × 108 | 29, 8 | 52, 5 |
+| 16-bit | 320 × 180 | 48, 44 | 82, 27 |
+| Cute handheld | 320 × 180 | 49, 29 | 70, 27 |
+| Hi-bit | 320 × 180 | 48, 29 | 91, 23 |
+| HD-2D | 3D stage | 79, 36 | 110, 28 |
+| Mobile RPG | 480 × 270 | 76, 70 | 141, 33 |
+| Black and white | 384 × 216 | 60, 2 | 101, 2 |
+| Ink | 480 × 270 | 72, 10 | 117, 12 |
+
+1. **One place, eight descriptions.** The place was described once, each style in one paragraph, and the image model painted the same scene in each of them (`scene_words.py manners`, [guide](../skills/generate2dmap/references/own-look.md)). Such a paragraph says how large a pixel is, how many tones a material has, where a thing ends and how light is shown. The one for black and white:
+
+   > Pixel art with exactly two colours, a warm off-white and a very dark blue-black, and nothing between them. The whole picture is about 300 squares wide. Tone is made only by patterns of single squares: evenly spaced dots, short slanting strokes, checkers. Dark things are filled dark and drawn inside with thin light lines; light things are left empty with a dark contour.
+
+2. **The two figures again, alone.** With that picture as the example the model painted the hunter and the beast on flat magenta, and the squares it had painted were read into real pixels.
+3. **Moves and idles from words**, with [`painted_motion.py`](../skills/generate2dsprite/references/painted-motion.md) and [`living_idle.py`](../skills/generate2dsprite/references/living-idle.md), and the effects on sheets of their own. No video clip.
+4. **The HD-2D one** stands on a real stage, rendered with [`hd2d_stage.py`](../skills/generate2dmap/references/hd2d-stage.md).
+
+Codex painted about 240 pictures for all eight, the rejected ones included. Claude directed, and mended single pixels itself, above all hands and arms: look at those yourself, the tools cannot judge them. The camera, the layers that slide past each other and the moving light of the hi-bit scene come from a small script of ours that is not part of ASF.
+
+Ask for the styles of your own game like this:
+
+```text
+Use $generate2dmap to paint one small place of my game in four styles that are far apart: [the
+place], [who is in it], [what is found only there]. I pick one, and everything after that
+follows it.
+```
+
 ## Real pixels from AI pictures (v0.7)
 
 <p align="center">

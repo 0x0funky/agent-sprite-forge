@@ -11,12 +11,13 @@
 </p>
 
 <p align="center">
-  <strong>AI エージェントに 2D ゲームの絵を作らせる skills。キャラクター、動き、マップ、そしてブラウザーで遊べるゲームまで。</strong>
+  <strong>AI エージェントに、好きな画風で 2D ゲームの絵を作らせる skills。キャラクター、動き、マップ、そしてブラウザーで遊べるゲームまで。</strong>
   <br />
   Claude Code、Codex、Grok、Antigravity で使えます。<a href="#ai-のサブスクリプションは一つで足ります">AI のサブスクリプションは一つで足ります</a>。API キーも要りません。
 </p>
 
 <p align="center">
+  <a href="#ひとつの戦い八つの画風">八つの画風</a> ·
   <a href="#動画の中身をひとつずつ">動く見本</a> ·
   <a href="#ai-のサブスクリプションは一つで足ります">どの AI で？</a> ·
   <a href="#クイックスタート">クイックスタート</a> ·
@@ -50,9 +51,65 @@ https://github.com/user-attachments/assets/bb634632-095b-49b0-a449-2b556d8c60c4
   <strong>製品に ASF を組み込みたい方へ。</strong>調整と保守を引き受けます。<a href="https://x.com/0x0funky"><strong>X</strong></a> か <a href="mailto:hello@suixu.ai"><strong>hello@suixu.ai</strong></a> までご連絡ください。
 </p>
 
+## ひとつの戦い、八つの画風
+
+どんな画風にしたいかを言葉で伝えるか、絵を一枚見せてください。ここでは同じ狩人が同じ獣と、八つの画風で戦います。人物も、場所も、動きも、エフェクトも、画風ごとに描き直しました。
+
+<p align="center">
+  <img src="./src/styles/fight-en.webp" alt="長い刀を持った狩人が、凍った滝の前で、鹿の頭骨と氷の角を持つ巨大な熊に走り込む。一太刀ごとに輪が開き、その中で同じ戦いが次の画風で続く：8 ビット、16 ビット、かわいい携帯機風、Hi-bit、HD-2D、スマホ RPG、白黒二色、水墨" width="820" />
+  <br />
+  <strong>一太刀ごとに、次の画風が開く</strong>
+  <br />
+  指揮とピクセルの手直しは Claude、絵は Codex。動画モデルは使っていません。
+</p>
+
+<p align="center">
+  <img src="./src/styles/8-bit.webp" alt="8 ビットの戦い：黒い空、紫の崖、水色の氷の滝。獣が爪を振るい、狩人は跳びのいて斬り返す" width="410" />
+  <img src="./src/styles/16-bit.webp" alt="同じ戦いを 16 ビットで：夕暮れの空、雪をかぶった茶色の崖、濃淡さまざまな青の氷の滝" width="410" />
+  <br />
+  <strong>8 ビットと 16 ビット</strong>
+  <br />
+  8 ビットの狩人は高さ 29 ピクセルで 8 色。16 ビットは 48 ピクセルで 44 色です。
+</p>
+
+<p align="center">
+  <img src="./src/styles/handheld.webp" alt="同じ戦いを小さな画面向けに：狩人は頭が大きく、獣は丸くてクリーム色" width="410" />
+  <img src="./src/styles/hi-bit.webp" alt="同じ戦いを、大きく静かなピクセルで。焚き火の光が岩や雪や人物の上を動く" width="410" />
+  <br />
+  <strong>かわいい携帯機風と Hi-bit</strong>
+  <br />
+  小さな画面でも見やすい、大きな頭と明るい色。もう一枚は、大きなピクセルの上を火の光が動きます。
+</p>
+
+<p align="center">
+  <img src="./src/styles/hd-2d.webp" alt="同じ戦いを、奥行きのある舞台で：光る氷の滝、暗い松、手前でぼける雪" width="410" />
+  <img src="./src/styles/mobile-rpg.webp" alt="同じ戦いを、細かなピクセルで：長い毛の房、革紐、細い線で埋まった氷の滝" width="410" />
+  <br />
+  <strong>HD-2D とスマホ RPG</strong>
+  <br />
+  ピクセルの人物が、本物の奥行きを持つ舞台に立ちます。もう一枚は細かなピクセルで、革紐の一本、毛の一房まで描きました。
+</p>
+
+<p align="center">
+  <img src="./src/styles/1-bit.webp" alt="同じ戦いを二色だけで：クリーム色と、とても濃い紺" width="410" />
+  <img src="./src/styles/ink.webp" alt="同じ戦いを、紙に描いた水墨のように。黒と灰色の中で、火と帯と太刀筋だけが赤い" width="410" />
+  <br />
+  <strong>白黒二色と水墨</strong>
+  <br />
+  使うのは二色だけで、中間の色はありません。もう一枚はピクセルで描いた筆の跡に、赤がひとつだけ。
+</p>
+
+この八つは私たちが試したもので、選択肢の一覧ではありません。ASF には[決まった画風がありません](./docs/playable-games.md#your-world-not-ours)。エージェントはまず、あなたのゲームの小さな場所を三つか四つの画風で描きます。ひとつ選べば、その後の絵はすべてそれに合わせます。[八つの作り方](./docs/pixel-styles.md#eight-styles-of-one-fight)（英語）。カメラの動きと、Hi-bit の動く光は、ASF ではなく私たちの小さなスクリプトによるものです。
+
+https://github.com/user-attachments/assets/2452fae0-4704-4f11-8a1f-2895732bad3b
+
+<p align="center">
+  戦い全体の動画です（1 分 1 秒、音あり、文字は英語）。
+</p>
+
 ## 動画の中身を、ひとつずつ
 
-動画で見せているものを、ひとつずつ分けて並べました。絵はひとりでに動くので、再生ボタンは要りません。素材は開発中のゲーム HUNDRED BONES（百骸）のもので、見せ方はスクリプトで組みました。
+ページの一番上の動画で見せているものを、ひとつずつ分けて並べました。絵はひとりでに動くので、再生ボタンは要りません。素材は開発中のゲーム HUNDRED BONES（百骸）のもので、見せ方はスクリプトで組みました。
 
 <p align="center">
   <img src="./src/film/layers-en.webp" alt="満月の下のボス戦が扇のように十一枚に開き、遠景からエフェクトまで順に名前とともに光り、また一枚の絵に戻る" width="820" />
@@ -328,7 +385,7 @@ show me four manners to choose from.
 | [Which AI do you have?](./docs/which-ai.md) | すべての比較、数字と弱点（ここから下は英語） |
 | [Moves from words, idles that breathe, things that turn, eight directions](./docs/moves-things-directions.md) | v1.1 の新機能。待機は v1.2 から |
 | [From one hero to a playable game](./docs/playable-games.md) | v1.0 の新機能：HD-2D の戦闘、横スクロール、動きのあるマップ |
-| [Pixel styles](./docs/pixel-styles.md) | 本物のピクセル、pixel looks、hibit とそのエフェクト |
+| [Pixel styles](./docs/pixel-styles.md) | 八つの画風の作り方、本物のピクセル、pixel looks、hibit とそのエフェクト |
 | [One still, a whole set of actions](./docs/sprite-sets.md) | 動画を使う作り方を順に、そしてエンジンへの書き出し |
 | [Maps](./docs/maps.md)、[Routes and API keys](./docs/routes-and-keys.md)、[Tools](./docs/tools.md)、[Prompts](./docs/prompts.md) | マップ、生成経路とキー、ツールと必要環境、そのまま使えるプロンプト |
 | [Games and pieces from earlier releases](./docs/showcase.md) | 試作ゲーム、エフェクトのシート、コードで描いた素材 |

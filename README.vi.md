@@ -11,12 +11,13 @@ Ngôn ngữ: [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简�
 </p>
 
 <p align="center">
-  <strong>Các agent skill biến một lời yêu cầu thành đồ họa game 2D: nhân vật, chuyển động, bản đồ, và cả những game chơi được ngay trên trình duyệt.</strong>
+  <strong>Các agent skill biến một lời yêu cầu thành đồ họa game 2D theo phong cách bạn muốn: nhân vật, chuyển động, bản đồ, và cả những game chơi được ngay trên trình duyệt.</strong>
   <br />
   Dành cho Claude Code, Codex, Grok và Antigravity. <a href="#một-gói-ai-là-đủ">Một gói AI là đủ</a>, và không cần API key.
 </p>
 
 <p align="center">
+  <a href="#một-trận-đấu-tám-phong-cách">Tám phong cách</a> ·
   <a href="#bộ-phim-từng-phần-một">Xem chuyển động</a> ·
   <a href="#một-gói-ai-là-đủ">AI nào?</a> ·
   <a href="#bắt-đầu-nhanh">Bắt đầu nhanh</a> ·
@@ -50,9 +51,65 @@ https://github.com/user-attachments/assets/bb634632-095b-49b0-a449-2b556d8c60c4
   <strong>Dùng ASF trong sản phẩm của bạn?</strong> Chúng tôi có thể tùy biến và bảo trì nó cho bạn. <a href="https://x.com/0x0funky"><strong>Nhắn cho chúng tôi trên X</strong></a> hoặc viết thư tới <a href="mailto:hello@suixu.ai"><strong>hello@suixu.ai</strong></a>.
 </p>
 
+## Một trận đấu, tám phong cách
+
+Hãy nói game của bạn nên có phong cách nào, hoặc đưa một bức hình. Ở đây cùng một nữ thợ săn gặp cùng một con thú trong tám phong cách, mỗi phong cách có nhân vật, bối cảnh, chuyển động và hiệu ứng riêng.
+
+<p align="center">
+  <img src="./src/styles/fight-en.webp" alt="Một nữ thợ săn cầm lưỡi đao dài lao vào một con gấu khổng lồ có sọ hươu và gạc băng, trước một thác nước đóng băng. Sau mỗi nhát chém, một vòng tròn mở ra, và bên trong cùng trận đấu ấy tiếp tục trong phong cách kế tiếp: 8-bit, 16-bit, máy cầm tay dễ thương, hi-bit, HD-2D, RPG di động, đen trắng, mực tàu" width="820" />
+  <br />
+  <strong>Mỗi nhát chém mở ra phong cách tiếp theo</strong>
+  <br />
+  Claude chỉ đạo và sửa vài pixel, Codex vẽ. Không dùng mô hình video.
+</p>
+
+<p align="center">
+  <img src="./src/styles/8-bit.webp" alt="Trận đấu 8-bit: trời đen, vách đá tím, thác băng xanh lơ; con thú vung vuốt, nữ thợ săn nhảy lùi rồi chém trả" width="410" />
+  <img src="./src/styles/16-bit.webp" alt="Cùng trận đấu ở 16-bit: trời chiều, vách đá nâu phủ tuyết, thác băng nhiều sắc xanh" width="410" />
+  <br />
+  <strong>8-bit và 16-bit</strong>
+  <br />
+  Nữ thợ săn 8-bit cao 29 pixel và có 8 màu. Bản 16-bit cao 48 pixel và có 44 màu.
+</p>
+
+<p align="center">
+  <img src="./src/styles/handheld.webp" alt="Cùng trận đấu cho màn hình nhỏ: nữ thợ săn có cái đầu to, con thú tròn trịa màu kem" width="410" />
+  <img src="./src/styles/hi-bit.webp" alt="Cùng trận đấu bằng những pixel lớn, tĩnh lặng; ánh lửa trại lay động trên đá, tuyết và nhân vật" width="410" />
+  <br />
+  <strong>Máy cầm tay dễ thương, và hi-bit</strong>
+  <br />
+  Đầu to, màu tươi, dễ nhìn trên màn hình nhỏ. Rồi những pixel lớn, tĩnh lặng dưới ánh lửa lay động.
+</p>
+
+<p align="center">
+  <img src="./src/styles/hd-2d.webp" alt="Cùng trận đấu trên một sân khấu có chiều sâu: thác băng phát sáng, những cây thông sẫm màu, lớp tuyết phía trước mờ dần" width="410" />
+  <img src="./src/styles/mobile-rpg.webp" alt="Cùng trận đấu bằng pixel nhỏ: những chùm lông dài, dây da, thác băng đầy nét mảnh" width="410" />
+  <br />
+  <strong>HD-2D, và RPG di động</strong>
+  <br />
+  Nhân vật pixel trên một sân khấu có chiều sâu thật. Rồi những pixel nhỏ, vẽ rõ từng sợi dây da, từng chùm lông.
+</p>
+
+<p align="center">
+  <img src="./src/styles/1-bit.webp" alt="Cùng trận đấu chỉ với hai màu, màu kem và xanh đen rất sẫm" width="410" />
+  <img src="./src/styles/ink.webp" alt="Cùng trận đấu như mực trên giấy, đen và xám; chỉ ngọn lửa, đai lưng và nhát chém là màu đỏ" width="410" />
+  <br />
+  <strong>Đen trắng, và mực tàu</strong>
+  <br />
+  Chỉ hai màu, không có gì ở giữa. Rồi những nét cọ bằng pixel, với một màu đỏ duy nhất.
+</p>
+
+Đây là tám phong cách chúng tôi đã thử, không phải danh sách để chọn: ASF [không có phong cách riêng](./docs/playable-games.md#your-world-not-ours). Agent của bạn trước hết vẽ một nơi nhỏ trong game của bạn theo ba hoặc bốn phong cách; bạn chọn một, và mọi thứ sau đó đi theo nó. [Tám phong cách được làm ra sao](./docs/pixel-styles.md#eight-styles-of-one-fight) (tiếng Anh). Chuyển động máy quay và ánh sáng lay động của bản hi-bit đến từ một đoạn script nhỏ của chúng tôi, không phải từ ASF.
+
+https://github.com/user-attachments/assets/2452fae0-4704-4f11-8a1f-2895732bad3b
+
+<p align="center">
+  Cả trận đấu thành phim (1:01, có âm thanh; chữ tiếng Anh).
+</p>
+
 ## Bộ phim, từng phần một
 
-Mọi thứ trong phim, từng phần một. Các hình tự chuyển động, bạn không cần bấm gì. Hình ảnh lấy từ HUNDRED BONES, game chúng tôi đang làm; một đoạn script sắp đặt chúng trước máy quay. Các liên kết "Cách làm" dẫn tới trang tiếng Anh.
+Mọi thứ trong bộ phim ở đầu trang, từng phần một. Các hình tự chuyển động, bạn không cần bấm gì. Hình ảnh lấy từ HUNDRED BONES, game chúng tôi đang làm; một đoạn script sắp đặt chúng trước máy quay. Các liên kết "Cách làm" dẫn tới trang tiếng Anh.
 
 <p align="center">
   <img src="./src/film/layers-en.webp" alt="Một trận đấu boss dưới trăng tròn xòe ra như cái quạt thành mười một tấm; từng tấm sáng lên dưới tên của nó, từ phông nền tới hiệu ứng, rồi khép lại thành một hình" width="820" />
@@ -329,7 +386,7 @@ Các trang dưới đây bằng tiếng Anh.
 | [Which AI do you have?](./docs/which-ai.md) | Mọi so sánh, kèm số liệu và điểm yếu |
 | [Moves from words, idles that breathe, things that turn, eight directions](./docs/moves-things-directions.md) | Mới ở v1.1; hoạt ảnh đứng yên là mới ở v1.2 |
 | [From one hero to a playable game](./docs/playable-games.md) | Mới ở v1.0: trận đấu HD-2D, game cuộn ngang, bản đồ sống động |
-| [Pixel styles](./docs/pixel-styles.md) | Pixel thật (v0.7), pixel looks (v0.6), hibit và hiệu ứng của nó (v0.5) |
+| [Pixel styles](./docs/pixel-styles.md) | Tám phong cách của một trận đấu, pixel thật (v0.7), pixel looks (v0.6), hibit và hiệu ứng của nó (v0.5) |
 | [One still, a whole set of actions](./docs/sprite-sets.md) | Cách làm bằng clip (v0.4), từng bước, và xuất cho engine |
 | [Maps](./docs/maps.md) | Các loại bản đồ, kiểm tra, xuất file |
 | [Routes, providers and API keys](./docs/routes-and-keys.md) | Dùng mô hình ảnh và video nào, theo thứ tự nào; key; chi phí |

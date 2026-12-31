@@ -13,12 +13,13 @@ Langues : [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体�
 </p>
 
 <p align="center">
-  <strong>Des skills d'agent qui transforment une demande en art 2D pour jeux : personnages, mouvements, cartes, et des jeux entiers jouables dans le navigateur.</strong>
+  <strong>Des skills d'agent qui transforment une demande en art 2D pour jeux, dans le style que vous voulez : personnages, mouvements, cartes, et des jeux entiers jouables dans le navigateur.</strong>
   <br />
   Pour Claude Code, Codex, Grok et Antigravity. <a href="#un-seul-abonnement-ia-suffit">Un seul abonnement IA suffit</a>, et aucune clé API n'est nécessaire.
 </p>
 
 <p align="center">
+  <a href="#un-combat-huit-styles">Huit styles</a> ·
   <a href="#le-film-morceau-par-morceau">Voir en mouvement</a> ·
   <a href="#un-seul-abonnement-ia-suffit">Quelle IA ?</a> ·
   <a href="#démarrage-rapide">Démarrage rapide</a> ·
@@ -52,9 +53,65 @@ https://github.com/user-attachments/assets/bb634632-095b-49b0-a449-2b556d8c60c4
   <strong>Vous utilisez ASF dans votre produit ?</strong> Nous pouvons l'adapter et le maintenir pour vous. <a href="https://x.com/0x0funky"><strong>Parlez-nous sur X</strong></a> ou écrivez à <a href="mailto:hello@suixu.ai"><strong>hello@suixu.ai</strong></a>.
 </p>
 
+## Un combat, huit styles
+
+Dites quel style votre jeu doit avoir, ou montrez-en une image. Ici, la même chasseuse affronte la même bête dans huit styles, chacun avec ses personnages, son décor, ses mouvements et ses effets.
+
+<p align="center">
+  <img src="./src/styles/fight-en.webp" alt="Une chasseuse à la longue lame court vers un ours immense au crâne de cerf et aux bois de glace, devant une cascade gelée. À chaque coup, un anneau s'ouvre, et dedans le même combat continue dans le style suivant : 8 bits, 16 bits, console portable mignonne, hi-bit, HD-2D, RPG mobile, noir et blanc, encre" width="820" />
+  <br />
+  <strong>Chaque coup ouvre le style suivant</strong>
+  <br />
+  Claude dirige et retouche quelques pixels, Codex peint. Aucun modèle vidéo.
+</p>
+
+<p align="center">
+  <img src="./src/styles/8-bit.webp" alt="Le combat en 8 bits : ciel noir, falaises violettes, cascade de glace cyan ; la bête frappe, la chasseuse bondit en arrière et répond avec sa lame" width="410" />
+  <img src="./src/styles/16-bit.webp" alt="Le même combat en 16 bits : ciel du soir, falaises brunes sous la neige, cascade de glace aux nombreux bleus" width="410" />
+  <br />
+  <strong>8 bits et 16 bits</strong>
+  <br />
+  En 8 bits, la chasseuse mesure 29 pixels et a 8 couleurs. En 16 bits, elle mesure 48 pixels et en a 44.
+</p>
+
+<p align="center">
+  <img src="./src/styles/handheld.webp" alt="Le même combat pour un petit écran : la chasseuse a une grosse tête, la bête est ronde et couleur crème" width="410" />
+  <img src="./src/styles/hi-bit.webp" alt="Le même combat en gros pixels calmes ; la lumière du feu de camp bouge sur la roche, la neige et les personnages" width="410" />
+  <br />
+  <strong>Console portable mignonne, et hi-bit</strong>
+  <br />
+  Une grosse tête et des couleurs fraîches, lisibles sur un petit écran. Puis de gros pixels calmes, sous une lumière de feu qui bouge.
+</p>
+
+<p align="center">
+  <img src="./src/styles/hd-2d.webp" alt="Le même combat sur une scène profonde : cascade de glace lumineuse, pins sombres, neige floue au premier plan" width="410" />
+  <img src="./src/styles/mobile-rpg.webp" alt="Le même combat en pixels fins : longues touffes de fourrure, sangles de cuir, cascade de glace pleine de lignes" width="410" />
+  <br />
+  <strong>HD-2D, et RPG mobile</strong>
+  <br />
+  Des personnages en pixels sur une scène à vraie profondeur. Puis des pixels fins, où chaque sangle et chaque touffe de fourrure est dessinée.
+</p>
+
+<p align="center">
+  <img src="./src/styles/1-bit.webp" alt="Le même combat en deux couleurs, crème et bleu très sombre" width="410" />
+  <img src="./src/styles/ink.webp" alt="Le même combat comme à l'encre sur papier, en noir et gris ; le feu, la ceinture et le coup sont rouges" width="410" />
+  <br />
+  <strong>Noir et blanc, et encre</strong>
+  <br />
+  Deux couleurs, et rien entre les deux. Puis des coups de pinceau en pixels, avec un seul rouge.
+</p>
+
+Ce sont huit styles que nous avons essayés, pas une liste où choisir : ASF n'a [aucun style propre](./docs/playable-games.md#your-world-not-ours). Votre agent peint d'abord un petit lieu de votre jeu dans trois ou quatre styles ; vous en choisissez un, et tout le reste le suit. [Comment les huit ont été faits](./docs/pixel-styles.md#eight-styles-of-one-fight) (en anglais). Les mouvements de caméra et la lumière mouvante du hi-bit viennent d'un petit script à nous, pas d'ASF.
+
+https://github.com/user-attachments/assets/2452fae0-4704-4f11-8a1f-2895732bad3b
+
+<p align="center">
+  Tout le combat en film (1 min 1 s, avec le son ; textes en anglais).
+</p>
+
 ## Le film, morceau par morceau
 
-Tout ce que montre le film, un élément à la fois. Les images bougent toutes seules, il n'y a rien à lancer. Elles viennent de HUNDRED BONES, notre jeu en préparation ; un script les met en scène pour la caméra. Les liens « Comment c'est fait » mènent à des pages en anglais.
+Tout ce que montre le film en haut de la page, un élément à la fois. Les images bougent toutes seules, il n'y a rien à lancer. Elles viennent de HUNDRED BONES, notre jeu en préparation ; un script les met en scène pour la caméra. Les liens « Comment c'est fait » mènent à des pages en anglais.
 
 <p align="center">
   <img src="./src/film/layers-en.webp" alt="Un combat de boss sous la pleine lune s'ouvre en éventail en onze panneaux ; chacun s'allume à son tour sous son nom, de l'arrière-plan aux effets, puis ils se referment en une seule image" width="820" />
@@ -331,7 +388,7 @@ Le jeu du film est le nôtre, [HUNDRED BONES](https://bones.suixu.ai/?lang=en&fr
 | [Which AI do you have?](./docs/which-ai.md) | Toutes les comparaisons, avec chiffres et points faibles (en anglais à partir d'ici) |
 | [Moves from words, idles that breathe, things that turn, eight directions](./docs/moves-things-directions.md) | Nouveau dans la v1.1 ; les animations d'attente sont nouvelles dans la v1.2 |
 | [From one hero to a playable game](./docs/playable-games.md) | Nouveau dans la v1.0 : combats HD-2D, défilements latéraux, cartes vivantes |
-| [Pixel styles](./docs/pixel-styles.md) | Vrais pixels (v0.7), styles pixel (v0.6), hibit et ses effets (v0.5) |
+| [Pixel styles](./docs/pixel-styles.md) | Huit styles d'un même combat, vrais pixels (v0.7), styles pixel (v0.6), hibit et ses effets (v0.5) |
 | [One still, a whole set of actions](./docs/sprite-sets.md) | La voie par clips (v0.4), pas à pas, et les exports moteur |
 | [Maps](./docs/maps.md) | Types de cartes, vérifications, exports |
 | [Routes, providers and API keys](./docs/routes-and-keys.md) | Quels modèles d'image et de vidéo sont utilisés, dans quel ordre ; clés ; dépenses |
