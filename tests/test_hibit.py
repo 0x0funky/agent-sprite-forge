@@ -504,6 +504,19 @@ def test_hibit_fx_reads_process_output_under_any_frame_name(tmp_path, naming):
     assert len(widths) == 12 and widths == sorted(widths) and widths[-1] > widths[0]   # frame 10 after frame 9
 
 
+def test_hibit_fx_reads_a_png_folder_in_number_order(tmp_path):
+    (tmp_path / "burst").mkdir()
+    for i in range(12):
+        frame = np.zeros((128, 128, 4), np.uint8)
+        frame[56:72, 16:16 + 8 * (i + 1)] = (247, 194, 72, 255)
+        Image.fromarray(frame).save(tmp_path / "burst" / f"burst-{i + 1}.png")
+    result = run_cli([script_path("generate2dsprite", "hibit_fx"), "pixelize", "--frames", tmp_path / "burst",
+                      "--output-dir", tmp_path / "fx", "--target-px", "24", "--colors", "2"], "cp1252")
+    assert result.returncode == 0, result.stderr
+    widths = [int((frame[..., 3] > 0).any(0).sum()) for frame in frames_of(tmp_path / "fx" / "frames")]
+    assert len(widths) == 12 and widths == sorted(widths) and widths[-1] > widths[0]   # frame 10 after frame 9
+
+
 def test_new_clis_print_ascii_help():
     for skill, name in (("generate2dmap", "hibit_plate"), ("generate2dsprite", "fx_pixelfx"),
                         ("generate2dsprite", "hibit_fx")):
