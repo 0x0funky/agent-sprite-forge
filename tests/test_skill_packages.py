@@ -136,3 +136,24 @@ def test_plugin_manifests():
     entry = next(p for p in market["plugins"] if p["name"] == plugin["name"])
     assert entry["source"] == "./"
     assert entry.get("version", plugin["version"]) == plugin["version"]
+
+    portable = json.loads((ROOT / "plugin.json").read_text(encoding="utf-8"))
+    assert portable["$schema"] == "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
+    shared = {"name", "version", "description", "author", "homepage", "repository", "license", "keywords"}
+    assert set(portable) == shared | {"$schema", "extensions"}
+    assert set(portable["author"]) <= {"name", "email", "url"}
+    for key in shared:
+        assert portable[key] == plugin[key]
+    interface = portable["extensions"]["com.openai"]["interface"]
+    assert interface["displayName"] == plugin["displayName"]
+    assert interface["shortDescription"].strip()
+    assert interface["category"] == "Developer Tools"
+
+    codex = json.loads((ROOT / ".agents" / "plugins" / "marketplace.json").read_text(encoding="utf-8"))
+    assert codex["name"] == portable["name"]
+    assert codex["interface"]["displayName"] == interface["displayName"]
+    entry, = codex["plugins"]
+    assert entry["name"] == portable["name"]
+    assert entry["source"] == {"source": "local", "path": "./"}
+    assert entry["policy"] == {"installation": "AVAILABLE", "authentication": "ON_INSTALL"}
+    assert entry["category"] == interface["category"]

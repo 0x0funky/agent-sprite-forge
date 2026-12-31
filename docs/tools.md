@@ -12,9 +12,17 @@ claude plugin install agent-sprite-forge@agent-sprite-forge
 python -m pip install "numpy>=1.26" "Pillow>=10.1" "scipy>=1.11"
 ```
 
-`--sparse` checks out only the plugin manifest and the skills, not the showcase media.
+**Codex (plugin)**
 
-**Codex**
+```bash
+codex plugin marketplace add 0x0funky/agent-sprite-forge --sparse .agents/plugins --sparse skills
+codex plugin add agent-sprite-forge@agent-sprite-forge
+python -m pip install "numpy>=1.26" "Pillow>=10.1" "scipy>=1.11"
+```
+
+In both commands, `--sparse` skips the showcase media in `src/`. Git checks out the root `plugin.json` automatically.
+
+**Codex (manual install)**
 
 ```bash
 git clone https://github.com/0x0funky/agent-sprite-forge.git
@@ -27,9 +35,9 @@ python tools/install_skills.py --apply --host codex
 
 **Antigravity CLI** (1.5.16 or later): from the same clone, `python tools/install_skills.py --apply --host agents` (`~/.agents/skills`). For one project only: `--dest <your project>/.agents/skills`.
 
-`--dest <folder>` writes to any other skills folder.
+For manual installs, `--apply` backs up an installed copy and writes a sha256 manifest. Run `python tools/install_skills.py --check --host codex` to check for drift. Use `--dest <folder>` in place of `--host codex` to choose another skills folder.
 
-`--apply` backs up an installed copy and writes a sha256 manifest; `python tools/install_skills.py --check --host codex` reports drift later. Video needs ffmpeg 5.1+ on `PATH`. Start a new agent session so the skills load.
+Start a new agent session after installing so the skills load. Video needs ffmpeg 5.1+ on `PATH`.
 
 Optional: configure an API key ([Setting API keys](./routes-and-keys.md#setting-api-keys)). Without one, the agent uses your signed-in Codex, Antigravity or Grok CLI.
 
@@ -45,7 +53,7 @@ Keep the five skill folders together: they call each other's scripts by relative
 | [`generate2dmedia`](../skills/generate2dmedia) | The route to every generated image and clip (`route_media.py`), the five API providers, the local Codex/Antigravity/Grok CLI routes, the capability check | Media with receipts, ledger lines, route proofs |
 | [`codeart2d`](../skills/codeart2d) | Code-drawn pixel sprites, flat vector art, FX, autotiles, layouts, parallax: the last resort, or on request | Exact-palette frames, clips, fx.v1 runtime, seam-proven tilesets, playable bundles, `codeart-meta.json` |
 
-In Codex, `codeart2d` and `generate2dmedia` are explicit-only: the sprite, video and map skills route to them.
+Codex can pick the sprite, video and map skills on its own. They route to `codeart2d` and `generate2dmedia`, which are explicit-only. With the plugin, include the plugin name when calling a skill directly, as in `$agent-sprite-forge:codeart2d` or `$agent-sprite-forge:generate2dmedia`.
 
 ## Tools
 
@@ -122,6 +130,8 @@ Run from your project root as `python "<skill-dir>/scripts/<tool>.py" ...`. Ever
 
 ```text
 agent-sprite-forge/
+  plugin.json            Agent Plugins 1.0.0 manifest
+  .agents/plugins/       marketplace.json (Codex)
   .claude-plugin/        plugin.json, marketplace.json (Claude Code)
   skills/
     generate2dsprite/    SKILL.md, agents/openai.yaml, references/, scripts/

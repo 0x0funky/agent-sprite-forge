@@ -12,9 +12,17 @@ claude plugin install agent-sprite-forge@agent-sprite-forge
 python -m pip install "numpy>=1.26" "Pillow>=10.1" "scipy>=1.11"
 ```
 
-`--sparse` 只 checkout plugin manifest 與 skills，不會下載 showcase 媒體。
+**Codex（plugin）**
 
-**Codex**
+```bash
+codex plugin marketplace add 0x0funky/agent-sprite-forge --sparse .agents/plugins --sparse skills
+codex plugin add agent-sprite-forge@agent-sprite-forge
+python -m pip install "numpy>=1.26" "Pillow>=10.1" "scipy>=1.11"
+```
+
+兩組指令的 `--sparse` 都不會下載 `src/` 裡的 showcase 媒體；Git 會自動 checkout 根目錄的 `plugin.json`。
+
+**Codex（手動安裝）**
 
 ```bash
 git clone https://github.com/0x0funky/agent-sprite-forge.git
@@ -27,9 +35,9 @@ python tools/install_skills.py --apply --host codex
 
 **Antigravity CLI**（1.5.16 以上）：在同一個 clone 裡執行 `python tools/install_skills.py --apply --host agents`（裝到 `~/.agents/skills`）。只給一個專案用：`--dest <你的專案>/.agents/skills`。
 
-`--dest <資料夾>` 可裝到任何其他的 skills 資料夾。
+手動安裝時，`--apply` 會先備份已安裝的版本，再寫入 sha256 manifest；之後用 `python tools/install_skills.py --check --host codex` 檢查 drift。用 `--dest <資料夾>` 取代 `--host codex` 可裝到任何其他的 skills 資料夾。
 
-`--apply` 會先備份已安裝的版本，再寫入 sha256 manifest；之後用 `python tools/install_skills.py --check --host codex` 檢查 drift。影片功能需要 `PATH` 上有 ffmpeg 5.1+。安裝後開一個新的 agent session，skills 才會載入。
+安裝後開一個新的 agent session，skills 才會載入。影片功能需要 `PATH` 上有 ffmpeg 5.1+。
 
 可選：設定一把 API key（見 [設定 API key](./routes-and-keys.md#設定-api-key)）。沒有 key 時，agent 會用你已登入的 Codex、Antigravity 或 Grok CLI。
 
@@ -45,7 +53,7 @@ python tools/install_skills.py --apply --host codex
 | [`generate2dmedia`](../../skills/generate2dmedia) | 所有生成圖片與影片的路徑（`route_media.py`）、五家 API 供應商、本機 Codex/Antigravity/Grok CLI 路徑、能力檢查 | 附收據的媒體、ledger 紀錄、路徑驗證紀錄 |
 | [`codeart2d`](../../skills/codeart2d) | 程式繪製的像素 sprite、扁平向量圖、特效、autotiles、layout、視差：最後手段，或你要求時才用 | 調色盤精確的幀、clip、fx.v1 runtime、seam 證明過的 tileset、可玩 bundle、`codeart-meta.json` |
 
-在 Codex 裡，`codeart2d` 與 `generate2dmedia` 只能被明確呼叫：由 sprite、video 與 map skills 轉過去。
+Codex 會自動選用 sprite、video 與 map skills，再由它們轉給只能被明確呼叫的 `codeart2d` 與 `generate2dmedia`。用 plugin 安裝時，直接呼叫 skill 要帶上 plugin 名稱，例如 `$agent-sprite-forge:codeart2d` 或 `$agent-sprite-forge:generate2dmedia`。
 
 ## 工具
 
@@ -122,6 +130,8 @@ python tools/install_skills.py --apply --host codex
 
 ```text
 agent-sprite-forge/
+  plugin.json            Agent Plugins 1.0.0 manifest
+  .agents/plugins/       marketplace.json (Codex)
   .claude-plugin/        plugin.json, marketplace.json (Claude Code)
   skills/
     generate2dsprite/    SKILL.md, agents/openai.yaml, references/, scripts/
