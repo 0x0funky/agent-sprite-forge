@@ -181,7 +181,9 @@ every drawing clean on the sprite's own dots. Show me the frames you chose befor
 
 ## 快速開始
 
-**1. 安裝。** Claude Code 用 plugin：
+**1. 安裝。** 選一種方式。
+
+**Claude Code（plugin）**
 
 ```bash
 claude plugin marketplace add 0x0funky/agent-sprite-forge --sparse .claude-plugin skills
@@ -189,7 +191,15 @@ claude plugin install agent-sprite-forge@agent-sprite-forge
 python -m pip install "numpy>=1.26" "Pillow>=10.1" "scipy>=1.11"
 ```
 
-Codex、Grok、Antigravity：
+**Codex（plugin）**
+
+```bash
+codex plugin marketplace add 0x0funky/agent-sprite-forge --sparse .agents/plugins --sparse skills
+codex plugin add agent-sprite-forge@agent-sprite-forge
+python -m pip install "numpy>=1.26" "Pillow>=10.1" "scipy>=1.11"
+```
+
+**手動安裝（Codex、Grok、Antigravity）**
 
 ```bash
 git clone https://github.com/0x0funky/agent-sprite-forge.git
