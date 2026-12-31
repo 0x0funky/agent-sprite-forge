@@ -1,6 +1,6 @@
 # Agent Sprite Forge
 
-Langues : [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体中文](./README.zh-CN.md) | [日本語](./README.ja.md) | [한국어](./README.ko.md) | [Français](./README.fr.md) | [Tiếng Việt](./README.vi.md)
+Langues : [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体中文](./README.zh-CN.md) | [日本語](./README.ja.md) | [한국어](./README.ko.md) | [Français](./README.fr.md) | [Tiếng Việt](./README.vi.md) | [Türkçe](./README.tr.md)
 
 > Résumé en français du README anglais. En cas de différence, la [version anglaise](./README.md) fait foi.
 
@@ -240,7 +240,9 @@ every drawing clean on the sprite's own dots. Show me the frames you chose befor
 
 ## Démarrage rapide
 
-**1. Installez.** Dans Claude Code, comme plugin :
+**1. Installez.** Au choix.
+
+**Claude Code (plugin)**
 
 ```bash
 claude plugin marketplace add 0x0funky/agent-sprite-forge --sparse .claude-plugin skills
@@ -248,7 +250,15 @@ claude plugin install agent-sprite-forge@agent-sprite-forge
 python -m pip install "numpy>=1.26" "Pillow>=10.1" "scipy>=1.11"
 ```
 
-Dans Codex, Grok ou Antigravity :
+**Codex (plugin)**
+
+```bash
+codex plugin marketplace add 0x0funky/agent-sprite-forge --sparse .agents/plugins --sparse skills
+codex plugin add agent-sprite-forge@agent-sprite-forge
+python -m pip install "numpy>=1.26" "Pillow>=10.1" "scipy>=1.11"
+```
+
+**Installation manuelle (Codex, Grok ou Antigravity)**
 
 ```bash
 git clone https://github.com/0x0funky/agent-sprite-forge.git

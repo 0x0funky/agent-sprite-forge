@@ -1,6 +1,6 @@
 # Agent Sprite Forge
 
-언어: [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体中文](./README.zh-CN.md) | [日本語](./README.ja.md) | [한국어](./README.ko.md) | [Français](./README.fr.md) | [Tiếng Việt](./README.vi.md)
+언어: [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体中文](./README.zh-CN.md) | [日本語](./README.ja.md) | [한국어](./README.ko.md) | [Français](./README.fr.md) | [Tiếng Việt](./README.vi.md) | [Türkçe](./README.tr.md)
 
 <p align="center">
   <img src="./src/banner.png" alt="Agent Sprite Forge banner" width="900" />
@@ -238,7 +238,9 @@ every drawing clean on the sprite's own dots. Show me the frames you chose befor
 
 ## 빠른 시작
 
-**1. 설치.** Claude Code에서는 플러그인으로:
+**1. 설치.** 하나를 고르세요.
+
+**Claude Code(플러그인)**
 
 ```bash
 claude plugin marketplace add 0x0funky/agent-sprite-forge --sparse .claude-plugin skills
@@ -246,7 +248,15 @@ claude plugin install agent-sprite-forge@agent-sprite-forge
 python -m pip install "numpy>=1.26" "Pillow>=10.1" "scipy>=1.11"
 ```
 
-Codex, Grok, Antigravity에서는:
+**Codex(플러그인)**
+
+```bash
+codex plugin marketplace add 0x0funky/agent-sprite-forge --sparse .agents/plugins --sparse skills
+codex plugin add agent-sprite-forge@agent-sprite-forge
+python -m pip install "numpy>=1.26" "Pillow>=10.1" "scipy>=1.11"
+```
+
+**수동 설치(Codex, Grok, Antigravity)**
 
 ```bash
 git clone https://github.com/0x0funky/agent-sprite-forge.git

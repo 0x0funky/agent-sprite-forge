@@ -1,6 +1,6 @@
 # Agent Sprite Forge
 
-Ngôn ngữ: [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体中文](./README.zh-CN.md) | [日本語](./README.ja.md) | [한국어](./README.ko.md) | [Français](./README.fr.md) | [Tiếng Việt](./README.vi.md)
+Ngôn ngữ: [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体中文](./README.zh-CN.md) | [日本語](./README.ja.md) | [한국어](./README.ko.md) | [Français](./README.fr.md) | [Tiếng Việt](./README.vi.md) | [Türkçe](./README.tr.md)
 
 <p align="center">
   <img src="./src/banner.png" alt="Agent Sprite Forge banner" width="900" />
@@ -238,7 +238,9 @@ every drawing clean on the sprite's own dots. Show me the frames you chose befor
 
 ## Bắt đầu nhanh
 
-**1. Cài đặt.** Trong Claude Code, dưới dạng plugin:
+**1. Cài đặt.** Chọn một cách.
+
+**Claude Code (plugin)**
 
 ```bash
 claude plugin marketplace add 0x0funky/agent-sprite-forge --sparse .claude-plugin skills
@@ -246,7 +248,15 @@ claude plugin install agent-sprite-forge@agent-sprite-forge
 python -m pip install "numpy>=1.26" "Pillow>=10.1" "scipy>=1.11"
 ```
 
-Trong Codex, Grok hoặc Antigravity:
+**Codex (plugin)**
+
+```bash
+codex plugin marketplace add 0x0funky/agent-sprite-forge --sparse .agents/plugins --sparse skills
+codex plugin add agent-sprite-forge@agent-sprite-forge
+python -m pip install "numpy>=1.26" "Pillow>=10.1" "scipy>=1.11"
+```
+
+**Cài thủ công (Codex, Grok hoặc Antigravity)**
 
 ```bash
 git clone https://github.com/0x0funky/agent-sprite-forge.git

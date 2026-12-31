@@ -90,10 +90,14 @@ approve             gates, retakes, soft     --auto-oneshot          pixel, colo
 
 | 目標 | 拿到什麼 | 工具 |
 |---|---|---|
-| 網頁與任何引擎 | `animation.json` 3.0（整數 ms 的時長、事件、錨點）、PNG atlas、VP9-alpha WebM、給 iPhone 的 packed-alpha H.264 MP4、poster；`forge-runtime.mjs` 與 WebGL packed-alpha compositor | `engine_export.py package`，再 `verify` |
+| 網頁與任何引擎 | `animation.json` 3.0（整數 ms 的時長、事件、錨點）、PNG atlas、VP9-alpha WebM、給 iPhone 的 packed-alpha H.264 MP4、poster；`forge-runtime.mjs` 與 WebGL packed-alpha compositor | `engine_export.py package`（怎麼檢查見下方） |
 | Godot 4 | SpriteFrames `.tres` 搭配 AnimatedSprite2D `.tscn`；AnimatedSprite3D package | `export_engine.py --target godot-spriteframes`、`godot-sprite3d` |
 | Aseprite、Phaser、PixiJS | 含 frame tag、事件與 pivot 的 Aseprite JSON array atlas | `export_engine.py --target aseprite-json` |
 | 地圖 | Tiled 1.10、Godot 4.3+（TileMapLayer 場景）、LDtk 1.5.3 | `export_tiled.py`、`export_godot.py`、`export_ldtk.py` |
+
+**檢查 PNG atlas。** `engine_export.py package` 預設只輸出 PNG。只有 PNG 的 package，在 `skills/video2dsprite/scripts/` 裡執行 `python validate_animation.py <package-dir>` 檢查 manifest；atlas 和播放要另外看。這個檢查不會產生 `verify-qa.json`。
+
+**檢查編碼後的影片。** 打包時要指定編碼格式（例如 `--formats png,webm`），再執行 `python engine_export.py verify --package <package-dir>`，把解碼後的影片和 atlas 比對；接著用 `python validate_animation.py <package-dir> --require-verify` 檢查報告。重新打包時請用新的輸出資料夾。
 
 <p align="center">
   <img src="../../src/v040/fox-new-sheet-4x.png" alt="新版像素狐狸跑步的 8 幀 sprite sheet，每格 48x64，以 4 倍顯示" width="768" />
