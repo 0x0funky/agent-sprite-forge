@@ -17,6 +17,11 @@ exist), stages the new copies beside the skills folder, swaps them in and writes
 <skills folder>/.agent-sprite-forge.install.json (every file with its sha256, the source
 commit). Any failure restores the previous folders and writes no manifest.
 
+Applying a subset (--skills) merges into the existing manifest instead of replacing it:
+the skills that were not applied keep their recorded files, hashes and source, so drift
+checks and the doctor still cover the whole install. The top-level "source" then means
+the latest apply; "skillSources" records each skill's own source.
+
 --check compares the checkout with the installed copies: missing, changed (marked "edited
 locally" when the installed file no longer matches the manifest, "outdated" when the
 checkout moved on) and extra files. What an install never ships is never drift either:
@@ -119,6 +124,70 @@ def read_manifest(dest: Path) -> dict | None:
     return data if isinstance(data, dict) and isinstance(data.get("files"), list) else None
 
 
+def _preserved_manifest(dest: Path, skills: list[str], *, complete: bool) -> tuple[list[str], list[dict], dict]:
+    """(skills, files, sources) recorded in the existing manifest for the skills this apply
+    does not replace, so a partial apply keeps the rest of the install on record.
+
+    A manifest that exists but cannot be read, or whose preserved entries are malformed,
+    is refused for a partial apply: overwriting it would silently drop the other skills'
+    records, which is the very loss this merge exists to prevent. A complete apply (every
+    skill of the checkout) may still overwrite it, which keeps --apply usable as the
+    recovery path. Identical duplicate entries are the one harmless defect and are folded."""
+    if not (dest / MANIFEST).exists():
+        return [], [], {}
+    old = read_manifest(dest)
+    recorded = old.get("skills") if old is not None else None
+    if old is None or not isinstance(recorded, list):
+        if complete:
+            return [], [], {}
+        raise InstallError(f"the existing install manifest {dest / MANIFEST} cannot be read; "
+                           "apply every skill to replace it, or remove it first")
+    applied = set(skills)
+    preserved: set[str] = set()
+    malformed = False
+    for name in recorded:
+        if not isinstance(name, str) or not name or "/" in name or "\\" in name or name in (".", ".."):
+            malformed = True
+        elif name not in applied:
+            preserved.add(name)
+    files: list[dict] = []
+    seen: dict[str, str] = {}
+    for item in old["files"]:
+        path = item.get("path") if isinstance(item, dict) else None
+        if isinstance(path, str) and path.split("/")[0] in applied:
+            continue  # replaced by this apply; its old record no longer matters
+        digest = item.get("sha256") if isinstance(item, dict) else None
+        parts = path.split("/") if isinstance(path, str) else []
+        if (len(parts) < 2 or "" in parts or "." in parts or ".." in parts or "\\" in path
+                or (len(path) > 1 and path[1] == ":") or not isinstance(digest, str)
+                or len(digest) != 64 or any(char not in "0123456789abcdef" for char in digest)):
+            malformed = True
+            continue
+        if path in seen:
+            malformed = malformed or seen[path] != digest
+            continue
+        entry = {"path": path, "sha256": digest}
+        size = item.get("bytes")
+        if isinstance(size, int) and not isinstance(size, bool) and size >= 0:
+            entry["bytes"] = size
+        seen[path] = digest
+        files.append(entry)
+        preserved.add(parts[0])
+    if malformed:
+        if complete:
+            return [], [], {}
+        raise InstallError(f"the existing install manifest {dest / MANIFEST} is malformed; "
+                           "apply every skill to replace it, or remove it first")
+    raw_sources = old.get("skillSources")
+    if isinstance(raw_sources, dict):
+        sources = {name: raw_sources[name] for name in preserved if isinstance(raw_sources.get(name), dict)}
+    elif isinstance(old.get("source"), dict):
+        sources = {name: old["source"] for name in preserved}
+    else:
+        sources = {}
+    return sorted(preserved), files, sources
+
+
 def source_commit(source: Path) -> dict:
     """The checkout's commit and whether its skills differ from it (None when git is unavailable)."""
     def git(*command: str) -> str | None:
@@ -185,6 +254,16 @@ def apply(source: Path, dest: Path, skills: list[str], backup_dir: Path | None) 
     if existing and os.path.lexists(backup):
         raise InstallError(f"the backup folder {backup} already exists; choose another --backup-dir")
     plan = {skill: skill_files(source / skill) for skill in skills}
+    available = source_skills(source, None)
+    preserved_skills, preserved_files, preserved_sources = _preserved_manifest(
+        dest, skills, complete=set(skills) >= set(available))
+    warnings = [f"{name} is installed but has no manifest record; "
+                "run a full apply to record it"
+                for name in available
+                if name not in skills and name not in preserved_skills
+                and (dest / name / "SKILL.md").is_file()]
+    for warning in warnings:
+        print(_ascii(f"warning: {warning}"), file=sys.stderr)
     dest.mkdir(parents=True, exist_ok=True)
     if existing:
         backup.mkdir(parents=True)
@@ -203,11 +282,16 @@ def apply(source: Path, dest: Path, skills: list[str], backup_dir: Path | None) 
                 os.rename(dest / skill, stage / "old" / skill)
             swapped.append(skill)
             os.rename(stage / "new" / skill, dest / skill)
+        current_source = source_commit(source)
         manifest = {"schema": MANIFEST_SCHEMA, "tool": TOOL,
                     "installedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                    "source": source_commit(source), "skills": skills,
-                    "files": [{"path": path, "sha256": digest, "bytes": (source / path).stat().st_size}
-                              for files in plan.values() for path, digest in files.items()],
+                    "source": current_source,
+                    "skills": sorted(set(preserved_skills) | set(skills)),
+                    "skillSources": {**preserved_sources, **{skill: current_source for skill in skills}},
+                    "files": sorted(preserved_files + [{"path": path, "sha256": digest,
+                                                        "bytes": (source / path).stat().st_size}
+                                                       for files in plan.values() for path, digest in files.items()],
+                                    key=lambda item: item["path"]),
                     "backup": backup.name if existing else None}
         _write_manifest(dest, manifest)
     except BaseException:
@@ -222,7 +306,8 @@ def apply(source: Path, dest: Path, skills: list[str], backup_dir: Path | None) 
     finally:
         shutil.rmtree(stage, ignore_errors=True)
     return {"status": "applied", "dest": str(dest), "skills": skills, "files": len(manifest["files"]),
-            "backup": str(backup) if existing else None, "manifest": str(dest / MANIFEST)}
+            "backup": str(backup) if existing else None, "manifest": str(dest / MANIFEST),
+            **({"warnings": warnings} if warnings else {})}
 
 
 def build_parser() -> argparse.ArgumentParser:
