@@ -30,7 +30,7 @@ The input is `generate2dmap.map_bundle.v2` (`references/schemas/map.schema.json#
 - **Tilesets**: `generate2dmap.tileset.v1` manifests. `wang` is `[top_left, top_right, bottom_left, bottom_right]` material indices; `blob_mask` sets bits N, NE, E, SE, S, SW, W, NW. Tile `collision` shapes are in tile pixels and are the tile collision (integration decision D5); a tile without shapes whose `properties.walkable` is false blocks its whole cell.
 - **Prop images**, first match wins, the one order every map tool uses (D6): `objects[].image` (optional `image_sha256`); the bundle's `props[prop]` (an inline item's `image`, relative to the bundle, or the accepted item of the prop pack named by `pack` and `label`); a prop pack whose accepted `label` equals `objects[].prop` (the bundle's optional `prop_packs: [{manifest, sha256}]`, then `--prop-pack FILE`, repeatable); then `objects[].occluder.source`. `anchor_px` must lie inside the image. `flip_x` mirrors the art around the anchor x.
 - **Collision** is read through `scripts/forge_nav.py`, the one blocking set every map tool shares (D2): `collision.solids` and `rects`, the footprints of objects whose `solid` is not false (from the object, else its `props` item; scaled once by `scale`, not for `basis: "world_px"`; mirrored by `flip_x`), the per-tile collision of placed tiles and the blocking `material_map` classes. A bundle forge_nav cannot read (for example a material map pixel that matches no material) is refused. A shape without area (a rect with `w` or `h` 0, an ellipse with `rx` or `ry` 0) blocks nothing, so forge_nav, the runtime and every exporter skip it; export_godot names it in a warning.
-- Layers are listed bottom first. The first `objects` layer holds every object.
+- Layers are listed bottom first. An object goes into the `objects` layer its `layer` names, or into the first one without it.
 
 ## Godot 4.3+ mapping
 
@@ -43,7 +43,7 @@ The input is `generate2dmap.map_bundle.v2` (`references/schemas/map.schema.json#
 | tile `properties.walkable` | custom data layer 0 `walkable` (bool) |
 | tiles layer | `TileMapLayer`, `tile_map_data` format 0 (x, y, source, atlas x, atlas y, alternative) |
 | image layer | `Sprite2D`, `centered = false`, positioned at the layer's `offset` (default `[0, 0]`) |
-| objects | y-sorted `Node2D` of `Sprite2D`: `position = (x, sortY)`, `offset` puts `anchor_px` on (x, y), `scale` from the object; with `flip_x`, `flip_h = true` and `offset.x = anchor_x - image width` (Godot mirrors the texture inside its own rect); metadata `anchor_world`, `anchor_px`, `prop`, `sort_y`, `footprint`, `solid`, `occlusion`, `flip_x` |
+| objects | one y-sorted `Node2D` of `Sprite2D` per objects layer: `position = (x, sortY)`, `offset` puts `anchor_px` on (x, y), `scale` from the object; with `flip_x`, `flip_h = true` and `offset.x = anchor_x - image width` (Godot mirrors the texture inside its own rect); metadata `anchor_world`, `anchor_px`, `prop`, `sort_y`, `footprint`, `solid`, `occlusion`, `flip_x` |
 | collision solids and rects | `StaticBody2D` named `collision` with `CollisionShape2D` (rect, circle) or `CollisionPolygon2D`; walk regions as metadata `walk_regions` |
 | solid object footprints | `footprint_<id>` children of the same `StaticBody2D`: the shape forge_nav blocks, already scaled once with offset, rotation and `flip_x` applied (rect and circle as `CollisionShape2D`, other ellipses as 32-gons, rotated rects as `CollisionPolygon2D`); metadata `object` |
 | blocking `material_map` classes (`solid`, `one_way`, `liquid` and `hazard` unless walkable) | not exported: no Godot collision is made from the material map, so those pixels do not block in Godot; the report lists the classes in `notExported` (D2) |
@@ -60,7 +60,7 @@ Paths inside the files are relative, so copy the whole output folder into the Go
 | tileset | tileset definition (`tileGridSize` = tile size; square tiles and an atlas that is a multiple of the tile are required); per-tile wang, blob, collision and walkable JSON in `customData` |
 | tiles layer | Tiles layer with `gridTiles` (exact placement) |
 | bottom image layer | level background (`bgPos: Unscaled`); other image layers are reported, not exported |
-| objects | Entities layer; one entity definition per prop image and anchor, rendered from `assets/props-atlas.png`; pivot = `anchor_px` / image size, so `px` = (x, y) |
+| objects | one Entities layer per objects layer; one entity definition per prop image and anchor, rendered from `assets/props-atlas.png`; pivot = `anchor_px` / image size, so `px` = (x, y) |
 | spawns, portals, interactions, anchors | `Markers` Entities layer: `Spawn` (pivot bottom centre), `Portal` (rect, or a circle's bounding box with `Shape = circle`), `Interaction` (`Reach`), `Anchor` (`Slots`, `Approach` as JSON) |
 | objects with `flip_x` | their own entity definition (`Prop_<prop>_flip_x`) drawn from a mirrored copy in the atlas, with the mirrored pivot (`(width - anchor_x) / width`), so `px` is still (x, y); field `FlipX` |
 | collision, walk regions, solid footprints, material map classes, nav grid | not exported (listed in `notExported`); per-tile collision rides in tileset `customData` only |

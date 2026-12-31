@@ -7,10 +7,11 @@ Writes into a new --output-dir:
                          - a Tiles layer per bundle tiles layer (exact tile placement;
                            each tileset's per-tile wang / blob / collision / walkable
                            data rides in the tileset's customData as JSON),
-                         - an Entities layer of props (one entity definition per prop
-                           image, anchor and flip_x; the pivot is the prop's anchor,
-                           so an entity's px is the bundle's (x, y); a flip_x prop
-                           uses a mirrored atlas copy with the mirrored pivot),
+                         - an Entities layer of props per bundle objects layer (one
+                           entity definition per prop image, anchor and flip_x; the
+                           pivot is the prop's anchor, so an entity's px is the
+                           bundle's (x, y); a flip_x prop uses a mirrored atlas copy
+                           with the mirrored pivot),
                          - a Markers Entities layer: Spawn, Portal, Interaction, Anchor,
                          - the bottom image layer as the level background.
   assets/...           byte-identical tileset and background copies, plus
@@ -621,9 +622,9 @@ def build_project(bundle: BundleInfo, name: str, stage: Path) -> tuple[dict[str,
     markers_entry = (_layer_def(uids, ldtk_identifier("Markers", names["layers"]), "Entities", grid),
                      {"entities": markers, "key": "markers"})
 
-    def objects_entry(layer_name: str) -> tuple[dict[str, Any], dict[str, Any]]:
+    def objects_entry(layer_name: str, items: list[dict[str, Any]]) -> tuple[dict[str, Any], dict[str, Any]]:
         instances = []
-        for item in bundle.objects:
+        for item in items:
             info = item["_image"]
             definition = prop_defs[_prop_key(item)]
             scale = float(item.get("scale", 1))
@@ -659,11 +660,12 @@ def build_project(bundle: BundleInfo, name: str, stage: Path) -> tuple[dict[str,
     for layer in bundle.layers:
         if layer["kind"] == "tiles":
             bottom_up.append(tiles_entry(layer))
-        elif layer["kind"] == "objects" and not objects_done:
-            bottom_up.append(objects_entry(layer["name"]))
+        elif layer["kind"] == "objects":
+            items = [item for item in bundle.objects if item["layer"] == layer["name"]]
+            bottom_up.append(objects_entry(layer["name"], items))
             objects_done = True
     if bundle.objects and not objects_done:
-        bottom_up.append(objects_entry("Objects"))
+        bottom_up.append(objects_entry("Objects", bundle.objects))
     # bundle layers are listed bottom-up; LDtk lists the top layer first, with Markers on top of everything
     ordered = [markers_entry] + bottom_up[::-1]
     level["layerInstances"] = [_layer_instance(definition, level, tiles=extra.get("tiles"),
