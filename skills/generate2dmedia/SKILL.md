@@ -26,6 +26,12 @@ The route layer. It makes raw media; the owning skill plans the asset before and
 
 Always name the route that ran ("OpenAI API", "Google Gemini API", "xAI API", "BytePlus ModelArk API", "fal.ai API", "Codex (local CLI)", "Antigravity (local CLI)", "Grok (local CLI)"). Details: [route-media.md](references/route-media.md).
 
+**Opt-in local ComfyUI video:** `--route comfyui` uses the user's API-format workflow on a loopback
+server, with no key or API charge. Configure `comfyui.workflow`, `output_node` and input bindings
+in the user config file; optionally put `comfyui` in `providers.order.video`. The default order
+is unchanged. Name this route "ComfyUI (local server)". Setup and limitations:
+[local ComfyUI video](references/route-media.md#opt-in-local-comfyui-video).
+
 ## Capability check (once per session)
 
 Run `python "<skill-dir>/scripts/forge_doctor.py" --host-tools <tools> --save <output>/doctor.json`, where `<tools>` lists the media tools in your own tool list (`image_gen`, `image_edit`, `image_to_video`) or `none`. Its `ROUTES` block shows which API keys are configured (yes or no, never a key), the local readiness of each CLI and the resolved order (`routeOrder`). If `encoding.stdout` fails, set `PYTHONUTF8=1`.

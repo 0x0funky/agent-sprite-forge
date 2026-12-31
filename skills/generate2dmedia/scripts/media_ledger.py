@@ -37,6 +37,7 @@ STATUSES = ("reserved", "done", "failed", "unknown", "not_sent")
 FINAL_STATUSES = STATUSES[1:]
 ROUTES = ("rest", "codex-cli", "antigravity-cli", "grok-cli", "grok-acp")
 QUOTA_ROUTES = ROUTES[1:]
+ROUTES += ("comfyui",)
 MAX_PAID_ENV = "FORGE_MAX_PAID_REQUESTS"
 # Opt-in session cap of the local CLI routes: quota calls per kind within a window of hours.
 # None means no cap (the default since 2026-10-06); the window only matters once a cap is set.
@@ -364,7 +365,7 @@ class Ledger:
     def totals(self, states=None) -> dict:
         """Call counts and USD: committed (settled) plus held (reserved or unknown)."""
         states = self.entries() if states is None else states
-        totals = {"calls": 0, "paidCalls": 0, "quotaCalls": 0, "open": 0, "unknown": 0,
+        totals = {"calls": 0, "paidCalls": 0, "quotaCalls": 0, "localCalls": 0, "open": 0, "unknown": 0,
                   "unpricedCalls": 0, "committedUsd": 0.0, "heldUsd": 0.0}
         for state in states.values():
             status = state["status"]
@@ -372,7 +373,7 @@ class Ledger:
                 continue
             quota = bool(state.get("quotaCall"))
             totals["calls"] += 1
-            totals["quotaCalls" if quota else "paidCalls"] += 1
+            totals["localCalls" if state.get("route") == "comfyui" else "quotaCalls" if quota else "paidCalls"] += 1
             reserved, actual = _amount(state.get("reservedUsd")), _amount(state.get("actualUsd"))
             if status in ("reserved", "unknown"):
                 totals["open" if status == "reserved" else "unknown"] += 1
@@ -400,7 +401,8 @@ class Ledger:
     def find_success(self, fingerprint) -> dict | None:
         return self.find(fingerprint, ("done",))
 
-    def check_caps(self, budget_usd=None, max_calls=None, *, next_usd=0.0, quota_call=False, states=None) -> dict:
+    def check_caps(self, budget_usd=None, max_calls=None, *, next_usd=0.0, quota_call=False,
+                   local_call=False, states=None) -> dict:
         """Raise CapExceeded unless one more call costing next_usd fits every cap.
 
         max_calls counts paid and quota calls; FORGE_MAX_PAID_REQUESTS counts paid
@@ -414,7 +416,7 @@ class Ledger:
         totals = self.totals(states)
         paid_cap = max_paid_requests()
         where = self.path.as_posix()
-        if not quota_call and paid_cap is not None and totals["paidCalls"] + 1 > paid_cap:
+        if not quota_call and not local_call and paid_cap is not None and totals["paidCalls"] + 1 > paid_cap:
             raise CapExceeded(f"{MAX_PAID_ENV}={paid_cap} reached: {totals['paidCalls']} paid calls recorded in {where}")
         if max_calls is not None and totals["calls"] + 1 > max_calls:
             raise CapExceeded(f"call cap {max_calls} reached: {totals['calls']} calls recorded in {where}")
@@ -515,7 +517,8 @@ class Ledger:
             prior = self.find(line["fingerprint"], ("done", "reserved", "unknown"), states=states)
             if refuse_duplicate and prior is not None:
                 raise DuplicateRequest(prior)
-            self.check_caps(budget_usd, max_calls, next_usd=reserved, quota_call=quota, states=states)
+            self.check_caps(budget_usd, max_calls, next_usd=reserved, quota_call=quota,
+                            local_call=entry["route"] == "comfyui", states=states)
             if quota and session is not None:
                 self.check_session_cap(line["kind"], session, states=states)
             self._append(line)

@@ -27,6 +27,8 @@ user config file, see media_config.py):
 grok-cli or grok-acp names one route; fal:<endpoint-id> names one fal.ai model. --model picks a model (auto then
 keeps the providers that list it), --tier draft|standard|hero picks each provider's model tier,
 --provider-option KEY=VALUE passes a request field (PROVIDER:KEY=VALUE for one provider only).
+ComfyUI (local server) is video-only and opt-in: --route comfyui or providers.order naming
+comfyui. The user config supplies the API-format workflow and node bindings; default order is unchanged.
 
 Every API route is gated by its model's capability record (references/capabilities.json): a route
 that cannot take the request is skipped before anything runs (too many references, a resolution it
@@ -66,6 +68,7 @@ sys.dont_write_bytecode = True  # never leave __pycache__ inside an installed sk
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 import cli_media  # noqa: E402  (siblings in this skill's scripts/)
+import comfyui_media  # noqa: E402
 import forge_doctor  # noqa: E402
 import generate_media  # noqa: E402
 import media_config  # noqa: E402
@@ -80,6 +83,7 @@ ORDER = {"image": (*API_ORDER["image"], "local:codex-cli", "local:antigravity-cl
          "video": (*API_ORDER["video"], "local:grok-acp")}
 ROUTE_CHOICES = {kind: ("auto", "api", "local", *(name.split(":", 1)[1] for name in ORDER[kind]))
                  for kind in media_providers.KINDS}
+ROUTE_CHOICES["video"] += ("comfyui",)
 LOCAL_REFERENCES = {"local:codex-cli": cli_media.MAX_IMAGE_REFERENCES,
                     "local:antigravity-cli": cli_media.MAX_IMAGE_REFERENCES, "local:grok-cli": 1}
 MAX_IMAGE_REFERENCES = max(16, *LOCAL_REFERENCES.values())
@@ -130,6 +134,8 @@ class Candidate:
 
     @property
     def label(self) -> str:
+        if self.target == "comfyui":
+            return "ComfyUI (local server)"
         if self.family == "api":
             return f"{media_providers.adapter(self.target).label} ({self.model})"
         return forge_doctor.ROUTE_LABEL[self.target]
@@ -204,7 +210,7 @@ def provider_options(items) -> dict:
     found = {}
     for item in items or ():
         scope, sep, rest = str(item).partition(":")
-        if sep and scope in media_providers.ORDER and "=" in rest and "=" not in scope:
+        if sep and scope in (*media_providers.ORDER, "comfyui") and "=" in rest and "=" not in scope:
             target, item = scope, rest
         else:
             target = "*"
@@ -228,7 +234,10 @@ def apply_preference(order: list, preferred: list) -> list:
 
 
 def requested_routes(kind: str, route: str, preferred: list | None = None) -> list:
-    order = apply_preference(list(ORDER[kind]), preferred or [])
+    order = list(ORDER[kind])
+    if kind == "video" and (route == "comfyui" or "comfyui" in (preferred or [])):
+        order.append("local:comfyui")
+    order = apply_preference(order, preferred or [])
     if route == "auto":
         return order
     if route in ("api", "local"):
@@ -325,7 +334,8 @@ def unsupported_local(kind: str, candidate: Candidate, wanted: Wanted) -> str | 
 def resolve(kind: str, route: str = "auto", *, references: int | None = None, resolution: str = "720p",
             last_frame: bool = False, settings: dict | None = None, wanted: Wanted | None = None) -> Resolution:
     """The candidates for one request, in order, and why the others were skipped. Spawns nothing:
-    a local route counts when its CLI's native executable is installed. ``wanted`` carries the real
+    a local CLI counts when installed, ComfyUI only when explicitly opted in and configured.
+    ``wanted`` carries the real
     request; without it, ``references`` dummy references, ``resolution`` and ``last_frame`` describe one."""
     problem = None
     if settings is None:
@@ -359,6 +369,24 @@ def resolve(kind: str, route: str = "auto", *, references: int | None = None, re
                 model, quality = media_providers.default_model(target, kind, wanted.tier, settings)
             candidate = Candidate(name, model=model, quality=quality)
             reason = fit_api(kind, candidate, wanted, explicit or bool(wanted.model))
+        elif target == "comfyui":
+            if wanted.model:
+                skipped.append(f"{name}: the user workflow chooses its own models")
+                continue
+            try:
+                config, _ = comfyui_media.configuration(settings)
+            except generate_media.MediaError as exc:
+                raise RouteError(str(exc)) from None
+            if len(wanted.references) != 1:
+                skipped.append(f"{name}: takes exactly one first-frame reference")
+                continue
+            candidate = Candidate(name, model="user-workflow", duration=wanted.duration,
+                                  pin=wanted.last_frame is not None and "last_frame" in config["inputs"])
+            reason = None
+            if wanted.last_frame is not None and not candidate.pin:
+                candidate.notes.append("the last frame is not pinned: bind comfyui.inputs.last_frame to use it")
+            if "width" not in config["inputs"]:
+                candidate.notes.append("resolution is not applied: the workflow keeps its own width and height")
         else:
             if wanted.model or fal_model:
                 skipped.append(f"{name}: a local CLI chooses its own model (--model applies to the API routes)")
@@ -565,6 +593,8 @@ def run_local(candidate: Candidate, args: argparse.Namespace) -> dict:
 
 def model_of(candidate: Candidate, args: argparse.Namespace) -> str:
     """The requested model: the API model, or <cli>-<tool> for a local route (as job.json records it)."""
+    if candidate.target == "comfyui":
+        return "user-workflow"
     if candidate.family == "api":
         return candidate.model
     tool = "image_to_video" if args.command == "video" else (
@@ -610,10 +640,13 @@ def generate(args: argparse.Namespace, resolution: Resolution, transport=None) -
     for index, candidate in enumerate(resolution.candidates):
         last = index == len(resolution.candidates) - 1
         try:
-            outcome = run_api(candidate, args, transport) if candidate.family == "api" else run_local(candidate, args)
+            if candidate.target == "comfyui":
+                outcome = comfyui_media.execute(candidate, args, transport)
+            else:
+                outcome = run_api(candidate, args, transport) if candidate.family == "api" else run_local(candidate, args)
         except generate_media.MediaError as exc:
             code, message = exc.code, str(exc)
-            passes = code in API_NEXT and refused_cleanly(out_dir)
+            passes = candidate.target != "comfyui" and code in API_NEXT and refused_cleanly(out_dir)
         except cli_media.CliMediaError as exc:
             code, message = exc.code, str(exc)
             passes = code in LOCAL_NEXT
@@ -660,7 +693,7 @@ def generate(args: argparse.Namespace, resolution: Resolution, transport=None) -
 def _route_help(kind):
     return ("auto (default): " + " > ".join(ORDER[kind]) + " (after providers.order in the user config file); "
             "api or local: one group; " + ", ".join(ROUTE_CHOICES[kind][3:]) + ": one route; fal:<endpoint-id>: "
-            "one fal.ai model")
+            "one fal.ai model" + ("; comfyui is opt-in (user-owned local workflow)" if kind == "video" else ""))
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -773,8 +806,8 @@ def _known_model(kind: str, args: argparse.Namespace) -> None:
 
 def main(argv: list | None = None, transport=None) -> int:
     """Exit 0 on success (and for resolve and --dry-run), 1 on failure (one ``error:`` line), 2 on a
-    usage error, 3 when no route exists, 130 on Ctrl+C. ``transport`` replaces the API's HTTPS
-    transport in tests."""
+    usage error, 3 when no route exists, 130 on Ctrl+C. ``transport`` replaces API or ComfyUI
+    network calls in tests."""
     media_ledger._local_utf8_stdio()
     raw = list(sys.argv[1:] if argv is None else argv)
     parser = build_parser()

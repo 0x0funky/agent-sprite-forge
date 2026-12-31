@@ -27,12 +27,14 @@ import forge_doctor  # noqa: E402
 import media_config  # noqa: E402
 import media_ledger  # noqa: E402
 import route_media  # noqa: E402
+import comfyui_media  # noqa: E402
 
 media = route_media.generate_media
 FAKES = FIXTURES_DIR / "fake_cli"
 OPENAI_KEY = "sk-route-canary-" + "0123456789abcdef" * 2
 XAI_KEY = "xai-route-canary-" + "fedcba9876543210" * 2
 MP4 = b"\x00\x00\x00\x18ftypmp42data"
+LOCAL_MP4 = b"\x00\x00\x00\x10ftypmp42\x00\x00\x00\x00\x00\x00\x00\x08moov"
 
 
 def png(size=(32, 48), colour=(255, 0, 255)) -> bytes:
@@ -134,6 +136,253 @@ def generations(log: Path) -> list:
 
 def ledger(project: Path) -> list:
     return list(media_ledger.Ledger(project).entries().values())
+
+
+# --------------------------------------------------------------------------- opt-in local ComfyUI video
+
+def comfy_config(env, **overrides):
+    workflow = {"1": {"class_type": "UserVideoWorkflow", "inputs": {
+        "text": "unchanged", "image": "original.png", "last": "last.png",
+        "width": 704, "height": 704, "seconds": 6, "frames": 144, "seed": 123}},
+        "9": {"class_type": "SaveVideo", "inputs": {"video": ["1", 0]}}}
+    path = env.tmp / "workflow.json"
+    path.write_text(json.dumps(workflow), encoding="utf-8")
+    config = {"workflow": str(path), "output_node": "9", "fps": 24, "inputs": {
+        "prompt": ["1", "text"], "reference": ["1", "image"], "last_frame": ["1", "last"],
+        "width": ["1", "width"], "height": ["1", "height"], "duration": ["1", "seconds"],
+        "frames": ["1", "frames"], "seed": ["1", "seed"]}, **overrides}
+    configure(comfyui=config)
+    return config, workflow
+
+
+class ComfyFake:
+    def __init__(self, responses):
+        self.responses = iter(responses)
+        self.calls = []
+
+    def request(self, method, path, body=None, content_type="application/json", timeout=90, binary=False):
+        self.calls.append(SimpleNamespace(method=method, path=path, body=body, content_type=content_type,
+                                          timeout=timeout, binary=binary))
+        result = next(self.responses)
+        if isinstance(result, BaseException):
+            raise result
+        return result
+
+
+def comfy_history(key="images", files=None):
+    return {"job-1": {"status": {"completed": True, "status_str": "success", "messages": []},
+                     "outputs": {"9": {key: files if files is not None else [
+                         {"filename": "clip.mp4", "subfolder": "clips", "type": "output"}]}}}}
+
+
+def comfy_args(*extra):
+    return ["video", "--route", "comfyui", "--prompt-file", "prompt.txt", "--reference", "first.png",
+            "--out-dir", "out/comfy", *extra]
+
+
+def test_comfyui_is_opt_in_and_keeps_default_order(env, capsys):
+    config, _ = comfy_config(env)
+    code, result, _ = run(capsys, "resolve", "--kind", "video")
+    assert code == 3 and not any("comfyui" in reason for reason in result["skipped"])
+    code, result, err = run(capsys, "resolve", "--kind", "video", "--route", "local:comfyui")
+    assert code == 0, err
+    assert result["route"] == "local:comfyui" and result["pinsLastFrame"]
+    assert result["order"] == ["local:comfyui"]
+    configure(comfyui=config, providers={"order": {"video": ["comfyui"]}})
+    code, result, err = run(capsys, "resolve", "--kind", "video")
+    assert code == 0, err
+    assert result["order"] == ["local:comfyui", *route_media.ORDER["video"]]
+    with pytest.raises(SystemExit) as usage:
+        route_media.main(["resolve", "--kind", "image", "--route", "comfyui"])
+    assert usage.value.code == 2
+
+
+@pytest.mark.parametrize("key", ["images", "gifs", "videos"])
+def test_comfyui_upload_queue_history_download_contract(env, capsys, monkeypatch, key):
+    config, original = comfy_config(env)
+    monkeypatch.setenv(media_ledger.MAX_PAID_ENV, "0")
+    fake = ComfyFake([{"name": "first.png", "subfolder": "forge", "type": "input"},
+                      {"name": "last.png", "subfolder": "", "type": "input"},
+                      {"prompt_id": "job-1", "number": 1}, comfy_history(key), LOCAL_MP4])
+    code, result, err = run(capsys, *comfy_args("--last-frame", "peer.png", "--duration", "4",
+                                             "--provider-option", "comfyui:seed=7"), transport=fake)
+    assert code == 0, err
+    assert list(result)[:5] == ["status", "route", "artifact", "sha256", "estimateUsd"]
+    assert result["route"] == "local:comfyui" and result["estimateUsd"] == 0.0
+    assert result["lastFrameUsed"] and result["durationUsed"] == 4
+    assert Path(result["artifact"]).read_bytes() == LOCAL_MP4
+    assert fake.calls[0].path == "/upload/image" and png() in fake.calls[0].body
+    submitted = json.loads(fake.calls[2].body)["prompt"]["1"]["inputs"]
+    assert submitted == {"text": Path("prompt.txt").read_text().strip(), "image": "forge/first.png",
+                         "last": "last.png", "width": 720, "height": 1088, "seconds": 4, "frames": 96, "seed": 7}
+    assert json.loads(Path(config["workflow"]).read_text()) == original
+    assert fake.calls[-2].path == "/history/job-1"
+    assert fake.calls[-1].path == "/view?filename=clip.mp4&subfolder=clips&type=output"
+    assert all(0 < call.timeout <= 600 for call in fake.calls)
+    job = json.loads(Path(result["job"]).read_text())
+    assert_valid_contract(job, "media", "job_v2", skill="generate2dmedia")
+    assert job["status"] == "done" and job["requestId"] == "job-1"
+    assert job["receipt"]["outcomeCode"] == "ok" and job["receipt"]["attempt"] == 1
+    line, = ledger(env.project)
+    assert_valid_contract(line, "media", "ledger_line_v1", skill="generate2dmedia")
+    assert line["status"] == "done" and not line["quotaCall"]
+    totals = media_ledger.Ledger(env.project).totals()
+    assert totals["localCalls"] == 1 and totals["paidCalls"] == totals["quotaCalls"] == 0
+
+
+def test_comfyui_dry_run_writes_nothing_and_notes_unbound_inputs(env, capsys):
+    _, original = comfy_config(env, inputs={"prompt": ["1", "text"], "reference": ["1", "image"],
+                                         "duration": ["1", "seconds"]})
+    code, result, err = run(capsys, *comfy_args("--last-frame", "peer.png", "--dry-run"), transport=Refuse())
+    assert code == 0, err
+    assert result["status"] == "dry-run" and not result["lastFrameUsed"]
+    assert "last frame is not pinned" in result["notes"][0]
+    assert "resolution is not applied" in result["notes"][1]
+    assert not Path("out").exists() and not Path(".forge").exists()
+
+
+@pytest.mark.parametrize("override", [
+    {"server": "https://api.comfy.org"}, {"server": "http://127.0.0.1:8188/path"},
+    {"server": "http://secret@localhost:8188"}, {"workflow": "missing.json"},
+    {"inputs": {"prompt": ["9", "video"], "reference": ["1", "image"], "duration": ["1", "seconds"]}},
+    {"inputs": {"prompt": ["1", "text"], "reference": ["1", "image"]}},
+    {"output_node": "missing"}, {"fps": 0},
+])
+def test_comfyui_invalid_config_fails_before_network_or_writes(env, capsys, override):
+    comfy_config(env, **override)
+    code, result, err = run(capsys, *comfy_args(), transport=Refuse())
+    assert code == 1 and result is None and "ComfyUI" in err
+    assert not Path("out").exists() and not Path(".forge").exists()
+
+
+@pytest.mark.parametrize("response,expected_status", [
+    ({"error": {"message": "bad workflow"}, "node_errors": {"1": {}}}, "failed"),
+    ({}, "submit_unknown"),
+    (media.MediaError("lost response", code="comfyui_connection"), "submit_unknown"),
+    (media.MediaError("ComfyUI HTTP 500", code="comfyui_http"), "submit_unknown"),
+])
+def test_comfyui_submission_failures_never_retry(env, capsys, response, expected_status):
+    config, _ = comfy_config(env)
+    configure(comfyui=config, providers={"order": ["comfyui"]})
+    env.installed["grok"] = True
+    fake = ComfyFake([{"name": "first.png", "subfolder": "", "type": "input"}, response])
+    argv = comfy_args()
+    argv[2] = "auto"
+    code, result, err = run(capsys, *argv, transport=fake)
+    assert code == 1 and result is None and "local:comfyui" in err
+    assert len(fake.calls) == 2 and not generations(env.log)
+    job = json.loads(Path("out/comfy/job.json").read_text())
+    assert job["status"] == expected_status
+    assert ledger(env.project)[0]["status"] == ("failed" if expected_status == "failed" else "unknown")
+
+
+def test_comfyui_upload_failure_is_not_sent(env, capsys):
+    comfy_config(env)
+    fake = ComfyFake([media.MediaError("upload failed", code="comfyui_connection")])
+    code, _, err = run(capsys, *comfy_args(), transport=fake)
+    assert code == 1 and "upload failed" in err
+    assert json.loads(Path("out/comfy/job.json").read_text())["status"] == "not_sent"
+    assert ledger(env.project)[0]["status"] == "not_sent"
+
+
+@pytest.mark.parametrize("history", [
+    {"job-1": {"status": {"completed": False, "status_str": "error"}, "outputs": {}}},
+    comfy_history(files=[]),
+    comfy_history(files=[{"filename": "clip.webm", "type": "output"}]),
+    comfy_history(files=[{"filename": "a.mp4", "type": "output"}, {"filename": "b.mp4", "type": "output"}]),
+    comfy_history(files=[{"filename": "clip.mp4", "type": "output", "subfolder": "../secret"}]),
+])
+def test_comfyui_bad_history_stops_without_downloading(env, capsys, history):
+    comfy_config(env)
+    fake = ComfyFake([{"name": "first.png", "subfolder": "", "type": "input"},
+                      {"prompt_id": "job-1"}, history])
+    code, _, err = run(capsys, *comfy_args(), transport=fake)
+    assert code == 1 and "ComfyUI" in err
+    assert len(fake.calls) == 3 and not Path("out/comfy/generated.mp4").exists()
+    assert json.loads(Path("out/comfy/job.json").read_text())["requestId"] == "job-1"
+
+
+def test_comfyui_timeout_keeps_queued_id_without_resubmitting(env, capsys):
+    comfy_config(env)
+    args = route_media.build_parser().parse_args(comfy_args("--timeout", "2"))
+    args.input_warnings = route_media.check_inputs(args)
+    args.wanted = route_media.wanted_of(args)
+    candidate = route_media.resolve("video", "comfyui", wanted=args.wanted).candidates[0]
+    now = [0.0]
+    fake = ComfyFake([{"name": "first.png", "subfolder": "", "type": "input"},
+                      {"prompt_id": "job-1"}, {}, {}])
+    with pytest.raises(media.MediaError, match="timed out"):
+        comfyui_media.execute(candidate, args, fake, clock=lambda: now[0],
+                              sleep=lambda seconds: now.__setitem__(0, now[0] + seconds))
+    job = json.loads(Path("out/comfy/job.json").read_text())
+    assert job["status"] == "pending_timeout" and job["requestId"] == "job-1"
+    assert ledger(env.project)[0]["status"] == "reserved"
+    assert sum(call.path == "/prompt" for call in fake.calls) == 1
+
+
+def test_comfyui_real_loopback_transport(env, capsys):
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    import threading
+
+    calls = []
+    responses = iter([{"name": "first.png", "subfolder": "inputs", "type": "input"},
+                      {"prompt_id": "job-1"}, comfy_history("images"), LOCAL_MP4])
+
+    class Handler(BaseHTTPRequestHandler):
+        def respond(self):
+            body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+            calls.append((self.command, self.path, body, self.headers.get("Content-Type")))
+            response = next(responses)
+            data = response if isinstance(response, bytes) else json.dumps(response).encode()
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        do_POST = do_GET = respond
+
+        def log_message(self, *args):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        comfy_config(env, server=f"http://127.0.0.1:{server.server_port}")
+        code, result, err = run(capsys, *comfy_args())
+        assert code == 0, err
+        assert Path(result["artifact"]).read_bytes() == LOCAL_MP4
+        assert [(method, path.split("?")[0]) for method, path, _, _ in calls] == [
+            ("POST", "/upload/image"), ("POST", "/prompt"), ("GET", "/history/job-1"), ("GET", "/view")]
+        assert calls[0][3].startswith("multipart/form-data; boundary=")
+        assert png() in calls[0][2]
+        assert json.loads(calls[1][2])["prompt"]["1"]["inputs"]["image"] == "inputs/first.png"
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+
+
+def test_comfyui_call_cap_and_bad_download(env, capsys):
+    comfy_config(env)
+    code, _, err = run(capsys, *comfy_args("--max-calls", "0"), transport=Refuse())
+    assert code == 1 and "call cap" in err
+    assert not Path("out").exists() and not ledger(env.project)
+    fake = ComfyFake([{"name": "first.png", "subfolder": "", "type": "input"},
+                      {"prompt_id": "job-1"}, comfy_history(), b"not a video"])
+    code, _, err = run(capsys, *comfy_args(), transport=fake)
+    assert code == 1 and "MP4 container header" in err
+    job = json.loads(Path("out/comfy/job.json").read_text())
+    assert job["requestId"] == "job-1" and job["status"] == "interrupted"
+    assert not Path("out/comfy/generated.mp4").exists()
+
+
+@pytest.mark.parametrize("seed", ["null", "true", "-1", "18446744073709551616"])
+def test_comfyui_invalid_seed_is_not_sent(env, capsys, seed):
+    comfy_config(env)
+    code, _, err = run(capsys, *comfy_args("--provider-option", f"comfyui:seed={seed}"), transport=Refuse())
+    assert code == 1 and "unsigned 64-bit integer" in err
+    assert not Path("out").exists() and not ledger(env.project)
 
 
 # --------------------------------------------------------------------------- the CLI contract

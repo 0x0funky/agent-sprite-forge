@@ -53,6 +53,77 @@ next route: API `no_key`, `auth`, `quota`, `rate_limit`, `entitlement`, `not_sen
 moderation refusal is never retried elsewhere and an outcome that may have cost money is never
 repeated.
 
+## Opt-in local ComfyUI video
+
+`--route comfyui` (also `local:comfyui`) animates one reference using an API-format workflow
+exported from the user's ComfyUI installation. It is **video-only**, with no API key and no API
+charge. It is not added to the default order, even when configured. To opt into automatic
+routing, put `"comfyui"` in `providers.order.video`; the remaining routes keep their order.
+`--route local` includes it only when that preference names it.
+
+Add this section to the [user config file](#keys-and-the-user-config-file), not to a project:
+
+```json
+{
+  "comfyui": {
+    "server": "http://127.0.0.1:8188",
+    "workflow": "/absolute/path/to/my-video-api.json",
+    "output_node": "9",
+    "fps": 24,
+    "inputs": {
+      "prompt": ["1", "text"],
+      "reference": ["2", "image"],
+      "last_frame": ["3", "image"],
+      "width": ["4", "width"],
+      "height": ["4", "height"],
+      "frames": ["4", "length"],
+      "seed": ["5", "seed"]
+    }
+  },
+  "providers": {"order": {"video": ["comfyui"]}}
+}
+```
+
+The ids and input names above are illustrative: replace them with those from **your** workflow.
+Export in **API format**, not the editor's nodes/links format. A relative workflow path is
+resolved beside the user config file; `~` is supported. The workflow is read, never modified on
+disk. Models, LoRAs, sampler settings and all unbound inputs stay under the user's control.
+The server must be HTTP on `127.0.0.1`, `localhost` or `[::1]`, with no credentials or URL path;
+the default is `http://127.0.0.1:8188`. Proxies and redirects are disabled. Comfy Cloud and
+remote/LAN servers are not supported by this first version.
+
+`inputs` maps each semantic name to `["node_id", "input_name"]`, targeting existing literal
+inputs, never node links. `prompt` and `reference` are required, as is either `duration`
+(seconds) or `frames` (`--duration * fps`). Keep `fps` consistent with the workflow's actual
+frame rate (default 24, integer 1..120). Workflows with frame-count constraints must accept
+the requested count; no model-specific rounding is guessed. Optional `width` and `height`
+must be bound together: `--resolution` sets the short side, preserving the reference aspect
+ratio and rounding dimensions to multiples of 16. Without these bindings, the workflow keeps
+its size and the result includes a note. Optional `last_frame` takes `--last-frame`; without
+that binding the image is not uploaded and `lastFrameUsed` is false, with a note.
+Optional `seed` takes `--provider-option comfyui:seed=7`; otherwise the workflow's seed stays
+unchanged. Other provider options, `--model`, `--keyframe` and `--upload-url` are unsupported.
+
+```bash
+python "<skill-dir>/scripts/route_media.py" video --route comfyui --prompt-file prompts/run.txt --reference art/hero.png --duration 4 --resolution 720p --provider-option comfyui:seed=7 --out-dir outputs/hero-run
+```
+
+`output_node` must save **exactly one MP4** of type `output`. Core ComfyUI `images` and
+third-party `gifs`/`videos` history entries are supported; PNG previews, animated GIF and WebM
+are not published as clips. The route uploads references to `/upload/image`, submits once to
+`/prompt`, polls `/history/{prompt_id}`, then downloads via `/view`. It uses the usual silent
+MP4 publication and writes `generated.mp4`, `job.json` (v2 receipt, hashes, workflow fingerprint,
+request id and zero-cost estimate) and `prompt.txt`, plus a ledger entry counted as a local
+call, not a paid or subscription-quota call. `--max-calls` still applies.
+`--dry-run` checks local configuration without network calls or writes.
+
+The timeout covers uploads, submission, polling and download (default 600 seconds).
+Validation errors, execution failures and uncertain submissions stop: no fallback route is
+tried and nothing is automatically resubmitted. A queued timeout keeps the prompt id in
+`job.json` as `pending_timeout`; the server job is **not cancelled**. Inspect that job in
+ComfyUI and retrieve its clip before making another take. Existing API/CLI `resume` commands
+do not resume ComfyUI jobs.
+
 ## Commands
 
 ```bash
@@ -94,7 +165,7 @@ Success, exit 0 (one ASCII JSON line; the first five keys are the contract):
 ```
 
 - `route` is `api:openai`, `api:gemini`, `api:xai`, `api:byteplus`, `api:fal`, `local:codex-cli`,
-  `local:antigravity-cli`, `local:grok-cli` or `local:grok-acp`.
+  `local:antigravity-cli`, `local:grok-cli`, `local:grok-acp` or opt-in `local:comfyui`.
 - `estimateUsd` is the list-price estimate from [prices.json](prices.json), `null` when no verified
   price row exists, `0.0` for a local route (subscription quota).
 - `local:antigravity-cli` adds `conversationId` (agy's conversation) and `agentModel` (the model its

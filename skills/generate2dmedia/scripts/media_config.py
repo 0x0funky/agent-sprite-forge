@@ -198,7 +198,7 @@ def provider_order(kind: str, config: dict | None = None) -> tuple[list, list]:
     for item in order:
         name = _text(item)
         name = name.lower() if name else None
-        if name in PROVIDER_KEYS or name in LOCAL_ROUTES:
+        if name in PROVIDER_KEYS or name in LOCAL_ROUTES or name == "comfyui":
             if name not in names:
                 names.append(name)
         else:
