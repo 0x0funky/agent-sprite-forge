@@ -62,7 +62,7 @@ Dites quel style votre jeu doit avoir, ou montrez-en une image. Ici, la même ch
   <br />
   <strong>Chaque coup ouvre le style suivant</strong>
   <br />
-  Claude dirige et retouche quelques pixels, Codex peint. Aucun modèle vidéo.
+  Claude dirige et corrige les pixels un par un, Codex peint. Aucun modèle vidéo.
 </p>
 
 <p align="center">
@@ -71,25 +71,25 @@ Dites quel style votre jeu doit avoir, ou montrez-en une image. Ici, la même ch
   <br />
   <strong>8 bits et 16 bits</strong>
   <br />
-  En 8 bits, la chasseuse mesure 29 pixels et a 8 couleurs. En 16 bits, elle mesure 48 pixels et en a 44.
+  En 8 bits, la chasseuse mesure 29 pixels de haut et a 8 couleurs. En 16 bits, elle mesure 48 pixels de haut et en a 44.
 </p>
 
 <p align="center">
   <img src="./src/styles/handheld.webp" alt="Le même combat pour un petit écran : la chasseuse a une grosse tête, la bête est ronde et couleur crème" width="410" />
-  <img src="./src/styles/hi-bit.webp" alt="Le même combat en gros pixels calmes ; la lumière du feu de camp bouge sur la roche, la neige et les personnages" width="410" />
+  <img src="./src/styles/hi-bit.webp" alt="Le même combat en gros pixels sobres ; la lumière du feu de camp bouge sur la roche, la neige et les personnages" width="410" />
   <br />
   <strong>Console portable mignonne, et hi-bit</strong>
   <br />
-  Une grosse tête et des couleurs fraîches, lisibles sur un petit écran. Puis de gros pixels calmes, sous une lumière de feu qui bouge.
+  Une grosse tête et des couleurs vives, lisibles sur un petit écran. Puis de gros pixels sobres, sous une lumière de feu qui bouge.
 </p>
 
 <p align="center">
-  <img src="./src/styles/hd-2d.webp" alt="Le même combat sur une scène profonde : cascade de glace lumineuse, pins sombres, neige floue au premier plan" width="410" />
-  <img src="./src/styles/mobile-rpg.webp" alt="Le même combat en pixels fins : longues touffes de fourrure, sangles de cuir, cascade de glace pleine de lignes" width="410" />
+  <img src="./src/styles/hd-2d.webp" alt="Le même combat sur une scène avec de la profondeur : cascade de glace lumineuse, pins sombres, neige floue au premier plan" width="410" />
+  <img src="./src/styles/mobile-rpg.webp" alt="Le même combat en petits pixels : longues touffes de fourrure, sangles de cuir, cascade de glace pleine de lignes" width="410" />
   <br />
   <strong>HD-2D, et RPG mobile</strong>
   <br />
-  Des personnages en pixels sur une scène à vraie profondeur. Puis des pixels fins, où chaque sangle et chaque touffe de fourrure est dessinée.
+  Des personnages en pixels sur une scène avec une vraie profondeur. Puis de petits pixels, où chaque sangle et chaque touffe de fourrure est dessinée.
 </p>
 
 <p align="center">
@@ -98,10 +98,10 @@ Dites quel style votre jeu doit avoir, ou montrez-en une image. Ici, la même ch
   <br />
   <strong>Noir et blanc, et encre</strong>
   <br />
-  Deux couleurs, et rien entre les deux. Puis des coups de pinceau en pixels, avec un seul rouge.
+  Deux couleurs, et rien entre les deux. Puis des coups de pinceau en pixels, avec un seul ton de rouge.
 </p>
 
-Ce sont huit styles que nous avons essayés, pas une liste où choisir : ASF n'a [aucun style propre](./docs/playable-games.md#your-world-not-ours). Votre agent peint d'abord un petit lieu de votre jeu dans trois ou quatre styles ; vous en choisissez un, et tout le reste le suit. [Comment les huit ont été faits](./docs/pixel-styles.md#eight-styles-of-one-fight) (en anglais). Les mouvements de caméra et la lumière mouvante du hi-bit viennent d'un petit script à nous, pas d'ASF.
+Ce sont huit styles que nous avons essayés, pas une liste dans laquelle choisir : ASF n'a [aucun style propre](./docs/playable-games.md#your-world-not-ours). Votre agent peint d'abord un petit lieu de votre jeu dans trois ou quatre styles ; vous en choisissez un, et tout le reste le suit. [Comment les huit ont été faits](./docs/pixel-styles.md#eight-styles-of-one-fight) (en anglais). La caméra et la lumière mouvante du hi-bit viennent d'un petit script de notre cru, pas d'ASF.
 
 https://github.com/user-attachments/assets/2452fae0-4704-4f11-8a1f-2895732bad3b
 
@@ -202,9 +202,9 @@ Tout ce que montre le film en haut de la page, un élément à la fois. Les imag
 
 ## Un seul abonnement IA suffit
 
-Codex, Grok ou Antigravity peuvent chacun le faire seuls. Claude Code dirige très bien mais ne sait pas peindre, il lui en faut donc un des trois à côté.
+Codex, Grok ou Antigravity peut chacun le faire seul. Claude Code dirige très bien mais ne sait pas peindre, il doit donc être accompagné de l'un des trois.
 
-Ici, quatre configurations ont reçu le même sprite terminé et la même demande, un coup de pied sauté. Elles n'avaient que les guides d'ASF pour s'appuyer :
+Ici, quatre configurations ont reçu le même sprite terminé et la même demande, un coup de pied latéral sauté. Elles ne pouvaient s'appuyer que sur les guides d'ASF :
 
 <p align="center">
   <img src="./src/which-ai/fighters.webp" alt="Une combattante à la longue tresse turquoise saute et casse un poteau de paille d'un coup de pied, quatre fois de suite : par Codex, par Grok, par Claude avec Codex, et par Claude avec Codex et Grok ; d'abord à vitesse de jeu, puis lentement" width="820" />
@@ -216,9 +216,9 @@ Ici, quatre configurations ont reçu le même sprite terminé et la même demand
 | **Grok** | Il dirige, et son modèle vidéo la fait bouger. | 3 clips, 22 minutes |
 | **Claude Code + Codex** | Claude dirige, Codex peint. | 12 images, 101 minutes |
 | **Claude Code + Codex + Grok**<br />notre choix | Un clip Grok montre le mouvement, Codex peint chaque dessin, Claude dirige et vérifie. | 13 images et 2 clips, 65 minutes |
-| **Antigravity** | Il dirige et il peint. Nous l'avons essayé sur [un autre personnage](./docs/which-ai.md#the-same-robot). | 2 images, 23 minutes ; puis son quota d'images s'est épuisé |
+| **Antigravity** | Il dirige et peint. Nous l'avons essayé sur [un autre personnage](./docs/which-ai.md#the-same-robot). | 2 images, 23 minutes ; puis son quota d'images a été épuisé |
 
-Une phrase suffit aussi. Chacune de ces deux loutres, sprite et coup, a été faite par une seule IA à partir de *« A stout otter lumberjack in a checked shirt with a big axe, true pixel art for a side-view action game: standing and breathing, and one heavy blow with the axe. »*
+Une phrase suffit aussi. Chacune de ces deux loutres, sprite et coup de hache, a été faite par une seule IA à partir de *« A stout otter lumberjack in a checked shirt with a big axe, true pixel art for a side-view action game: standing and breathing, and one heavy blow with the axe. »*
 
 <p align="center">
   <img src="./src/which-ai/otters.webp" alt="Deux loutres bûcheronnes en chemise à carreaux fendent une bûche à la hache : celle de Codex est massive et porte une casquette jaune, celle de Grok est fine et tête nue" width="820" />
@@ -228,7 +228,7 @@ Une phrase suffit aussi. Chacune de ces deux loutres, sprite et coup, a été fa
 
 <sub>Un essai chacun, donc ceci montre ce que chaque configuration sait faire et n'est pas un classement. La scène, les poteaux et les bûches, la lumière, les effets de coup et le ralenti ont été ajoutés par nous.</sub>
 
-**Pour utiliser notre choix**, connectez-vous aux CLI Codex et Grok sur le même ordinateur et dites ceci dans Claude Code :
+**Pour la configuration que nous recommandons**, connectez-vous aux CLI Codex et Grok sur le même ordinateur et dites ceci dans Claude Code :
 
 ```text
 Use $video2dsprite and $generate2dsprite on my finished sprite hero.png: [the move, from the
@@ -373,7 +373,7 @@ Trois choses à savoir. Regardez vous-même les mains et les visages : les outil
 
 ## Jeux réalisés avec
 
-Le jeu du film est le nôtre, [HUNDRED BONES](https://bones.suixu.ai/?lang=en&from=readme-fr) : vous choisissez quelle partie d'un boss briser, vous la forgez, et vous combattez le suivant avec. Les trois ci-dessous sont aussi les nôtres : un combat de boss HD-2D, un défilement latéral dans une rue de port un soir de pluie, et une carte vivante avec une petite histoire ([comment ils ont été faits](./docs/playable-games.md)). Les vôtres ne leur ressembleront pas, parce qu'ASF n'a [aucun style propre](./docs/playable-games.md#your-world-not-ours).
+Le jeu du film est le nôtre, [HUNDRED BONES](https://bones.suixu.ai/?lang=en&from=readme-fr) : vous choisissez quelle partie d'un boss briser, vous la forgez, et vous combattez le suivant avec elle. Les trois ci-dessous sont aussi les nôtres : un combat de boss HD-2D, un défilement latéral dans une rue de port un soir de pluie, et une carte vivante avec une petite histoire ([comment ils ont été faits](./docs/playable-games.md)). Les vôtres ne leur ressembleront pas, parce qu'ASF n'a [aucun style propre](./docs/playable-games.md#your-world-not-ours).
 
 <p align="center">
   <img src="./src/playable/giant.webp" alt="Une épéiste renarde envoie trois feux de renard sur un géant fait d'une lanterne de pierre ; son bras se brise avec le pilier qu'il tenait, alors il crache du feu bleu à la place, et elle saute par-dessus et contre-attaque" width="410" />
