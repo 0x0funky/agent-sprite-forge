@@ -92,8 +92,10 @@ def _offset_tables(data, trak):
     for kind, start, header, end in _boxes(data, stbl[1] + stbl[2], stbl[3]):
         if kind in (b"stco", b"co64"):
             width = 4 if kind == b"stco" else 8
-            count = struct.unpack_from(">I", data, start + header + 4)[0]
             first = start + header + 8
+            if first > end:
+                raise Mp4Error(f"{kind.decode()} header overruns its box")
+            count = struct.unpack_from(">I", data, start + header + 4)[0]
             if first + count * width > end:
                 raise Mp4Error(f"{kind.decode()} table overruns its box")
             tables.append((width, first, count))

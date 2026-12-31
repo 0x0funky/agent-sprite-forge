@@ -312,6 +312,22 @@ def test_remove_audio_falls_back_and_never_loses_the_clip(monkeypatch):
     assert data == mp4(audio=False) and record["method"] == "ffmpeg"
 
 
+@pytest.mark.parametrize("kind,payload", [(b"stco", b""), (b"co64", b"\0\0\0"), (b"stco", b"\0" * 4)])
+def test_remove_audio_rejects_truncated_offset_table_header(kind, payload):
+    ftyp = box(b"ftyp", b"isom\x00\x00\x02\x00isom")
+
+    def track(handler, extra=b""):
+        hdlr = box(b"hdlr", b"\0" * 8 + handler + b"\0" * 12)
+        return box(b"trak", box(b"mdia", hdlr + box(b"minf", box(b"stbl", extra))))
+
+    extra = box(kind, payload) + (box(b"free", b"\0" * 16) if len(payload) == 4 else b"")
+    clip = ftyp + box(b"moov", track(b"soun") + track(b"vide", extra))
+    with pytest.raises(media_mp4.Mp4Error, match="header overruns its box"):
+        media_mp4.strip_audio(clip)
+    data, record = media_mp4.remove_audio(clip, ffmpeg="")
+    assert data == clip and record["method"] is None and "header overruns" in record["reason"]
+
+
 @pytest.mark.ffmpeg
 def test_strip_audio_on_a_real_clip(tmp_path):
     """A real H.264 + AAC clip from ffmpeg loses its audio stream and still decodes."""
