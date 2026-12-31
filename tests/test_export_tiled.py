@@ -483,6 +483,40 @@ def test_reader_rules(tmp_path):
     assert et.differing_pixels(expected, expected[:10]) == 192 * 128
 
 
+def test_render_tiled_partial_last_row(tmp_path):
+    """A Tiled atlas whose tilecount is not a multiple of columns keeps its last row
+    and maps empty cells to the transparent sentinel rather than an unused atlas cell."""
+    atlas = np.zeros((8, 12, 4), dtype=np.uint8)
+    colours = [
+        (255, 0, 0, 255), (0, 255, 0, 255), (0, 0, 255, 255),
+        (255, 255, 0, 255), (255, 0, 255, 255), (0, 255, 255, 255),  # cell 5 is unused
+    ]
+    for index, colour in enumerate(colours):
+        row, col = divmod(index, 3)
+        atlas[row * 4:(row + 1) * 4, col * 4:(col + 1) * 4] = colour
+    Image.fromarray(atlas, "RGBA").save(tmp_path / "atlas.png")
+    tiled = {
+        "path": tmp_path / "map.tmj",
+        "map": {
+            "width": 3, "height": 2, "tilewidth": 4, "tileheight": 4,
+            "layers": [{
+                "type": "tilelayer", "visible": True, "width": 3, "height": 2,
+                "data": [1, 2, 3, 4, 5, 0],
+            }],
+        },
+        "tilesets": [{
+            "firstgid": 1, "base": tmp_path, "columns": 3,
+            "tilewidth": 4, "tileheight": 4, "tilecount": 5,
+            "image": "atlas.png", "tiles": {},
+        }],
+    }
+    rendered = et.render_tiled(tiled, (12, 8))
+    for index, colour in enumerate(colours[:5]):
+        row, col = divmod(index, 3)
+        assert np.all(rendered[row * 4:(row + 1) * 4, col * 4:(col + 1) * 4] == colour)
+    assert np.all(rendered[4:8, 8:12] == (0, 0, 0, 0))
+
+
 def test_verify_detects_changes(tmp_path):
     out = export(tmp_path)
     bundle = tmp_path / "map" / "map-bundle.json"

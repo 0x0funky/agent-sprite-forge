@@ -586,7 +586,7 @@ class _GidImages:
         if key not in self._atlases:
             atlas = np.asarray(forge_core.load_rgba(tileset["base"] / tileset["image"])[0])
             tw, th, cols = tileset["tilewidth"], tileset["tileheight"], tileset["columns"]
-            rows = tileset["tilecount"] // cols
+            rows = (tileset["tilecount"] + cols - 1) // cols
             cells = atlas[: rows * th, : cols * tw].reshape(rows, th, cols, tw, 4).transpose(0, 2, 1, 3, 4)
             stack = cells.reshape(rows * cols, th, tw, 4)
             self._atlases[key] = np.concatenate([stack, np.zeros((1, th, tw, 4), np.uint8)])
@@ -639,7 +639,7 @@ def render_tiled(tiled: dict, size: tuple[int, int]) -> np.ndarray:
                 if not tileset.get("image") or (tileset["tilewidth"], tileset["tileheight"]) != (tw, th):
                     raise BundleError("tile layers must use atlas tilesets of the map's tile size")
                 stack = gids.atlas_stack(tileset)
-                index = np.where(mine, local, tileset["tilecount"])
+                index = np.where(mine, local, stack.shape[0] - 1)
                 cells = stack[index].transpose(0, 2, 1, 3, 4).reshape(layer_image.shape)
                 layer_image = np.where(np.repeat(np.repeat(mine, th, 0), tw, 1)[..., None], cells, layer_image)
             for gid in np.unique(data[data > 0]):
