@@ -37,6 +37,14 @@ https://github.com/user-attachments/assets/bb634632-095b-49b0-a449-2b556d8c60c4
 </p>
 
 <p align="center">
+  <a href="https://www.spritefusion.com/claude-pixel-art-skill?utm_source=github&amp;utm_medium=display&amp;utm_campaign=agent-sprite-forge">
+    <img src="./src/sponsors/spritefusion.png" width="720" alt="Sprite Fusion: pixel art models for sprites and animations" />
+  </a>
+  <br />
+  <sub>Sponsored · <a href="https://www.spritefusion.com/claude-pixel-art-skill?utm_source=github&amp;utm_medium=display&amp;utm_campaign=agent-sprite-forge">Sprite Fusion</a></sub>
+</p>
+
+<p align="center">
   <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-ja"><img src="./src/bones/giant.webp" alt="ゲーム画面：枠が石の巨人の腕を選び、舞台の端まで届く光の剣がそれを折る。小さな鍛冶屋が武器に鍛え、新しい刀に持ち替えるかどうかをプレイヤーに尋ねる" width="410" /></a>
   <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-ja"><img src="./src/bones/beetle.webp" alt="二体目のボスは、本棚を甲羅にした甲虫。砂漠の図書館の廃墟に光るインクの波を起こし、続いてページの嵐がその体をばらばらにする" width="410" /></a>
   <br />

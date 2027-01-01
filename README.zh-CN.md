@@ -37,6 +37,14 @@ https://github.com/user-attachments/assets/291156b2-5cc5-48bb-abd3-f28af9187d18
 </p>
 
 <p align="center">
+  <a href="https://www.spritefusion.com/claude-pixel-art-skill?utm_source=github&amp;utm_medium=display&amp;utm_campaign=agent-sprite-forge">
+    <img src="./src/sponsors/spritefusion.png" width="720" alt="Sprite Fusion: pixel art models for sprites and animations" />
+  </a>
+  <br />
+  <sub>Sponsored · <a href="https://www.spritefusion.com/claude-pixel-art-skill?utm_source=github&amp;utm_medium=display&amp;utm_campaign=agent-sprite-forge">Sprite Fusion</a></sub>
+</p>
+
+<p align="center">
   <a href="https://bones.suixu.ai/?lang=zh&amp;from=readme-zh-cn"><img src="./src/bones/giant.webp" alt="游戏画面：框框选中石头巨人的手臂，一把和舞台一样长的光剑把它打断，小铁匠把它打成武器，再问玩家要不要换上新的刀" width="410" /></a>
   <a href="https://bones.suixu.ai/?lang=zh&amp;from=readme-zh-cn"><img src="./src/bones/beetle.webp" alt="第二只魔王是背着书柜的甲虫，在沙漠里的图书馆废墟掀起发光的墨水浪；接着一阵书页风暴把它打散" width="410" /></a>
   <br />

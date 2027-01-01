@@ -39,6 +39,14 @@ https://github.com/user-attachments/assets/bb634632-095b-49b0-a449-2b556d8c60c4
 </p>
 
 <p align="center">
+  <a href="https://www.spritefusion.com/claude-pixel-art-skill?utm_source=github&amp;utm_medium=display&amp;utm_campaign=agent-sprite-forge">
+    <img src="./src/sponsors/spritefusion.png" width="720" alt="Sprite Fusion: pixel art models for sprites and animations" />
+  </a>
+  <br />
+  <sub>Sponsored · <a href="https://www.spritefusion.com/claude-pixel-art-skill?utm_source=github&amp;utm_medium=display&amp;utm_campaign=agent-sprite-forge">Sprite Fusion</a></sub>
+</p>
+
+<p align="center">
   <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-fr"><img src="./src/bones/giant.webp" alt="Le jeu : un cadre de sélection désigne le bras d'un géant de pierre, une épée de lumière aussi longue que la scène le sectionne, un petit forgeron le forge, puis le jeu demande s'il faut prendre la nouvelle lame" width="410" /></a>
   <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-fr"><img src="./src/bones/beetle.webp" alt="Le deuxième boss, un scarabée dont la carapace est une armoire à livres, envoie une vague d'encre lumineuse à travers une bibliothèque en ruine dans le désert ; puis une tempête de pages le brise" width="410" /></a>
   <br />

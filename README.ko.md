@@ -37,6 +37,14 @@ https://github.com/user-attachments/assets/bb634632-095b-49b0-a449-2b556d8c60c4
 </p>
 
 <p align="center">
+  <a href="https://www.spritefusion.com/claude-pixel-art-skill?utm_source=github&amp;utm_medium=display&amp;utm_campaign=agent-sprite-forge">
+    <img src="./src/sponsors/spritefusion.png" width="720" alt="Sprite Fusion: pixel art models for sprites and animations" />
+  </a>
+  <br />
+  <sub>Sponsored · <a href="https://www.spritefusion.com/claude-pixel-art-skill?utm_source=github&amp;utm_medium=display&amp;utm_campaign=agent-sprite-forge">Sprite Fusion</a></sub>
+</p>
+
+<p align="center">
   <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-ko"><img src="./src/bones/giant.webp" alt="게임 화면: 테두리가 돌 거인의 팔을 고르고, 무대만큼 긴 빛의 검이 그 팔을 부러뜨린다. 작은 대장장이가 무기로 벼린 뒤 새 칼로 바꿀지 플레이어에게 묻는다" width="410" /></a>
   <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-ko"><img src="./src/bones/beetle.webp" alt="두 번째 보스는 책장을 등딱지로 짊어진 딱정벌레. 사막의 무너진 도서관에 빛나는 잉크 파도를 일으키고, 이어서 책장 폭풍이 그 몸을 산산이 부순다" width="410" /></a>
   <br />

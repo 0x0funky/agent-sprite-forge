@@ -37,6 +37,14 @@ https://github.com/user-attachments/assets/bb634632-095b-49b0-a449-2b556d8c60c4
 </p>
 
 <p align="center">
+  <a href="https://www.spritefusion.com/claude-pixel-art-skill?utm_source=github&amp;utm_medium=display&amp;utm_campaign=agent-sprite-forge">
+    <img src="./src/sponsors/spritefusion.png" width="720" alt="Sprite Fusion: pixel art models for sprites and animations" />
+  </a>
+  <br />
+  <sub>Sponsored · <a href="https://www.spritefusion.com/claude-pixel-art-skill?utm_source=github&amp;utm_medium=display&amp;utm_campaign=agent-sprite-forge">Sprite Fusion</a></sub>
+</p>
+
+<p align="center">
   <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-tr"><img src="./src/bones/giant.webp" alt="Oyun: bir çerçeve taş devin kolunu seçer, sahne boyunca uzanan ışıktan bir kılıç onu koparır, küçük bir demirci onu döver ve oyuncuya yeni kılıcı alıp almayacağı sorulur" width="410" /></a>
   <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-tr"><img src="./src/bones/beetle.webp" alt="İkinci boss, kabuğu kitaplık olan bir böcek, çöldeki yıkık bir kütüphaneye parlayan bir mürekkep dalgası salar; ardından bir sayfa fırtınası onu parçalar" width="410" /></a>
   <br />

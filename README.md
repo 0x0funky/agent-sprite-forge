@@ -37,6 +37,14 @@ https://github.com/user-attachments/assets/bb634632-095b-49b0-a449-2b556d8c60c4
 </p>
 
 <p align="center">
+  <a href="https://www.spritefusion.com/claude-pixel-art-skill?utm_source=github&amp;utm_medium=display&amp;utm_campaign=agent-sprite-forge">
+    <img src="./src/sponsors/spritefusion.png" width="720" alt="Sprite Fusion: pixel art models for sprites and animations" />
+  </a>
+  <br />
+  <sub>Sponsored · <a href="https://www.spritefusion.com/claude-pixel-art-skill?utm_source=github&amp;utm_medium=display&amp;utm_campaign=agent-sprite-forge">Sprite Fusion</a></sub>
+</p>
+
+<p align="center">
   <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-en"><img src="./src/bones/giant.webp" alt="The game: a frame chooses the arm of a stone giant, a sword of light as long as the stage breaks it off, a small smith forges it, and the player is asked whether to take the new blade" width="410" /></a>
   <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-en"><img src="./src/bones/beetle.webp" alt="The second boss, a beetle with a bookcase for a shell, sends a wave of glowing ink through a ruined library in the desert; then a storm of pages breaks it apart" width="410" /></a>
   <br />

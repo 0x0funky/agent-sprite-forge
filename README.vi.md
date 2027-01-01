@@ -37,6 +37,14 @@ https://github.com/user-attachments/assets/bb634632-095b-49b0-a449-2b556d8c60c4
 </p>
 
 <p align="center">
+  <a href="https://www.spritefusion.com/claude-pixel-art-skill?utm_source=github&amp;utm_medium=display&amp;utm_campaign=agent-sprite-forge">
+    <img src="./src/sponsors/spritefusion.png" width="720" alt="Sprite Fusion: pixel art models for sprites and animations" />
+  </a>
+  <br />
+  <sub>Sponsored · <a href="https://www.spritefusion.com/claude-pixel-art-skill?utm_source=github&amp;utm_medium=display&amp;utm_campaign=agent-sprite-forge">Sprite Fusion</a></sub>
+</p>
+
+<p align="center">
   <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-vi"><img src="./src/bones/giant.webp" alt="Trò chơi: một khung chọn cánh tay của gã khổng lồ đá, thanh kiếm ánh sáng dài bằng cả sân khấu chặt gãy nó, một thợ rèn nhỏ đem rèn, rồi trò chơi hỏi có lấy lưỡi kiếm mới không" width="410" /></a>
   <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-vi"><img src="./src/bones/beetle.webp" alt="Boss thứ hai, một con bọ cánh cứng mang tủ sách làm mai, phóng một đợt sóng mực phát sáng qua thư viện đổ nát giữa sa mạc; rồi một cơn bão trang giấy đánh vỡ nó" width="410" /></a>
   <br />
