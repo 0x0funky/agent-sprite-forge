@@ -336,6 +336,8 @@ Không có Node.js, hoặc chỉ cài cho một dự án: [cách khác](./docs/t
 
 Ngoài ra: [bản đồ](./docs/maps.md) (tiếng Anh) có va chạm cho Tiled, Godot 4 và LDtk, cùng icon, đạo cụ và hiệu ứng.
 
+**Đưa vào engine**: nhân vật và hiệu ứng xuất kèm animation sang Godot 4 và Unity ([cách làm](./skills/generate2dsprite/references/engine-export.md#manual-import-checklist), tiếng Anh). Unity có sẵn script nhập: chọn một mục trong menu là sheet được cắt và các clip được tạo (đã thử trên Unity 6000.4.4f1).
+
 ## Nói gì với agent
 
 Điền vào chỗ trong ngoặc vuông bằng thế giới của riêng bạn; thiếu gì agent sẽ hỏi. Prompt để nguyên tiếng Anh như dưới đây.
@@ -375,7 +377,7 @@ show me four manners to choose from.
 1. **Bạn nói điều bạn muốn.** Agent hỏi những gì còn thiếu và lên kế hoạch kích thước, góc nhìn và chuyển động.
 2. **Một AI vẽ nó**, chính AI bạn đang có. Bạn duyệt hình đầu tiên trước khi bất cứ thứ gì được dựng tiếp lên đó.
 3. **Công cụ đo và sửa**: nền, lưới pixel, kích thước, màu sắc, nhịp thời gian, bàn chân không được trượt. Chỉ hình bị lỗi mới được vẽ lại.
-4. **Bạn nhận file cho engine của mình**: frame PNG và sheet kèm thời gian, Aseprite, Godot 4, WebM và MP4 cho web, Tiled và LDtk cho bản đồ, một file HTML cho trang chơi được.
+4. **Bạn nhận file cho engine của mình**: frame PNG và sheet kèm thời gian, Aseprite, Godot 4, Unity, WebM và MP4 cho web, Tiled và LDtk cho bản đồ, một file HTML cho trang chơi được.
 
 Ba điều nên biết. Hãy tự xem tay và mặt: công cụ không đánh giá được chúng. Trang chơi được là trang web, không phải dự án engine, và mới được thử trên Chrome và Edge trên một máy Windows. Còn điều gì đã được chứng minh, điều gì chưa, có trong [các giới hạn đã biết](./docs/known-limitations.md) (tiếng Anh).
 

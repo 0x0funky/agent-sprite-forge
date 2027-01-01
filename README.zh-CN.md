@@ -336,6 +336,8 @@ python -m pip install "numpy>=1.26" "Pillow>=10.1" "scipy>=1.11"
 
 还有：[地图](./docs/maps.md)（含碰撞，可导出到 Tiled、Godot 4、LDtk）、图标、道具和特效。
 
+**放进引擎**：角色和特效可以连同动画导出到 Godot 4 和 Unity（[做法](./skills/generate2dsprite/references/engine-export.md#manual-import-checklist)，英文）。Unity 附导入脚本，菜单点一下，图就切好、动画也做好（在 Unity 6000.4.4f1 试过）。
+
 ## 怎么开口
 
 把方括号换成你自己的世界，缺什么 agent 会问。
@@ -375,7 +377,7 @@ show me four manners to choose from.
 1. **你说想要什么。** 缺什么 agent 会问，再规划大小、视角和动作。
 2. **AI 画出来**，就用你本来有的那一家。第一张图你点头了，才往下做。
 3. **工具负责量和修**：去背景、像素网格、大小、颜色、时间，还有脚不能滑。只有画坏的那一格重画。
-4. **你拿到引擎能用的文件**：PNG 和 sprite sheet（含时间）、Aseprite、Godot 4、网页用的 WebM 和 MP4；地图有 Tiled 和 LDtk；能玩的页面是一个 HTML 文件。
+4. **你拿到引擎能用的文件**：PNG 和 sprite sheet（含时间）、Aseprite、Godot 4、Unity、网页用的 WebM 和 MP4；地图有 Tiled 和 LDtk；能玩的页面是一个 HTML 文件。
 
 三件事先知道。手和脸请自己看，工具判断不了。能玩的页面是网页，不是引擎项目，目前只在一台 Windows 电脑的 Chrome 和 Edge 上试过。哪些证明过、哪些还没有，写在[已知限制](./docs/known-limitations.md)（英文）。
 

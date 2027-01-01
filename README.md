@@ -338,6 +338,8 @@ Without Node.js, or for one project only: [other ways](./docs/tools.md#install).
 
 Also: [maps](./docs/maps.md) with collision for Tiled, Godot 4 and LDtk, and icons, props and effects.
 
+**Into your engine:** characters and effects export to Godot 4 and Unity with their animations ([how](./skills/generate2dsprite/references/engine-export.md#manual-import-checklist)). For Unity there is an import script: one menu entry cuts the sheet and makes the clips (tried in Unity 6000.4.4f1).
+
 ## What to say
 
 Fill in the brackets with your own world; the agent asks for what is missing.
@@ -377,7 +379,7 @@ show me four manners to choose from.
 1. **You say what you want.** The agent asks for what is missing and plans size, view and motion.
 2. **An AI draws it**, the one you already have. You approve the first picture before anything is built on it.
 3. **Tools measure and mend**: background, pixel grid, size, colours, timing, feet that must not slide. Only the bad drawing is painted again.
-4. **You get files for your engine**: PNG frames and sheets with timing, Aseprite, Godot 4, WebM and MP4 for the web, Tiled and LDtk for maps, one HTML file for a playable page.
+4. **You get files for your engine**: PNG frames and sheets with timing, Aseprite, Godot 4, Unity, WebM and MP4 for the web, Tiled and LDtk for maps, one HTML file for a playable page.
 
 Three things to know. Look at hands and faces yourself: the tools cannot judge them. Playable pages are web pages, not engine projects, and were tried in Chrome and Edge on one Windows PC. And what is proven, and what is not, stands in the [known limitations](./docs/known-limitations.md).
 

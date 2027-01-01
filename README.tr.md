@@ -337,6 +337,8 @@ Node.js yoksa veya yalnızca tek bir proje için: [diğer yollar](./docs/tools.m
 
 Ayrıca: Tiled, Godot 4 ve LDtk için çarpışma (collision) içeren [haritalar](./docs/maps.md), simgeler, sahne nesneleri (props) ve efektler.
 
+**Motorunuza**: karakterler ve efektler animasyonlarıyla birlikte Godot 4 ve Unity için dışa aktarılır ([nasıl yapılır](./skills/generate2dsprite/references/engine-export.md#manual-import-checklist), İngilizce). Unity için bir içe aktarma betiği vardır: tek bir menü seçeneği sheet'i keser ve klipleri oluşturur (Unity 6000.4.4f1'de denendi).
+
 ## Ne Söylemeli
 
 Köşeli parantezleri kendi dünyanızla doldurun; ajan eksik olanı sorar.
@@ -377,7 +379,7 @@ ve ardından başka bir şekilde savaşır. Önce seçebileceğim dört tarz gö
 1. **Ne istediğinizi söylersiniz.** Ajan eksik olanı sorar; boyut, görünüm ve hareketi planlar.
 2. **Bir yapay zeka çizer**, zaten sahip olduğunuz model. Üzerine bir şey inşa edilmeden önce ilk görseli onaylarsınız.
 3. **Araçlar ölçer ve onarır**: arka plan, piksel ızgarası, boyut, renkler, zamanlama, kaymaması gereken ayaklar. Yalnızca hatalı çizim yeniden boyanır.
-4. **Motorunuz için dosyalar alırsınız**: zamanlamalı PNG kareleri ve sprite sheet'leri, Aseprite, Godot 4, web için WebM ve MP4, haritalar için Tiled ve LDtk, oynanabilir bir sayfa için tek bir HTML dosyası.
+4. **Motorunuz için dosyalar alırsınız**: zamanlamalı PNG kareleri ve sprite sheet'leri, Aseprite, Godot 4, Unity, web için WebM ve MP4, haritalar için Tiled ve LDtk, oynanabilir bir sayfa için tek bir HTML dosyası.
 
 Bilmeniz gereken üç şey: Ellere ve yüzlere kendiniz bakın; araçlar bunları değerlendiremez. Oynanabilir sayfalar motor projeleri değil web sayfalarıdır ve tek bir Windows PC'de Chrome ile Edge'de denenmiştir. Neyin kanıtlandığı ve neyin kanıtlanmadığı [bilinen sınırlamalar](./docs/known-limitations.md) sayfasında yer alır.
 

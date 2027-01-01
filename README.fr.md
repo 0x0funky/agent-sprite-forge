@@ -340,6 +340,8 @@ Sans Node.js, ou pour un seul projet : [autres méthodes](./docs/tools.md#instal
 
 Aussi : des [cartes](./docs/maps.md) avec collision pour Tiled, Godot 4 et LDtk, et des icônes, accessoires et effets.
 
+**Vers votre moteur** : les personnages et les effets s'exportent avec leurs animations vers Godot 4 et Unity ([comment faire](./skills/generate2dsprite/references/engine-export.md#manual-import-checklist), en anglais). Pour Unity, un script d'importation découpe la planche et crée les clips depuis une seule entrée de menu (essayé dans Unity 6000.4.4f1).
+
 ## Quoi demander
 
 Remplissez les crochets avec votre propre monde ; l'agent demande ce qui manque.
@@ -379,7 +381,7 @@ show me four manners to choose from.
 1. **Vous dites ce que vous voulez.** L'agent demande ce qui manque et planifie la taille, la vue et le mouvement.
 2. **Une IA le dessine**, celle que vous avez déjà. Vous approuvez la première image avant que quoi que ce soit soit construit dessus.
 3. **Les outils mesurent et réparent** : fond, grille de pixels, taille, couleurs, timing, pieds qui ne doivent pas glisser. Seul le mauvais dessin est repeint.
-4. **Vous obtenez des fichiers pour votre moteur** : images et planches PNG avec timing, Aseprite, Godot 4, WebM et MP4 pour le web, Tiled et LDtk pour les cartes, un fichier HTML pour une page jouable.
+4. **Vous obtenez des fichiers pour votre moteur** : images et planches PNG avec timing, Aseprite, Godot 4, Unity, WebM et MP4 pour le web, Tiled et LDtk pour les cartes, un fichier HTML pour une page jouable.
 
 Trois choses à savoir. Regardez vous-même les mains et les visages : les outils ne peuvent pas les juger. Les pages jouables sont des pages web, pas des projets de moteur, et ont été essayées dans Chrome et Edge sur un seul PC Windows. Et ce qui est prouvé, et ce qui ne l'est pas, se trouve dans les [limitations connues](./docs/known-limitations.md) (en anglais).
 
