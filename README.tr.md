@@ -18,7 +18,7 @@ Diller: [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体中�
 
 <p align="center">
   <a href="#tek-dövüş-sekiz-tarz">Sekiz Tarz</a> ·
-  <a href="#film-parça-parça">Hareketli Görün</a> ·
+  <a href="#film-parça-parça">Hareket Hâlinde İzleyin</a> ·
   <a href="#tek-bir-yapay-zeka-aboneliği-yeterlidir">Hangi Yapay Zeka?</a> ·
   <a href="#hızlı-başlangıç">Hızlı Başlangıç</a> ·
   <a href="#neler-üretir">Neler Üretir</a> ·
@@ -37,7 +37,7 @@ https://github.com/user-attachments/assets/bb634632-095b-49b0-a449-2b556d8c60c4
 </p>
 
 <p align="center">
-  <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-tr"><img src="./src/bones/giant.webp" alt="Oyun: bir çerçeve taş devin kolunu seçer, sahne boyunca uzanan ışıktan bir kılıç onu koparır, küçük bir demirci onu döver ve oyuncuya yeni kılıcı alıp almayacağı sorulur" width="410" /></a>
+  <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-tr"><img src="./src/bones/giant.webp" alt="Oyun: bir çerçeve taş devin kolunu seçer, sahne boyunca uzanan ışıktan bir kılıç onu koparır, küçük bir demirci onu döverek silaha dönüştürür ve oyuncuya yeni kılıcı alıp almayacağı sorulur" width="410" /></a>
   <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-tr"><img src="./src/bones/beetle.webp" alt="İkinci boss, kabuğu kitaplık olan bir böcek, çöldeki yıkık bir kütüphaneye parlayan bir mürekkep dalgası salar; ardından bir sayfa fırtınası onu parçalar" width="410" /></a>
   <br />
   <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-tr"><strong>▶ Filmdeki oyunu oynayın: HUNDRED BONES, tarayıcınızda</strong></a>
@@ -46,9 +46,9 @@ https://github.com/user-attachments/assets/bb634632-095b-49b0-a449-2b556d8c60c4
 </p>
 
 <p align="center">
-  <strong>Kurulum olmadan mı istiyorsunuz?</strong> Tarayıcı sürümü üzerinde düşünüyoruz: bir karakteri tarif edin, tüm hareketleriyle geri alın. <a href="https://asf.suixu.ai/?from=readme-tr"><strong>Kullanır mıydınız? 3 soru →</strong></a>
+  <strong>Kurulum olmadan mı istiyorsunuz?</strong> Tarayıcı sürümü üzerinde düşünüyoruz: bir karakteri tarif edin, tüm hareketleriyle hazır olarak alın. <a href="https://asf.suixu.ai/?from=readme-tr"><strong>Kullanır mıydınız? 3 soru →</strong></a>
   <br />
-  <strong>Ürününüzde ASF mi kullanıyorsunuz?</strong> Sizin için uyarlayabilir ve sürdürebiliriz. <a href="https://x.com/0x0funky"><strong>X üzerinden bizimle konuşun</strong></a> veya <a href="mailto:hello@suixu.ai"><strong>hello@suixu.ai</strong></a> adresine yazın.
+  <strong>Ürününüzde ASF mi kullanıyorsunuz?</strong> Sizin için uyarlayabilir ve bakımını üstlenebiliriz. <a href="https://x.com/0x0funky"><strong>X üzerinden bizimle konuşun</strong></a> veya <a href="mailto:hello@suixu.ai"><strong>hello@suixu.ai</strong></a> adresine yazın.
 </p>
 
 ## Tek dövüş, sekiz tarz
@@ -205,7 +205,7 @@ Codex, Grok veya Antigravity tek başına yapabilir. Claude Code çok iyi yönet
 Burada dört farklı kurulum aynı bitmiş sprite'ı ve aynı isteği (uçan yan tekme) aldı. Tek dayanakları ASF'nin rehberleriydi:
 
 <p align="center">
-  <img src="./src/which-ai/fighters.webp" alt="Uzun turkuaz örgülü bir dövüşçü zıplayıp hasır bir direği ikiye böler, dört kez: Codex ile, Grok ile, Claude + Codex ile ve Claude + Codex + Grok ile yapılmış; önce oyun hızında, sonra yavaşça" width="820" />
+  <img src="./src/which-ai/fighters.webp" alt="Uzun turkuaz örgülü bir dövüşçü zıplayıp saman bir direği tekmeyle ikiye böler, dört kez: Codex ile, Grok ile, Claude + Codex ile ve Claude + Codex + Grok ile yapılmış; önce oyun hızında, sonra yavaşça" width="820" />
 </p>
 
 | Elinizdeki | Kim ne yapar | Bu tekme ve koşu ne kadar sürdü |
@@ -230,7 +230,7 @@ Tek bir cümle de yeterlidir. Bu iki su samurunun her biri (sprite ve vuruş) te
 
 ```text
 Bitmiş sprite'ım hero.png üzerinde $video2dsprite ve $generate2dsprite kullan: [hazırlıktan
-tekrar ayağa kalkışa kadar hareket]. Hareketi bir Grok klibinden al, ardından Codex'in her
+yeniden ayakta duruşa kadar hareket]. Hareketi bir Grok klibinden al, ardından Codex'in her
 çizimi sprite'ın kendi noktaları üzerinde temizce boyamasını sağla. Boyamadan önce seçtiğin
 kareleri bana göster.
 ```
@@ -286,7 +286,7 @@ python tools/install_skills.py --apply --host codex    # Grok: --host grok   Ant
       <br />
       <strong><a href="./docs/moves-things-directions.md#how-a-thing-is-made">Dönen, ışık alan ve kırılan nesneler</a></strong>
       <br />
-      <sub>Tek bir çizim 32 yüze ve bir parça yığınına dönüşür.</sub>
+      <sub>Tek bir çizim, 32 farklı açıdan görünüme ve bir parça yığınına dönüşür.</sub>
     </td>
   </tr>
   <tr>
@@ -298,7 +298,7 @@ python tools/install_skills.py --apply --host codex    # Grok: --host grok   Ant
       <sub>Üstten görülen haritalar için ayakta duran ve yürüyen küçük figürler.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="./src/playable/painter-grass.webp" alt="Ressam kendisinden yana eğilen uzun otların arasından bir su samurunu kovalar; saman balyalarının, acı baklaların ve içinde uçurtma takılı bir ağacın yanından geçer" width="400" />
+      <img src="./src/playable/painter-grass.webp" alt="Ressam önünden çekilen uzun otların arasından bir su samurunu kovalar; saman balyalarının, acı baklaların ve içinde uçurtma takılı bir ağacın yanından geçer" width="400" />
       <br />
       <strong><a href="./docs/playable-games.md">Yaşayan haritalar ve oynanabilir oyunlar</a></strong>
       <br />
@@ -337,7 +337,7 @@ bekleme, koşma, saldırı ve hasar almaya dönüştür ve Godot için dışa ak
 
 ```text
 Bitmiş sprite'ım hero.png üzerinde $generate2dsprite kullan ve görsel modelinin video klibi
-olmadan anahtar çizimlerden bir saldırı tasarlamasını sağla: [hazırlıktan tekrar ayağa kalkışa
+olmadan anahtar çizimlerden bir saldırı tasarlamasını sağla: [hazırlıktan yeniden ayakta duruşa
 kadar ne olduğu ve her elin ne yaptığı]. Devam etmeden önce bana altı anahtar çizimi göster.
 ```
 
@@ -371,7 +371,7 @@ Bilmeniz gereken üç şey: Ellere ve yüzlere kendiniz bakın; araçlar bunlar�
 
 ## Bununla Yapılan Oyunlar
 
-Filmdeki oyun bizimdir, [HUNDRED BONES](https://bones.suixu.ai/?lang=en&from=readme-tr): bir boss'un hangi parçasını koparacağınızı seçer, onu döver ve bir sonrakiyle onunla savaşırsınız. Aşağıdaki üçü de bizimdir: bir HD-2D boss savaşı, yağmurlu bir liman sokağında geçen bir side-scroller ve küçük bir hikayeye sahip yaşayan bir harita ([nasıl yapıldıkları](./docs/playable-games.md)). Sizinkiler bunlara benzemeyecektir, çünkü ASF'nin [kendine ait bir görünümü yoktur](./docs/playable-games.md#your-world-not-ours).
+Filmdeki oyun bizimdir, [HUNDRED BONES](https://bones.suixu.ai/?lang=en&from=readme-tr): bir boss'un hangi parçasını koparacağınızı seçer, o parçayı döverek silaha dönüştürür ve bir sonraki boss'la bu silahla savaşırsınız. Aşağıdaki üçü de bizimdir: bir HD-2D boss savaşı, yağmurlu bir liman sokağında geçen bir side-scroller ve küçük bir hikayeye sahip yaşayan bir harita ([nasıl yapıldıkları](./docs/playable-games.md)). Sizinkiler bunlara benzemeyecektir, çünkü ASF'nin [kendine ait bir görünümü yoktur](./docs/playable-games.md#your-world-not-ours).
 
 <p align="center">
   <img src="./src/playable/giant.webp" alt="Tilki kulaklı bir kılıç ustası taş fenerden yapılmış bir deve üç tilki ateşi gönderir; devin kolu tuttuğu sütunla birlikte kırılır, bu yüzden mavi ateş püskürtür ve kadın üzerinden atlayıp karşılık verir" width="410" />
