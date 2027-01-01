@@ -35,6 +35,8 @@ Environment: Windows 11, Python 3.13.2, numpy 2.5.3, Pillow 12.3.0, scipy 1.18.1
 
 ## README showcase
 
+Since January 2027 these files are on the branch [`media`](https://github.com/0x0funky/agent-sprite-forge/tree/media/src).
+
 - `src/v040/`: Aria's master still and takes, `aria-set.gif`, `aria-in-scene.gif`, the attack and colour-lock before/after, the fox comparison and the fox sheet. All of it comes from live validation 2. Aria was re-rendered with the final code (`3096154`) from her registered frames (no new generation): every action HD-finished with the colour lock, the one-shots auto-retimed, the loops as `gait_loop` selected them, then packaged and verified. The scene background is one more Codex CLI image from the same run.
 - `src/validation/grok-old-vs-new-*`: the keyer comparison from live validation 1, section 2.
 - `src/codeart/` (the README's last-resort row) was rendered with no image model and no quota, from the shipped examples:
@@ -55,7 +57,7 @@ At that time small pixel sprites were routed to `codeart2d` first. The owner rev
 `codex exec` (codex-cli 0.155.1, workspace-write, image tool enabled) got the same request: an 8-frame side-view pixel fox run in 48x64 cells at 80 ms. It finished on its own in 11 min 09 s (exit 0). Under the routing of the time, the 45–46 px fox went to `codeart2d` and used 0 image generations.
 
 <p align="center">
-  <img src="../src/validation/codex-fox-old-vs-new.gif" alt="Old image-model fox run vs the code-drawn fox run of live validation 1" width="404" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/validation/codex-fox-old-vs-new.gif" alt="Old image-model fox run vs the code-drawn fox run of live validation 1" width="404" />
 </p>
 
 | `sheet_qc`, run from 0.4.0 | old run | 0.4.0 run |
@@ -74,8 +76,8 @@ Trade-off: the image-model fox reads livelier. The live fix pass added a walk/ru
 Same character as the cold test. Steps: `key-plan`, then `prepare_i2v_input` (1280x720, root fixed), then `cli_media.py video --route grok-acp --execute`. That took 49.4 s, returned 1280x720 at 24 fps with 145 frames, and recorded the route proof. Then the soft matte, `register_clip apply`, `gait_loop select`, `retime`, `package png,webm,packed`, `verify` (49 checks) and `validate_animation`, all passing. The old cfed170 keyer ran on the same new clip for comparison.
 
 <p align="center">
-  <img src="../src/validation/grok-old-vs-new-loop.gif" alt="Old keyer vs 0.4.0 keyer on the same Grok clip, auto-selected loop" width="300" />
-  <img src="../src/validation/grok-old-vs-new-fringe-2x.png" alt="2x crop: magenta outline with the old keyer, clean edge with 0.4.0" width="460" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/validation/grok-old-vs-new-loop.gif" alt="Old keyer vs 0.4.0 keyer on the same Grok clip, auto-selected loop" width="300" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/validation/grok-old-vs-new-fringe-2x.png" alt="2x crop: magenta outline with the old keyer, clean edge with 0.4.0" width="460" />
 </p>
 
 | Same clip | old keyer | 0.4.0 |
@@ -102,8 +104,8 @@ Known gaps:
 - The hit FX published with a QA warn (`l_corners` 13 > 10) that the reply summarised as "all checks passed". The live fix pass now requires WARN results to be reported verbatim.
 
 <p align="center">
-  <img src="../src/validation/claude-slime-fx.gif" alt="Code-drawn 32x32 slime idle, jump and hurt with a hit FX, made in Claude Code" width="288" />
-  <img src="../src/validation/claude-map-collision.png" alt="16x16-tile grass and water map with the collision overlay" width="288" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/validation/claude-slime-fx.gif" alt="Code-drawn 32x32 slime idle, jump and hurt with a hit FX, made in Claude Code" width="288" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/validation/claude-map-collision.png" alt="16x16-tile grass and water map with the collision overlay" width="288" />
 </p>
 
 Baseline: the old skill had no Claude Code route. It offered only the host image tool or a paid API, and shipped no plugin and no codeart2d.
@@ -146,9 +148,9 @@ All six final packages pass `engine_export.py verify`. The one-shot timings matc
 | Boot chroma step (median) | 0.0243 | 0.0031 |
 
 <p align="center">
-  <img src="../src/v040/attack-before-after.png" alt="Aria's attack: the slow original sampled to 17 tiles above, every retimed frame below, with start times" width="900" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/v040/attack-before-after.png" alt="Aria's attack: the slow original sampled to 17 tiles above, every retimed frame below, with start times" width="900" />
   <br />
-  <img src="../src/v040/colourlock-before-after.png" alt="The boots of 8 run-loop frames without (top) and with (bottom) the colour lock" width="900" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/v040/colourlock-before-after.png" alt="The boots of 8 run-loop frames without (top) and with (bottom) the colour lock" width="900" />
 </p>
 
 QC recalibration: 42 takes of this run were labelled from the review (Aria's 36: 18 good, 18 bad; the first pixel fox's 6, all good). The old gates rejected 31, among them 18 of the 24 good takes; 29 of the 31 failed the identity floor. The recalibrated gates reject 9: none of the good takes, and 9 of the 18 bad ones (precision 0.42 → 1.00, recall 0.72 → 0.50). The new colour gate rejects six bleed takes. The nine bad takes it lets through (colour drift on the boots and leggings, a bent or doubled sword, a flinch too small, specks beside the sword) are caught only by looking at the sheets, which is why the review step stays mandatory.

@@ -5,7 +5,7 @@
 ASF 以前給你的是零件：sprite、地圖、循環動畫。現在你的 agent 還會做三種完整的東西：**HD-2D Boss 戰**、**有真深度的橫向捲軸關卡**，以及**會動的俯視地圖**。成品是一個 HTML 檔，用瀏覽器打開就能玩；要 PO 的影片也從同一頁直接錄下來。下面三個遊戲是我們自己做的，讓你看看這條路能走到哪裡；工具就是從它們整理出來的。
 
 <p align="center">
-  <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0"><img src="../../src/playable/film-poster-zh.webp" alt="影片的最後一張：夜晚神社前金色的 1.0，兩旁是石燈籠巨人、長著樹的熊、三個遊戲的主角和機器人鐵匠" width="820" /></a>
+  <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/film-poster-zh.webp" alt="影片的最後一張：夜晚神社前金色的 1.0，兩旁是石燈籠巨人、長著樹的熊、三個遊戲的主角和機器人鐵匠" width="820" /></a>
   <br />
   <em>▶ <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">看 v1.0 影片</a>（1 分 43 秒）。裡面的遊戲畫面都是實機錄的。</em>
 </p>
@@ -20,14 +20,14 @@ ASF 以前給你的是零件：sprite、地圖、循環動畫。現在你的 age
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/playable/nine-tails.webp" alt="狐狸女劍士召喚出全身是火的巨大九尾狐，衝過石頭巨人，把它擊倒" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/nine-tails.webp" alt="狐狸女劍士召喚出全身是火的巨大九尾狐，衝過石頭巨人，把它擊倒" width="410" />
       <br />
       <strong>大招收尾</strong>
       <br />
       <sub>大動作的每個姿勢都單獨畫一張，依據是影片裡真正撐起動作的那幾格。</sub>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/playable/library.webp" alt="夕陽下的沙漠圖書館廢墟裡，狐火炸開巨大甲蟲背上的書櫃門" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/library.webp" alt="夕陽下的沙漠圖書館廢墟裡，狐火炸開巨大甲蟲背上的書櫃門" width="410" />
       <br />
       <strong>第二場戰鬥：沙漠裡的圖書館</strong>
       <br />
@@ -36,14 +36,14 @@ ASF 以前給你的是零件：sprite、地圖、循環動畫。現在你的 age
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/playable/rooftops.webp" alt="信差撐開雨傘，在滿月前滑翔過漆黑的水面，落在屋頂上，砍向燈籠鬼" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/rooftops.webp" alt="信差撐開雨傘，在滿月前滑翔過漆黑的水面，落在屋頂上，砍向燈籠鬼" width="410" />
       <br />
       <strong>越過水面</strong>
       <br />
       <sub>跑、跳、撐傘滑翔。城鎮、山丘、月亮和雲各有自己的遠近。</sub>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/playable/boss.webp" alt="信差在老城門前的碼頭上對戰巨大的鮟鱇魚；魚咬上雨傘時迸出一陣光" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/boss.webp" alt="信差在老城門前的碼頭上對戰巨大的鮟鱇魚；魚咬上雨傘時迸出一陣光" width="410" />
       <br />
       <strong>街道盡頭的 Boss</strong>
       <br />
@@ -52,14 +52,14 @@ ASF 以前給你的是零件：sprite、地圖、循環動畫。現在你的 age
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/playable/painter-grass.webp" alt="小畫師在長草裡追水獺，草往兩旁讓開；旁邊有乾草捲、羽扇豆，還有一棵卡著風箏的樹" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/painter-grass.webp" alt="小畫師在長草裡追水獺，草往兩旁讓開；旁邊有乾草捲、羽扇豆，還有一棵卡著風箏的樹" width="410" />
       <br />
       <strong>鑽進長草</strong>
       <br />
       <sub>每一叢草都從自己的根彎，跟著風，也讓開走過的人。</sub>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/playable/painter-home.webp" alt="夜裡的村子：窗戶和路燈亮著，大家圍在井邊，瀑布在黑暗裡落下" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/painter-home.webp" alt="夜裡的村子：窗戶和路燈亮著，大家圍在井邊，瀑布在黑暗裡落下" width="410" />
       <br />
       <strong>同一個村子的夜晚</strong>
       <br />
@@ -75,12 +75,12 @@ ASF 以前給你的是零件：sprite、地圖、循環動畫。現在你的 age
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/playable/yours-manner-poster.webp" alt="船屋和吊臂用柔和的灰調畫成，沒有描邊，奔跑的人穿番紅花色外套" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-manner-poster.webp" alt="船屋和吊臂用柔和的灰調畫成，沒有描邊，奔跑的人穿番紅花色外套" width="410" />
       <br />
       <strong>廣告顏料</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/playable/yours-manner-linocut.webp" alt="同一個地方變成版畫：黑色的接縫、刻痕、留白當雪，只有一件橘色外套" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-manner-linocut.webp" alt="同一個地方變成版畫：黑色的接縫、刻痕、留白當雪，只有一件橘色外套" width="410" />
       <br />
       <strong>三色木刻版畫</strong>
       <br />
@@ -89,12 +89,12 @@ ASF 以前給你的是零件：sprite、地圖、循環動畫。現在你的 age
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/playable/yours-manner-toy.webp" alt="同一個地方變成鈷藍底上的胖胖木頭玩具" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-manner-toy.webp" alt="同一個地方變成鈷藍底上的胖胖木頭玩具" width="410" />
       <br />
       <strong>上色的木頭玩具</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/playable/yours-manner-wool.webp" alt="同一個地方用一排排毛線繡成" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-manner-wool.webp" alt="同一個地方用一排排毛線繡成" width="410" />
       <br />
       <strong>毛線刺繡</strong>
     </td>
@@ -106,21 +106,21 @@ ASF 以前給你的是零件：sprite、地圖、循環動畫。現在你的 age
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="../../src/playable/yours-desert.webp" alt="曬到發白的正午沙漠市集：穿石榴紅長袍、頭上停著白鴿的女孩，走過漂著西瓜的水渠、駱駝和西瓜攤" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-desert.webp" alt="曬到發白的正午沙漠市集：穿石榴紅長袍、頭上停著白鴿的女孩，走過漂著西瓜的水渠、駱駝和西瓜攤" width="270" />
       <br />
       <strong>「正午的沙漠市集」</strong>
       <br />
       <sub>22 張圖，36 分鐘</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../../src/playable/yours-snow.webp" alt="像木刻版畫的雪中港口：穿橘色外套的女孩跑過翻過來當房子的舊船、凍在冰塊裡的燈和吊臂" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-snow.webp" alt="像木刻版畫的雪中港口：穿橘色外套的女孩跑過翻過來當房子的舊船、凍在冰塊裡的燈和吊臂" width="270" />
       <br />
       <strong>「雪中的港口」</strong>
       <br />
       <sub>26 張圖，35 分鐘</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../../src/playable/yours-sea.webp" alt="深藍綠色的海底城市：背著朱紅浮球的小潛水員，走在白灰房子、被海流推動的風車和沙地的水光之間" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-sea.webp" alt="深藍綠色的海底城市：背著朱紅浮球的小潛水員，走在白灰房子、被海流推動的風車和沙地的水光之間" width="270" />
       <br />
       <strong>「海底的城市」</strong>
       <br />
@@ -134,7 +134,7 @@ ASF 以前給你的是零件：sprite、地圖、循環動畫。現在你的 age
 再換一句話：「做一座可以在瀏覽器裡走的小島」，一樣給三個全新的 agent，一列是一個 agent。真正動手做之前，你就是從這樣的四張圖裡挑一張：
 
 <p align="center">
-  <img src="../../src/playable/yours-islands.webp" alt="十二張小圖排成三列。第一列：海鳥的島，木板小屋上蓋著厚厚的乾海草；第二列：整座用屋瓦蓋的島，有一座沒蓋完的橋；第三列：用拆船鐵板蓋的墓園島。同一列的四張是同一個地方的四種畫法" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-islands.webp" alt="十二張小圖排成三列。第一列：海鳥的島，木板小屋上蓋著厚厚的乾海草；第二列：整座用屋瓦蓋的島，有一座沒蓋完的橋；第三列：用拆船鐵板蓋的墓園島。同一列的四張是同一個地方的四種畫法" width="820" />
 </p>
 
 還是有一樣的地方：風、水和燈在每個專案裡都是同一套程式，畫也來自同一個生圖模型。每個 agent 收到什麼要求、做了什麼、挑出工具哪些毛病（都已修好），記在[這裡](../worlds-2026-12-24.md)。
@@ -144,24 +144,24 @@ ASF 以前給你的是零件：sprite、地圖、循環動畫。現在你的 age
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/playable/map-plan.png" alt="用五種純色畫的地圖：小路、廣場、崖壁、菜圃，小溪是純藍色" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/map-plan.png" alt="用五種純色畫的地圖：小路、廣場、崖壁、菜圃，小溪是純藍色" width="410" />
       <br />
       <strong>1. 平面圖，由 agent 畫</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/playable/map-ground.webp" alt="同一張地圖畫成地面：草地、泥土路、石板廣場、崖壁，小溪還是藍色" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/map-ground.webp" alt="同一張地圖畫成地面：草地、泥土路、石板廣場、崖壁，小溪還是藍色" width="410" />
       <br />
       <strong>2. 照著它畫出地面</strong>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/playable/map-things.webp" alt="洋紅色底上的十八樣小東西：木桶、木箱、籃子、花盆、蜂箱、鳥屋、稻草人" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/map-things.webp" alt="洋紅色底上的十八樣小東西：木桶、木箱、籃子、花盆、蜂箱、鳥屋、稻草人" width="410" />
       <br />
       <strong>3. 站在上面的東西，一樣一樣畫</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/playable/map-in-the-game.webp" alt="遊戲畫面：小畫師走過木橋，橋下的水在流，陽光穿過樹落在小路上" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/map-in-the-game.webp" alt="遊戲畫面：小畫師走過木橋，橋下的水在流，陽光穿過樹落在小路上" width="410" />
       <br />
       <strong>4. 在遊戲裡</strong>
     </td>
@@ -175,24 +175,24 @@ ASF 以前給你的是零件：sprite、地圖、循環動畫。現在你的 age
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/playable/front-painting.png" alt="燈籠店的正面，光線均勻，畫在洋紅色底上" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/front-painting.png" alt="燈籠店的正面，光線均勻，畫在洋紅色底上" width="410" />
       <br />
       <strong>1. 房子的正面，用均勻的光線畫</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/playable/front-depth.png" alt="同一間店的灰階圖：燈籠和屋簷邊緣接近白色，後面的房間接近黑色" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/front-depth.png" alt="同一間店的灰階圖：燈籠和屋簷邊緣接近白色，後面的房間接近黑色" width="410" />
       <br />
       <strong>2. 它的深度：越亮越靠近你</strong>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/playable/front-light.png" alt="同一張圖，全黑，只留下窗格和燈籠" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/front-light.png" alt="同一張圖，全黑，只留下窗格和燈籠" width="410" />
       <br />
       <strong>3. 只留下會發光的地方</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/playable/front-in-the-game.webp" alt="遊戲裡夜晚的燈籠店：燈籠在昏暗的店面前發光，照在濕木板上，下著雨，前面擺著木箱和一缸雨傘" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/front-in-the-game.webp" alt="遊戲裡夜晚的燈籠店：燈籠在昏暗的店面前發光，照在濕木板上，下著雨，前面擺著木箱和一缸雨傘" width="410" />
       <br />
       <strong>4. 在遊戲裡</strong>
     </td>
@@ -204,13 +204,13 @@ ASF 以前給你的是零件：sprite、地圖、循環動畫。現在你的 age
 ## 攻擊動作不再破圖
 
 <p align="center">
-  <img src="../../src/playable/strike-torn.png" alt="雨傘攻擊的四格，上下兩排。上排臉糊掉、大衣爛成一塊塊褐色、多出白色弧線；下排是同樣的四個瞬間，完整乾淨" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/strike-torn.png" alt="雨傘攻擊的四格，上下兩排。上排臉糊掉、大衣爛成一塊塊褐色、多出白色弧線；下排是同樣的四個瞬間，完整乾淨" width="820" />
   <br />
   <em>同一個攻擊的四格。上排是影片模型給的：臉糊掉、包包融掉、多出沒人要的白色弧線。下排是同樣的瞬間，重畫之後讀回 sprite 自己的像素格。</em>
 </p>
 
 <p align="center">
-  <img src="../../src/playable/strike.webp" alt="整個攻擊左右對照：左邊只用影片，右邊修好了" width="640" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/strike.webp" alt="整個攻擊左右對照：左邊只用影片，右邊修好了" width="640" />
   <br />
   <em>整個攻擊，半速播放：左邊只用影片，右邊修好了。另外八格就是影片原本的。</em>
 </p>

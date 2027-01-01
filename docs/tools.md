@@ -4,6 +4,15 @@
 
 ## Install
 
+**Claude Code, Codex, Grok and Antigravity at once** (needs [Node.js](https://nodejs.org/))
+
+```bash
+npx skills add 0x0funky/agent-sprite-forge -g --skill "*" -a claude-code codex
+python -m pip install "numpy>=1.26" "Pillow>=10.1" "scipy>=1.11"
+```
+
+This puts the five skills into `~/.agents/skills`, which Codex, Grok and Antigravity read, and links them into `~/.claude/skills` for Claude Code. For one project only, run it in the project's folder without `-g`. To bring them up to date later: `npx skills update -g`.
+
 **Claude Code (plugin)**
 
 ```bash
@@ -20,12 +29,12 @@ codex plugin add agent-sprite-forge@agent-sprite-forge
 python -m pip install "numpy>=1.26" "Pillow>=10.1" "scipy>=1.11"
 ```
 
-In both commands, `--sparse` skips the showcase media in `src/`. Git checks out the root `plugin.json` automatically.
+In both commands, `--sparse` fetches only what the plugin needs. Git checks out the root `plugin.json` automatically.
 
 **Codex (manual install)**
 
 ```bash
-git clone https://github.com/0x0funky/agent-sprite-forge.git
+git clone --depth 1 https://github.com/0x0funky/agent-sprite-forge.git
 cd agent-sprite-forge
 python -m pip install -r requirements.txt
 python tools/install_skills.py --apply --host codex
@@ -143,6 +152,6 @@ agent-sprite-forge/
   tools/                 install_skills.py, vendor_sync.py, check_links.py
   tests/                 pytest and node suites, fixtures with provenance
   docs/                  the pages of the README, live tests, known limitations
-  src/                   README media (src/which-ai: the comparison of AIs; src/motion: the moves and things of 1.1; src/playable: the three games; src/v040: the 0.4 showcase; src/hibit: the hibit showcase; src/pixel-looks: the pixel-looks showcase)
+  src/                   the banner and the badges of the README; every other picture is on the branch `media`
   CHANGELOG.md
 ```

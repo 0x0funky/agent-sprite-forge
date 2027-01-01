@@ -5,7 +5,7 @@
 ## Eight styles of one fight
 
 <p align="center">
-  <img src="../src/styles/fight-en.webp" alt="A hunter with a long blade runs at a huge bear with a stag's skull and antlers of ice, in front of a frozen waterfall. With every blow a ring opens, and inside it the same fight goes on in the next style: 8-bit, 16-bit, cute handheld, hi-bit, HD-2D, mobile RPG, black and white, ink" width="800" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/styles/fight-en.webp" alt="A hunter with a long blade runs at a huge bear with a stag's skull and antlers of ice, in front of a frozen waterfall. With every blow a ring opens, and inside it the same fight goes on in the next style: 8-bit, 16-bit, cute handheld, hi-bit, HD-2D, mobile RPG, black and white, ink" width="800" />
   <br />
   <em>One hunter, one beast, one frozen waterfall, in eight styles (made on 2026-12-31 with v1.2.1). Nothing here is a filter over another picture: every style has its own paintings of the figures, the place, the moves and the effects.</em>
 </p>
@@ -44,7 +44,7 @@ follows it.
 ## Real pixels from AI pictures (v0.7)
 
 <p align="center">
-  <img src="../src/pixel-v07/cast.gif" alt="A shrine guardian with a katana, a wandering swordswoman, Forge Bot with its hammer and a tanuki spirit with a straw hat stand on a battle field at sunset and idle: their bodies rise and settle by one pixel while hair, ribbons, an antenna and a tail sway" width="800" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/cast.gif" alt="A shrine guardian with a katana, a wandering swordswoman, Forge Bot with its hammer and a tanuki spirit with a straw hat stand on a battle field at sunset and idle: their bodies rise and settle by one pixel while hair, ribbons, an antenna and a tail sway" width="800" />
   <br />
   <em>Four characters made with v0.7, rendered at 1x and shown at 2x: about 80 px tall, 48 colours each. In their idles the body breathes with the sprite's own pixels and the hair, ribbons, antenna and tail sway from an image-to-video clip. The stage is a generated painting brought down to 480x270 and 64 colours.</em>
 </p>
@@ -59,23 +59,23 @@ v0.7 upgrades v0.6's pixel looks. The same design through the same image model, 
   </tr>
   <tr>
     <td><strong>The face</strong><br />beside the same 80 px ruler, from the same words; 10x</td>
-    <td align="center"><img src="../src/pixel-v07/eyes-v06.png" alt="v0.6.0's archer face at 10x: no eye" width="200" /><br />No eye.</td>
-    <td align="center"><img src="../src/pixel-v07/eyes-now.png" alt="v0.7.0's archer face at 10x: an eye of a white and two green pixels" width="200" /><br />An eye of whole pixels: a white and two green.</td>
+    <td align="center"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/eyes-v06.png" alt="v0.6.0's archer face at 10x: no eye" width="200" /><br />No eye.</td>
+    <td align="center"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/eyes-now.png" alt="v0.7.0's archer face at 10x: an eye of a white and two green pixels" width="200" /><br />An eye of whole pixels: a white and two green.</td>
   </tr>
   <tr>
     <td><strong>Reading an AI pixel picture</strong><br />one picture, both at 4x</td>
-    <td align="center"><img src="../src/pixel-v07/grid-v06.png" alt="v0.6.0 read the picture with a cell twice too big: a 39 px figure with its face lost" width="255" /><br />A cell taken twice too big: 39 px, the face lost. 2 of 4 test pictures read right.</td>
-    <td align="center"><img src="../src/pixel-v07/grid-v07.png" alt="v0.7.0 read the same picture at 82 px with its face" width="255" /><br />Read at 82 px (an FFT and a comb). 4 of 4 right.</td>
+    <td align="center"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/grid-v06.png" alt="v0.6.0 read the picture with a cell twice too big: a 39 px figure with its face lost" width="255" /><br />A cell taken twice too big: 39 px, the face lost. 2 of 4 test pictures read right.</td>
+    <td align="center"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/grid-v07.png" alt="v0.7.0 read the same picture at 82 px with its face" width="255" /><br />Read at 82 px (an FFT and a comb). 4 of 4 right.</td>
   </tr>
   <tr>
     <td><strong>The idle</strong><br />the guardian, both at 3x</td>
-    <td align="center"><img src="../src/pixel-v07/idle-v06.gif" alt="v0.6.0's idle of the guardian: the clip redraws him, the face turns up" width="261" /><br />The clip redraws him: 44% of the sprite's cells change.</td>
-    <td align="center"><img src="../src/pixel-v07/idle-v07.gif" alt="v0.7.0's idle of the guardian: the body keeps the sprite's pixels and breathes" width="261" /><br />The body keeps the sprite's pixels and breathes: 10%.</td>
+    <td align="center"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/idle-v06.gif" alt="v0.6.0's idle of the guardian: the clip redraws him, the face turns up" width="261" /><br />The clip redraws him: 44% of the sprite's cells change.</td>
+    <td align="center"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/idle-v07.gif" alt="v0.7.0's idle of the guardian: the body keeps the sprite's pixels and breathes" width="261" /><br />The body keeps the sprite's pixels and breathes: 10%.</td>
   </tr>
   <tr>
     <td><strong>The size</strong><br />both at 3x, the dashed line at the planned 80 px</td>
-    <td align="center"><img src="../src/pixel-v07/size-v06.png" alt="v0.6.0's archer: 100 px, past the dashed line" width="237" /><br />The picture decides: 100 px this time, 13 rows copies.</td>
-    <td align="center"><img src="../src/pixel-v07/size-v07.png" alt="v0.7.0's archer: 80 px, up to the dashed line" width="237" /><br />The planned 80 px.</td>
+    <td align="center"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/size-v06.png" alt="v0.6.0's archer: 100 px, past the dashed line" width="237" /><br />The picture decides: 100 px this time, 13 rows copies.</td>
+    <td align="center"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/size-v07.png" alt="v0.7.0's archer: 80 px, up to the dashed line" width="237" /><br />The planned 80 px.</td>
   </tr>
 </table>
 
@@ -97,21 +97,21 @@ v0.7 upgrades v0.6's pixel looks. The same design through the same image model, 
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="../src/pixel-v07/three-shrink.png" alt="The archer's design shrunk to 80 px, her head at 12x with its grid: soft colours and no eye" width="260" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/three-shrink.png" alt="The archer's design shrunk to 80 px, her head at 12x with its grid: soft colours and no eye" width="260" />
       <br />
       <strong>Shrunk to 80 px</strong>
       <br />
       1,419 colours, 31% of the pixels half transparent at the edge, the eye gone.
     </td>
     <td align="center" width="33%">
-      <img src="../src/pixel-v07/three-ai.png" alt="The same image model asked for pixel art, the head on its own grid: the cells outlined red hold more than one colour" width="260" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/three-ai.png" alt="The same image model asked for pixel art, the head on its own grid: the cells outlined red hold more than one colour" width="260" />
       <br />
       <strong>The AI asked for pixel art</strong>
       <br />
       75,873 colours; on its own grid, 38% of the cells hold more than one colour (outlined red).
     </td>
     <td align="center" width="33%">
-      <img src="../src/pixel-v07/three-asf.png" alt="ASF v0.7: the archer's head at 12x with its grid: one colour a cell and an eye of a white and two green pixels" width="260" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/three-asf.png" alt="ASF v0.7: the archer's head at 12x with its grid: one colour a cell and an eye of a white and two green pixels" width="260" />
       <br />
       <strong>ASF v0.7</strong>
       <br />
@@ -127,28 +127,28 @@ The four steps, on the guardian. Poses, views and motion follow from the master 
 <table>
   <tr>
     <td align="center" width="25%">
-      <img src="../src/pixel-v07/steps-design.png" alt="The approved design of a shrine guardian: a smooth painting on a dark ground" width="200" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/steps-design.png" alt="The approved design of a shrine guardian: a smooth painting on a dark ground" width="200" />
       <br />
       <strong>1. The design you approved</strong>
       <br />
       A master still, as for any character.
     </td>
     <td align="center" width="25%">
-      <img src="../src/pixel-v07/steps-ruler.png" alt="The same design as a 66x80 pixel ruler shown at 3x: right size, blurred details" width="198" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/steps-ruler.png" alt="The same design as a 66x80 pixel ruler shown at 3x: right size, blurred details" width="198" />
       <br />
       <strong>2. The ruler</strong>
       <br />
       The design at 80 px with the hibit finish, shown at 3x. No generation.
     </td>
     <td align="center" width="25%">
-      <img src="../src/pixel-v07/steps-redraw.png" alt="The image model's drawing of the guardian beside the ruler: crisp pixel art with a clear face" width="196" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/steps-redraw.png" alt="The image model's drawing of the guardian beside the ruler: crisp pixel art with a clear face" width="196" />
       <br />
       <strong>3. Drawn again on its grid</strong>
       <br />
       The image model's drawing beside the ruler, reduced 3/8.
     </td>
     <td align="center" width="25%">
-      <img src="../src/pixel-v07/steps-master.png" alt="The 1x master read from that drawing, shown at 3x: 66x81, a clear face, a closed outline" width="198" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/steps-master.png" alt="The 1x master read from that drawing, shown at 3x: 66x81, a clear face, a closed outline" width="198" />
       <br />
       <strong>4. Read back: the master</strong>
       <br />
@@ -158,7 +158,7 @@ The four steps, on the guardian. Poses, views and motion follow from the master 
 </table>
 
 <p align="center">
-  <img src="../src/pixel-v07/motion.gif" alt="The swordswoman idles, walks and flinches; the guardian strikes with his katana; Forge Bot raises its hammer and holds the pose" width="760" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/motion.gif" alt="The swordswoman idles, walks and flinches; the guardian strikes with his katana; Forge Bot raises its hammer and holds the pose" width="760" />
   <br />
   <em>Motion stays real pixels: every frame of an image-to-video clip is read back on the sprite's own grid and palette. At 2x: the swordswoman's idle, walk (the drawings and timing measured from her steps) and hurt, the guardian's attack, Forge Bot's victory, which ends on its pose.</em>
 </p>
@@ -175,7 +175,7 @@ What's new:
 ## Pixel looks: 1x sprites that follow a reference (v0.6)
 
 <p align="center">
-  <img src="../src/pixel-looks/battle.gif" alt="A fight on a 384x216 plate: a swordsman walks in and is struck by a skeleton knight, strikes back, a mage casts and the knight falls, a frost dragon roars and lunges, and after the last blow it falls and the swordsman raises his sword" width="768" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-looks/battle.gif" alt="A fight on a 384x216 plate: a swordsman walks in and is struck by a skeleton knight, strikes back, a mage casts and the knight falls, a frost dragon roars and lunges, and after the last blow it falls and the swordsman raises his sword" width="768" />
   <br />
   <em>A whole fight from pixel-look sprites, rendered at 1x and shown at 2x: four 1x characters (masters of 33x55 to 87x86) and 14 sets with 168 drawings read back from image-to-video clips. The plate behind them is a generated painting brought down to 384x216 and 40 colours. The white hit flashes and the knight's fade are the demo's; nothing else is added.</em>
 </p>
@@ -185,21 +185,21 @@ An image model asked for pixel art paints a picture of pixels: blocks of uneven 
 <table>
   <tr>
     <td align="center" width="40%">
-      <img src="../src/pixel-looks/kael-picture.png" alt="The picture an image model painted of a silver-haired swordsman in a dark coat, on a flat green ground: it looks like pixel art" width="340" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-looks/kael-picture.png" alt="The picture an image model painted of a silver-haired swordsman in a dark coat, on a flat green ground: it looks like pixel art" width="340" />
       <br />
       <strong>What the image model painted</strong>
       <br />
       1254x1254 px. The figure alone has 88,410 colours and its blocks are 15 to 30 px: no grid fits it.
     </td>
     <td align="center" width="30%">
-      <img src="../src/pixel-looks/kael-plain-resize.png" alt="The same picture resized plainly to 33x55 and shown at 7x: a smudged eye, uneven edges and green specks at the hair" width="259" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-looks/kael-plain-resize.png" alt="The same picture resized plainly to 33x55 and shown at 7x: a smudged eye, uneven edges and green specks at the hair" width="259" />
       <br />
       <strong>Resized plainly to 33x55</strong>
       <br />
       Nearest sampling, shown at 7x: 1,033 colours, the ground's green left in 3 cells. Bilinear gives 1,275 colours and 413 soft pixels.
     </td>
     <td align="center" width="30%">
-      <img src="../src/pixel-looks/kael-master.png" alt="The 1x sprite made from the same picture, shown at 7x: clean cells, a closed outline, a clear face" width="259" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-looks/kael-master.png" alt="The 1x sprite made from the same picture, shown at 7x: clean cells, a closed outline, a clear face" width="259" />
       <br />
       <strong><code>pixel_look.py master</code></strong>
       <br />
@@ -209,19 +209,19 @@ An image model asked for pixel art paints a picture of pixels: blocks of uneven 
 </table>
 
 <p align="center">
-  <img src="../src/pixel-looks/closeup.png" alt="The same part of the face twice: in the picture the blocks have uneven sizes and soft, stained edges; in the sprite every cell is one flat colour" width="742" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-looks/closeup.png" alt="The same part of the face twice: in the picture the blocks have uneven sizes and soft, stained edges; in the sprite every cell is one flat colour" width="742" />
   <br />
   <em>The same part of the face: the picture at 2x (left) and the sprite at 40x (right).</em>
 </p>
 
 <p align="center">
-  <img src="../src/pixel-looks/cast.gif" alt="The swordsman, the mage, the skeleton knight and the frost dragon on one ground line; each idles and plays one action in turn: a sword strike, a cast, a strike, a roar" width="808" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-looks/cast.gif" alt="The swordsman, the mage, the skeleton knight and the frost dragon on one ground line; each idles and plays one action in turn: a sword strike, a cast, a strike, a roar" width="808" />
   <br />
   <em><strong>The cast follows the first sprite.</strong> Every further character is drawn beside the first sprite in one picture (<code>ask-cast</code>, <code>cast</code>), so it keeps the pixel size and stands as tall: a mage, a skeleton knight and a frost dragon, 48 colours each.</em>
 </p>
 
 <p align="center">
-  <img src="../src/pixel-looks/sets.gif" alt="The swordsman's idle, walk, attack, hurt and victory sets and the dragon's roar, lunge and fall, each with its number of drawings" width="812" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-looks/sets.gif" alt="The swordsman's idle, walk, attack, hurt and victory sets and the dragon's roar, lunge and fall, each with its number of drawings" width="812" />
   <br />
   <em><strong>Poses, views and motion from the master.</strong> A pose is the master reproduced with one change (the sword pose: 217 cells changed, 91% of the master kept); a view is drawn beside the master. Motion comes from an image-to-video clip of that sprite: <code>pixel_motion.py</code> reads every frame back on the sprite's lattice and palette (the attack: 21 drawings picked from 145 video frames). The number is the drawings of each set.</em>
 </p>
@@ -246,7 +246,7 @@ What's new:
 ## Hibit: real pixel art from flat AI art (v0.5)
 
 <p align="center">
-  <img src="../src/hibit/hibit-gameplay.gif" alt="Pip's Star Grove: Pip the fox mage casts falling stars at magma slimes crawling in from both sides while coins drop" width="960" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/hibit/hibit-gameplay.gif" alt="Pip's Star Grove: Pip the fox mage casts falling stars at magma slimes crawling in from both sides while coins drop" width="960" />
   <br />
   <em>Pip's Star Grove, a one-screen demo built only from hibit output: autopilot gameplay captured from the game canvas (480x270, shown at 2x). FX: <a href="https://github.com/patch-gg/pixelfx">pixelfx</a> by Patch (MIT).</em>
 </p>
@@ -256,14 +256,14 @@ Never ask an image model for "pixel art": it paints fake, uneven pixels. The **h
 <table>
   <tr>
     <td align="center" width="58%">
-      <img src="../src/hibit/hibit-master-to-pixels.png" alt="Pip's flat lineless master still, the hibit finish of her idle at 80 px shown at 4x, and her 17-colour palette with the outline colour" width="520" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/hibit/hibit-master-to-pixels.png" alt="Pip's flat lineless master still, the hibit finish of her idle at 80 px shown at 4x, and her 17-colour palette with the outline colour" width="520" />
       <br />
       <strong>Flat art in, pixel art out</strong>
       <br />
       The approved master (Codex) and the hibit finish of the idle at 80 px: 16 colours learned from the source plus the outline colour, which <code>--outline auto</code> takes from the sprite's dominant hue (#380500, a deep red-brown from the orange fur). Never a fixed orange.
     </td>
     <td align="center" width="42%">
-      <img src="../src/hibit/hibit-cast.gif" alt="Pip idle, walk, cast and hurt, and the magma slime idle, crawl and attack, at 2x and real timing" width="360" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/hibit/hibit-cast.gif" alt="Pip idle, walk, cast and hurt, and the magma slime idle, crawl and attack, at 2x and real timing" width="360" />
       <br />
       <strong>Whole sets, one palette per character</strong>
       <br />
@@ -286,14 +286,14 @@ For hibit effects we recommend **[pixelfx](https://github.com/patch-gg/pixelfx)*
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="../src/hibit/hibit-fx-pixelfx.gif" alt="Route A: pixelfx star-fall recoloured to Pip's palette hits the slime, then a hit spark, a smoke poof and spilling coins" width="420" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/hibit/hibit-fx-pixelfx.gif" alt="Route A: pixelfx star-fall recoloured to Pip's palette hits the slime, then a hit spark, a smoke poof and spilling coins" width="420" />
       <br />
       <strong>A: pixelfx</strong>
       <br />
       <code>arcane/star-fall</code> recoloured to Pip's palette, <code>impacts/hit-spark</code>, <code>spawn/poof</code>, <code>spawn/coin-drop</code>.
     </td>
     <td align="center" width="50%">
-      <img src="../src/hibit/hibit-fx-imagegen.gif" alt="Route B: image-generated falling stars hit the slime with a ground burst, then white puffs and bouncing coins" width="420" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/hibit/hibit-fx-imagegen.gif" alt="Route B: image-generated falling stars hit the slime with a ground burst, then white puffs and bouncing coins" width="420" />
       <br />
       <strong>B: image route</strong>
       <br />
@@ -302,7 +302,7 @@ For hibit effects we recommend **[pixelfx](https://github.com/patch-gg/pixelfx)*
   </tr>
 </table>
 
-Full 50 s of autopilot play, same seed: [with pixelfx FX (MP4)](../src/hibit/pip-star-grove-pixelfx.mp4) · [with image-route FX (MP4)](../src/hibit/pip-star-grove-imagegen.mp4).
+Full 50 s of autopilot play, same seed: [with pixelfx FX (MP4)](https://github.com/0x0funky/agent-sprite-forge/blob/media/src/hibit/pip-star-grove-pixelfx.mp4) · [with image-route FX (MP4)](https://github.com/0x0funky/agent-sprite-forge/blob/media/src/hibit/pip-star-grove-imagegen.mp4).
 
 | Measured on the live run (2026-11-06) | |
 |---|---:|
@@ -320,7 +320,7 @@ What's new:
 - **`fx_pixelfx.py`** (`check`, `list`, `render`) for route A and **`hibit_fx.py pixelize`** for route B.
 
 <p align="center">
-  <img src="../src/hibit/hibit-outline-auto.png" alt="Forge Bot idle: the earlier bold pixel finish next to hibit with the auto, selective and fixed orange outlines" width="760" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/hibit/hibit-outline-auto.png" alt="Forge Bot idle: the earlier bold pixel finish next to hibit with the auto, selective and fixed orange outlines" width="760" />
   <br />
   <em>Forge Bot: the earlier bold pixel finish, then hibit with the outline from the image (auto), the palette's shades (selective) and a fixed studio orange.</em>
 </p>

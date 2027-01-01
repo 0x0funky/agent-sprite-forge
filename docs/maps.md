@@ -7,17 +7,17 @@
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="../src/cyber-canal-base.png" alt="Ground-only cyberpunk canal base map" width="260" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/cyber-canal-base.png" alt="Ground-only cyberpunk canal base map" width="260" />
       <br />
       <strong>Ground-only base</strong>
     </td>
     <td align="center" width="33%">
-      <img src="../src/cyber-canal-dressed-reference.png" alt="Dressed cyberpunk canal reference map" width="260" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/cyber-canal-dressed-reference.png" alt="Dressed cyberpunk canal reference map" width="260" />
       <br />
       <strong>Dressed reference</strong>
     </td>
     <td align="center" width="33%">
-      <img src="../src/cyber-canal-prop-pack.png" alt="Generated 3x3 cyberpunk canal prop pack" width="260" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/cyber-canal-prop-pack.png" alt="Generated 3x3 cyberpunk canal prop pack" width="260" />
       <br />
       <strong>3x3 prop pack</strong>
     </td>
@@ -25,7 +25,7 @@
 </table>
 
 <p align="center">
-  <img src="../src/cyber-canal-layered-preview.png" alt="Layered cyberpunk canal map with y-sorted props" width="760" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/cyber-canal-layered-preview.png" alt="Layered cyberpunk canal map with y-sorted props" width="760" />
   <br />
   <strong>The layered map: anchored props sorted on their ground lines</strong>
 </p>

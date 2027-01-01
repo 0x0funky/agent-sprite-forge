@@ -1,9 +1,7 @@
-# Agent Sprite Forge
-
 语言：[English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体中文](./README.zh-CN.md) | [日本語](./README.ja.md) | [한국어](./README.ko.md) | [Français](./README.fr.md) | [Tiếng Việt](./README.vi.md) | [Türkçe](./README.tr.md)
 
 <p align="center">
-  <img src="./src/banner.png" alt="Agent Sprite Forge banner" width="900" />
+  <img src="./src/banner.png" alt="Agent Sprite Forge" width="840" />
 </p>
 
 <p align="center">
@@ -15,19 +13,13 @@
   <strong>让 AI agent 做 2D 游戏美术的 skills，画风你决定：角色、动作、地图，还有用浏览器就能玩的游戏。</strong>
   <br />
   Claude Code、Codex、Grok、Antigravity 都能用。<a href="#只订一家-ai-就能做">只订一家 AI 就能做</a>，不用 API key。
+  <br />
+  <strong>安装</strong>，再开一个新的对话，说出你要什么。<a href="#快速开始">插件和其他装法</a>
 </p>
 
-<p align="center">
-  <a href="#一场战斗八种画风">八种画风</a> ·
-  <a href="#视频里的每一样分开看">动图展示</a> ·
-  <a href="#只订一家-ai-就能做">要用哪家 AI？</a> ·
-  <a href="#快速开始">快速开始</a> ·
-  <a href="#能做什么">能做什么</a> ·
-  <a href="#怎么开口">怎么开口</a> ·
-  <a href="#用它做的游戏">做出来的游戏</a> ·
-  <a href="#所有页面">所有页面</a> ·
-  <a href="./CHANGELOG.md">更新记录</a>
-</p>
+```bash
+npx skills add 0x0funky/agent-sprite-forge -g --skill "*" -a claude-code codex
+```
 
 https://github.com/user-attachments/assets/291156b2-5cc5-48bb-abd3-f28af9187d18
 
@@ -46,8 +38,8 @@ https://github.com/user-attachments/assets/291156b2-5cc5-48bb-abd3-f28af9187d18
 </p>
 
 <p align="center">
-  <a href="https://bones.suixu.ai/?lang=zh&amp;from=readme-zh-cn"><img src="./src/bones/giant.webp" alt="游戏画面：框框选中石头巨人的手臂，一把和舞台一样长的光剑把它打断，小铁匠把它打成武器，再问玩家要不要换上新的刀" width="410" /></a>
-  <a href="https://bones.suixu.ai/?lang=zh&amp;from=readme-zh-cn"><img src="./src/bones/beetle.webp" alt="第二只魔王是背着书柜的甲虫，在沙漠里的图书馆废墟掀起发光的墨水浪；接着一阵书页风暴把它打散" width="410" /></a>
+  <a href="https://bones.suixu.ai/?lang=zh&amp;from=readme-zh-cn"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/bones/giant.webp" alt="游戏画面：框框选中石头巨人的手臂，一把和舞台一样长的光剑把它打断，小铁匠把它打成武器，再问玩家要不要换上新的刀" width="410" /></a>
+  <a href="https://bones.suixu.ai/?lang=zh&amp;from=readme-zh-cn"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/bones/beetle.webp" alt="第二只魔王是背着书柜的甲虫，在沙漠里的图书馆废墟掀起发光的墨水浪；接着一阵书页风暴把它打散" width="410" /></a>
   <br />
   <a href="https://bones.suixu.ai/?lang=zh&amp;from=readme-zh-cn"><strong>▶ 视频里的游戏《百骸》，用浏览器就能试玩</strong></a>
   <br />
@@ -60,12 +52,21 @@ https://github.com/user-attachments/assets/291156b2-5cc5-48bb-abd3-f28af9187d18
   <strong>想把 ASF 放进你的产品？</strong>我们可以帮你调整和维护。<a href="https://x.com/0x0funky"><strong>在 X 上找我们聊</strong></a>，或写信到 <a href="mailto:hello@suixu.ai"><strong>hello@suixu.ai</strong></a>。
 </p>
 
+<p align="center">
+  <a href="#一场战斗八种画风">八种画风</a> ·
+  <a href="#视频里的每一样分开看">动图展示</a> ·
+  <a href="#只订一家-ai-就能做">要用哪家 AI？</a> ·
+  <a href="#怎么开口">怎么开口</a> ·
+  <a href="#用它做的游戏">做出来的游戏</a> ·
+  <a href="#所有页面">所有页面</a>
+</p>
+
 ## 一场战斗，八种画风
 
 想要什么画风，用说的，或给一张图。下面是同一个猎人打同一只魔兽，做成八种画风：人物、场景、动作、特效，每一种都重新画过。
 
 <p align="center">
-  <img src="./src/styles/fight-zh.webp" alt="拿长刀的猎人在结冰的瀑布前，冲向一只顶着鹿头骨和冰角的巨熊。每砍一刀就打开一个圆圈，圈里同一场战斗换成下一种画风：8 位、16 位、掌机可爱风、Hi-bit、HD-2D、精致手游、黑白两色、水墨" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/styles/fight-zh.webp" alt="拿长刀的猎人在结冰的瀑布前，冲向一只顶着鹿头骨和冰角的巨熊。每砍一刀就打开一个圆圈，圈里同一场战斗换成下一种画风：8 位、16 位、掌机可爱风、Hi-bit、HD-2D、精致手游、黑白两色、水墨" width="820" />
   <br />
   <strong>每砍一刀，就打开下一种画风</strong>
   <br />
@@ -73,8 +74,8 @@ https://github.com/user-attachments/assets/291156b2-5cc5-48bb-abd3-f28af9187d18
 </p>
 
 <p align="center">
-  <img src="./src/styles/8-bit.webp" alt="8 位的战斗：黑色天空、紫色山壁、亮蓝色冰瀑；魔兽挥爪，猎人跳开后一刀砍回去" width="410" />
-  <img src="./src/styles/16-bit.webp" alt="同一场战斗，16 位：傍晚的天空、积雪的褐色山壁、深深浅浅的蓝色冰瀑" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/styles/8-bit.webp" alt="8 位的战斗：黑色天空、紫色山壁、亮蓝色冰瀑；魔兽挥爪，猎人跳开后一刀砍回去" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/styles/16-bit.webp" alt="同一场战斗，16 位：傍晚的天空、积雪的褐色山壁、深深浅浅的蓝色冰瀑" width="410" />
   <br />
   <strong>8 位、16 位</strong>
   <br />
@@ -82,8 +83,8 @@ https://github.com/user-attachments/assets/291156b2-5cc5-48bb-abd3-f28af9187d18
 </p>
 
 <p align="center">
-  <img src="./src/styles/handheld.webp" alt="同一场战斗，掌机可爱风：猎人的头很大，魔兽圆滚滚的，毛是奶油色" width="410" />
-  <img src="./src/styles/hi-bit.webp" alt="同一场战斗，大颗而安静的像素；营火的光在岩石、雪地和人物身上移动" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/styles/handheld.webp" alt="同一场战斗，掌机可爱风：猎人的头很大，魔兽圆滚滚的，毛是奶油色" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/styles/hi-bit.webp" alt="同一场战斗，大颗而安静的像素；营火的光在岩石、雪地和人物身上移动" width="410" />
   <br />
   <strong>掌机可爱风、Hi-bit</strong>
   <br />
@@ -91,8 +92,8 @@ https://github.com/user-attachments/assets/291156b2-5cc5-48bb-abd3-f28af9187d18
 </p>
 
 <p align="center">
-  <img src="./src/styles/hd-2d.webp" alt="同一场战斗，站在有景深的舞台上：发亮的冰瀑、深色的松树，最前面的雪微微模糊" width="410" />
-  <img src="./src/styles/mobile-rpg.webp" alt="同一场战斗，像素更小：一束一束的长毛、皮带，冰瀑上满是细线" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/styles/hd-2d.webp" alt="同一场战斗，站在有景深的舞台上：发亮的冰瀑、深色的松树，最前面的雪微微模糊" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/styles/mobile-rpg.webp" alt="同一场战斗，像素更小：一束一束的长毛、皮带，冰瀑上满是细线" width="410" />
   <br />
   <strong>HD-2D、精致手游</strong>
   <br />
@@ -100,8 +101,8 @@ https://github.com/user-attachments/assets/291156b2-5cc5-48bb-abd3-f28af9187d18
 </p>
 
 <p align="center">
-  <img src="./src/styles/1-bit.webp" alt="同一场战斗，只有两种颜色：米白和很深的蓝黑" width="410" />
-  <img src="./src/styles/ink.webp" alt="同一场战斗，像画在纸上的水墨，只有黑和灰；火、腰带和刀光是红色" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/styles/1-bit.webp" alt="同一场战斗，只有两种颜色：米白和很深的蓝黑" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/styles/ink.webp" alt="同一场战斗，像画在纸上的水墨，只有黑和灰；火、腰带和刀光是红色" width="410" />
   <br />
   <strong>黑白两色、水墨</strong>
   <br />
@@ -121,7 +122,7 @@ https://github.com/user-attachments/assets/3a7fe5c2-d9a4-46ab-bc50-c9b7d0e7fcdd
 最上面那支视频里的东西，一样一样拆开放在这里，图会自己动，不用点播放。美术取自我们开发中的游戏《百骸》，由程序安排演出。
 
 <p align="center">
-  <img src="./src/film/layers-zh.webp" alt="满月下的魔王战像扇子一样展开成十一片，每一片轮流亮起并标出名字，从远景到特效，最后又合成一张图" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/layers-zh.webp" alt="满月下的魔王战像扇子一样展开成十一片，每一片轮流亮起并标出名字，从远景到特效，最后又合成一张图" width="820" />
   <br />
   <strong>一场战斗，11 层</strong>
   <br />
@@ -129,8 +130,8 @@ https://github.com/user-attachments/assets/3a7fe5c2-d9a4-46ab-bc50-c9b7d0e7fcdd
 </p>
 
 <p align="center">
-  <img src="./src/film/shrine-zh.webp" alt="同一座有红色鸟居的神社出现四次：原画、灰阶的深度、彩色的凹凸，最后是月光和石灯照亮的样子" width="410" />
-  <img src="./src/film/library.webp" alt="夕阳下沙漠里的图书馆废墟，镜头慢慢往三座拱门靠近" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/shrine-zh.webp" alt="同一座有红色鸟居的神社出现四次：原画、灰阶的深度、彩色的凹凸，最后是月光和石灯照亮的样子" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/library.webp" alt="夕阳下沙漠里的图书馆废墟，镜头慢慢往三座拱门靠近" width="410" />
   <br />
   <strong>平面的画，也能打光</strong>
   <br />
@@ -138,8 +139,8 @@ https://github.com/user-attachments/assets/3a7fe5c2-d9a4-46ab-bc50-c9b7d0e7fcdd
 </p>
 
 <p align="center">
-  <img src="./src/film/idle.webp" alt="主角站在水面上，身后是巨大的月亮，肩上扛着发光的刀；胸口、腰、外套和头发都随着呼吸起伏" width="410" />
-  <img src="./src/film/outfits.webp" alt="十五个主角排成三排，三套衣服各配五把武器，全部都在呼吸" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/idle.webp" alt="主角站在水面上，身后是巨大的月亮，肩上扛着发光的刀；胸口、腰、外套和头发都随着呼吸起伏" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/outfits.webp" alt="十五个主角排成三排，三套衣服各配五把武器，全部都在呼吸" width="410" />
   <br />
   <strong>站着，也在呼吸</strong>
   <br />
@@ -147,8 +148,8 @@ https://github.com/user-attachments/assets/3a7fe5c2-d9a4-46ab-bc50-c9b7d0e7fcdd
 </p>
 
 <p align="center">
-  <img src="./src/film/blows.webp" alt="十五个主角依武器轮流出招，最后一起跃上夜空，落地时炸开金色和蓝色的火光" width="410" />
-  <img src="./src/film/effects.webp" alt="水面上只有特效：火环、月牙形的光、蓝色火柱、爆炸、书页扇形，还有坠落的太阳" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/blows.webp" alt="十五个主角依武器轮流出招，最后一起跃上夜空，落地时炸开金色和蓝色的火光" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/effects.webp" alt="水面上只有特效：火环、月牙形的光、蓝色火柱、爆炸、书页扇形，还有坠落的太阳" width="410" />
   <br />
   <strong>每把武器，打法都不同</strong>
   <br />
@@ -156,7 +157,7 @@ https://github.com/user-attachments/assets/3a7fe5c2-d9a4-46ab-bc50-c9b7d0e7fcdd
 </p>
 
 <p align="center">
-  <img src="./src/film/drawings.webp" alt="拿刀跃起的八帧排成一道弧线，主角接着按顺序跑过去、挥下；拿锤子重击的八帧也一样" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/drawings.webp" alt="拿刀跃起的八帧排成一道弧线，主角接着按顺序跑过去、挥下；拿锤子重击的八帧也一样" width="820" />
   <br />
   <strong>一个动作，一帧一帧看</strong>
   <br />
@@ -164,8 +165,8 @@ https://github.com/user-attachments/assets/3a7fe5c2-d9a4-46ab-bc50-c9b7d0e7fcdd
 </p>
 
 <p align="center">
-  <img src="./src/film/great-1.webp" alt="在神社对石头巨人的六个大招：和舞台一样长的火焰剑、一瞬间的连斩、火焰旋风、从天而降的剑、划过月亮的一刀，以及坠落的太阳" width="410" />
-  <img src="./src/film/great-2.webp" alt="在图书馆对甲虫的四个大招：两道交叉的光、书页组成的刃、一记明亮的突刺，以及书页风暴" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/great-1.webp" alt="在神社对石头巨人的六个大招：和舞台一样长的火焰剑、一瞬间的连斩、火焰旋风、从天而降的剑、划过月亮的一刀，以及坠落的太阳" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/great-2.webp" alt="在图书馆对甲虫的四个大招：两道交叉的光、书页组成的刃、一记明亮的突刺，以及书页风暴" width="410" />
   <br />
   <strong>10 种大招</strong>
   <br />
@@ -173,8 +174,8 @@ https://github.com/user-attachments/assets/3a7fe5c2-d9a4-46ab-bc50-c9b7d0e7fcdd
 </p>
 
 <p align="center">
-  <img src="./src/film/colossus.webp" alt="石头巨人先是睡着，接着醒来站起；握着柱子的手、石灯的屋顶和一条腿先后被打断，每断一次站姿就不一样" width="410" />
-  <img src="./src/film/colossus-attacks.webp" alt="巨人挥下柱子、踏出一路蓝火、射出光束、冲撞，最后召唤蓝色火柱" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/colossus.webp" alt="石头巨人先是睡着，接着醒来站起；握着柱子的手、石灯的屋顶和一条腿先后被打断，每断一次站姿就不一样" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/colossus-attacks.webp" alt="巨人挥下柱子、踏出一路蓝火、射出光束、冲撞，最后召唤蓝色火柱" width="410" />
   <br />
   <strong>石灯巨像</strong>
   <br />
@@ -182,8 +183,8 @@ https://github.com/user-attachments/assets/3a7fe5c2-d9a4-46ab-bc50-c9b7d0e7fcdd
 </p>
 
 <p align="center">
-  <img src="./src/film/beetle.webp" alt="背着书柜的甲虫先后失去角、一只前脚和一扇书柜门" width="410" />
-  <img src="./src/film/beetle-attacks.webp" alt="甲虫用角突刺、踏起沙尘、打开书柜吞书、冲撞，最后掀起发光的墨水浪" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/beetle.webp" alt="背着书柜的甲虫先后失去角、一只前脚和一扇书柜门" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/beetle-attacks.webp" alt="甲虫用角突刺、踏起沙尘、打开书柜吞书、冲撞，最后掀起发光的墨水浪" width="410" />
   <br />
   <strong>墨甲书虫</strong>
   <br />
@@ -191,8 +192,8 @@ https://github.com/user-attachments/assets/3a7fe5c2-d9a4-46ab-bc50-c9b7d0e7fcdd
 </p>
 
 <p align="center">
-  <img src="./src/film/gear.webp" alt="五把武器一把接一把直立落在水面，接着二十四个小图标在上方出现" width="410" />
-  <img src="./src/film/companions.webp" alt="九个小伙伴站在水面上，有石狐、石鹰、小灯灵、纸龙和小铁匠等，一个接一个出招" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/gear.webp" alt="五把武器一把接一把直立落在水面，接着二十四个小图标在上方出现" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/companions.webp" alt="九个小伙伴站在水面上，有石狐、石鹰、小灯灵、纸龙和小铁匠等，一个接一个出招" width="410" />
   <br />
   <strong>装备和伙伴</strong>
   <br />
@@ -200,7 +201,7 @@ https://github.com/user-attachments/assets/3a7fe5c2-d9a4-46ab-bc50-c9b7d0e7fcdd
 </p>
 
 <p align="center">
-  <img src="./src/film/everyone.webp" alt="四十六个角色在水面上排成好几排，有甲虫、石头巨人、主角和伙伴，全部都在呼吸；灯光熄灭后又一排一排亮起" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/everyone.webp" alt="四十六个角色在水面上排成好几排，有甲虫、石头巨人、主角和伙伴，全部都在呼吸；灯光熄灭后又一排一排亮起" width="820" />
   <br />
   <strong>46 种待机，同时呼吸</strong>
   <br />
@@ -214,7 +215,7 @@ Codex、Grok、Antigravity，任何一家单独就能做。Claude Code 很会指
 下面四种组合拿到同一张做好的 sprite 和同一个需求（飞踢），手上只有 ASF 的说明书：
 
 <p align="center">
-  <img src="./src/which-ai/fighters.webp" alt="绑着青绿色长辫子的格斗家跃起，把稻草桩踢成两截，同一招四个版本：Codex、Grok、Claude 加 Codex、Claude 加 Codex 加 Grok；先是游戏速度，再慢慢放一次" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/which-ai/fighters.webp" alt="绑着青绿色长辫子的格斗家跃起，把稻草桩踢成两截，同一招四个版本：Codex、Grok、Claude 加 Codex、Claude 加 Codex 加 Grok；先是游戏速度，再慢慢放一次" width="820" />
 </p>
 
 | 你有的 AI | 谁做什么 | 这个飞踢加上跑步，花了 |
@@ -228,7 +229,7 @@ Codex、Grok、Antigravity，任何一家单独就能做。Claude Code 很会指
 只给一句话也可以。下面两只水獭，从角色到挥斧，各由一家 AI 单独做完，给的就是这一句：*"A stout otter lumberjack in a checked shirt with a big axe, true pixel art for a side-view action game: standing and breathing, and one heavy blow with the axe."*
 
 <p align="center">
-  <img src="./src/which-ai/otters.webp" alt="两只穿格子衬衫的水獭伐木工用斧头劈开木头：Codex 做的比较壮、戴黄帽子，Grok 做的比较瘦、没戴帽子" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/which-ai/otters.webp" alt="两只穿格子衬衫的水獭伐木工用斧头劈开木头：Codex 做的比较壮、戴黄帽子，Grok 做的比较瘦、没戴帽子" width="820" />
   <br />
   <sub>Codex：5 张图，13 分钟。Grok：6 张图加 1 段视频，30 分钟。</sub>
 </p>
@@ -249,6 +250,15 @@ every drawing clean on the sprite's own dots. Show me the frames you chose befor
 
 **1. 安装。** 选一种方式。
 
+**四家 agent 一次装好**（需要 [Node.js](https://nodejs.org/)）
+
+```bash
+npx skills add 0x0funky/agent-sprite-forge -g --skill "*" -a claude-code codex
+python -m pip install "numpy>=1.26" "Pillow>=10.1" "scipy>=1.11"
+```
+
+Grok 和 Antigravity 读的是和 Codex 同一个文件夹（`~/.agents/skills`）。
+
 **Claude Code（plugin）**
 
 ```bash
@@ -265,14 +275,7 @@ codex plugin add agent-sprite-forge@agent-sprite-forge
 python -m pip install "numpy>=1.26" "Pillow>=10.1" "scipy>=1.11"
 ```
 
-**手动安装（Codex、Grok、Antigravity）**
-
-```bash
-git clone https://github.com/0x0funky/agent-sprite-forge.git
-cd agent-sprite-forge
-python -m pip install -r requirements.txt
-python tools/install_skills.py --apply --host codex    # Grok 用 --host grok，Antigravity 用 --host agents
-```
+没有 Node.js，或只想装在一个项目里：[其他装法](./docs/tools.md#install)（英文）。
 
 **2. 开一个新的 session**，直接说你要什么。Agent 会用你已经登录的 Codex、Antigravity 或 Grok CLI 来画；[API key](./docs/zh-CN/more.md#生成路径与-api-key) 可以不设。
 
@@ -283,14 +286,14 @@ python tools/install_skills.py --apply --host codex    # Grok 用 --host grok，
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="./src/motion/fox.webp" alt="白发狐耳的女剑士在满月下的竹林栈道上蹲低、跃起、挥刀劈下；接着同一个跳劈再慢慢放一次" width="400" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/fox.webp" alt="白发狐耳的女剑士在满月下的竹林栈道上蹲低、跃起、挥刀劈下；接着同一个跳劈再慢慢放一次" width="400" />
       <br />
       <strong><a href="./docs/zh-CN/more.md#一个动作是怎么画出来的">用说的做动作</a></strong>
       <br />
       <sub>说出会发生什么事，生图模型就把关键姿势和中间的格子画出来。不用视频，也不用骨架。</sub>
     </td>
     <td align="center" width="50%">
-      <img src="./src/motion/things.webp" alt="条纹棚子的小吃推车和红屋顶的水井在石板广场上旋转，一盏灯绕着它们走；两样东西都散成碎片，又合起来" width="400" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/things.webp" alt="条纹棚子的小吃推车和红屋顶的水井在石板广场上旋转，一盏灯绕着它们走；两样东西都散成碎片，又合起来" width="400" />
       <br />
       <strong><a href="./docs/zh-CN/more.md#一个东西是怎么做出来的">会转、能打光、能打碎的东西</a></strong>
       <br />
@@ -299,14 +302,14 @@ python tools/install_skills.py --apply --host codex    # Grok 用 --host grok，
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="./src/motion/ways.webp" alt="同一个戴红头巾的小铁匠围成一圈，同时往八个方向走，一盏灯在中间绕" width="400" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/ways.webp" alt="同一个戴红头巾的小铁匠围成一圈，同时往八个方向走，一盏灯在中间绕" width="400" />
       <br />
       <strong><a href="./docs/zh-CN/more.md#v11-新功能用说的做动作会转的东西八个方向">八个方向</a></strong>
       <br />
       <sub>给俯视地图用的小角色，站着和走路。</sub>
     </td>
     <td align="center" width="50%">
-      <img src="./src/playable/painter-grass.webp" alt="小画师在长草里追水獭，草往两旁让开；旁边有干草卷、羽扇豆，还有一棵卡着风筝的树" width="400" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/painter-grass.webp" alt="小画师在长草里追水獭，草往两旁让开；旁边有干草卷、羽扇豆，还有一棵卡着风筝的树" width="400" />
       <br />
       <strong><a href="./docs/zh-CN/more.md#v10-新功能从一个角色到能玩的游戏">会动的地图，能玩的游戏</a></strong>
       <br />
@@ -315,14 +318,14 @@ python tools/install_skills.py --apply --host codex    # Grok 用 --host grok，
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="./src/v040/aria-in-scene.gif" alt="Aria 跑过生成的草原背景，刺出一剑后继续奔跑" width="400" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/v040/aria-in-scene.gif" alt="Aria 跑过生成的草原背景，刺出一剑后继续奔跑" width="400" />
       <br />
       <strong><a href="./docs/zh-CN/more.md#一张原画--整套可进游戏的-sprite">一张原画，做出整套动作</a></strong>
       <br />
       <sub>你核准一张图，接着做出待机、走路、跑步、攻击、跳跃、受击，一个动作一段视频。HD 或像素都行。</sub>
     </td>
     <td align="center" width="50%">
-      <img src="./src/pixel-v07/cast.gif" alt="神社护卫剑士、流浪女剑士、拿着锤子的 Forge Bot 和戴斗笠的狸猫妖站在夕阳下的战场上待机" width="400" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/cast.gif" alt="神社护卫剑士、流浪女剑士、拿着锤子的 Forge Bot 和戴斗笠的狸猫妖站在夕阳下的战场上待机" width="400" />
       <br />
       <strong><a href="./docs/zh-CN/more.md#v07-新功能ai-图转真像素比-v06-更好">AI 图转真像素</a></strong>
       <br />
@@ -381,17 +384,17 @@ show me four manners to choose from.
 视频里的[《百骸》](https://bones.suixu.ai/?lang=zh&from=readme-zh-cn)是我们自己做的：选要打断魔王的哪个部位，拿去打造，再带着它打下一只。下面三个也是：HD-2D Boss 战、雨夜港口的横版卷轴、有一小段故事的俯视地图（[怎么做的](./docs/zh-CN/more.md#v10-新功能从一个角色到能玩的游戏)）。你做出来的不会长得像它们，因为 ASF 没有自己的画风。
 
 <p align="center">
-  <img src="./src/playable/giant.webp" alt="狐狸女剑士向石灯笼巨人射出三发狐火；巨人的手臂连同手上的柱子一起断掉，于是改吐蓝色火焰，她跳过火焰反击" width="410" />
-  <img src="./src/playable/street.webp" alt="穿黄色雨衣的少年信差在雨夜的港口街上奔跑，用雨伞对付青蛙和灯笼鬼" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/giant.webp" alt="狐狸女剑士向石灯笼巨人射出三发狐火；巨人的手臂连同手上的柱子一起断掉，于是改吐蓝色火焰，她跳过火焰反击" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/street.webp" alt="穿黄色雨衣的少年信差在雨夜的港口街上奔跑，用雨伞对付青蛙和灯笼鬼" width="410" />
   <br />
-  <img src="./src/playable/painter-day.webp" alt="戴草帽、背大画笔的小画师走过瀑布下的木桥，在草原小路上边走边画，再钻进会往两旁让开的长草" width="410" />
-  <img src="./src/playable/painter-night.webp" alt="黑暗的森林里，小画师在灯笼花脚边画上光；花一朵朵打开发亮，周围的颜色也回来了" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/painter-day.webp" alt="戴草帽、背大画笔的小画师走过瀑布下的木桥，在草原小路上边走边画，再钻进会往两旁让开的长草" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/painter-night.webp" alt="黑暗的森林里，小画师在灯笼花脚边画上光；花一朵朵打开发亮，周围的颜色也回来了" width="410" />
   <br />
   ▶ 更多视频：<a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0">v1.1 新在哪里（75 秒）</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.2">各家 AI 做得到什么（66 秒）</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">这三个游戏（1 分 43 秒）</a>
 </p>
 
 <p align="center">
-  <a href="./docs/showcase.md"><img src="./src/which-ai/earlier.webp" alt="三个早期作品：站在熔岩石之间的狐狸法师、有河流的塔防地图、在城堡废墟里面对冰龙的小队" width="820" /></a>
+  <a href="./docs/showcase.md"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/which-ai/earlier.webp" alt="三个早期作品：站在熔岩石之间的狐狸法师、有河流的塔防地图、在城堡废墟里面对冰龙的小队" width="820" /></a>
   <br />
   <a href="./docs/showcase.md">更早的游戏和素材 →</a>
 </p>
@@ -406,7 +409,7 @@ show me four manners to choose from.
 | [From one hero to a playable game](./docs/playable-games.md) | v1.0 的新功能：HD-2D 战斗、横版卷轴、会动的地图 |
 | [Pixel styles](./docs/pixel-styles.md) | 八种画风的做法、真像素、pixel looks、hibit 和它的特效 |
 | [One still, a whole set of actions](./docs/sprite-sets.md) | 用视频的做法，一步一步来，还有引擎导出 |
-| [Maps](./docs/maps.md)、[Routes and API keys](./docs/routes-and-keys.md)、[Tools](./docs/tools.md)、[Prompts](./docs/prompts.md) | 地图、生成路径与 key、工具与需求、可以直接复制的 prompt |
+| [Maps](./docs/maps.md)、[Routes and API keys](./docs/routes-and-keys.md)、[Privacy](./docs/privacy.md)、[Tools](./docs/tools.md)、[Prompts](./docs/prompts.md) | 地图、生成路径与 key、工具与需求、可以直接复制的 prompt |
 | [Games and pieces from earlier releases](./docs/showcase.md) | 游戏原型、特效图、用代码画的素材 |
 | [Live tests](./docs/validation-2026-12-27.md)、[Known limitations](./docs/known-limitations.md) | 试过什么、没试过什么 |
 
@@ -414,7 +417,7 @@ show me four manners to choose from.
 
 **授权：** MIT，见 [LICENSE](./LICENSE)。它涵盖这个 repository 的代码和文档，不涵盖你用它生成的东西：AI 模型做的图和视频，按该供应商的条款。请不要描摹、也不要用 prompt 生成不属于你的角色或真人。
 
-**第三方：** 可选的像素特效会调用 Patch 做的 [pixelfx](https://github.com/patch-gg/pixelfx)，那是独立的 MIT 项目，要自己 clone，这里没有内置。每次输出都会写一份 `CREDITS.txt`：请和图放在一起，并在游戏里注明 pixelfx。pixelfx 本身另外致谢 Hugo Duprez 的 Sprite Fusion 像素特效（MIT）和 rehan-remade 的 Hollow Crown（MIT）。我们 hibit 图片里的特效出处在 [CREDITS-pixelfx.txt](./src/hibit/CREDITS-pixelfx.txt)。完整说明见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。
+**第三方：** 可选的像素特效会调用 Patch 做的 [pixelfx](https://github.com/patch-gg/pixelfx)，那是独立的 MIT 项目，要自己 clone，这里没有内置。每次输出都会写一份 `CREDITS.txt`：请和图放在一起，并在游戏里注明 pixelfx。pixelfx 本身另外致谢 Hugo Duprez 的 Sprite Fusion 像素特效（MIT）和 rehan-remade 的 Hollow Crown（MIT）。我们 hibit 图片里的特效出处在 [CREDITS-pixelfx.txt](https://github.com/0x0funky/agent-sprite-forge/blob/media/src/hibit/CREDITS-pixelfx.txt)。完整说明见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。
 
 ## Star 历史
 

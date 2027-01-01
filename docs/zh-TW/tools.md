@@ -4,6 +4,15 @@
 
 ## 安裝
 
+**Claude Code、Codex、Grok、Antigravity 一次裝好**（需要 [Node.js](https://nodejs.org/)）
+
+```bash
+npx skills add 0x0funky/agent-sprite-forge -g --skill "*" -a claude-code codex
+python -m pip install "numpy>=1.26" "Pillow>=10.1" "scipy>=1.11"
+```
+
+這會把五個 skills 裝到 `~/.agents/skills`（Codex、Grok、Antigravity 都讀這裡），再連結到 Claude Code 用的 `~/.claude/skills`。只想裝在一個專案裡：到那個專案的資料夾執行，拿掉 `-g`。之後要更新：`npx skills update -g`。
+
 **Claude Code（plugin）**
 
 ```bash
@@ -20,12 +29,12 @@ codex plugin add agent-sprite-forge@agent-sprite-forge
 python -m pip install "numpy>=1.26" "Pillow>=10.1" "scipy>=1.11"
 ```
 
-兩組指令的 `--sparse` 都不會下載 `src/` 裡的 showcase 媒體；Git 會自動 checkout 根目錄的 `plugin.json`。
+兩組指令的 `--sparse` 都只下載 plugin 需要的檔案；Git 會自動 checkout 根目錄的 `plugin.json`。
 
 **Codex（手動安裝）**
 
 ```bash
-git clone https://github.com/0x0funky/agent-sprite-forge.git
+git clone --depth 1 https://github.com/0x0funky/agent-sprite-forge.git
 cd agent-sprite-forge
 python -m pip install -r requirements.txt
 python tools/install_skills.py --apply --host codex
@@ -143,6 +152,6 @@ agent-sprite-forge/
   tools/                 install_skills.py, vendor_sync.py, check_links.py
   tests/                 pytest and node suites, fixtures with provenance
   docs/                  the pages of the README, live tests, known limitations
-  src/                   README media (src/which-ai: the comparison of AIs; src/motion: the moves and things of 1.1; src/playable: the three games; src/v040: the 0.4 showcase; src/hibit: the hibit showcase; src/pixel-looks: the pixel-looks showcase)
+  src/                   README 的橫幅和徽章；其他圖片都在 `media` 分支
   CHANGELOG.md
 ```

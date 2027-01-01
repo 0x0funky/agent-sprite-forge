@@ -7,14 +7,14 @@
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/motion/lion.webp" alt="一隻長了青苔、戴紅項圈和金鈴鐺的石獅，黃昏時走進神社的院子，抬起前腳用力踏下，揚起塵土" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/lion.webp" alt="一隻長了青苔、戴紅項圈和金鈴鐺的石獅，黃昏時走進神社的院子，抬起前腳用力踏下，揚起塵土" width="410" />
       <br />
       <strong>四條腿，永遠是那四條</strong>
       <br />
       <sub>畫走路的時候，每條腿各塗一種記號色，畫完再換回原本的顏色，所以近的腿和遠的腿不會換來換去。</sub>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/motion/fox.webp" alt="白髮狐耳的女劍士在滿月下的竹林棧道上蹲低、躍起、揮刀劈下；接著同一個跳劈再慢慢放一次" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/fox.webp" alt="白髮狐耳的女劍士在滿月下的竹林棧道上蹲低、躍起、揮刀劈下；接著同一個跳劈再慢慢放一次" width="410" />
       <br />
       <strong>13 張畫的跳劈</strong>
       <br />
@@ -23,14 +23,14 @@
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/motion/things.webp" alt="條紋棚子的小吃推車和紅屋頂的水井在石板廣場上旋轉，一盞燈繞著它們走；兩樣東西都散成碎片，又合起來" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/things.webp" alt="條紋棚子的小吃推車和紅屋頂的水井在石板廣場上旋轉，一盞燈繞著它們走；兩樣東西都散成碎片，又合起來" width="410" />
       <br />
       <strong>會轉、會受光、會散架</strong>
       <br />
       <sub>兩樣東西只用了一張圖。每一個角度、光影和碎片都從形狀算出來。</sub>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/motion/ways.webp" alt="同一個戴紅頭巾的小鐵匠圍成一圈，同時往八個方向走，一盞燈在中間繞" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/ways.webp" alt="同一個戴紅頭巾的小鐵匠圍成一圈，同時往八個方向走，一盞燈在中間繞" width="410" />
       <br />
       <strong>一個角色，八個方向</strong>
       <br />
@@ -51,7 +51,7 @@
 | 地圖上的人 | 正面、背面和側面 | 八個方向，v1.0 會動的俯視地圖也能用 |
 
 <p align="center">
-  <img src="../../src/motion/map.webp" alt="小鐵匠在海底小鎮裡上下左右斜著走，旁邊是刷了石灰的房子和裝著發光海水的燈" width="640" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/map.webp" alt="小鐵匠在海底小鎮裡上下左右斜著走，旁邊是刷了石灰的房子和裝著發光海水的燈" width="640" />
   <br />
   <em>把小鐵匠放進 v1.0 時另一個 agent 做的海底小鎮，地圖檔只要改一行。</em>
 </p>
@@ -61,21 +61,21 @@
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="../../src/motion/move-1.webp" alt="綠底上的一張圖：狐狸女劍士從蹲低到落地的六個姿勢，袖子一藍一黃，手套一紫一青" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/move-1.webp" alt="綠底上的一張圖：狐狸女劍士從蹲低到落地的六個姿勢，袖子一藍一黃，手套一紫一青" width="270" />
       <br />
       <strong>1. 照文字畫出六個關鍵姿勢</strong>
       <br />
       <sub>生圖模型看著做好的 sprite，讀你寫的動作。手套和袖子塗上記號色，兩隻手就不會搞混。</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../../src/motion/move-2.webp" alt="同樣六個姿勢再畫一次，比較大，像素方正乾淨" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/move-2.webp" alt="同樣六個姿勢再畫一次，比較大，像素方正乾淨" width="270" />
       <br />
       <strong>2. 同樣六張，畫在 sprite 自己的格子上</strong>
       <br />
       <sub>工具先調到正確的大小，生圖模型再畫乾淨。</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../../src/motion/move-3.webp" alt="二十四個小窗格，每格一隻手，大多握著刀柄" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/move-3.webp" alt="二十四個小窗格，每格一隻手，大多握著刀柄" width="270" />
       <br />
       <strong>3. 每隻手放大，再畫一次</strong>
       <br />
@@ -85,7 +85,7 @@
 </table>
 
 <p align="center">
-  <img src="../../src/motion/move-4.webp" alt="完成的跳劈共十三張：站著、蹲低、起跳、在半空把刀舉過頭、劈下、低身落地、再站起來；衣服也變回紅色" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/move-4.webp" alt="完成的跳劈共十三張：站著、蹲低、起跳、在半空把刀舉過頭、劈下、低身落地、再站起來；衣服也變回紅色" width="820" />
   <br />
   <em><strong>4. 完成：13 張畫。</strong> 工具把記號色換回原本的顏色、讓腳踩在地上，也排好每張停多久。</em>
 </p>
@@ -97,7 +97,7 @@ agent 會把每張畫放大來看，有問題的只重畫那一張。工具負�
 v1.2 的新功能。角色站著等的時間，比做任何動作都長。以前的待機是整個人上下一格，或是用影片裡的布料：圍巾在飄，身體卻不動。現在由生圖模型畫一次深呼吸，膝蓋、腰、胸口、肩膀、手臂都會動。工具再把做好的頭和腳放回去，所以每一張的臉都是同樣的格子；垂下來的東西慢半拍跟上。石頭巨像則是每一塊石頭都保留原樣，生圖模型只負責告訴我們每一塊往哪裡走。
 
 <p align="center">
-  <img src="../../src/motion/idle.webp" alt="同一隻戴木面具、鬃毛著火的灰狼，在夜裡的雪路上站了兩次：左邊只有火在動，右邊整個身體都在呼吸，偶爾用前爪刨地" width="768" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/idle.webp" alt="同一隻戴木面具、鬃毛著火的灰狼，在夜裡的雪路上站了兩次：左邊只有火在動，右邊整個身體都在呼吸，偶爾用前爪刨地" width="768" />
   <br />
   <em>左邊是以前，只有火在動。右邊是現在。四張圖，全部照文字畫。</em>
 </p>
@@ -117,21 +117,21 @@ v1.2 的新功能。角色站著等的時間，比做任何動作都長。以前
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="../../src/motion/thing-1.webp" alt="推車和水井的素面形狀：正面、側面和上面" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/thing-1.webp" alt="推車和水井的素面形狀：正面、側面和上面" width="270" />
       <br />
       <strong>1. 形狀由 agent 搭出來</strong>
       <br />
       <sub>都是簡單的立體：推車 22 個，水井 8 個。</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../../src/motion/thing-2.webp" alt="同樣幾個角度畫好的樣子：木板、鐵釘、條紋棚子、屋瓦、長青苔的石頭、銅壺" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/thing-2.webp" alt="同樣幾個角度畫好的樣子：木板、鐵釘、條紋棚子、屋瓦、長青苔的石頭、銅壺" width="270" />
       <br />
       <strong>2. 生圖模型畫上一張</strong>
       <br />
       <sub>木板、條紋和青苔都是它畫的。</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../../src/motion/thing-3.webp" alt="完成的推車和水井，各從四個方向看" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/thing-3.webp" alt="完成的推車和水井，各從四個方向看" width="270" />
       <br />
       <strong>3. 想看哪一面都行</strong>
       <br />

@@ -7,9 +7,9 @@
 **Claude Code**（プラグイン）、**Codex**、**Grok**、**Antigravity** 向けのエージェント skills です。エージェントが手元で最良の画像生成経路で原画（master still）を一枚作り、その原画からアクションごとに一本の image-to-video 動画を生成します。決定的な Python ツールが各アクションを検査、キー抜き、位置合わせ、ループ選択、リタイム、仕上げ（finish）、パッケージ化し、Godot、Aseprite、Web ゲームに渡します。
 
 <p align="center">
-  <img src="../../src/v040/aria-set.gif" alt="Aria の 6 アクションを実時間で再生：idle、歩き、走りのループと、攻撃、ジャンプ、被ダメージのワンショット" width="600" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/v040/aria-set.gif" alt="Aria の 6 アクションを実時間で再生：idle、歩き、走りのループと、攻撃、ジャンプ、被ダメージのワンショット" width="600" />
   <br />
-  <img src="../../src/v040/aria-in-scene.gif" alt="生成した草原の背景を Aria が走り、剣を突き出してまた走り出す" width="760" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/v040/aria-in-scene.gif" alt="生成した草原の背景を Aria が走り、剣を突き出してまた走り出す" width="760" />
   <br />
   <em>原画一枚（ローカル Codex CLI で生成）→ アクションごとに Grok の image-to-video → 6 アクション。すべてのフレームは 2026-10-06 の実機実行の出力です。</em>
 </p>
@@ -21,14 +21,14 @@
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/motion/lion.webp" alt="苔むした石の獅子が赤い首輪と金の鈴をつけ、夕暮れの神社の庭に歩いて入り、前脚を上げて踏みつけ、土ぼこりが上がる" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/lion.webp" alt="苔むした石の獅子が赤い首輪と金の鈴をつけ、夕暮れの神社の庭に歩いて入り、前脚を上げて踏みつけ、土ぼこりが上がる" width="410" />
       <br />
       <strong>入れ替わらない四本の脚</strong>
       <br />
       <sub>歩きを描くあいだ、脚は一本ずつ別の目印の色になり、あとで元の色に戻ります。手前の脚と奥の脚が入れ替わりません。</sub>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/motion/fox.webp" alt="白い髪に狐の耳の女剣士が、満月の竹林の木道で身を沈め、跳び上がって刀を振り下ろす。続けて同じ動きをゆっくりもう一度" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/fox.webp" alt="白い髪に狐の耳の女剣士が、満月の竹林の木道で身を沈め、跳び上がって刀を振り下ろす。続けて同じ動きをゆっくりもう一度" width="410" />
       <br />
       <strong>13 枚で跳んで斬る</strong>
       <br />
@@ -37,14 +37,14 @@
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/motion/things.webp" alt="縞の日よけの屋台と赤い屋根の井戸が石畳の広場で回り、灯りがまわりを巡る。二つともばらばらに壊れ、また元に戻る" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/things.webp" alt="縞の日よけの屋台と赤い屋根の井戸が石畳の広場で回り、灯りがまわりを巡る。二つともばらばらに壊れ、また元に戻る" width="410" />
       <br />
       <strong>回って、光を受けて、壊れる</strong>
       <br />
       <sub>二つで絵は一枚だけ。どの向きも、光も、破片も、形から計算します。</sub>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/motion/ways.webp" alt="赤い頭巾の小さな鍛冶屋が八人、輪になって同時に八方向へ歩き、一つの灯りがその中を回る" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/ways.webp" alt="赤い頭巾の小さな鍛冶屋が八人、輪になって同時に八方向へ歩き、一つの灯りがその中を回る" width="410" />
       <br />
       <strong>一人を、八方向に</strong>
       <br />
@@ -65,7 +65,7 @@
 | マップの上の人 | 正面、背中、横 | 八方向。v1.0 の動きのある見下ろしマップでも使える |
 
 <p align="center">
-  <img src="../../src/motion/map.webp" alt="小さな鍛冶屋が、石灰を塗った家と光る水の灯りのあいだを抜け、海底の町を上下左右と斜めに歩く" width="640" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/map.webp" alt="小さな鍛冶屋が、石灰を塗った家と光る水の灯りのあいだを抜け、海底の町を上下左右と斜めに歩く" width="640" />
   <br />
   <em>v1.0 のときに別のエージェントが作った海底の町を歩く鍛冶屋。マップのファイルを一行変えるだけです。</em>
 </p>
@@ -75,21 +75,21 @@
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="../../src/motion/move-1.webp" alt="緑の地に描かれた六つのポーズ：身を沈めてから着地するまでの狐の女剣士。袖は青と黄、手袋は紫と水色" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/move-1.webp" alt="緑の地に描かれた六つのポーズ：身を沈めてから着地するまでの狐の女剣士。袖は青と黄、手袋は紫と水色" width="270" />
       <br />
       <strong>1. 言葉から、キーの絵を六枚</strong>
       <br />
       <sub>画像モデルは完成したスプライトを見ながら、何が起きるかを読みます。手袋と袖を目印の色にして、両手を見分けます。</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../../src/motion/move-2.webp" alt="同じ六つのポーズをもう一度、少し大きく、四角いピクセルできれいに" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/move-2.webp" alt="同じ六つのポーズをもう一度、少し大きく、四角いピクセルできれいに" width="270" />
       <br />
       <strong>2. 同じ六枚を、スプライトのマス目で</strong>
       <br />
       <sub>ツールが大きさを合わせ、画像モデルがきれいに描き直します。</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../../src/motion/move-3.webp" alt="二十四の小さな窓に手が一つずつ。ほとんどが刀の柄を握っている" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/move-3.webp" alt="二十四の小さな窓に手が一つずつ。ほとんどが刀の柄を握っている" width="270" />
       <br />
       <strong>3. 手を一つずつ、大きくもう一度</strong>
       <br />
@@ -99,7 +99,7 @@
 </table>
 
 <p align="center">
-  <img src="../../src/motion/move-4.webp" alt="完成した跳び斬りの十三枚：立ち、沈み、踏み切り、刀を頭上に構えた空中、振り下ろし、低い着地、立ち直り。服は赤に戻っている" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/move-4.webp" alt="完成した跳び斬りの十三枚：立ち、沈み、踏み切り、刀を頭上に構えた空中、振り下ろし、低い着地、立ち直り。服は赤に戻っている" width="820" />
   <br />
   <em><strong>4. できあがり：13 枚。</strong> ツールが目印の色を元に戻し、足を地面にそろえ、一枚ごとの時間を決めました。</em>
 </p>
@@ -111,7 +111,7 @@
 v1.2 の新機能です。これまでの待機は、全体が一段上下するか、マフラーだけが揺れて体は止まったままでした。いまは画像モデルが深い呼吸を一つ描きます。膝、腰、胸、肩、腕がすべて動きます。ツールが完成済みの頭と足をその上に戻すので、顔はどの絵でも同じピクセルです。石の巨像では石をひとつも描き直さず、画像モデルの絵からそれぞれの行き先だけを読み取ります。
 
 <p align="center">
-  <img src="../../src/motion/idle.webp" alt="木の面をつけ、たてがみが燃える灰色の狼が、夜の雪道に二度立っている。左は火だけが動き、右は全身で息をしている" width="768" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/idle.webp" alt="木の面をつけ、たてがみが燃える灰色の狼が、夜の雪道に二度立っている。左は火だけが動き、右は全身で息をしている" width="768" />
   <br />
   <em>左がこれまで、動くのは火だけ。右がいま。絵は四枚、すべて言葉から。</em>
 </p>
@@ -123,21 +123,21 @@ v1.2 の新機能です。これまでの待機は、全体が一段上下する
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="../../src/motion/thing-1.webp" alt="荷車と井戸の素の形：正面、横、上から" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/thing-1.webp" alt="荷車と井戸の素の形：正面、横、上から" width="270" />
       <br />
       <strong>1. 形はエージェントが組む</strong>
       <br />
       <sub>単純な立体だけです。荷車は 22 個、井戸は 8 個。</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../../src/motion/thing-2.webp" alt="同じ向きを描いた絵：板、釘、縞の日よけ、屋根板、苔のついた石、銅のやかん" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/thing-2.webp" alt="同じ向きを描いた絵：板、釘、縞の日よけ、屋根板、苔のついた石、銅のやかん" width="270" />
       <br />
       <strong>2. その上に絵を一枚</strong>
       <br />
       <sub>板も縞も苔も、画像モデルが描きます。</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../../src/motion/thing-3.webp" alt="完成した荷車と井戸を、それぞれ四つの向きから" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/thing-3.webp" alt="完成した荷車と井戸を、それぞれ四つの向きから" width="270" />
       <br />
       <strong>3. どの向きからでも</strong>
       <br />
@@ -155,21 +155,21 @@ v1.2 の新機能です。これまでの待機は、全体が一段上下する
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="../../src/motion/robot-1.webp" alt="さびたロボットが両手で大きなハンマーを振り上げ、地面にたたきつける" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/robot-1.webp" alt="さびたロボットが両手で大きなハンマーを振り上げ、地面にたたきつける" width="270" />
       <br />
       <strong>指揮は Claude Opus 5.6、絵は Codex</strong>
       <br />
       <sub>17 コマ、10 枚、64 分。動きはいちばん大きく、時間の多くは修正に使いました。</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../../src/motion/robot-2.webp" alt="さびたロボットが両手で大きなハンマーを振り上げ、地面にたたきつける" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/robot-2.webp" alt="さびたロボットが両手で大きなハンマーを振り上げ、地面にたたきつける" width="270" />
       <br />
       <strong>Codex だけ</strong>
       <br />
       <sub>10 コマ、4 枚、8 分。きれいで、両足はずっと地面についています。</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../../src/motion/robot-3.webp" alt="さびたロボットが両手で大きなハンマーを振り上げ、地面にたたきつける" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/robot-3.webp" alt="さびたロボットが両手で大きなハンマーを振り上げ、地面にたたきつける" width="270" />
       <br />
       <strong>Antigravity だけ</strong>
       <br />
@@ -185,21 +185,21 @@ v1.2 の新機能です。これまでの待機は、全体が一段上下する
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="../../src/motion/codex-1.webp" alt="魔女がほうきを帽子の上まで振りかぶり、大きく踏み込んで右へ打ち込む" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/codex-1.webp" alt="魔女がほうきを帽子の上まで振りかぶり、大きく踏み込んで右へ打ち込む" width="270" />
       <br />
       <strong>魔女のほうき</strong>
       <br />
       <sub>13 コマ、5 枚、11 分。戻りの動きで、ほうきが少し短くなります。</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../../src/motion/codex-2.webp" alt="真ちゅうの帯が付いた船の大砲が一回転し、ばらばらに砕けて、また元に戻る" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/codex-2.webp" alt="真ちゅうの帯が付いた船の大砲が一回転し、ばらばらに砕けて、また元に戻る" width="270" />
       <br />
       <strong>船の大砲</strong>
       <br />
       <sub>一枚の絵から 32 方向と 16 個の破片、6 分。砲身に小さな黒い点が残っています。</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../../src/motion/codex-3.webp" alt="オレンジ色のバイザーの宇宙飛行士が二列に八人、同時に八方向へ歩く" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/codex-3.webp" alt="オレンジ色のバイザーの宇宙飛行士が二列に八人、同時に八方向へ歩く" width="270" />
       <br />
       <strong>宇宙飛行士</strong>
       <br />
@@ -225,7 +225,7 @@ v1.2 の新機能です。これまでの待機は、全体が一段上下する
 ASF がこれまで渡してきたのは部品でした：スプライト、マップ、ループ。これからはエージェントが、まるごと遊べるものを三つ作れます：**HD-2D のボス戦**、**本当の奥行きがある横スクロールのステージ**、そして**動きのある見下ろしマップ**。できあがりは HTML ファイル 1 つで、ブラウザーで開けばすぐ遊べます。投稿用の動画も同じページから録画します。下の三つのゲームは私たちが作ったもので、このやり方でどこまで行けるかを示します。ツールはここからまとめました。
 
 <p align="center">
-  <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0"><img src="../../src/playable/film-poster-en.webp" alt="動画の最後の一枚：夜の神社の前に金色の 1.0。石灯籠の巨人、木の生えた熊、三つのゲームの主人公、鍛冶屋のロボット" width="820" /></a>
+  <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/film-poster-en.webp" alt="動画の最後の一枚：夜の神社の前に金色の 1.0。石灯籠の巨人、木の生えた熊、三つのゲームの主人公、鍛冶屋のロボット" width="820" /></a>
   <br />
   <em>▶ <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">v1.0 の動画を見る</a>（1 分 43 秒、英語版と中国語版）。ゲームの場面はすべて実際に動いているゲームの録画です。</em>
 </p>
@@ -240,36 +240,36 @@ ASF がこれまで渡してきたのは部品でした：スプライト、マ�
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/playable/nine-tails.webp" alt="狐の女剣士が炎をまとった巨大な九尾の狐を呼び、石の巨人を駆け抜けて倒す" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/nine-tails.webp" alt="狐の女剣士が炎をまとった巨大な九尾の狐を呼び、石の巨人を駆け抜けて倒す" width="410" />
       <br />
       <strong>とどめの大技</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/playable/library.webp" alt="夕暮れの砂漠の図書館跡で、狐火が巨大な甲虫の背中の本棚の扉を吹き飛ばす" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/library.webp" alt="夕暮れの砂漠の図書館跡で、狐火が巨大な甲虫の背中の本棚の扉を吹き飛ばす" width="410" />
       <br />
       <strong>二つ目の戦闘：砂漠の図書館</strong>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/playable/rooftops.webp" alt="配達人が開いた傘で満月の前の暗い水面を滑空し、屋根に降りて提灯のお化けに斬りかかる" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/rooftops.webp" alt="配達人が開いた傘で満月の前の暗い水面を滑空し、屋根に降りて提灯のお化けに斬りかかる" width="410" />
       <br />
       <strong>水の上を越えて</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/playable/boss.webp" alt="古い門の前の桟橋で、配達人が巨大なアンコウと戦う" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/boss.webp" alt="古い門の前の桟橋で、配達人が巨大なアンコウと戦う" width="410" />
       <br />
       <strong>街の終わりのボス</strong>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/playable/painter-grass.webp" alt="絵描きが背の高い草の中でカワウソを追い、草が左右に分かれる。干し草のロール、ルピナス、凧が引っかかった木" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/painter-grass.webp" alt="絵描きが背の高い草の中でカワウソを追い、草が左右に分かれる。干し草のロール、ルピナス、凧が引っかかった木" width="410" />
       <br />
       <strong>背の高い草の中へ</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/playable/painter-home.webp" alt="夜の村：窓と街灯が灯り、みんなが井戸を囲み、暗がりに滝が落ちる" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/painter-home.webp" alt="夜の村：窓と街灯が灯り、みんなが井戸を囲み、暗がりに滝が落ちる" width="410" />
       <br />
       <strong>同じ村の夜</strong>
     </td>
@@ -281,12 +281,12 @@ ASF がこれまで渡してきたのは部品でした：スプライト、マ�
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/playable/yours-manner-poster.webp" alt="輪郭線のない柔らかな灰色で描いた船の家とクレーン、サフラン色のコートの走者" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-manner-poster.webp" alt="輪郭線のない柔らかな灰色で描いた船の家とクレーン、サフラン色のコートの走者" width="410" />
       <br />
       <strong>ポスターカラー</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/playable/yours-manner-linocut.webp" alt="同じ場所を版画に：黒い継ぎ目、彫り跡、紙の白が雪、オレンジのコートだけが色" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-manner-linocut.webp" alt="同じ場所を版画に：黒い継ぎ目、彫り跡、紙の白が雪、オレンジのコートだけが色" width="410" />
       <br />
       <strong>三色の版画</strong>
       <br />
@@ -295,12 +295,12 @@ ASF がこれまで渡してきたのは部品でした：スプライト、マ�
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/playable/yours-manner-toy.webp" alt="同じ場所をコバルトブルーの上の丸い木のおもちゃに" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-manner-toy.webp" alt="同じ場所をコバルトブルーの上の丸い木のおもちゃに" width="410" />
       <br />
       <strong>塗った木のおもちゃ</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/playable/yours-manner-wool.webp" alt="同じ場所を毛糸の縫い目で" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-manner-wool.webp" alt="同じ場所を毛糸の縫い目で" width="410" />
       <br />
       <strong>毛糸の刺しゅう</strong>
     </td>
@@ -312,21 +312,21 @@ ASF がこれまで渡してきたのは部品でした：スプライト、マ�
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="../../src/playable/yours-desert.webp" alt="真昼の砂漠の市場：ざくろ色の上着を着て白い鳩を頭にのせた少女が、スイカの浮かぶ水路とラクダとスイカの屋台のそばを歩く" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-desert.webp" alt="真昼の砂漠の市場：ざくろ色の上着を着て白い鳩を頭にのせた少女が、スイカの浮かぶ水路とラクダとスイカの屋台のそばを歩く" width="270" />
       <br />
       <strong>「正午の砂漠の市場」</strong>
       <br />
       <sub>画像 22 枚、36 分</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../../src/playable/yours-snow.webp" alt="版画のような雪の港：オレンジのコートの少女が、伏せた船の家、氷に閉じ込めた灯り、クレーンの前を走る" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-snow.webp" alt="版画のような雪の港：オレンジのコートの少女が、伏せた船の家、氷に閉じ込めた灯り、クレーンの前を走る" width="270" />
       <br />
       <strong>「雪の港」</strong>
       <br />
       <sub>画像 26 枚、35 分</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../../src/playable/yours-sea.webp" alt="深い青緑の海底の街：朱色の浮きを背負った小さな潜水士が、しっくいの家、海流で回る風車、砂にゆれる光の網の間を歩く" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-sea.webp" alt="深い青緑の海底の街：朱色の浮きを背負った小さな潜水士が、しっくいの家、海流で回る風車、砂にゆれる光の網の間を歩く" width="270" />
       <br />
       <strong>「海の底の街」</strong>
       <br />
@@ -340,7 +340,7 @@ ASF がこれまで渡してきたのは部品でした：スプライト、マ�
 別の一文「ブラウザで歩ける小さな島を作って」も、新しい三つのエージェントに渡しました。一段が一つのエージェントです。作り始める前に、このような四枚の絵から一枚を選びます：
 
 <p align="center">
-  <img src="../../src/playable/yours-islands.webp" alt="三段に並んだ十二枚の小さな絵。一段目：海鳥の島、板の小屋に厚い海草の屋根。二段目：屋根瓦だけでできた島と、途中で終わった橋。三段目：船の鉄板で作られた墓の島。同じ段の四枚は、同じ場所を四通りの描き方で描いたもの" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-islands.webp" alt="三段に並んだ十二枚の小さな絵。一段目：海鳥の島、板の小屋に厚い海草の屋根。二段目：屋根瓦だけでできた島と、途中で終わった橋。三段目：船の鉄板で作られた墓の島。同じ段の四枚は、同じ場所を四通りの描き方で描いたもの" width="820" />
 </p>
 
 それでも同じところはあります。風、水、灯りはどのプロジェクトでも同じコードで、絵は同じ画像モデルから来ます。何を頼まれ、何を作り、ツールのどの欠点を見つけたか（すべて修正済み）は[ここ](../worlds-2026-12-24.md)に書いてあります。
@@ -350,24 +350,24 @@ ASF がこれまで渡してきたのは部品でした：スプライト、マ�
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/playable/map-plan.png" alt="五色の平らな地図：道、広場、崖、畑、小川は純粋な青" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/map-plan.png" alt="五色の平らな地図：道、広場、崖、畑、小川は純粋な青" width="410" />
       <br />
       <strong>1. 平面図はエージェントが描く</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/playable/map-ground.webp" alt="同じ地図を地面として描いたもの：草地、土の道、石畳の広場、崖。小川はまだ青" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/map-ground.webp" alt="同じ地図を地面として描いたもの：草地、土の道、石畳の広場、崖。小川はまだ青" width="410" />
       <br />
       <strong>2. その上に地面を描く</strong>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/playable/map-things.webp" alt="マゼンタの地に十八個の小物：樽、木箱、かご、植木鉢、蜂の巣箱、巣箱、かかし" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/map-things.webp" alt="マゼンタの地に十八個の小物：樽、木箱、かご、植木鉢、蜂の巣箱、巣箱、かかし" width="410" />
       <br />
       <strong>3. 上に立つ物は一つずつ描く</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/playable/map-in-the-game.webp" alt="ゲーム画面：絵描きが橋を渡り、下を水が流れ、木漏れ日が道に落ちる" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/map-in-the-game.webp" alt="ゲーム画面：絵描きが橋を渡り、下を水が流れ、木漏れ日が道に落ちる" width="410" />
       <br />
       <strong>4. ゲームの中で</strong>
     </td>
@@ -379,24 +379,24 @@ ASF がこれまで渡してきたのは部品でした：スプライト、マ�
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/playable/front-painting.png" alt="提灯屋の正面。均一な光で、マゼンタの地に描かれている" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/front-painting.png" alt="提灯屋の正面。均一な光で、マゼンタの地に描かれている" width="410" />
       <br />
       <strong>1. 家の正面を、均一な光で描く</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/playable/front-depth.png" alt="同じ店のグレーの絵：提灯と屋根の縁はほぼ白、奥の部屋はほぼ黒" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/front-depth.png" alt="同じ店のグレーの絵：提灯と屋根の縁はほぼ白、奥の部屋はほぼ黒" width="410" />
       <br />
       <strong>2. 奥行き：明るいほど手前</strong>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/playable/front-light.png" alt="同じ絵を黒くし、窓と提灯だけを残したもの" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/front-light.png" alt="同じ絵を黒くし、窓と提灯だけを残したもの" width="410" />
       <br />
       <strong>3. 光る所だけ</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/playable/front-in-the-game.webp" alt="ゲーム中の夜の提灯屋：暗い店先で提灯が光り、濡れた板を照らし、雨が降っている" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/front-in-the-game.webp" alt="ゲーム中の夜の提灯屋：暗い店先で提灯が光り、濡れた板を照らし、雨が降っている" width="410" />
       <br />
       <strong>4. ゲームの中で</strong>
     </td>
@@ -406,7 +406,7 @@ ASF がこれまで渡してきたのは部品でした：スプライト、マ�
 **攻撃の絵が崩れません。** `pixel_motion.py` が動画モデルの崩したコマに印を付け、その分だけ描き直します。残りは動画のコマのままです。普通のピクセルキャラクターではこれが既定になりました。試したのは攻撃だけで、歩きと待機はまだです。
 
 <p align="center">
-  <img src="../../src/playable/strike-torn.png" alt="傘の攻撃の 4 コマを上下二段で。上は顔がぼやけ、コートが茶色い塊に崩れ、白い弧が付いている。下は同じ 4 つの瞬間がきれいに揃っている" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/strike-torn.png" alt="傘の攻撃の 4 コマを上下二段で。上は顔がぼやけ、コートが茶色い塊に崩れ、白い弧が付いている。下は同じ 4 つの瞬間がきれいに揃っている" width="820" />
   <br />
   <em>一つの攻撃の 4 コマ。上は動画モデルのまま、下は描き直してスプライト自身のピクセル格子に読み戻したもの。</em>
 </p>
@@ -427,7 +427,7 @@ Google の Antigravity CLI（`agy`）は Codex CLI と同じく画像生成モ�
 ## v0.7 の新機能：AI の絵を本物のピクセルに、v0.6 より良く
 
 <p align="center">
-  <img src="../../src/pixel-v07/cast.gif" alt="神社の護衛剣士、旅の女剣士、ハンマーを持つ Forge Bot、笠をかぶった狸の妖怪が夕暮れの戦場で待機している" width="800" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/cast.gif" alt="神社の護衛剣士、旅の女剣士、ハンマーを持つ Forge Bot、笠をかぶった狸の妖怪が夕暮れの戦場で待機している" width="800" />
   <br />
   <em>v0.7 で作った 4 体を 1x で描画し 2 倍で表示：それぞれ約 80 px、48 色。待機では体はスプライト自身のピクセルで呼吸し、髪・リボン・アンテナ・しっぽの揺れは画像から動画への生成クリップから。背景は生成画像を 480x270・64 色に落としたもの。</em>
 </p>
@@ -437,10 +437,10 @@ v0.7 は v0.6 の pixel looks のアップグレードです。同じデザイ�
 **良くなった理由：** 画像モデルは本物のピクセルを置けません。絵をそのまま縮小すると輪郭がぼやけ、色は千を超え、小さな目は消えます。「ピクセルアート」を頼むと、ブロックの大きさがばらばらで、1 マスに何色も混ざります。v0.7 は承認済みのキャラクターを、デザインから作った定規の隣で、**キャラクター自身のピクセルグリッドの上に**もう一度描かせ、1 マスずつ読み戻します。1 マス 1 色、顔と細部はデザインのまま、高さは計画どおりです。同じ弓使いで比べると、縮小は 1,419 色で目が消え、AI に直接描かせると 75,873 色で 38% のマスに複数の色、ASF v0.7 は 48 色・1 マス 1 色・整数ピクセルの目。
 
 <p align="center">
-  <img src="../../src/pixel-v07/steps-design.png" alt="デザイン" width="200" />
-  <img src="../../src/pixel-v07/steps-ruler.png" alt="80 px の定規（3 倍表示）" width="198" />
-  <img src="../../src/pixel-v07/steps-redraw.png" alt="定規の隣で描き直した画像（3/8 に縮小）" width="196" />
-  <img src="../../src/pixel-v07/steps-master.png" alt="読み戻した 1x マスター（3 倍表示）" width="198" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/steps-design.png" alt="デザイン" width="200" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/steps-ruler.png" alt="80 px の定規（3 倍表示）" width="198" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/steps-redraw.png" alt="定規の隣で描き直した画像（3/8 に縮小）" width="196" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/steps-master.png" alt="読み戻した 1x マスター（3 倍表示）" width="198" />
   <br />
   <em>左から：承認したデザイン → 定規（hibit で 80 px、生成なし）→ グリッドに沿った描き直し → 読み戻したマスター（66x81、48 色）。</em>
 </p>
@@ -453,7 +453,7 @@ v0.7 は v0.6 の pixel looks のアップグレードです。同じデザイ�
 ## v0.6 の新機能：pixel looks、参考画像に沿った 1x ピクセルスプライト
 
 <p align="center">
-  <img src="../../src/pixel-looks/battle.gif" alt="384x216 の背景での戦闘：剣士が登場してスケルトンナイトに斬られ、反撃し、魔法使いの魔法でナイトが倒れ、フロストドラゴンが吠えて飛びかかり、最後の一撃で倒れ、剣士が剣を掲げる" width="768" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-looks/battle.gif" alt="384x216 の背景での戦闘：剣士が登場してスケルトンナイトに斬られ、反撃し、魔法使いの魔法でナイトが倒れ、フロストドラゴンが吠えて飛びかかり、最後の一撃で倒れ、剣士が剣を掲げる" width="768" />
   <br />
   <em>この戦闘のキャラクターと動作は pixel looks の出力です（1x でレンダリング、2 倍表示）：1x キャラクター 4 体（マスターは 33x55〜87x86）、image-to-video から読み戻した 14 セット・168 枚の動作。背後の背景は、生成した絵を 384x216・40 色に落としたものです。白いヒットフラッシュとスケルトンナイトのフェードはデモ側の演出です。</em>
 </p>
@@ -461,9 +461,9 @@ v0.7 は v0.6 の pixel looks のアップグレードです。同じデザイ�
 画像モデルに「ピクセルアート」を頼むと、描かれるのは「ピクセルのように見える絵」です。ブロックの大きさは不揃い（この絵では 15〜30 px）、小さなキャラクター 1 体に 88,410 色、輪郭はぼやけています。スプライトのサイズにそのまま縮小しても 1,033 色が残ります。hibit はそもそもピクセルアートを頼みません。**pixel looks** はその逆で、「好きなルックに沿った」クラシックな小さなスプライトのための経路です。ルックは言葉で説明せず、気に入ったスプライト 1 枚をキャスト全体の参考にして、モデルが描いた絵を本物のグリッドに読み戻します：絵自身のグリッドを見つけ、ブロックごとにフラットな 1 色を取り、キャラクターの比率を保ち、色数をパレットにまとめ、輪郭線をルールで閉じます。結果は数えられます：33x55 ピクセル、48 色、アルファは 0 か 255 のみ。
 
 <p align="center">
-  <img src="../../src/pixel-looks/kael-picture.png" alt="画像モデルが描いた銀髪の剣士" width="340" />
-  <img src="../../src/pixel-looks/kael-plain-resize.png" alt="同じ絵をそのまま 33x55 に縮小、7 倍表示" width="259" />
-  <img src="../../src/pixel-looks/kael-master.png" alt="同じ絵から作った 1x スプライト、7 倍表示" width="259" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-looks/kael-picture.png" alt="画像モデルが描いた銀髪の剣士" width="340" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-looks/kael-plain-resize.png" alt="同じ絵をそのまま 33x55 に縮小、7 倍表示" width="259" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-looks/kael-master.png" alt="同じ絵から作った 1x スプライト、7 倍表示" width="259" />
   <br />
   <em>左：モデルが描いた絵（1254x1254、キャラクターだけで 88,410 色）。中：そのまま 33x55 に縮小（1,033 色）。右：<code>pixel_look.py master</code>（33x55、48 色、半透明ピクセルなし）。</em>
 </p>
@@ -475,7 +475,7 @@ v0.7 は v0.6 の pixel looks のアップグレードです。同じデザイ�
 ## v0.5 の新機能：hibit、フラットな AI 画を本物のピクセルアートに
 
 <p align="center">
-  <img src="../../src/hibit/hibit-gameplay.gif" alt="Pip's Star Grove：キツネの魔法使い Pip が両側から這い寄る溶岩スライムに流れ星を落とし、コインが落ちる" width="960" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/hibit/hibit-gameplay.gif" alt="Pip's Star Grove：キツネの魔法使い Pip が両側から這い寄る溶岩スライムに流れ星を落とし、コインが落ちる" width="960" />
   <br />
   <em>Pip's Star Grove：hibit の出力だけで作った 1 画面のデモ。オートパイロットの実機プレイ（ネイティブ 480x270、2 倍表示）。エフェクト：Patch による <a href="https://github.com/patch-gg/pixelfx">pixelfx</a>（MIT）。</em>
 </p>
@@ -483,24 +483,24 @@ v0.7 は v0.6 の pixel looks のアップグレードです。同じデザイ�
 画像モデルに「ピクセルアート」を描かせないでください。**hibit** スタイルはモデルにフラットな線なしの絵を描かせ、ピクセルは後処理で作ります。キャラクターごとに元画素から学習した 1 つのパレット、8x8 の多数決縮小（混色しない）、ちらつきを抑えるヒステリシス、目のハイライトを残す掃除、二値アルファ、そしてキャラクター自身の色から取る 1 px のアウトライン（`--outline auto`、固定のオレンジは使いません）。
 
 <p align="center">
-  <img src="../../src/hibit/hibit-master-to-pixels.png" alt="Pip のフラットな原画、80 px の hibit 仕上げ（4 倍表示）と 17 色パレット" width="520" />
-  <img src="../../src/hibit/hibit-cast.gif" alt="Pip と溶岩スライムの各アクション、2 倍・実時間" width="360" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/hibit/hibit-master-to-pixels.png" alt="Pip のフラットな原画、80 px の hibit 仕上げ（4 倍表示）と 17 色パレット" width="520" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/hibit/hibit-cast.gif" alt="Pip と溶岩スライムの各アクション、2 倍・実時間" width="360" />
 </p>
 
 - **`master_still.py --finish hibit`**：フラットな線なしの原画。**`finish_frames.py hibit`** / **`sprite_set.py plan --finish hibit`**：パレット、多数決縮小、ヒステリシス、アウトライン（80 px、12 fps）。**`hibit_plate.py`**：480x270 の背景、14 色、シェードマップ付き。
 - **エフェクトは 2 ルート**（`fx_pixelfx.py check` が選択、指定があればそれが優先）：**A：Patch による [pixelfx](https://github.com/patch-gg/pixelfx) を推奨**（独立した MIT プロジェクト。各自 `git clone`、Node 18+ が必要。エフェクトごとに 16-91 フレーム、無料、`render` は `CREDITS.txt` を同梱）。**B：画像生成ルート**（2x2 のエフェクトシート → `process --scale-strategy registered` → `hibit_fx.py pixelize`、エフェクトごとに 4 フレーム、ゲームと同じ画風と配色）。
 
 <p align="center">
-  <img src="../../src/hibit/hibit-fx-pixelfx.gif" alt="ルート A：pixelfx のエフェクト" width="420" />
-  <img src="../../src/hibit/hibit-fx-imagegen.gif" alt="ルート B：画像生成のエフェクト" width="420" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/hibit/hibit-fx-pixelfx.gif" alt="ルート A：pixelfx のエフェクト" width="420" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/hibit/hibit-fx-imagegen.gif" alt="ルート B：画像生成のエフェクト" width="420" />
   <br />
-  <em>左：A（pixelfx）、右：B（画像生成）。50 秒のフルプレイ：<a href="../../src/hibit/pip-star-grove-pixelfx.mp4">pixelfx 版 MP4</a> · <a href="../../src/hibit/pip-star-grove-imagegen.mp4">画像生成版 MP4</a>。詳細は <a href="../pixel-styles.md#hibit-real-pixel-art-from-flat-ai-art-v05">English README</a>。</em>
+  <em>左：A（pixelfx）、右：B（画像生成）。50 秒のフルプレイ：<a href="https://github.com/0x0funky/agent-sprite-forge/blob/media/src/hibit/pip-star-grove-pixelfx.mp4">pixelfx 版 MP4</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/blob/media/src/hibit/pip-star-grove-imagegen.mp4">画像生成版 MP4</a>。詳細は <a href="../pixel-styles.md#hibit-real-pixel-art-from-flat-ai-art-v05">English README</a>。</em>
 </p>
 
 ## 0.4 の新機能：大型アップグレード
 
 <p align="center">
-  <img src="../../src/v040/asf-v040-teaser.gif" alt="Agent Sprite Forge 0.4 teaser" width="720" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/v040/asf-v040-teaser.gif" alt="Agent Sprite Forge 0.4 teaser" width="720" />
   <br />
   <em>0.4 ティザー：すべてのフレームが ASF の実際の出力です。</em>
 </p>

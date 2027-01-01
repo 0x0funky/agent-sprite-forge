@@ -1,9 +1,7 @@
-# Agent Sprite Forge
-
 Languages: [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体中文](./README.zh-CN.md) | [日本語](./README.ja.md) | [한국어](./README.ko.md) | [Français](./README.fr.md) | [Tiếng Việt](./README.vi.md) | [Türkçe](./README.tr.md)
 
 <p align="center">
-  <img src="./src/banner.png" alt="Agent Sprite Forge banner" width="900" />
+  <img src="./src/banner.png" alt="Agent Sprite Forge" width="840" />
 </p>
 
 <p align="center">
@@ -12,22 +10,16 @@ Languages: [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体�
 </p>
 
 <p align="center">
-  <strong>Agent skills that turn a request into 2D game art in the style you want: characters, moves, maps, and whole games you can play in the browser.</strong>
+  <strong>Agent skills that turn a request into 2D game art in the style you want: characters, moves, maps and playable games.</strong>
   <br />
   For Claude Code, Codex, Grok and Antigravity. <a href="#one-ai-subscription-is-enough">One AI subscription is enough</a>, and you need no API key.
+  <br />
+  <strong>Install</strong>, then open a new session and say what you want. <a href="#quickstart">Plugin and other ways</a>
 </p>
 
-<p align="center">
-  <a href="#one-fight-eight-styles">Eight styles</a> ·
-  <a href="#the-film-piece-by-piece">See it move</a> ·
-  <a href="#one-ai-subscription-is-enough">Which AI?</a> ·
-  <a href="#quickstart">Quickstart</a> ·
-  <a href="#what-it-makes">What it makes</a> ·
-  <a href="#what-to-say">Prompts</a> ·
-  <a href="#games-made-with-it">Games</a> ·
-  <a href="#all-pages">All pages</a> ·
-  <a href="./CHANGELOG.md">Changelog</a>
-</p>
+```bash
+npx skills add 0x0funky/agent-sprite-forge -g --skill "*" -a claude-code codex
+```
 
 https://github.com/user-attachments/assets/bb634632-095b-49b0-a449-2b556d8c60c4
 
@@ -46,8 +38,8 @@ https://github.com/user-attachments/assets/bb634632-095b-49b0-a449-2b556d8c60c4
 </p>
 
 <p align="center">
-  <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-en"><img src="./src/bones/giant.webp" alt="The game: a frame chooses the arm of a stone giant, a sword of light as long as the stage breaks it off, a small smith forges it, and the player is asked whether to take the new blade" width="410" /></a>
-  <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-en"><img src="./src/bones/beetle.webp" alt="The second boss, a beetle with a bookcase for a shell, sends a wave of glowing ink through a ruined library in the desert; then a storm of pages breaks it apart" width="410" /></a>
+  <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-en"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/bones/giant.webp" alt="The game: a frame chooses the arm of a stone giant, a sword of light as long as the stage breaks it off, a small smith forges it, and the player is asked whether to take the new blade" width="410" /></a>
+  <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-en"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/bones/beetle.webp" alt="The second boss, a beetle with a bookcase for a shell, sends a wave of glowing ink through a ruined library in the desert; then a storm of pages breaks it apart" width="410" /></a>
   <br />
   <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-en"><strong>▶ Play the game in the film: HUNDRED BONES, in your browser</strong></a>
   <br />
@@ -60,12 +52,21 @@ https://github.com/user-attachments/assets/bb634632-095b-49b0-a449-2b556d8c60c4
   <strong>Using ASF in your product?</strong> We can adapt and maintain it for you. <a href="https://x.com/0x0funky"><strong>Talk to us on X</strong></a> or write to <a href="mailto:hello@suixu.ai"><strong>hello@suixu.ai</strong></a>.
 </p>
 
+<p align="center">
+  <a href="#one-fight-eight-styles">Eight styles</a> ·
+  <a href="#the-film-piece-by-piece">See it move</a> ·
+  <a href="#one-ai-subscription-is-enough">Which AI?</a> ·
+  <a href="#what-to-say">Prompts</a> ·
+  <a href="#games-made-with-it">Games</a> ·
+  <a href="#all-pages">All pages</a>
+</p>
+
 ## One fight, eight styles
 
 Say which style your game should have, or show a picture of it. Here the same hunter meets the same beast in eight of them, and each style has its own figures, place, moves and effects.
 
 <p align="center">
-  <img src="./src/styles/fight-en.webp" alt="A hunter with a long blade runs at a huge bear with a stag's skull and antlers of ice, in front of a frozen waterfall. With every blow a ring opens, and inside it the same fight goes on in the next style: 8-bit, 16-bit, cute handheld, hi-bit, HD-2D, mobile RPG, black and white, ink" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/styles/fight-en.webp" alt="A hunter with a long blade runs at a huge bear with a stag's skull and antlers of ice, in front of a frozen waterfall. With every blow a ring opens, and inside it the same fight goes on in the next style: 8-bit, 16-bit, cute handheld, hi-bit, HD-2D, mobile RPG, black and white, ink" width="820" />
   <br />
   <strong>Every blow opens the next style</strong>
   <br />
@@ -73,8 +74,8 @@ Say which style your game should have, or show a picture of it. Here the same hu
 </p>
 
 <p align="center">
-  <img src="./src/styles/8-bit.webp" alt="The fight in 8-bit: a black sky, purple cliffs, a cyan icefall; the beast strikes, the hunter leaps away and answers with her blade" width="410" />
-  <img src="./src/styles/16-bit.webp" alt="The same fight in 16-bit: an evening sky, brown cliffs under snow, an icefall in many blues" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/styles/8-bit.webp" alt="The fight in 8-bit: a black sky, purple cliffs, a cyan icefall; the beast strikes, the hunter leaps away and answers with her blade" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/styles/16-bit.webp" alt="The same fight in 16-bit: an evening sky, brown cliffs under snow, an icefall in many blues" width="410" />
   <br />
   <strong>8-bit and 16-bit</strong>
   <br />
@@ -82,8 +83,8 @@ Say which style your game should have, or show a picture of it. Here the same hu
 </p>
 
 <p align="center">
-  <img src="./src/styles/handheld.webp" alt="The same fight for a small screen: the hunter has a big head, the beast is round and cream-coloured" width="410" />
-  <img src="./src/styles/hi-bit.webp" alt="The same fight in big, quiet pixels; the light of the camp fire moves over rock, snow and figures" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/styles/handheld.webp" alt="The same fight for a small screen: the hunter has a big head, the beast is round and cream-coloured" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/styles/hi-bit.webp" alt="The same fight in big, quiet pixels; the light of the camp fire moves over rock, snow and figures" width="410" />
   <br />
   <strong>Cute handheld, and hi-bit</strong>
   <br />
@@ -91,8 +92,8 @@ Say which style your game should have, or show a picture of it. Here the same hu
 </p>
 
 <p align="center">
-  <img src="./src/styles/hd-2d.webp" alt="The same fight on a stage with depth: a glowing icefall, dark pines, snow that blurs towards the front" width="410" />
-  <img src="./src/styles/mobile-rpg.webp" alt="The same fight in small pixels: long tufts of fur, leather straps, an icefall full of fine lines" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/styles/hd-2d.webp" alt="The same fight on a stage with depth: a glowing icefall, dark pines, snow that blurs towards the front" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/styles/mobile-rpg.webp" alt="The same fight in small pixels: long tufts of fur, leather straps, an icefall full of fine lines" width="410" />
   <br />
   <strong>HD-2D, and a mobile RPG</strong>
   <br />
@@ -100,8 +101,8 @@ Say which style your game should have, or show a picture of it. Here the same hu
 </p>
 
 <p align="center">
-  <img src="./src/styles/1-bit.webp" alt="The same fight in two colours, cream and a very dark blue" width="410" />
-  <img src="./src/styles/ink.webp" alt="The same fight as ink on paper, black and grey; the fire, the sash and the blow are red" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/styles/1-bit.webp" alt="The same fight in two colours, cream and a very dark blue" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/styles/ink.webp" alt="The same fight as ink on paper, black and grey; the fire, the sash and the blow are red" width="410" />
   <br />
   <strong>Black and white, and ink</strong>
   <br />
@@ -121,7 +122,7 @@ https://github.com/user-attachments/assets/2452fae0-4704-4f11-8a1f-2895732bad3b
 Everything the film at the top of the page shows, one piece at a time. The pictures move by themselves, so there is nothing to press. The art is from HUNDRED BONES, our game in the making; a script sets it up for the camera.
 
 <p align="center">
-  <img src="./src/film/layers-en.webp" alt="A boss fight under a full moon opens like a fan into eleven panes; each lights up in turn under its name, from the backdrop to the effects, then they close into one picture again" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/layers-en.webp" alt="A boss fight under a full moon opens like a fan into eleven panes; each lights up in turn under its name, from the backdrop to the effects, then they close into one picture again" width="820" />
   <br />
   <strong>One fight, eleven layers</strong>
   <br />
@@ -129,8 +130,8 @@ Everything the film at the top of the page shows, one piece at a time. The pictu
 </p>
 
 <p align="center">
-  <img src="./src/film/shrine-en.webp" alt="The same shrine with a red gate four times: as a painting, as grey depth, as coloured relief, and lit by the moon and its lamps" width="410" />
-  <img src="./src/film/library.webp" alt="A ruined library in the desert at sunset; the camera moves slowly towards its three arches" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/shrine-en.webp" alt="The same shrine with a red gate four times: as a painting, as grey depth, as coloured relief, and lit by the moon and its lamps" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/library.webp" alt="A ruined library in the desert at sunset; the camera moves slowly towards its three arches" width="410" />
   <br />
   <strong>Flat paintings, real light</strong>
   <br />
@@ -138,8 +139,8 @@ Everything the film at the top of the page shows, one piece at a time. The pictu
 </p>
 
 <p align="center">
-  <img src="./src/film/idle.webp" alt="The heroine stands on dark water before a huge moon with a glowing blade on her shoulder; her chest, hips, coat and hair move as she breathes" width="410" />
-  <img src="./src/film/outfits.webp" alt="Fifteen heroines in three rows, three outfits with five weapons each, all breathing" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/idle.webp" alt="The heroine stands on dark water before a huge moon with a glowing blade on her shoulder; her chest, hips, coat and hair move as she breathes" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/outfits.webp" alt="Fifteen heroines in three rows, three outfits with five weapons each, all breathing" width="410" />
   <br />
   <strong>Standing still, she breathes</strong>
   <br />
@@ -147,8 +148,8 @@ Everything the film at the top of the page shows, one piece at a time. The pictu
 </p>
 
 <p align="center">
-  <img src="./src/film/blows.webp" alt="The fifteen strike one weapon after another, then all leap into the night and land in gold and blue fire" width="410" />
-  <img src="./src/film/effects.webp" alt="Effects alone over dark water: rings of fire, crescents of light, a pillar of blue flame, explosions, a fan of pages and a falling sun" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/blows.webp" alt="The fifteen strike one weapon after another, then all leap into the night and land in gold and blue fire" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/effects.webp" alt="Effects alone over dark water: rings of fire, crescents of light, a pillar of blue flame, explosions, a fan of pages and a falling sun" width="410" />
   <br />
   <strong>Every weapon strikes its own way</strong>
   <br />
@@ -156,7 +157,7 @@ Everything the film at the top of the page shows, one piece at a time. The pictu
 </p>
 
 <p align="center">
-  <img src="./src/film/drawings.webp" alt="Eight drawings of a leap with a blade stand in an arc, then the heroine runs through them and strikes; the same with eight drawings of a hammer blow" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/drawings.webp" alt="Eight drawings of a leap with a blade stand in an arc, then the heroine runs through them and strikes; the same with eight drawings of a hammer blow" width="820" />
   <br />
   <strong>A move, drawing by drawing</strong>
   <br />
@@ -164,8 +165,8 @@ Everything the film at the top of the page shows, one piece at a time. The pictu
 </p>
 
 <p align="center">
-  <img src="./src/film/great-1.webp" alt="Six great moves against the stone giant at the shrine: a burning sword as long as the stage, a flash of cuts, a whirl of fire, a sword from the sky, a cut across the moon and a falling sun" width="410" />
-  <img src="./src/film/great-2.webp" alt="Four great moves against the beetle in the library: two crossing strokes of light, blades made of pages, one bright thrust and a storm of pages" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/great-1.webp" alt="Six great moves against the stone giant at the shrine: a burning sword as long as the stage, a flash of cuts, a whirl of fire, a sword from the sky, a cut across the moon and a falling sun" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/great-2.webp" alt="Four great moves against the beetle in the library: two crossing strokes of light, blades made of pages, one bright thrust and a storm of pages" width="410" />
   <br />
   <strong>Ten great moves</strong>
   <br />
@@ -173,8 +174,8 @@ Everything the film at the top of the page shows, one piece at a time. The pictu
 </p>
 
 <p align="center">
-  <img src="./src/film/colossus.webp" alt="The stone giant sleeps, wakes and stands; its arm with the pillar, the roof of its lamp and a leg break off one after another, and each time it stands differently" width="410" />
-  <img src="./src/film/colossus-attacks.webp" alt="The giant slams down its pillar, stamps a line of blue fire along the ground, fires a beam, charges, and calls up pillars of blue flame" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/colossus.webp" alt="The stone giant sleeps, wakes and stands; its arm with the pillar, the roof of its lamp and a leg break off one after another, and each time it stands differently" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/colossus-attacks.webp" alt="The giant slams down its pillar, stamps a line of blue fire along the ground, fires a beam, charges, and calls up pillars of blue flame" width="410" />
   <br />
   <strong>Lantern Colossus</strong>
   <br />
@@ -182,8 +183,8 @@ Everything the film at the top of the page shows, one piece at a time. The pictu
 </p>
 
 <p align="center">
-  <img src="./src/film/beetle.webp" alt="The beetle with a bookcase for a shell loses its horn, then a foreleg, then a door of the bookcase" width="410" />
-  <img src="./src/film/beetle-attacks.webp" alt="The beetle thrusts its horn, stamps up sand, opens its bookcase and swallows books, charges, and raises a wave of glowing ink" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/beetle.webp" alt="The beetle with a bookcase for a shell loses its horn, then a foreleg, then a door of the bookcase" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/beetle-attacks.webp" alt="The beetle thrusts its horn, stamps up sand, opens its bookcase and swallows books, charges, and raises a wave of glowing ink" width="410" />
   <br />
   <strong>Inkhorn Beetle</strong>
   <br />
@@ -191,8 +192,8 @@ Everything the film at the top of the page shows, one piece at a time. The pictu
 </p>
 
 <p align="center">
-  <img src="./src/film/gear.webp" alt="Five weapons land upright in the water one after another, then 24 small icons appear above them" width="410" />
-  <img src="./src/film/companions.webp" alt="Nine small companions on the water, among them a stone fox, a stone hawk, a lamp spirit, a paper dragon and a little smith; one after another they attack" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/gear.webp" alt="Five weapons land upright in the water one after another, then 24 small icons appear above them" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/companions.webp" alt="Nine small companions on the water, among them a stone fox, a stone hawk, a lamp spirit, a paper dragon and a little smith; one after another they attack" width="410" />
   <br />
   <strong>Gear and companions</strong>
   <br />
@@ -200,7 +201,7 @@ Everything the film at the top of the page shows, one piece at a time. The pictu
 </p>
 
 <p align="center">
-  <img src="./src/film/everyone.webp" alt="Forty-six figures in rows on the water, beetles, stone giants, heroines and companions, all breathing; the lights go out and come back row by row" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/everyone.webp" alt="Forty-six figures in rows on the water, beetles, stone giants, heroines and companions, all breathing; the lights go out and come back row by row" width="820" />
   <br />
   <strong>46 idles, all breathing at once</strong>
   <br />
@@ -214,7 +215,7 @@ Codex, Grok or Antigravity can each do it alone. Claude Code directs very well b
 Here four set-ups got the same finished sprite and the same request, a flying side kick. All they had to go by was ASF's guides:
 
 <p align="center">
-  <img src="./src/which-ai/fighters.webp" alt="A fighter with a long turquoise braid leaps and kicks a straw post in two, four times over: made by Codex, by Grok, by Claude with Codex, and by Claude with Codex and Grok; first at game speed, then slowly" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/which-ai/fighters.webp" alt="A fighter with a long turquoise braid leaps and kicks a straw post in two, four times over: made by Codex, by Grok, by Claude with Codex, and by Claude with Codex and Grok; first at game speed, then slowly" width="820" />
 </p>
 
 | You have | Who does what | This kick and a run took |
@@ -228,7 +229,7 @@ Here four set-ups got the same finished sprite and the same request, a flying si
 One sentence is enough as well. Each of these two otters, sprite and blow, was made by one AI alone from *"A stout otter lumberjack in a checked shirt with a big axe, true pixel art for a side-view action game: standing and breathing, and one heavy blow with the axe."*
 
 <p align="center">
-  <img src="./src/which-ai/otters.webp" alt="Two otter lumberjacks in checked shirts split a log with an axe: the one by Codex is broad and wears a yellow cap, the one by Grok is slim with a bare head" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/which-ai/otters.webp" alt="Two otter lumberjacks in checked shirts split a log with an axe: the one by Codex is broad and wears a yellow cap, the one by Grok is slim with a bare head" width="820" />
   <br />
   <sub>Codex: 5 pictures, 13 minutes. Grok: 6 pictures and a clip, 30 minutes.</sub>
 </p>
@@ -249,6 +250,15 @@ every drawing clean on the sprite's own dots. Show me the frames you chose befor
 
 **1. Install.** Pick one.
 
+**All four agents at once** (needs [Node.js](https://nodejs.org/))
+
+```bash
+npx skills add 0x0funky/agent-sprite-forge -g --skill "*" -a claude-code codex
+python -m pip install "numpy>=1.26" "Pillow>=10.1" "scipy>=1.11"
+```
+
+Grok and Antigravity read the same folder as Codex (`~/.agents/skills`).
+
 **Claude Code (plugin)**
 
 ```bash
@@ -265,14 +275,7 @@ codex plugin add agent-sprite-forge@agent-sprite-forge
 python -m pip install "numpy>=1.26" "Pillow>=10.1" "scipy>=1.11"
 ```
 
-**Manual install (Codex, Grok or Antigravity)**
-
-```bash
-git clone https://github.com/0x0funky/agent-sprite-forge.git
-cd agent-sprite-forge
-python -m pip install -r requirements.txt
-python tools/install_skills.py --apply --host codex    # Grok: --host grok   Antigravity: --host agents
-```
+Without Node.js, or for one project only: [other ways](./docs/tools.md#install).
 
 **2. Open a new session** and say what you want. The agent paints with the Codex, Antigravity or Grok CLI you are signed in to; [API keys](./docs/routes-and-keys.md#setting-api-keys) are optional.
 
@@ -285,14 +288,14 @@ python tools/install_skills.py --apply --host codex    # Grok: --host grok   Ant
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="./src/motion/fox.webp" alt="A white-haired swordswoman with fox ears crouches on a wooden walkway in a bamboo wood under a full moon, leaps and brings her sword down; then the same leap again, slower" width="400" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/fox.webp" alt="A white-haired swordswoman with fox ears crouches on a wooden walkway in a bamboo wood under a full moon, leaps and brings her sword down; then the same leap again, slower" width="400" />
       <br />
       <strong><a href="./docs/moves-things-directions.md#how-a-move-is-painted">Moves from words</a></strong>
       <br />
       <sub>Say what happens; the image model designs the key drawings and what lies between them. No video clip, no skeleton.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="./src/motion/things.webp" alt="A food cart with a striped awning and a well with a red roof turn on a paved square while a lamp circles them; both burst into pieces and come together again" width="400" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/things.webp" alt="A food cart with a striped awning and a well with a red roof turn on a paved square while a lamp circles them; both burst into pieces and come together again" width="400" />
       <br />
       <strong><a href="./docs/moves-things-directions.md#how-a-thing-is-made">Things that turn, take light and break</a></strong>
       <br />
@@ -301,14 +304,14 @@ python tools/install_skills.py --apply --host codex    # Grok: --host grok   Ant
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="./src/motion/ways.webp" alt="The same young smith in a red headscarf eight times in a ring, walking in eight directions at once, while one lamp goes round among them" width="400" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/ways.webp" alt="The same young smith in a red headscarf eight times in a ring, walking in eight directions at once, while one lamp goes round among them" width="400" />
       <br />
       <strong><a href="./docs/moves-things-directions.md">Eight directions</a></strong>
       <br />
       <sub>Small figures for maps seen from above, standing and walking.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="./src/playable/painter-grass.webp" alt="The painter hunts an otter through tall grass that bends away from her, past hay bales, lupins and a tree with a kite caught in it" width="400" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/painter-grass.webp" alt="The painter hunts an otter through tall grass that bends away from her, past hay bales, lupins and a tree with a kite caught in it" width="400" />
       <br />
       <strong><a href="./docs/playable-games.md">Living maps and playable games</a></strong>
       <br />
@@ -317,14 +320,14 @@ python tools/install_skills.py --apply --host codex    # Grok: --host grok   Ant
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="./src/v040/aria-in-scene.gif" alt="Aria runs across a generated meadow, stops for a sword thrust and runs on" width="400" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/v040/aria-in-scene.gif" alt="Aria runs across a generated meadow, stops for a sword thrust and runs on" width="400" />
       <br />
       <strong><a href="./docs/sprite-sets.md">A whole set from one still</a></strong>
       <br />
       <sub>You approve one picture; idle, walk, run, attack, jump and hurt follow, one clip each. HD or pixel.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="./src/pixel-v07/cast.gif" alt="A shrine guardian with a katana, a wandering swordswoman, Forge Bot with its hammer and a tanuki spirit with a straw hat stand on a battle field at sunset and idle: their bodies rise and settle by one pixel while hair, ribbons, an antenna and a tail sway" width="400" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/cast.gif" alt="A shrine guardian with a katana, a wandering swordswoman, Forge Bot with its hammer and a tanuki spirit with a straw hat stand on a battle field at sunset and idle: their bodies rise and settle by one pixel while hair, ribbons, an antenna and a tail sway" width="400" />
       <br />
       <strong><a href="./docs/pixel-styles.md">Real pixels from AI pictures</a></strong>
       <br />
@@ -383,17 +386,17 @@ Three things to know. Look at hands and faces yourself: the tools cannot judge t
 The game in the film is ours, [HUNDRED BONES](https://bones.suixu.ai/?lang=en&from=readme-en): you choose which part of a boss to break off, forge it, and fight the next one with it. So are the three below: an HD-2D boss battle, a side-scroller on a rainy harbour street, and a living map with a small story ([how they were made](./docs/playable-games.md)). Yours will not look like them, because ASF has [no look of its own](./docs/playable-games.md#your-world-not-ours).
 
 <p align="center">
-  <img src="./src/playable/giant.webp" alt="A fox swordswoman sends three fox fires at a giant made of a stone lantern; its arm breaks off with the pillar it held, so it breathes blue fire instead, and she jumps over it and strikes back" width="410" />
-  <img src="./src/playable/street.webp" alt="A courier boy in a yellow raincoat runs along a harbour street on a rainy night and fights frogs and a lantern ghost with his umbrella, past a tea house and a shop with a striped awning" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/giant.webp" alt="A fox swordswoman sends three fox fires at a giant made of a stone lantern; its arm breaks off with the pillar it held, so it breathes blue fire instead, and she jumps over it and strikes back" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/street.webp" alt="A courier boy in a yellow raincoat runs along a harbour street on a rainy night and fights frogs and a lantern ghost with his umbrella, past a tea house and a shop with a striped awning" width="410" />
   <br />
-  <img src="./src/playable/painter-day.webp" alt="A little painter with a straw hat and a big brush crosses a wooden bridge below a waterfall, paints a trail along a meadow path and wades through tall grass that gives way to her" width="410" />
-  <img src="./src/playable/painter-night.webp" alt="In a dark forest the painter draws light at the feet of lantern flowers; they open and glow, and the colours come back round them" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/painter-day.webp" alt="A little painter with a straw hat and a big brush crosses a wooden bridge below a waterfall, paints a trail along a meadow path and wades through tall grass that gives way to her" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/painter-night.webp" alt="In a dark forest the painter draws light at the feet of lantern flowers; they open and glow, and the colours come back round them" width="410" />
   <br />
   ▶ More films: <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0">what is new in v1.1 (75 s)</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.2">what each AI can do (66 s)</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">these three games (1:43)</a>
 </p>
 
 <p align="center">
-  <a href="./docs/showcase.md"><img src="./src/which-ai/earlier.webp" alt="Three earlier pieces: a fox mage between glowing lava rocks, a tower-defence map with a river, a small party facing an ice dragon in a ruined castle" width="820" /></a>
+  <a href="./docs/showcase.md"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/which-ai/earlier.webp" alt="Three earlier pieces: a fox mage between glowing lava rocks, a tower-defence map with a river, a small party facing an ice dragon in a ruined castle" width="820" /></a>
   <br />
   <a href="./docs/showcase.md">Earlier games and pieces →</a>
 </p>
@@ -408,7 +411,7 @@ The game in the film is ours, [HUNDRED BONES](https://bones.suixu.ai/?lang=en&fr
 | [Pixel styles](./docs/pixel-styles.md) | Eight styles of one fight, real pixels (v0.7), pixel looks (v0.6), hibit and its effects (v0.5) |
 | [One still, a whole set of actions](./docs/sprite-sets.md) | The way by clips (v0.4), step by step, and engine exports |
 | [Maps](./docs/maps.md) | Kinds of maps, checks, exports |
-| [Routes, providers and API keys](./docs/routes-and-keys.md) | Which image and video models are used, in which order; keys; spending |
+| [Routes, providers and API keys](./docs/routes-and-keys.md), [privacy](./docs/privacy.md) | Which image and video models are used, in which order; keys; spending |
 | [Install, skills, tools, requirements](./docs/tools.md) | Everything that is in the box |
 | [Suggested prompts](./docs/prompts.md) | To copy |
 | [Games and pieces from earlier releases](./docs/showcase.md) | Prototypes, effect sheets, art drawn by code |
@@ -418,7 +421,7 @@ The game in the film is ours, [HUNDRED BONES](https://bones.suixu.ai/?lang=en&fr
 
 **License:** MIT, see [LICENSE](./LICENSE). It covers this repository's code and documentation, not what you generate with it: pictures and videos from an AI model are subject to that provider's terms. Do not trace or prompt for characters or people you do not own.
 
-**Third parties:** the optional pixel effects route runs [pixelfx](https://github.com/patch-gg/pixelfx) by Patch, a separate MIT project that you clone yourself; it is not bundled here. Every render writes a `CREDITS.txt`: keep it with the frames and credit pixelfx in your game. pixelfx in turn credits Sprite Fusion's pixel-art VFX by Hugo Duprez (MIT) and Hollow Crown by rehan-remade (MIT). The effects in our hibit pictures are credited in [CREDITS-pixelfx.txt](./src/hibit/CREDITS-pixelfx.txt). All details: [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
+**Third parties:** the optional pixel effects route runs [pixelfx](https://github.com/patch-gg/pixelfx) by Patch, a separate MIT project that you clone yourself; it is not bundled here. Every render writes a `CREDITS.txt`: keep it with the frames and credit pixelfx in your game. pixelfx in turn credits Sprite Fusion's pixel-art VFX by Hugo Duprez (MIT) and Hollow Crown by rehan-remade (MIT). The effects in our hibit pictures are credited in [CREDITS-pixelfx.txt](https://github.com/0x0funky/agent-sprite-forge/blob/media/src/hibit/CREDITS-pixelfx.txt). All details: [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
 
 ## Star history
 

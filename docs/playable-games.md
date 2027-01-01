@@ -5,7 +5,7 @@
 ASF used to hand you parts: sprites, maps, loops. Now your agent can also build three complete things: **an HD-2D boss battle**, **a side-scrolling level with real depth** and **a living map seen from above**. Each one is a single HTML file: open it in a browser and play. A film to post is recorded from the same page. The three games below are our own; they show how far this can go, and the tools grew out of them.
 
 <p align="center">
-  <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0"><img src="../src/playable/film-poster-en.webp" alt="The last picture of the film: a big golden 1.0 in front of a shrine at night, with the stone giant, the tree bear, the heroes of the games and the robot blacksmith" width="820" /></a>
+  <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/film-poster-en.webp" alt="The last picture of the film: a big golden 1.0 in front of a shrine at night, with the stone giant, the tree bear, the heroes of the games and the robot blacksmith" width="820" /></a>
   <br />
   <em>▶ <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">Watch the v1.0 film</a> (1 min 43 s). Its game scenes are recorded from the running games.</em>
 </p>
@@ -20,14 +20,14 @@ ASF used to hand you parts: sprites, maps, loops. Now your agent can also build 
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="../src/playable/nine-tails.webp" alt="The fox swordswoman calls a great nine-tailed fox of fire that runs through the stone giant and brings it down" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/nine-tails.webp" alt="The fox swordswoman calls a great nine-tailed fox of fire that runs through the stone giant and brings it down" width="410" />
       <br />
       <strong>The finishing move</strong>
       <br />
       <sub>Every pose of a big move is painted on its own, guided by the key moments of a video clip.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="../src/playable/library.webp" alt="In a ruined desert library at sunset, fox fires blow open the bookcase doors on the back of a giant beetle" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/library.webp" alt="In a ruined desert library at sunset, fox fires blow open the bookcase doors on the back of a giant beetle" width="410" />
       <br />
       <strong>A second battle: the library in the desert</strong>
       <br />
@@ -36,14 +36,14 @@ ASF used to hand you parts: sprites, maps, loops. Now your agent can also build 
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="../src/playable/rooftops.webp" alt="The courier glides on his open umbrella over dark water in front of a full moon, lands on a roof and strikes a lantern ghost" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/rooftops.webp" alt="The courier glides on his open umbrella over dark water in front of a full moon, lands on a roof and strikes a lantern ghost" width="410" />
       <br />
       <strong>Across the water</strong>
       <br />
       <sub>Run, jump, glide on the open umbrella. The town, the hills, the moon and the clouds each move at their own distance.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="../src/playable/boss.webp" alt="The courier fights a huge anglerfish on a pier in front of an old gate; a burst of light flashes when it bites into his umbrella" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/boss.webp" alt="The courier fights a huge anglerfish on a pier in front of an old gate; a burst of light flashes when it bites into his umbrella" width="410" />
       <br />
       <strong>The boss at the end of the street</strong>
       <br />
@@ -52,14 +52,14 @@ ASF used to hand you parts: sprites, maps, loops. Now your agent can also build 
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="../src/playable/painter-grass.webp" alt="The painter hunts an otter through tall grass that bends away from her, past hay bales, lupins and a tree with a kite caught in it" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/painter-grass.webp" alt="The painter hunts an otter through tall grass that bends away from her, past hay bales, lupins and a tree with a kite caught in it" width="410" />
       <br />
       <strong>Through the tall grass</strong>
       <br />
       <sub>Every clump bends from its own root, with the wind and away from her.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="../src/playable/painter-home.webp" alt="The village at night: windows and lamps glow, the people stand round the well, a waterfall falls in the dark" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/painter-home.webp" alt="The village at night: windows and lamps glow, the people stand round the well, a waterfall falls in the dark" width="410" />
       <br />
       <strong>The same village at night</strong>
       <br />
@@ -75,12 +75,12 @@ The games above are not templates. ASF has no look of its own: its guides hold n
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="../src/playable/yours-manner-poster.webp" alt="The ship house and the crane in soft grey tones without any outline, a runner in a saffron coat" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-manner-poster.webp" alt="The ship house and the crane in soft grey tones without any outline, a runner in a saffron coat" width="410" />
       <br />
       <strong>Poster paint</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../src/playable/yours-manner-linocut.webp" alt="The same place as a print: black seams, cut notches, bare paper for snow, one orange coat" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-manner-linocut.webp" alt="The same place as a print: black seams, cut notches, bare paper for snow, one orange coat" width="410" />
       <br />
       <strong>A linocut in three inks</strong>
       <br />
@@ -89,12 +89,12 @@ The games above are not templates. ASF has no look of its own: its guides hold n
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="../src/playable/yours-manner-toy.webp" alt="The same place as chunky painted toys on cobalt blue" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-manner-toy.webp" alt="The same place as chunky painted toys on cobalt blue" width="410" />
       <br />
       <strong>Painted wooden toys</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../src/playable/yours-manner-wool.webp" alt="The same place in rows of woollen stitches" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-manner-wool.webp" alt="The same place in rows of woollen stitches" width="410" />
       <br />
       <strong>Wool on cloth</strong>
     </td>
@@ -106,21 +106,21 @@ Does that hold up? Three fresh agents each got one short request and these guide
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="../src/playable/yours-desert.webp" alt="A desert market at noon in bleached colours: a girl in a pomegranate-red coat with a white pigeon on her head walks past a channel with melons in it, a camel and a melon stall" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-desert.webp" alt="A desert market at noon in bleached colours: a girl in a pomegranate-red coat with a white pigeon on her head walks past a channel with melons in it, a camel and a melon stall" width="270" />
       <br />
       <strong>“a desert market at noon”</strong>
       <br />
       <sub>22 pictures, 36 minutes</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../src/playable/yours-snow.webp" alt="A harbour in the snow drawn like a linocut: a runner in an orange coat passes houses that are ships turned over, lamps frozen into ice and a crane" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-snow.webp" alt="A harbour in the snow drawn like a linocut: a runner in an orange coat passes houses that are ships turned over, lamps frozen into ice and a crane" width="270" />
       <br />
       <strong>“a harbour in the snow”</strong>
       <br />
       <sub>26 pictures, 35 minutes</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../src/playable/yours-sea.webp" alt="A city under the sea in deep blue-green: a small diver with a vermilion float on the back walks between lime-washed houses, a mill turned by the current and a net of light on the sand" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-sea.webp" alt="A city under the sea in deep blue-green: a small diver with a vermilion float on the back walks between lime-washed houses, a mill turned by the current and a net of light on the sand" width="270" />
       <br />
       <strong>“a city under the sea”</strong>
       <br />
@@ -134,7 +134,7 @@ And the same sentence, given three times? In the first round, two of the three v
 Another sentence, “Make me a small island that I can walk around on in the browser”, again went to three fresh agents, one per row. Before anything is built, you choose from four pictures like these:
 
 <p align="center">
-  <img src="../src/playable/yours-islands.webp" alt="Twelve small pictures in three rows. First row: an island of seabirds with a hut of planks under a thick roof of dried eelgrass. Second row: an island built of nothing but roof tiles, with the stump of a bridge. Third row: a burial island of riveted ship's plates. The four pictures of a row show the same place in four different manners" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-islands.webp" alt="Twelve small pictures in three rows. First row: an island of seabirds with a hut of planks under a thick roof of dried eelgrass. Second row: an island built of nothing but roof tiles, with the stump of a bridge. Third row: a burial island of riveted ship's plates. The four pictures of a row show the same place in four different manners" width="820" />
 </p>
 
 Some things do stay the same: wind, water and lamps are the same code in every project, and the paintings come from the same image model. What the agents were asked, what they made and which faults they found in the tools (fixed since) is written down [here](./worlds-2026-12-24.md).
@@ -144,24 +144,24 @@ Some things do stay the same: wind, water and lamps are the same code in every p
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="../src/playable/map-plan.png" alt="A map in five flat colours: ways, a square, a cliff, vegetable beds and a brook in pure blue" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/map-plan.png" alt="A map in five flat colours: ways, a square, a cliff, vegetable beds and a brook in pure blue" width="410" />
       <br />
       <strong>1. The plan, drawn by the agent</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../src/playable/map-ground.webp" alt="The same map as painted ground: meadow, dirt ways, a paved square, a cliff; the brook still blue" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/map-ground.webp" alt="The same map as painted ground: meadow, dirt ways, a paved square, a cliff; the brook still blue" width="410" />
       <br />
       <strong>2. The ground, painted over it</strong>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="../src/playable/map-things.webp" alt="Eighteen small things on magenta: barrels, crates, baskets, flower pots, a beehive, a birdhouse, a scarecrow" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/map-things.webp" alt="Eighteen small things on magenta: barrels, crates, baskets, flower pots, a beehive, a birdhouse, a scarecrow" width="410" />
       <br />
       <strong>3. What stands on it, painted one by one</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../src/playable/map-in-the-game.webp" alt="The game: the painter walks over the bridge, the water runs below it, sun falls through the trees on the path" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/map-in-the-game.webp" alt="The game: the painter walks over the bridge, the water runs below it, sun falls through the trees on the path" width="410" />
       <br />
       <strong>4. In the game</strong>
     </td>
@@ -175,24 +175,24 @@ The plan costs nothing, so the agent redraws it until the paths are right. Then 
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="../src/playable/front-painting.png" alt="A lantern maker's shop painted as a flat front in even light, on magenta" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/front-painting.png" alt="A lantern maker's shop painted as a flat front in even light, on magenta" width="410" />
       <br />
       <strong>1. The front, painted in even light</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../src/playable/front-depth.png" alt="The same shop in flat greys: the lanterns and the edges of the roofs nearly white, the room behind them nearly black" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/front-depth.png" alt="The same shop in flat greys: the lanterns and the edges of the roofs nearly white, the room behind them nearly black" width="410" />
       <br />
       <strong>2. Its depth: brighter is nearer</strong>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="../src/playable/front-light.png" alt="The same picture in black with only the window panes and the lanterns left" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/front-light.png" alt="The same picture in black with only the window panes and the lanterns left" width="410" />
       <br />
       <strong>3. Only what glows</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../src/playable/front-in-the-game.webp" alt="The shop in the game at night: its lanterns glow in front of the dark room and shine on the wet boards, rain falls, crates and a jar of umbrellas stand before it" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/front-in-the-game.webp" alt="The shop in the game at night: its lanterns glow in front of the dark room and shine on the wet boards, rain falls, crates and a jar of umbrellas stand before it" width="410" />
       <br />
       <strong>4. In the game</strong>
     </td>
@@ -204,13 +204,13 @@ The same image model paints all three, and they line up exactly, so nothing is m
 ## Attacks without broken frames
 
 <p align="center">
-  <img src="../src/playable/strike-torn.png" alt="Four frames of an umbrella strike, twice. Above: smeared faces, a coat dissolving into brown spots, white arcs. Below: the same four moments, whole and clean" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/strike-torn.png" alt="Four frames of an umbrella strike, twice. Above: smeared faces, a coat dissolving into brown spots, white arcs. Below: the same four moments, whole and clean" width="820" />
   <br />
   <em>Four frames of one attack. Top: as the video model made them, with smeared faces, a bag that dissolves and white arcs nobody asked for. Bottom: the same moments, repainted and read back on the sprite's own pixel grid.</em>
 </p>
 
 <p align="center">
-  <img src="../src/playable/strike.webp" alt="The whole strike side by side: the clip alone on the left, repaired on the right" width="640" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/strike.webp" alt="The whole strike side by side: the clip alone on the left, repaired on the right" width="640" />
   <br />
   <em>The whole attack at half speed: the clip alone on the left, repaired on the right. The other eight frames are the clip's own.</em>
 </p>

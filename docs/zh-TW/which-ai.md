@@ -18,13 +18,13 @@ ASF 是一套說明書加工具。做一個角色，要有人指揮（規劃、�
 一張做好的 sprite，51 x 90 像素；一個需求：飛踢和跑步。
 
 <p align="center">
-  <img src="../../src/which-ai/fighters.webp" alt="綁著青綠色長辮子的格鬥家躍起，把稻草樁踢成兩截，同一招四個版本：Codex、Grok、Claude 加 Codex、Claude 加 Codex 加 Grok；先是遊戲速度，再慢慢放一次" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/which-ai/fighters.webp" alt="綁著青綠色長辮子的格鬥家躍起，把稻草樁踢成兩截，同一招四個版本：Codex、Grok、Claude 加 Codex、Claude 加 Codex 加 Grok；先是遊戲速度，再慢慢放一次" width="820" />
   <br />
   <sub>先是遊戲速度，再慢慢放一次。舞台、木樁、燈光、打擊特效、慢動作是我們加的。</sub>
 </p>
 
 <p align="center">
-  <img src="../../src/which-ai/run-and-kick.webp" alt="四種組合的跑步和飛踢，並排站在素色地面上" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/which-ai/run-and-kick.webp" alt="四種組合的跑步和飛踢，並排站在素色地面上" width="820" />
   <br />
   <sub>Agent 交出來的跑步和飛踢，原樣，遊戲速度。</sub>
 </p>
@@ -48,7 +48,7 @@ ASF 是一套說明書加工具。做一個角色，要有人指揮（規劃、�
 Claude Code 指揮，Grok 示範動作，Codex 畫圖。拿跑步的其中一格來看，從影片到遊戲：
 
 <p align="center">
-  <img src="../../src/which-ai/how-best.webp" alt="同一個跑步姿勢的四個階段：影片裡的一格，粉紅底、邊緣破碎；照 sprite 的點數做的草稿，一條腿紫色、一條腿粉紅色；畫乾淨的版本；最後是角色原本顏色、站在地上的成品" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/which-ai/how-best.webp" alt="同一個跑步姿勢的四個階段：影片裡的一格，粉紅底、邊緣破碎；照 sprite 的點數做的草稿，一條腿紫色、一條腿粉紅色；畫乾淨的版本；最後是角色原本顏色、站在地上的成品" width="820" />
 </p>
 
 1. **Grok 用做好的 sprite 拍一段影片。** 影片知道身體怎麼動，但動得快的瞬間會糊掉、破掉。
@@ -75,7 +75,7 @@ every drawing clean on the sprite's own dots. Show me the frames you chose befor
 這次不給 sprite，只給一句話：*"A stout otter lumberjack in a checked shirt with a big axe, true pixel art for a side-view action game: standing and breathing, and one heavy blow with the axe."* Codex 和 Grok 各自從頭做到尾。
 
 <p align="center">
-  <img src="../../src/which-ai/otters.webp" alt="兩隻穿格子襯衫的水獺伐木工用斧頭劈開木頭：Codex 做的比較壯、戴黃帽子，Grok 做的比較瘦、沒戴帽子" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/which-ai/otters.webp" alt="兩隻穿格子襯衫的水獺伐木工用斧頭劈開木頭：Codex 做的比較壯、戴黃帽子，Grok 做的比較瘦、沒戴帽子" width="820" />
 </p>
 
 - **Codex，13 分鐘**：水獺 85 x 70 像素，用了 2 張圖；揮斧 12 格，1.08 秒，用了 3 張圖。*缺點：* 舉到最高時遠側的手看起來拉長了，手套遮住眼睛。
@@ -90,14 +90,14 @@ every drawing clean on the sprite's own dots. Show me the frames you chose befor
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/motion/robot-1.webp" alt="生鏽的機器人雙手舉起大鎚，重重敲在地上" width="400" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/robot-1.webp" alt="生鏽的機器人雙手舉起大鎚，重重敲在地上" width="400" />
       <br />
       <strong>Claude Code 指揮，Codex 畫</strong>
       <br />
       <sub>17 格，10 張圖，64 分鐘。動作最大；大部分時間花在修圖。</sub>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/motion/robot-2.webp" alt="生鏽的機器人雙手舉起大鎚，重重敲在地上" width="400" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/robot-2.webp" alt="生鏽的機器人雙手舉起大鎚，重重敲在地上" width="400" />
       <br />
       <strong>只用 Codex</strong>
       <br />
@@ -106,14 +106,14 @@ every drawing clean on the sprite's own dots. Show me the frames you chose befor
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/motion/robot-3.webp" alt="生鏽的機器人雙手舉起大鎚，重重敲在地上" width="400" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/robot-3.webp" alt="生鏽的機器人雙手舉起大鎚，重重敲在地上" width="400" />
       <br />
       <strong>只用 Antigravity</strong>
       <br />
       <sub>8 格，2 張圖，23 分鐘。之後生圖額度用完，所以關鍵姿勢之間沒有中間格。</sub>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/which-ai/robot-grok.webp" alt="生鏽的機器人把大鎚往後甩過頭頂，再敲在腳前的地上" width="400" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/which-ai/robot-grok.webp" alt="生鏽的機器人把大鎚往後甩過頭頂，再敲在腳前的地上" width="400" />
       <br />
       <strong>只用 Grok</strong>
       <br />
@@ -129,21 +129,21 @@ every drawing clean on the sprite's own dots. Show me the frames you chose befor
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="../../src/motion/codex-1.webp" alt="女巫把掃帚往後甩過帽子，向前跨一大步，往右邊遠處打下去" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/codex-1.webp" alt="女巫把掃帚往後甩過帽子，向前跨一大步，往右邊遠處打下去" width="270" />
       <br />
       <strong>女巫和掃帚</strong>
       <br />
       <sub>13 格，5 張圖，11 分鐘。收招時掃帚短了一點。</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../../src/motion/codex-2.webp" alt="有黃銅箍的船用大砲轉一圈，炸成碎片，再合回來" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/codex-2.webp" alt="有黃銅箍的船用大砲轉一圈，炸成碎片，再合回來" width="270" />
       <br />
       <strong>船用大砲</strong>
       <br />
       <sub>一張圖做出 32 個角度和 16 塊碎片，6 分鐘。砲管上留著幾個黑點。</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../../src/motion/codex-3.webp" alt="橘色面罩的太空人排成兩排共八個，同時往八個方向走" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/codex-3.webp" alt="橘色面罩的太空人排成兩排共八個，同時往八個方向走" width="270" />
       <br />
       <strong>太空人</strong>
       <br />

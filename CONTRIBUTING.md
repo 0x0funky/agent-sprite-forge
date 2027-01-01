@@ -19,5 +19,6 @@ Thank you for wanting to help. There is little time for reviews here, so please 
 2. Say what you ran and what you did not. If a paid model or an engine is involved, say whether you really tried it there. AI help is fine; the report should be yours.
 3. Run the tests: `python -m pip install -r requirements-dev.txt`, then `python -m pytest -q`. If you changed a page, also `python tools/check_links.py`.
 4. Code that several skills share is edited in `shared/` and copied with `python tools/vendor_sync.py --write`.
+5. No pictures for the README or the docs in this branch: everybody who installs the skills downloads it. They are on the branch [`media`](https://github.com/0x0funky/agent-sprite-forge/tree/media).
 
 Pull requests are tested together and go in with a release, so an answer can take a while. If yours is closed and you do meet the fault in your own game, say so there, with the picture or the command, and it will be opened again.

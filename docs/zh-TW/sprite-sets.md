@@ -13,14 +13,14 @@
 <table>
   <tr>
     <td align="center" width="30%">
-      <img src="../../src/v040/aria-master.png" alt="Aria 的核准原畫：短黑髮、青綠斗篷、紅色長圍巾的年輕女劍士，側面朝右" width="250" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/v040/aria-master.png" alt="Aria 的核准原畫：短黑髮、青綠斗篷、紅色長圍巾的年輕女劍士，側面朝右" width="250" />
       <br />
       <strong>1. 一張核准的原畫</strong>
       <br />
       <sub>由本機 Codex CLI（<code>image_gen</code>）生成，三張候選中的第 1 張。</sub>
     </td>
     <td align="center" width="70%">
-      <img src="../../src/v040/aria-set.gif" alt="Aria 的六個動作以真實時間播放：idle、走路、跑步循環，攻擊、跳躍、受擊單次動作" width="600" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/v040/aria-set.gif" alt="Aria 的六個動作以真實時間播放：idle、走路、跑步循環，攻擊、跳躍、受擊單次動作" width="600" />
       <br />
       <strong>2. 六個動作，每個動作一支圖生影片</strong>
       <br />
@@ -30,7 +30,7 @@
 </table>
 
 <p align="center">
-  <img src="../../src/v040/aria-in-scene.gif" alt="Aria 跑過生成的草原背景，停下來刺出一劍，再繼續往前跑" width="860" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/v040/aria-in-scene.gif" alt="Aria 跑過生成的草原背景，停下來刺出一劍，再繼續往前跑" width="860" />
   <br />
   <em>3. 放進場景：打包好的跑步、攻擊與 idle，疊在生成的背景上。跑速是從著地腳量出來的，所以腳不會滑。每一幀都來自 2026-10-06 的實機執行，沒有任何示意圖。</em>
 </p>
@@ -44,7 +44,7 @@ Use $generate2dsprite to make a master still of Aria, a young swordswoman hero: 
 Agent 會執行 `master_still.py generate --takes 3`（每張候選都經過 `route_media.py`），把候選並排給你看，用 `master_still.py edit`（「THE ONLY CHANGE: ...」）修好差一點的那張，再核准其中一張：原畫會被去背、依角色類別補邊到固定構圖（hero 在 1024x1024 上身高 788 px），並記錄在 `master.json`。
 
 <p align="center">
-  <img src="../../src/v040/aria-master-takes.png" alt="Aria 的三張原畫候選並排在洋紅色 key 背景上，核准的是第 1 張" width="720" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/v040/aria-master-takes.png" alt="Aria 的三張原畫候選並排在洋紅色 key 背景上，核准的是第 1 張" width="720" />
 </p>
 
 ## 做出整套 sprite
@@ -100,7 +100,7 @@ approve             gates, retakes, soft     --auto-oneshot          pixel, colo
 **檢查編碼後的影片。** 打包時要指定編碼格式（例如 `--formats png,webm`），再執行 `python engine_export.py verify --package <package-dir>`，把解碼後的影片和 atlas 比對；接著用 `python validate_animation.py <package-dir> --require-verify` 檢查報告。重新打包時請用新的輸出資料夾。
 
 <p align="center">
-  <img src="../../src/v040/fox-new-sheet-4x.png" alt="新版像素狐狸跑步的 8 幀 sprite sheet，每格 48x64，以 4 倍顯示" width="768" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/v040/fox-new-sheet-4x.png" alt="新版像素狐狸跑步的 8 幀 sprite sheet，每格 48x64，以 4 倍顯示" width="768" />
   <br />
   <em>像素狐狸的實際交付：8 幀、每格 48x64、每幀 80 ms，附 Godot、Aseprite 與網頁 package（sheet 以 4 倍顯示）。</em>
 </p>
@@ -110,7 +110,7 @@ approve             gates, retakes, soft     --auto-oneshot          pixel, colo
 ## 前後對照：0.4 改了什麼
 
 <p align="center">
-  <img src="../../src/v040/asf-v040-teaser.gif" alt="Agent Sprite Forge 0.4 teaser" width="720" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/v040/asf-v040-teaser.gif" alt="Agent Sprite Forge 0.4 teaser" width="720" />
   <br />
   <em>0.4 宣傳預告：每一幀都是 ASF 的真實輸出。</em>
 </p>
@@ -120,14 +120,14 @@ approve             gates, retakes, soft     --auto-oneshot          pixel, colo
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/v040/fox-old-vs-new-4x.gif" alt="舊版從一張生圖 sheet 切出來的像素狐狸跑步，旁邊是 0.4 新版像素狐狸跑步，4 倍 nearest 放大，每幀 80 ms" width="420" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/v040/fox-old-vs-new-4x.gif" alt="舊版從一張生圖 sheet 切出來的像素狐狸跑步，旁邊是 0.4 新版像素狐狸跑步，4 倍 nearest 放大，每幀 80 ms" width="420" />
       <br />
       <strong>像素後製：48x64 的狐狸跑步</strong>
       <br />
       舊版：一張生圖 sheet 切成 8 格（每幀 594–709 色，半透明 alpha）。新版：原畫 → Grok 影片 → 像素後製（每幀 16–19 色、二值 alpha、選擇性描邊）。4 倍 nearest 放大，兩邊都是 80 ms。
     </td>
     <td align="center" width="50%">
-      <img src="../../src/validation/grok-old-vs-new-fringe-2x.png" alt="同一支 Grok 影片同一幀的 2 倍放大：舊 keyer 留下洋紅色外框，0.4 的 soft matte 邊緣乾淨" width="420" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/validation/grok-old-vs-new-fringe-2x.png" alt="同一支 Grok 影片同一幀的 2 倍放大：舊 keyer 留下洋紅色外框，0.4 的 soft matte 邊緣乾淨" width="420" />
       <br />
       <strong>Soft matte 去背：沒有紫邊</strong>
       <br />
@@ -136,14 +136,14 @@ approve             gates, retakes, soft     --auto-oneshot          pixel, colo
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/v040/attack-before-after.gif" alt="Aria 的攻擊：左邊是生成器的慢動作速度，右邊是自動重新計時後的遊戲速度" width="420" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/v040/attack-before-after.gif" alt="Aria 的攻擊：左邊是生成器的慢動作速度，右邊是自動重新計時後的遊戲速度" width="420" />
       <br />
       <strong>單次動作重新計時到遊戲速度</strong>
       <br />
       圖生影片會把一個快速攻擊拍成慢動作。<code>retime --auto-oneshot</code> 剪掉停格、釘住命中點：4.1 秒 → 0.7 秒，命中點在 292 ms。
     </td>
     <td align="center" width="50%">
-      <img src="../../src/v040/colourlock-before-after.gif" alt="Aria 的跑步循環，左邊沒有顏色鎖定、右邊有；沒鎖定時靴子在橄欖綠與暗紅之間閃爍" width="420" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/v040/colourlock-before-after.gif" alt="Aria 的跑步循環，左邊沒有顏色鎖定、右邊有；沒鎖定時靴子在橄欖綠與暗紅之間閃爍" width="420" />
       <br />
       <strong>HD 顏色鎖定</strong>
       <br />

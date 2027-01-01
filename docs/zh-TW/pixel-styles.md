@@ -5,7 +5,7 @@
 ## 一場戰鬥，八種畫風
 
 <p align="center">
-  <img src="../../src/styles/fight-zh.webp" alt="拿長刀的獵人在結冰的瀑布前，衝向一隻頂著鹿頭骨和冰角的巨熊。每砍一刀就打開一個圓圈，圈裡同一場戰鬥換成下一種畫風：8 位元、16 位元、掌機可愛風、Hi-bit、HD-2D、精緻手遊、黑白兩色、水墨" width="800" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/styles/fight-zh.webp" alt="拿長刀的獵人在結冰的瀑布前，衝向一隻頂著鹿頭骨和冰角的巨熊。每砍一刀就打開一個圓圈，圈裡同一場戰鬥換成下一種畫風：8 位元、16 位元、掌機可愛風、Hi-bit、HD-2D、精緻手遊、黑白兩色、水墨" width="800" />
   <br />
   <em>同一個獵人、同一隻魔獸、同一座冰瀑，做成八種畫風（2026-12-31，用 v1.2.1）。這不是套濾鏡：每一種畫風的人物、場景、動作和特效，都各自畫過。</em>
 </p>
@@ -43,7 +43,7 @@
 ## AI 圖轉真像素（v0.7）
 
 <p align="center">
-  <img src="../../src/pixel-v07/cast.gif" alt="神社護衛劍士、流浪女劍士、拿著槌子的 Forge Bot 和戴斗笠的狸貓妖站在夕陽下的戰場上待機：身體上下起伏一個像素，頭髮、緞帶、天線和尾巴輕輕飄動" width="800" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/cast.gif" alt="神社護衛劍士、流浪女劍士、拿著槌子的 Forge Bot 和戴斗笠的狸貓妖站在夕陽下的戰場上待機：身體上下起伏一個像素，頭髮、緞帶、天線和尾巴輕輕飄動" width="800" />
   <br />
   <em>四個用 v0.7 做出來的角色，以 1x 渲染、2 倍顯示：每個約 80 px 高、48 色。待機時身體用 sprite 自己的像素呼吸，頭髮、緞帶、天線和尾巴的飄動來自圖生影片。背景是一張生成的圖，縮成 480x270、64 色。</em>
 </p>
@@ -58,23 +58,23 @@ v0.7 是 v0.6 pixel looks 的升級。同一張設計圖、同一個 AI，一次
   </tr>
   <tr>
     <td><strong>臉</strong><br />同一把 80 px 尺規、同樣的描述；10 倍</td>
-    <td align="center"><img src="../../src/pixel-v07/eyes-v06.png" alt="v0.6.0 的弓箭手臉部 10 倍：沒有眼睛" width="200" /><br />沒有眼睛。</td>
-    <td align="center"><img src="../../src/pixel-v07/eyes-now.png" alt="v0.7.0 的弓箭手臉部 10 倍：一格白、兩格綠的眼睛" width="200" /><br />整格的眼睛：一格白、兩格綠。</td>
+    <td align="center"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/eyes-v06.png" alt="v0.6.0 的弓箭手臉部 10 倍：沒有眼睛" width="200" /><br />沒有眼睛。</td>
+    <td align="center"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/eyes-now.png" alt="v0.7.0 的弓箭手臉部 10 倍：一格白、兩格綠的眼睛" width="200" /><br />整格的眼睛：一格白、兩格綠。</td>
   </tr>
   <tr>
     <td><strong>讀 AI 的像素圖</strong><br />同一張圖，都是 4 倍</td>
-    <td align="center"><img src="../../src/pixel-v07/grid-v06.png" alt="v0.6.0 把格子抓成兩倍大：讀成 39 px、臉糊掉" width="255" /><br />格子抓成兩倍大：39 px、臉糊掉。測試圖 4 張讀對 2 張。</td>
-    <td align="center"><img src="../../src/pixel-v07/grid-v07.png" alt="v0.7.0 讀對同一張圖：82 px、臉清楚" width="255" /><br />讀對：82 px（FFT 加梳子）。4 張全對。</td>
+    <td align="center"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/grid-v06.png" alt="v0.6.0 把格子抓成兩倍大：讀成 39 px、臉糊掉" width="255" /><br />格子抓成兩倍大：39 px、臉糊掉。測試圖 4 張讀對 2 張。</td>
+    <td align="center"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/grid-v07.png" alt="v0.7.0 讀對同一張圖：82 px、臉清楚" width="255" /><br />讀對：82 px（FFT 加梳子）。4 張全對。</td>
   </tr>
   <tr>
     <td><strong>待機</strong><br />護衛劍士，都是 3 倍</td>
-    <td align="center"><img src="../../src/pixel-v07/idle-v06.gif" alt="v0.6.0 的護衛劍士待機：影片把他重畫，臉往上抬" width="261" /><br />影片把他重畫：44% 的格子跟原圖不一樣。</td>
-    <td align="center"><img src="../../src/pixel-v07/idle-v07.gif" alt="v0.7.0 的護衛劍士待機：身體保持原圖的像素在呼吸" width="261" /><br />身體保持原圖的像素在呼吸：10%。</td>
+    <td align="center"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/idle-v06.gif" alt="v0.6.0 的護衛劍士待機：影片把他重畫，臉往上抬" width="261" /><br />影片把他重畫：44% 的格子跟原圖不一樣。</td>
+    <td align="center"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/idle-v07.gif" alt="v0.7.0 的護衛劍士待機：身體保持原圖的像素在呼吸" width="261" /><br />身體保持原圖的像素在呼吸：10%。</td>
   </tr>
   <tr>
     <td><strong>大小</strong><br />都是 3 倍，虛線是規劃的 80 px</td>
-    <td align="center"><img src="../../src/pixel-v07/size-v06.png" alt="v0.6.0 的弓箭手：100 px，超過虛線" width="237" /><br />圖決定大小：這次 100 px，其中 13 列是複製的。</td>
-    <td align="center"><img src="../../src/pixel-v07/size-v07.png" alt="v0.7.0 的弓箭手：80 px，剛好到虛線" width="237" /><br />規劃的 80 px。</td>
+    <td align="center"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/size-v06.png" alt="v0.6.0 的弓箭手：100 px，超過虛線" width="237" /><br />圖決定大小：這次 100 px，其中 13 列是複製的。</td>
+    <td align="center"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/size-v07.png" alt="v0.7.0 的弓箭手：80 px，剛好到虛線" width="237" /><br />規劃的 80 px。</td>
   </tr>
 </table>
 
@@ -96,21 +96,21 @@ v0.7 是 v0.6 pixel looks 的升級。同一張設計圖、同一個 AI，一次
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="../../src/pixel-v07/three-shrink.png" alt="弓箭手的設計圖直接縮成 80 px，頭部 12 倍加格線：顏色糊、沒有眼睛" width="260" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/three-shrink.png" alt="弓箭手的設計圖直接縮成 80 px，頭部 12 倍加格線：顏色糊、沒有眼睛" width="260" />
       <br />
       <strong>直接縮小成 80 px</strong>
       <br />
       1,419 色，31% 的像素是半透明的邊，眼睛不見了。
     </td>
     <td align="center" width="33%">
-      <img src="../../src/pixel-v07/three-ai.png" alt="同一個 AI 直接畫的像素圖，頭部疊上它自己的格子：紅框的格子不只一種顏色" width="260" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/three-ai.png" alt="同一個 AI 直接畫的像素圖，頭部疊上它自己的格子：紅框的格子不只一種顏色" width="260" />
       <br />
       <strong>請 AI 直接畫像素圖</strong>
       <br />
       75,873 色；照它自己的格子看，38% 的格子不只一種顏色（紅框）。
     </td>
     <td align="center" width="33%">
-      <img src="../../src/pixel-v07/three-asf.png" alt="ASF v0.7 的弓箭手頭部 12 倍加格線：一格一種顏色，眼睛是一格白、兩格綠" width="260" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/three-asf.png" alt="ASF v0.7 的弓箭手頭部 12 倍加格線：一格一種顏色，眼睛是一格白、兩格綠" width="260" />
       <br />
       <strong>ASF v0.7</strong>
       <br />
@@ -126,28 +126,28 @@ v0.7 是 v0.6 pixel looks 的升級。同一張設計圖、同一個 AI，一次
 <table>
   <tr>
     <td align="center" width="25%">
-      <img src="../../src/pixel-v07/steps-design.png" alt="神社護衛劍士的設計圖：一張平滑的插畫" width="200" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/steps-design.png" alt="神社護衛劍士的設計圖：一張平滑的插畫" width="200" />
       <br />
       <strong>1. 你核准的設計圖</strong>
       <br />
       和其他角色一樣的 master still。
     </td>
     <td align="center" width="25%">
-      <img src="../../src/pixel-v07/steps-ruler.png" alt="同一張設計圖做成 66x80 的像素尺規，3 倍顯示：大小對，細節糊" width="198" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/steps-ruler.png" alt="同一張設計圖做成 66x80 的像素尺規，3 倍顯示：大小對，細節糊" width="198" />
       <br />
       <strong>2. 尺規</strong>
       <br />
       設計圖用 hibit 後製做成 80 px，3 倍顯示。不用生成。
     </td>
     <td align="center" width="25%">
-      <img src="../../src/pixel-v07/steps-redraw.png" alt="圖像模型在尺規旁邊畫的護衛劍士：清楚的像素畫，臉很清楚" width="196" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/steps-redraw.png" alt="圖像模型在尺規旁邊畫的護衛劍士：清楚的像素畫，臉很清楚" width="196" />
       <br />
       <strong>3. 照格子重畫</strong>
       <br />
       圖像模型在尺規旁邊畫的圖，縮小成 3/8。
     </td>
     <td align="center" width="25%">
-      <img src="../../src/pixel-v07/steps-master.png" alt="從這張圖讀回的 1x 母圖，3 倍顯示：66x81，臉清楚，外框完整" width="198" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/steps-master.png" alt="從這張圖讀回的 1x 母圖，3 倍顯示：66x81，臉清楚，外框完整" width="198" />
       <br />
       <strong>4. 讀回：母圖</strong>
       <br />
@@ -157,7 +157,7 @@ v0.7 是 v0.6 pixel looks 的升級。同一張設計圖、同一個 AI，一次
 </table>
 
 <p align="center">
-  <img src="../../src/pixel-v07/motion.gif" alt="女劍士待機、走路、受傷；護衛劍士揮刀攻擊；Forge Bot 舉起槌子停在勝利姿勢" width="760" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/motion.gif" alt="女劍士待機、走路、受傷；護衛劍士揮刀攻擊；Forge Bot 舉起槌子停在勝利姿勢" width="760" />
   <br />
   <em>動作也是真像素：圖生影片的每一格都讀回 sprite 自己的格子和調色盤。2 倍顯示：女劍士的待機、走路（張數和時間由她的腳步量出來）和受傷，護衛劍士的攻擊，Forge Bot 的勝利（停在勝利姿勢）。</em>
 </p>
@@ -174,7 +174,7 @@ v0.7 是 v0.6 pixel looks 的升級。同一張設計圖、同一個 AI，一次
 ## Pixel looks：照著一張參考圖做出 1x 像素小人（v0.6）
 
 <p align="center">
-  <img src="../../src/pixel-looks/battle.gif" alt="384x216 背景上的一場戰鬥：劍士走進場被骷髏騎士砍中、反擊，法師施法後騎士倒下，冰龍咆哮、撲咬，最後一擊後冰龍倒下，劍士舉劍" width="768" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-looks/battle.gif" alt="384x216 背景上的一場戰鬥：劍士走進場被骷髏騎士砍中、反擊，法師施法後騎士倒下，冰龍咆哮、撲咬，最後一擊後冰龍倒下，劍士舉劍" width="768" />
   <br />
   <em>這場戰鬥的角色和動作都是 pixel looks 的產出，以 1x 算圖、2 倍顯示：四個 1x 角色（母圖 33x55 到 87x86）、14 組動作共 168 張圖（從圖生影片讀回來）。後面的背景是一張生成的圖，縮成 384x216、40 色。白色的受擊閃光和骷髏騎士的淡出是 demo 加的，其他什麼都沒加。</em>
 </p>
@@ -184,21 +184,21 @@ v0.7 是 v0.6 pixel looks 的升級。同一張設計圖、同一個 AI，一次
 <table>
   <tr>
     <td align="center" width="40%">
-      <img src="../../src/pixel-looks/kael-picture.png" alt="圖像模型畫的銀髮劍士，深色大衣，平塗綠底：看起來像像素圖" width="340" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-looks/kael-picture.png" alt="圖像模型畫的銀髮劍士，深色大衣，平塗綠底：看起來像像素圖" width="340" />
       <br />
       <strong>圖像模型畫出來的圖</strong>
       <br />
       1254x1254 px。光是角色就有 88,410 種顏色，方塊是 15 到 30 px：沒有任何格線對得上。
     </td>
     <td align="center" width="30%">
-      <img src="../../src/pixel-looks/kael-plain-resize.png" alt="同一張圖直接縮成 33x55、7 倍顯示：眼睛糊成一團、邊緣不整齊、頭髮旁有綠色雜點" width="259" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-looks/kael-plain-resize.png" alt="同一張圖直接縮成 33x55、7 倍顯示：眼睛糊成一團、邊緣不整齊、頭髮旁有綠色雜點" width="259" />
       <br />
       <strong>直接縮成 33x55</strong>
       <br />
       最近鄰取樣，7 倍顯示：1,033 種顏色，還有 3 格留著背景的綠。雙線性則是 1,275 種顏色、413 個半透明像素。
     </td>
     <td align="center" width="30%">
-      <img src="../../src/pixel-looks/kael-master.png" alt="同一張圖做出的 1x sprite、7 倍顯示：格子乾淨、描邊封閉、臉清楚" width="259" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-looks/kael-master.png" alt="同一張圖做出的 1x sprite、7 倍顯示：格子乾淨、描邊封閉、臉清楚" width="259" />
       <br />
       <strong><code>pixel_look.py master</code></strong>
       <br />
@@ -208,19 +208,19 @@ v0.7 是 v0.6 pixel looks 的升級。同一張設計圖、同一個 AI，一次
 </table>
 
 <p align="center">
-  <img src="../../src/pixel-looks/closeup.png" alt="臉上的同一塊畫兩次：模型畫的圖方塊大小不一、邊緣糊且沾色；sprite 每一格都是一個平塗色" width="742" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-looks/closeup.png" alt="臉上的同一塊畫兩次：模型畫的圖方塊大小不一、邊緣糊且沾色；sprite 每一格都是一個平塗色" width="742" />
   <br />
   <em>臉上的同一塊：左邊是模型畫的圖（2 倍），右邊是 sprite（40 倍）。</em>
 </p>
 
 <p align="center">
-  <img src="../../src/pixel-looks/cast.gif" alt="劍士、法師、骷髏騎士和冰龍站在同一條地平線上，輪流待機並各做一個動作：揮劍、施法、揮砍、咆哮" width="808" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-looks/cast.gif" alt="劍士、法師、骷髏騎士和冰龍站在同一條地平線上，輪流待機並各做一個動作：揮劍、施法、揮砍、咆哮" width="808" />
   <br />
   <em><strong>整組角色都跟著第一張走。</strong>之後的每個角色都和第一張 sprite 畫在同一張圖裡（<code>ask-cast</code>、<code>cast</code>），像素大小和身高才會一致：法師、骷髏騎士、冰龍，各 48 色。</em>
 </p>
 
 <p align="center">
-  <img src="../../src/pixel-looks/sets.gif" alt="劍士的待機、走路、攻擊、受擊、勝利，以及冰龍的咆哮、撲咬、倒下，各標出張數" width="812" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-looks/sets.gif" alt="劍士的待機、走路、攻擊、受擊、勝利，以及冰龍的咆哮、撲咬、倒下，各標出張數" width="812" />
   <br />
   <em><strong>姿勢、視角和動作都從母圖出發。</strong>姿勢是「母圖只改一處」（拿劍的姿勢：改了 217 格，母圖保留 91%），視角是和母圖畫在同一張圖裡。動作來自這張 sprite 的圖生影片：<code>pixel_motion.py</code> 把每一格讀回 sprite 自己的格線和調色盤（攻擊：從 145 格影片挑出 21 張）。數字是每組動作的張數。</em>
 </p>
@@ -245,7 +245,7 @@ v0.7 是 v0.6 pixel looks 的升級。同一張設計圖、同一個 AI，一次
 ## Hibit：把平塗 AI 圖變成真正的像素畫（v0.5）
 
 <p align="center">
-  <img src="../../src/hibit/hibit-gameplay.gif" alt="Pip's Star Grove：狐狸法師 Pip 對兩側爬來的岩漿史萊姆施放落星，金幣掉落" width="960" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/hibit/hibit-gameplay.gif" alt="Pip's Star Grove：狐狸法師 Pip 對兩側爬來的岩漿史萊姆施放落星，金幣掉落" width="960" />
   <br />
   <em>Pip's Star Grove：完全用 hibit 產出做的單畫面小遊戲。自動駕駛實機遊玩，畫面直接取自遊戲 canvas（原生 480x270，此處 2 倍顯示）。特效：Patch 製作的 <a href="https://github.com/patch-gg/pixelfx">pixelfx</a>（MIT）。</em>
 </p>
@@ -255,14 +255,14 @@ v0.7 是 v0.6 pixel looks 的升級。同一張設計圖、同一個 AI，一次
 <table>
   <tr>
     <td align="center" width="58%">
-      <img src="../../src/hibit/hibit-master-to-pixels.png" alt="Pip 的平塗無線稿原畫、她 idle 的 80 px hibit 後製（4 倍顯示），以及含描邊色的 17 色調色盤" width="520" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/hibit/hibit-master-to-pixels.png" alt="Pip 的平塗無線稿原畫、她 idle 的 80 px hibit 後製（4 倍顯示），以及含描邊色的 17 色調色盤" width="520" />
       <br />
       <strong>平塗圖進、像素畫出</strong>
       <br />
       核可的原畫（Codex）與 idle 的 80 px hibit 後製：從原圖學出 16 色，再加一個描邊色。<code>--outline auto</code> 從角色的主要色相取描邊色（#380500，取自橘色毛髮的深紅褐），不會固定用橘色。
     </td>
     <td align="center" width="42%">
-      <img src="../../src/hibit/hibit-cast.gif" alt="Pip 的 idle、walk、cast、hurt，以及岩漿史萊姆的 idle、爬行、attack，2 倍、實際時間" width="360" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/hibit/hibit-cast.gif" alt="Pip 的 idle、walk、cast、hurt，以及岩漿史萊姆的 idle、爬行、attack，2 倍、實際時間" width="360" />
       <br />
       <strong>整套動作，一個角色一套調色盤</strong>
       <br />
@@ -285,14 +285,14 @@ hibit 特效我們推薦 Patch 製作的 **[pixelfx](https://github.com/patch-gg
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/hibit/hibit-fx-pixelfx.gif" alt="A 路徑：pixelfx 的落星（換成 Pip 的調色盤）打中史萊姆，接著受擊火花、煙霧 poof 與散落的金幣" width="420" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/hibit/hibit-fx-pixelfx.gif" alt="A 路徑：pixelfx 的落星（換成 Pip 的調色盤）打中史萊姆，接著受擊火花、煙霧 poof 與散落的金幣" width="420" />
       <br />
       <strong>A：pixelfx</strong>
       <br />
       <code>arcane/star-fall</code>（換成 Pip 的調色盤）、<code>impacts/hit-spark</code>、<code>spawn/poof</code>、<code>spawn/coin-drop</code>。
     </td>
     <td align="center" width="50%">
-      <img src="../../src/hibit/hibit-fx-imagegen.gif" alt="B 路徑：生圖做的落星打中史萊姆，地面爆發，接著白色煙團與彈跳金幣" width="420" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/hibit/hibit-fx-imagegen.gif" alt="B 路徑：生圖做的落星打中史萊姆，地面爆發，接著白色煙團與彈跳金幣" width="420" />
       <br />
       <strong>B：生圖路徑</strong>
       <br />
@@ -301,7 +301,7 @@ hibit 特效我們推薦 Patch 製作的 **[pixelfx](https://github.com/patch-gg
   </tr>
 </table>
 
-自動駕駛完整遊玩 50 秒，同一個 seed：[pixelfx 特效版（MP4）](../../src/hibit/pip-star-grove-pixelfx.mp4) · [生圖特效版（MP4）](../../src/hibit/pip-star-grove-imagegen.mp4)。
+自動駕駛完整遊玩 50 秒，同一個 seed：[pixelfx 特效版（MP4）](https://github.com/0x0funky/agent-sprite-forge/blob/media/src/hibit/pip-star-grove-pixelfx.mp4) · [生圖特效版（MP4）](https://github.com/0x0funky/agent-sprite-forge/blob/media/src/hibit/pip-star-grove-imagegen.mp4)。
 
 | 實測（2026-11-06） | |
 |---|---:|
@@ -319,7 +319,7 @@ hibit 特效我們推薦 Patch 製作的 **[pixelfx](https://github.com/patch-gg
 - **`fx_pixelfx.py`**（`check`、`list`、`render`）負責 A 路徑，**`hibit_fx.py pixelize`** 負責 B 路徑。
 
 <p align="center">
-  <img src="../../src/hibit/hibit-outline-auto.png" alt="Forge Bot idle：先前的粗線像素後製，旁邊是 hibit 的 auto、selective 與固定橘色描邊" width="760" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/hibit/hibit-outline-auto.png" alt="Forge Bot idle：先前的粗線像素後製，旁邊是 hibit 的 auto、selective 與固定橘色描邊" width="760" />
   <br />
   <em>Forge Bot：先前的粗線像素後製，接著是 hibit 的描邊取自圖片（auto）、取自調色盤暗色（selective），以及固定的工作室橘色。</em>
 </p>

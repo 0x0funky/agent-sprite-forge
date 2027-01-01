@@ -1,9 +1,7 @@
-# Agent Sprite Forge
-
 Diller: [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体中文](./README.zh-CN.md) | [日本語](./README.ja.md) | [한국어](./README.ko.md) | [Français](./README.fr.md) | [Tiếng Việt](./README.vi.md) | [Türkçe](./README.tr.md)
 
 <p align="center">
-  <img src="./src/banner.png" alt="Agent Sprite Forge banner" width="900" />
+  <img src="./src/banner.png" alt="Agent Sprite Forge" width="840" />
 </p>
 
 <p align="center">
@@ -12,22 +10,16 @@ Diller: [English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体中�
 </p>
 
 <p align="center">
-  <strong>Bir isteği istediğiniz tarzda 2D oyun sanatına dönüştüren ajan becerileri: karakterler, hareketler, haritalar ve doğrudan tarayıcıda oynayabileceğiniz eksiksiz oyunlar.</strong>
+  <strong>Bir isteği istediğiniz tarzda 2D oyun sanatına dönüştüren ajan becerileri: karakterler, hareketler, haritalar ve oynanabilir oyunlar.</strong>
   <br />
   Claude Code, Codex, Grok ve Antigravity için. <a href="#tek-bir-yapay-zeka-aboneliği-yeterlidir">Tek bir yapay zeka aboneliği yeterlidir</a> ve API anahtarına ihtiyacınız yoktur.
+  <br />
+  <strong>Kurun</strong>, yeni bir oturum açın ve ne istediğinizi söyleyin. <a href="#hızlı-başlangıç">Eklenti ve diğer yollar</a>
 </p>
 
-<p align="center">
-  <a href="#tek-dövüş-sekiz-tarz">Sekiz Tarz</a> ·
-  <a href="#film-parça-parça">Hareketli Görün</a> ·
-  <a href="#tek-bir-yapay-zeka-aboneliği-yeterlidir">Hangi Yapay Zeka?</a> ·
-  <a href="#hızlı-başlangıç">Hızlı Başlangıç</a> ·
-  <a href="#neler-üretir">Neler Üretir</a> ·
-  <a href="#ne-söylemeli">İstemler</a> ·
-  <a href="#bununla-yapılan-oyunlar">Oyunlar</a> ·
-  <a href="#tüm-sayfalar">Tüm Sayfalar</a> ·
-  <a href="./CHANGELOG.md">Değişiklik Günlüğü</a>
-</p>
+```bash
+npx skills add 0x0funky/agent-sprite-forge -g --skill "*" -a claude-code codex
+```
 
 https://github.com/user-attachments/assets/bb634632-095b-49b0-a449-2b556d8c60c4
 
@@ -46,8 +38,8 @@ https://github.com/user-attachments/assets/bb634632-095b-49b0-a449-2b556d8c60c4
 </p>
 
 <p align="center">
-  <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-tr"><img src="./src/bones/giant.webp" alt="Oyun: bir çerçeve taş devin kolunu seçer, sahne boyunca uzanan ışıktan bir kılıç onu koparır, küçük bir demirci onu döver ve oyuncuya yeni kılıcı alıp almayacağı sorulur" width="410" /></a>
-  <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-tr"><img src="./src/bones/beetle.webp" alt="İkinci boss, kabuğu kitaplık olan bir böcek, çöldeki yıkık bir kütüphaneye parlayan bir mürekkep dalgası salar; ardından bir sayfa fırtınası onu parçalar" width="410" /></a>
+  <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-tr"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/bones/giant.webp" alt="Oyun: bir çerçeve taş devin kolunu seçer, sahne boyunca uzanan ışıktan bir kılıç onu koparır, küçük bir demirci onu döver ve oyuncuya yeni kılıcı alıp almayacağı sorulur" width="410" /></a>
+  <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-tr"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/bones/beetle.webp" alt="İkinci boss, kabuğu kitaplık olan bir böcek, çöldeki yıkık bir kütüphaneye parlayan bir mürekkep dalgası salar; ardından bir sayfa fırtınası onu parçalar" width="410" /></a>
   <br />
   <a href="https://bones.suixu.ai/?lang=en&amp;from=readme-tr"><strong>▶ Filmdeki oyunu oynayın: HUNDRED BONES, tarayıcınızda</strong></a>
   <br />
@@ -60,12 +52,21 @@ https://github.com/user-attachments/assets/bb634632-095b-49b0-a449-2b556d8c60c4
   <strong>Ürününüzde ASF mi kullanıyorsunuz?</strong> Sizin için uyarlayabilir ve sürdürebiliriz. <a href="https://x.com/0x0funky"><strong>X üzerinden bizimle konuşun</strong></a> veya <a href="mailto:hello@suixu.ai"><strong>hello@suixu.ai</strong></a> adresine yazın.
 </p>
 
+<p align="center">
+  <a href="#tek-dövüş-sekiz-tarz">Sekiz Tarz</a> ·
+  <a href="#film-parça-parça">Hareketli Görün</a> ·
+  <a href="#tek-bir-yapay-zeka-aboneliği-yeterlidir">Hangi Yapay Zeka?</a> ·
+  <a href="#ne-söylemeli">İstemler</a> ·
+  <a href="#bununla-yapılan-oyunlar">Oyunlar</a> ·
+  <a href="#tüm-sayfalar">Tüm Sayfalar</a>
+</p>
+
 ## Tek dövüş, sekiz tarz
 
 Oyununuzun hangi tarzda olacağını söyleyin ya da o tarzda bir görsel gösterin. Burada aynı avcı, aynı canavarla sekiz ayrı tarzda karşılaşıyor; her tarzın kendi figürleri, mekânı, hareketleri ve efektleri var.
 
 <p align="center">
-  <img src="./src/styles/fight-en.webp" alt="Uzun kılıçlı bir avcı, donmuş bir şelalenin önünde geyik kafataslı ve buzdan boynuzlu dev bir ayıya doğru koşar. Her vuruşta bir halka açılır ve içinde aynı dövüş bir sonraki tarzda sürer: 8-bit, 16-bit, sevimli el konsolu, hi-bit, HD-2D, mobil RPG, siyah beyaz, mürekkep" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/styles/fight-en.webp" alt="Uzun kılıçlı bir avcı, donmuş bir şelalenin önünde geyik kafataslı ve buzdan boynuzlu dev bir ayıya doğru koşar. Her vuruşta bir halka açılır ve içinde aynı dövüş bir sonraki tarzda sürer: 8-bit, 16-bit, sevimli el konsolu, hi-bit, HD-2D, mobil RPG, siyah beyaz, mürekkep" width="820" />
   <br />
   <strong>Her vuruş bir sonraki tarzı açar</strong>
   <br />
@@ -73,8 +74,8 @@ Oyununuzun hangi tarzda olacağını söyleyin ya da o tarzda bir görsel göste
 </p>
 
 <p align="center">
-  <img src="./src/styles/8-bit.webp" alt="Dövüşün 8-bit hâli: siyah bir gökyüzü, mor kayalıklar, camgöbeği bir buz şelalesi; canavar saldırır, avcı sıçrayıp kaçar ve kılıcıyla karşılık verir" width="410" />
-  <img src="./src/styles/16-bit.webp" alt="Aynı dövüş 16-bit: bir akşam gökyüzü, kar altında kahverengi kayalıklar, mavinin pek çok tonunda bir buz şelalesi" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/styles/8-bit.webp" alt="Dövüşün 8-bit hâli: siyah bir gökyüzü, mor kayalıklar, camgöbeği bir buz şelalesi; canavar saldırır, avcı sıçrayıp kaçar ve kılıcıyla karşılık verir" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/styles/16-bit.webp" alt="Aynı dövüş 16-bit: bir akşam gökyüzü, kar altında kahverengi kayalıklar, mavinin pek çok tonunda bir buz şelalesi" width="410" />
   <br />
   <strong>8-bit ve 16-bit</strong>
   <br />
@@ -82,8 +83,8 @@ Oyununuzun hangi tarzda olacağını söyleyin ya da o tarzda bir görsel göste
 </p>
 
 <p align="center">
-  <img src="./src/styles/handheld.webp" alt="Aynı dövüş küçük bir ekran için: avcının başı büyük, canavar yuvarlak ve krem rengi" width="410" />
-  <img src="./src/styles/hi-bit.webp" alt="Aynı dövüş iri ve sakin piksellerle; kamp ateşinin ışığı kayaların, karın ve figürlerin üzerinde gezinir" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/styles/handheld.webp" alt="Aynı dövüş küçük bir ekran için: avcının başı büyük, canavar yuvarlak ve krem rengi" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/styles/hi-bit.webp" alt="Aynı dövüş iri ve sakin piksellerle; kamp ateşinin ışığı kayaların, karın ve figürlerin üzerinde gezinir" width="410" />
   <br />
   <strong>Sevimli el konsolu ve hi-bit</strong>
   <br />
@@ -91,8 +92,8 @@ Oyununuzun hangi tarzda olacağını söyleyin ya da o tarzda bir görsel göste
 </p>
 
 <p align="center">
-  <img src="./src/styles/hd-2d.webp" alt="Aynı dövüş derinliği olan bir sahnede: parlayan bir buz şelalesi, koyu çamlar, öne doğru bulanıklaşan kar" width="410" />
-  <img src="./src/styles/mobile-rpg.webp" alt="Aynı dövüş küçük piksellerle: uzun kürk tutamları, deri kayışlar, ince çizgilerle dolu bir buz şelalesi" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/styles/hd-2d.webp" alt="Aynı dövüş derinliği olan bir sahnede: parlayan bir buz şelalesi, koyu çamlar, öne doğru bulanıklaşan kar" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/styles/mobile-rpg.webp" alt="Aynı dövüş küçük piksellerle: uzun kürk tutamları, deri kayışlar, ince çizgilerle dolu bir buz şelalesi" width="410" />
   <br />
   <strong>HD-2D ve mobil RPG</strong>
   <br />
@@ -100,8 +101,8 @@ Oyununuzun hangi tarzda olacağını söyleyin ya da o tarzda bir görsel göste
 </p>
 
 <p align="center">
-  <img src="./src/styles/1-bit.webp" alt="Aynı dövüş iki renkle: krem ve çok koyu bir mavi" width="410" />
-  <img src="./src/styles/ink.webp" alt="Aynı dövüş kâğıt üzerinde mürekkep gibi, siyah ve gri; ateş, kuşak ve vuruş kırmızı" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/styles/1-bit.webp" alt="Aynı dövüş iki renkle: krem ve çok koyu bir mavi" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/styles/ink.webp" alt="Aynı dövüş kâğıt üzerinde mürekkep gibi, siyah ve gri; ateş, kuşak ve vuruş kırmızı" width="410" />
   <br />
   <strong>Siyah beyaz ve mürekkep</strong>
   <br />
@@ -121,7 +122,7 @@ https://github.com/user-attachments/assets/2452fae0-4704-4f11-8a1f-2895732bad3b
 Sayfanın en üstündeki filmin gösterdiği her şey, teker teker. Görseller kendiliğinden hareket eder, basmanız gereken bir şey yoktur. Çizimler, yapım aşamasındaki oyunumuz HUNDRED BONES'tan; kamera için bir betikle yerleştirildi. “Nasıl yapıldı” bağlantıları İngilizce sayfalara gider.
 
 <p align="center">
-  <img src="./src/film/layers-en.webp" alt="Dolunay altındaki bir boss savaşı yelpaze gibi on bir levhaya açılır; arka plandan efektlere kadar her biri sırayla kendi adının altında ışıldar, sonra yeniden tek bir görsel olurlar" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/layers-en.webp" alt="Dolunay altındaki bir boss savaşı yelpaze gibi on bir levhaya açılır; arka plandan efektlere kadar her biri sırayla kendi adının altında ışıldar, sonra yeniden tek bir görsel olurlar" width="820" />
   <br />
   <strong>Bir savaş, on bir katman</strong>
   <br />
@@ -129,8 +130,8 @@ Sayfanın en üstündeki filmin gösterdiği her şey, teker teker. Görseller k
 </p>
 
 <p align="center">
-  <img src="./src/film/shrine-en.webp" alt="Kırmızı kapılı aynı tapınak dört kez: çizim olarak, gri derinlik olarak, renkli kabartma olarak ve ay ile lambaların ışığında" width="410" />
-  <img src="./src/film/library.webp" alt="Gün batımında çölde yıkık bir kütüphane; kamera yavaşça üç kemerine doğru ilerler" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/shrine-en.webp" alt="Kırmızı kapılı aynı tapınak dört kez: çizim olarak, gri derinlik olarak, renkli kabartma olarak ve ay ile lambaların ışığında" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/library.webp" alt="Gün batımında çölde yıkık bir kütüphane; kamera yavaşça üç kemerine doğru ilerler" width="410" />
   <br />
   <strong>Düz çizimler, gerçek ışık</strong>
   <br />
@@ -138,8 +139,8 @@ Sayfanın en üstündeki filmin gösterdiği her şey, teker teker. Görseller k
 </p>
 
 <p align="center">
-  <img src="./src/film/idle.webp" alt="Kadın kahraman kocaman bir ayın önünde, karanlık suyun üzerinde, omzunda parlayan bir kılıçla durur; nefes aldıkça göğsü, kalçası, paltosu ve saçı hareket eder" width="410" />
-  <img src="./src/film/outfits.webp" alt="Üç sırada on beş kadın kahraman, beşer silahlı üç kıyafet, hepsi nefes alıyor" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/idle.webp" alt="Kadın kahraman kocaman bir ayın önünde, karanlık suyun üzerinde, omzunda parlayan bir kılıçla durur; nefes aldıkça göğsü, kalçası, paltosu ve saçı hareket eder" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/outfits.webp" alt="Üç sırada on beş kadın kahraman, beşer silahlı üç kıyafet, hepsi nefes alıyor" width="410" />
   <br />
   <strong>Dururken nefes alır</strong>
   <br />
@@ -147,8 +148,8 @@ Sayfanın en üstündeki filmin gösterdiği her şey, teker teker. Görseller k
 </p>
 
 <p align="center">
-  <img src="./src/film/blows.webp" alt="On beşi, silah silah sırayla vurur, sonra hep birlikte geceye sıçrar ve altın rengi ile mavi ateşin içinde yere iner" width="410" />
-  <img src="./src/film/effects.webp" alt="Karanlık suyun üzerinde yalnızca efektler: ateş halkaları, ışıktan hilaller, mavi alevden bir sütun, patlamalar, sayfalardan bir yelpaze ve düşen bir güneş" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/blows.webp" alt="On beşi, silah silah sırayla vurur, sonra hep birlikte geceye sıçrar ve altın rengi ile mavi ateşin içinde yere iner" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/effects.webp" alt="Karanlık suyun üzerinde yalnızca efektler: ateş halkaları, ışıktan hilaller, mavi alevden bir sütun, patlamalar, sayfalardan bir yelpaze ve düşen bir güneş" width="410" />
   <br />
   <strong>Her silah kendine göre vurur</strong>
   <br />
@@ -156,7 +157,7 @@ Sayfanın en üstündeki filmin gösterdiği her şey, teker teker. Görseller k
 </p>
 
 <p align="center">
-  <img src="./src/film/drawings.webp" alt="Kılıçlı bir sıçrayışın sekiz çizimi yay biçiminde dizilir, sonra kadın kahraman içlerinden koşup vurur; aynısı bir çekiç darbesinin sekiz çizimiyle" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/drawings.webp" alt="Kılıçlı bir sıçrayışın sekiz çizimi yay biçiminde dizilir, sonra kadın kahraman içlerinden koşup vurur; aynısı bir çekiç darbesinin sekiz çizimiyle" width="820" />
   <br />
   <strong>Bir hareket, çizim çizim</strong>
   <br />
@@ -164,8 +165,8 @@ Sayfanın en üstündeki filmin gösterdiği her şey, teker teker. Görseller k
 </p>
 
 <p align="center">
-  <img src="./src/film/great-1.webp" alt="Tapınakta taş deve karşı altı büyük hareket: sahne boyunca uzanan yanan bir kılıç, art arda çakan kesikler, bir ateş girdabı, gökten inen bir kılıç, ayı kesen bir vuruş ve düşen bir güneş" width="410" />
-  <img src="./src/film/great-2.webp" alt="Kütüphanede böceğe karşı dört büyük hareket: kesişen iki ışık darbesi, sayfalardan yapılmış kılıçlar, parlak bir hamle ve bir sayfa fırtınası" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/great-1.webp" alt="Tapınakta taş deve karşı altı büyük hareket: sahne boyunca uzanan yanan bir kılıç, art arda çakan kesikler, bir ateş girdabı, gökten inen bir kılıç, ayı kesen bir vuruş ve düşen bir güneş" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/great-2.webp" alt="Kütüphanede böceğe karşı dört büyük hareket: kesişen iki ışık darbesi, sayfalardan yapılmış kılıçlar, parlak bir hamle ve bir sayfa fırtınası" width="410" />
   <br />
   <strong>On büyük hareket</strong>
   <br />
@@ -173,8 +174,8 @@ Sayfanın en üstündeki filmin gösterdiği her şey, teker teker. Görseller k
 </p>
 
 <p align="center">
-  <img src="./src/film/colossus.webp" alt="Taş dev uyur, uyanır ve ayağa kalkar; sütunu tutan kolu, lambasının çatısı ve bir bacağı birbiri ardına kopar ve dev her seferinde başka türlü durur" width="410" />
-  <img src="./src/film/colossus-attacks.webp" alt="Dev sütununu yere indirir, ayağını vurup yerde mavi bir ateş çizgisi açar, bir ışın gönderir, hücum eder ve mavi alevden sütunlar yükseltir" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/colossus.webp" alt="Taş dev uyur, uyanır ve ayağa kalkar; sütunu tutan kolu, lambasının çatısı ve bir bacağı birbiri ardına kopar ve dev her seferinde başka türlü durur" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/colossus-attacks.webp" alt="Dev sütununu yere indirir, ayağını vurup yerde mavi bir ateş çizgisi açar, bir ışın gönderir, hücum eder ve mavi alevden sütunlar yükseltir" width="410" />
   <br />
   <strong>Lantern Colossus</strong>
   <br />
@@ -182,8 +183,8 @@ Sayfanın en üstündeki filmin gösterdiği her şey, teker teker. Görseller k
 </p>
 
 <p align="center">
-  <img src="./src/film/beetle.webp" alt="Kabuğu kitaplık olan böcek önce boynuzunu, sonra bir ön bacağını, sonra da kitaplığın bir kapısını kaybeder" width="410" />
-  <img src="./src/film/beetle-attacks.webp" alt="Böcek boynuzunu ileri saplar, ayağını vurup kum kaldırır, kitaplığını açıp kitapları yutar, hücum eder ve parlayan bir mürekkep dalgası yükseltir" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/beetle.webp" alt="Kabuğu kitaplık olan böcek önce boynuzunu, sonra bir ön bacağını, sonra da kitaplığın bir kapısını kaybeder" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/beetle-attacks.webp" alt="Böcek boynuzunu ileri saplar, ayağını vurup kum kaldırır, kitaplığını açıp kitapları yutar, hücum eder ve parlayan bir mürekkep dalgası yükseltir" width="410" />
   <br />
   <strong>Inkhorn Beetle</strong>
   <br />
@@ -191,8 +192,8 @@ Sayfanın en üstündeki filmin gösterdiği her şey, teker teker. Görseller k
 </p>
 
 <p align="center">
-  <img src="./src/film/gear.webp" alt="Beş silah birbiri ardına suya dik olarak saplanır, sonra üzerlerinde 24 küçük simge belirir" width="410" />
-  <img src="./src/film/companions.webp" alt="Suyun üzerinde dokuz küçük yoldaş, aralarında taştan bir tilki, taştan bir şahin, bir lamba ruhu, kâğıttan bir ejderha ve küçük bir demirci; sırayla saldırırlar" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/gear.webp" alt="Beş silah birbiri ardına suya dik olarak saplanır, sonra üzerlerinde 24 küçük simge belirir" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/companions.webp" alt="Suyun üzerinde dokuz küçük yoldaş, aralarında taştan bir tilki, taştan bir şahin, bir lamba ruhu, kâğıttan bir ejderha ve küçük bir demirci; sırayla saldırırlar" width="410" />
   <br />
   <strong>Ekipman ve yoldaşlar</strong>
   <br />
@@ -200,7 +201,7 @@ Sayfanın en üstündeki filmin gösterdiği her şey, teker teker. Görseller k
 </p>
 
 <p align="center">
-  <img src="./src/film/everyone.webp" alt="Suyun üzerinde sıra sıra kırk altı figür: böcekler, taş devler, kadın kahramanlar ve yoldaşlar, hepsi nefes alıyor; ışıklar söner ve sıra sıra geri gelir" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/film/everyone.webp" alt="Suyun üzerinde sıra sıra kırk altı figür: böcekler, taş devler, kadın kahramanlar ve yoldaşlar, hepsi nefes alıyor; ışıklar söner ve sıra sıra geri gelir" width="820" />
   <br />
   <strong>46 bekleme hareketi, hepsi aynı anda nefes alıyor</strong>
   <br />
@@ -214,7 +215,7 @@ Codex, Grok veya Antigravity tek başına yapabilir. Claude Code çok iyi yönet
 Burada dört farklı kurulum aynı bitmiş sprite'ı ve aynı isteği (uçan yan tekme) aldı. Tek dayanakları ASF'nin rehberleriydi:
 
 <p align="center">
-  <img src="./src/which-ai/fighters.webp" alt="Uzun turkuaz örgülü bir dövüşçü zıplayıp hasır bir direği ikiye böler, dört kez: Codex ile, Grok ile, Claude + Codex ile ve Claude + Codex + Grok ile yapılmış; önce oyun hızında, sonra yavaşça" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/which-ai/fighters.webp" alt="Uzun turkuaz örgülü bir dövüşçü zıplayıp hasır bir direği ikiye böler, dört kez: Codex ile, Grok ile, Claude + Codex ile ve Claude + Codex + Grok ile yapılmış; önce oyun hızında, sonra yavaşça" width="820" />
 </p>
 
 | Elinizdeki | Kim ne yapar | Bu tekme ve koşu ne kadar sürdü |
@@ -228,7 +229,7 @@ Burada dört farklı kurulum aynı bitmiş sprite'ı ve aynı isteği (uçan yan
 Tek bir cümle de yeterlidir. Bu iki su samurunun her biri (sprite ve vuruş) tek bir yapay zeka tarafından *"Kareli gömlekli, büyük baltalı tıknaz bir su samuru oduncu, yandan görünüm aksiyon oyunu için gerçek piksel sanatı: ayakta durup nefes alma ve baltayla bir ağır vuruş."* isteminden üretildi.
 
 <p align="center">
-  <img src="./src/which-ai/otters.webp" alt="Kareli gömlekli iki su samuru oduncu baltayla bir kütüğü yarar: Codex'inki geniş ve sarı şapkalı, Grok'unki ince ve başı açık" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/which-ai/otters.webp" alt="Kareli gömlekli iki su samuru oduncu baltayla bir kütüğü yarar: Codex'inki geniş ve sarı şapkalı, Grok'unki ince ve başı açık" width="820" />
   <br />
   <sub>Codex: 5 görsel, 13 dakika. Grok: 6 görsel ve bir klip, 30 dakika.</sub>
 </p>
@@ -250,6 +251,15 @@ kareleri bana göster.
 
 **1. Kurulum.** Birini seçin.
 
+**Dört ajan için tek seferde** ([Node.js](https://nodejs.org/) gerekir)
+
+```bash
+npx skills add 0x0funky/agent-sprite-forge -g --skill "*" -a claude-code codex
+python -m pip install "numpy>=1.26" "Pillow>=10.1" "scipy>=1.11"
+```
+
+Grok ve Antigravity, Codex ile aynı klasörü okur (`~/.agents/skills`).
+
 **Claude Code (eklenti)**
 
 ```bash
@@ -266,14 +276,7 @@ codex plugin add agent-sprite-forge@agent-sprite-forge
 python -m pip install "numpy>=1.26" "Pillow>=10.1" "scipy>=1.11"
 ```
 
-**Elle kurulum (Codex, Grok veya Antigravity)**
-
-```bash
-git clone https://github.com/0x0funky/agent-sprite-forge.git
-cd agent-sprite-forge
-python -m pip install -r requirements.txt
-python tools/install_skills.py --apply --host codex    # Grok: --host grok   Antigravity: --host agents
-```
+Node.js yoksa veya yalnızca tek bir proje için: [diğer yollar](./docs/tools.md#install) (İngilizce).
 
 **2. Yeni bir oturum açın** ve ne istediğinizi söyleyin. Ajan, giriş yaptığınız Codex, Antigravity veya Grok CLI ile çizim yapar; [API anahtarları](./docs/routes-and-keys.md#setting-api-keys) isteğe bağlıdır.
 
@@ -284,14 +287,14 @@ python tools/install_skills.py --apply --host codex    # Grok: --host grok   Ant
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="./src/motion/fox.webp" alt="Dolunay altında bir bambu ormanındaki ahşap yürüyüş yolunda çömelmiş tilki kulaklı beyaz saçlı bir kılıç ustası zıplayıp kılıcını indirir; ardından aynı sıçrayış daha yavaş tekrarlanır" width="400" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/fox.webp" alt="Dolunay altında bir bambu ormanındaki ahşap yürüyüş yolunda çömelmiş tilki kulaklı beyaz saçlı bir kılıç ustası zıplayıp kılıcını indirir; ardından aynı sıçrayış daha yavaş tekrarlanır" width="400" />
       <br />
       <strong><a href="./docs/moves-things-directions.md#how-a-move-is-painted">Sözcüklerden hareketler</a></strong>
       <br />
       <sub>Ne olduğunu söyleyin; görsel modeli anahtar çizimleri ve aradakileri tasarlar. Video klibi yok, iskelet yok.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="./src/motion/things.webp" alt="Çizgili tenteli bir yemek arabası ve kırmızı çatılı bir kuyu taş döşeli bir meydanda dönerken etraflarında bir lamba dolaşır; ikisi de parçalara ayrılıp tekrar birleşir" width="400" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/things.webp" alt="Çizgili tenteli bir yemek arabası ve kırmızı çatılı bir kuyu taş döşeli bir meydanda dönerken etraflarında bir lamba dolaşır; ikisi de parçalara ayrılıp tekrar birleşir" width="400" />
       <br />
       <strong><a href="./docs/moves-things-directions.md#how-a-thing-is-made">Dönen, ışık alan ve kırılan nesneler</a></strong>
       <br />
@@ -300,14 +303,14 @@ python tools/install_skills.py --apply --host codex    # Grok: --host grok   Ant
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="./src/motion/ways.webp" alt="Kırmızı başörtülü aynı genç demirci bir halka içinde sekiz kez, aynı anda sekiz yöne yürürken aralarında tek bir lamba döner" width="400" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/ways.webp" alt="Kırmızı başörtülü aynı genç demirci bir halka içinde sekiz kez, aynı anda sekiz yöne yürürken aralarında tek bir lamba döner" width="400" />
       <br />
       <strong><a href="./docs/moves-things-directions.md">Sekiz yön</a></strong>
       <br />
       <sub>Üstten görülen haritalar için ayakta duran ve yürüyen küçük figürler.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="./src/playable/painter-grass.webp" alt="Ressam kendisinden yana eğilen uzun otların arasından bir su samurunu kovalar; saman balyalarının, acı baklaların ve içinde uçurtma takılı bir ağacın yanından geçer" width="400" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/painter-grass.webp" alt="Ressam kendisinden yana eğilen uzun otların arasından bir su samurunu kovalar; saman balyalarının, acı baklaların ve içinde uçurtma takılı bir ağacın yanından geçer" width="400" />
       <br />
       <strong><a href="./docs/playable-games.md">Yaşayan haritalar ve oynanabilir oyunlar</a></strong>
       <br />
@@ -316,14 +319,14 @@ python tools/install_skills.py --apply --host codex    # Grok: --host grok   Ant
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="./src/v040/aria-in-scene.gif" alt="Aria üretilmiş bir çayır boyunca koşar, bir kılıç hamlesi için durur ve koşmaya devam eder" width="400" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/v040/aria-in-scene.gif" alt="Aria üretilmiş bir çayır boyunca koşar, bir kılıç hamlesi için durur ve koşmaya devam eder" width="400" />
       <br />
       <strong><a href="./docs/sprite-sets.md">Tek bir kareden eksiksiz bir set</a></strong>
       <br />
       <sub>Bir görseli onaylarsınız; bekleme, yürüme, koşma, saldırı, zıplama ve hasar alma her biri bir klip olarak gelir. HD veya piksel.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="./src/pixel-v07/cast.gif" alt="Katanalı bir tapınak koruyucusu, gezgin bir kılıç ustası, çekiciyle Forge Bot ve hasır şapkalı bir tanuki ruhu gün batımında bir savaş alanında durur ve bekler" width="400" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/cast.gif" alt="Katanalı bir tapınak koruyucusu, gezgin bir kılıç ustası, çekiciyle Forge Bot ve hasır şapkalı bir tanuki ruhu gün batımında bir savaş alanında durur ve bekler" width="400" />
       <br />
       <strong><a href="./docs/pixel-styles.md">Yapay zeka görsellerinden gerçek pikseller</a></strong>
       <br />
@@ -383,17 +386,17 @@ Bilmeniz gereken üç şey: Ellere ve yüzlere kendiniz bakın; araçlar bunlar�
 Filmdeki oyun bizimdir, [HUNDRED BONES](https://bones.suixu.ai/?lang=en&from=readme-tr): bir boss'un hangi parçasını koparacağınızı seçer, onu döver ve bir sonrakiyle onunla savaşırsınız. Aşağıdaki üçü de bizimdir: bir HD-2D boss savaşı, yağmurlu bir liman sokağında geçen bir side-scroller ve küçük bir hikayeye sahip yaşayan bir harita ([nasıl yapıldıkları](./docs/playable-games.md)). Sizinkiler bunlara benzemeyecektir, çünkü ASF'nin [kendine ait bir görünümü yoktur](./docs/playable-games.md#your-world-not-ours).
 
 <p align="center">
-  <img src="./src/playable/giant.webp" alt="Tilki kulaklı bir kılıç ustası taş fenerden yapılmış bir deve üç tilki ateşi gönderir; devin kolu tuttuğu sütunla birlikte kırılır, bu yüzden mavi ateş püskürtür ve kadın üzerinden atlayıp karşılık verir" width="410" />
-  <img src="./src/playable/street.webp" alt="Sarı yağmurluklu bir kurye çocuk yağmurlu bir gecede liman sokağında koşar ve şemsiyesiyle kurbağalar ile bir fener hayaletine karşı savaşır" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/giant.webp" alt="Tilki kulaklı bir kılıç ustası taş fenerden yapılmış bir deve üç tilki ateşi gönderir; devin kolu tuttuğu sütunla birlikte kırılır, bu yüzden mavi ateş püskürtür ve kadın üzerinden atlayıp karşılık verir" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/street.webp" alt="Sarı yağmurluklu bir kurye çocuk yağmurlu bir gecede liman sokağında koşar ve şemsiyesiyle kurbağalar ile bir fener hayaletine karşı savaşır" width="410" />
   <br />
-  <img src="./src/playable/painter-day.webp" alt="Hasır şapkalı ve büyük fırçalı küçük bir ressam şelalenin altındaki ahşap köprüden geçer, çayır yoluna bir iz çizer ve önünden çekilen uzun otların arasından yürür" width="410" />
-  <img src="./src/playable/painter-night.webp" alt="Karanlık bir ormanda ressam fener çiçeklerinin dibine ışık çizer; çiçekler açılıp parlar ve etraflarına renkler geri döner" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/painter-day.webp" alt="Hasır şapkalı ve büyük fırçalı küçük bir ressam şelalenin altındaki ahşap köprüden geçer, çayır yoluna bir iz çizer ve önünden çekilen uzun otların arasından yürür" width="410" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/painter-night.webp" alt="Karanlık bir ormanda ressam fener çiçeklerinin dibine ışık çizer; çiçekler açılıp parlar ve etraflarına renkler geri döner" width="410" />
   <br />
   ▶ Diğer filmler: <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0">v1.1'deki yenilikler (75 sn)</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.2">her yapay zekanın yapabildikleri (66 sn)</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">bu üç oyun (1:43)</a>
 </p>
 
 <p align="center">
-  <a href="./docs/showcase.md"><img src="./src/which-ai/earlier.webp" alt="Üç eski çalışma: parlayan lav kayaları arasında bir tilki büyücü, nehirli bir kule savunma haritası, yıkık bir kalede buz ejderhasıyla yüzleşen küçük bir grup" width="820" /></a>
+  <a href="./docs/showcase.md"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/which-ai/earlier.webp" alt="Üç eski çalışma: parlayan lav kayaları arasında bir tilki büyücü, nehirli bir kule savunma haritası, yıkık bir kalede buz ejderhasıyla yüzleşen küçük bir grup" width="820" /></a>
   <br />
   <a href="./docs/showcase.md">Önceki oyunlar ve çalışmalar →</a>
 </p>
@@ -408,7 +411,7 @@ Filmdeki oyun bizimdir, [HUNDRED BONES](https://bones.suixu.ai/?lang=en&from=rea
 | [Piksel stilleri](./docs/pixel-styles.md) | Tek dövüşün sekiz tarzı, gerçek pikseller (v0.7), piksel görünümleri (v0.6), hibit ve efektleri (v0.5) |
 | [Tek bir kare, eksiksiz bir eylem seti](./docs/sprite-sets.md) | Kliplerle yöntem (v0.4), adım adım ve motor dışa aktarımları |
 | [Haritalar](./docs/maps.md) | Harita türleri, kontroller, dışa aktarımlar |
-| [Rotalar, sağlayıcılar ve API anahtarları](./docs/routes-and-keys.md) | Hangi görsel ve video modellerinin hangi sırayla kullanıldığı; anahtarlar; harcama |
+| [Rotalar, sağlayıcılar ve API anahtarları](./docs/routes-and-keys.md), [gizlilik](./docs/privacy.md) | Hangi görsel ve video modellerinin hangi sırayla kullanıldığı; anahtarlar; harcama |
 | [Kurulum, beceriler, araçlar, gereksinimler](./docs/tools.md) | Kutunun içindeki her şey |
 | [Önerilen istemler](./docs/prompts.md) | Kopyalamak için |
 | [Önceki sürümlerden oyunlar ve çalışmalar](./docs/showcase.md) | Prototipler, efekt sayfaları, kodla çizilmiş sanat |
@@ -418,7 +421,7 @@ Filmdeki oyun bizimdir, [HUNDRED BONES](https://bones.suixu.ai/?lang=en&from=rea
 
 **Lisans:** MIT, bkz. [LICENSE](./LICENSE). Bu deponun kodunu ve dokümantasyonunu kapsar, onunla ürettiklerinizi değil: bir yapay zeka modelinden gelen görseller ve videolar o sağlayıcının koşullarına tabidir. Sahibi olmadığınız karakterleri veya kişileri kopyalamayın ya da istemle üretmeyin.
 
-**Üçüncü taraflar:** İsteğe bağlı piksel efektleri rotası, Patch tarafından geliştirilen ve kendiniz klonladığınız ayrı bir MIT projesi olan [pixelfx](https://github.com/patch-gg/pixelfx)'i çalıştırır; buraya dahil değildir. Her render bir `CREDITS.txt` yazar: karelerle birlikte saklayın ve oyununuzda pixelfx'e atıfta bulunun. pixelfx de Hugo Duprez'in Sprite Fusion piksel sanatı VFX'ine (MIT) ve rehan-remade'in Hollow Crown'ına (MIT) atıfta bulunur. hibit görsellerimizdeki efektler [CREDITS-pixelfx.txt](./src/hibit/CREDITS-pixelfx.txt) içinde belirtilmiştir. Tüm ayrıntılar: [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
+**Üçüncü taraflar:** İsteğe bağlı piksel efektleri rotası, Patch tarafından geliştirilen ve kendiniz klonladığınız ayrı bir MIT projesi olan [pixelfx](https://github.com/patch-gg/pixelfx)'i çalıştırır; buraya dahil değildir. Her render bir `CREDITS.txt` yazar: karelerle birlikte saklayın ve oyununuzda pixelfx'e atıfta bulunun. pixelfx de Hugo Duprez'in Sprite Fusion piksel sanatı VFX'ine (MIT) ve rehan-remade'in Hollow Crown'ına (MIT) atıfta bulunur. hibit görsellerimizdeki efektler [CREDITS-pixelfx.txt](https://github.com/0x0funky/agent-sprite-forge/blob/media/src/hibit/CREDITS-pixelfx.txt) içinde belirtilmiştir. Tüm ayrıntılar: [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
 
 ## Yıldız Geçmişi
 

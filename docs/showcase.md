@@ -7,7 +7,7 @@ Original games and characters, assembled with Codex and the skills in earlier re
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="../src/summon-survivors-game-preview1.png" alt="Summon Survivors Unity WebGL gameplay" width="420" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/summon-survivors-game-preview1.png" alt="Summon Survivors Unity WebGL gameplay" width="420" />
       <br />
       <strong>Summon Survivors — Unity WebGL</strong>
       <br />
@@ -16,7 +16,7 @@ Original games and characters, assembled with Codex and the skills in earlier re
       <a href="https://summon-survivors.vercel.app/">Play build</a> · <a href="https://drive.google.com/file/d/1TL7qRX95przTToZILVQ1EFwEXm3flB6t/view?usp=sharing">Build conversation</a>
     </td>
     <td align="center" width="50%">
-      <img src="../src/kingdomrush-forest-pass.png" alt="Forest Pass Defense Godot tower-defense map" width="420" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/kingdomrush-forest-pass.png" alt="Forest Pass Defense Godot tower-defense map" width="420" />
       <br />
       <strong>Forest Pass Defense — Godot tower defense</strong>
       <br />
@@ -25,14 +25,14 @@ Original games and characters, assembled with Codex and the skills in earlier re
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="../src/godot-editor.png" alt="Generate2DMap Godot editor scene" width="420" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/godot-editor.png" alt="Generate2DMap Godot editor scene" width="420" />
       <br />
       <strong>Editable RPG map — Godot TileMap</strong>
       <br />
       An image-generated tileset and prop sheet wired into editable <code>TileMapLayer</code>, <code>Sprite2D</code> props, encounter grass <code>Area2D</code>, <code>StaticBody2D</code> collision, exits, metadata and a debug player and camera.
     </td>
     <td align="center" width="50%">
-      <img src="../src/neon-breach.png" alt="Neon Breach cyberpunk side-scroller" width="420" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/neon-breach.png" alt="Neon Breach cyberpunk side-scroller" width="420" />
       <br />
       <strong>Neon Breach — cyberpunk side-scroller</strong>
       <br />
@@ -41,7 +41,7 @@ Original games and characters, assembled with Codex and the skills in earlier re
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="../src/pokemonlike2.png" alt="Sengoku Era JavaScript RPG starter selection" width="420" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pokemonlike2.png" alt="Sengoku Era JavaScript RPG starter selection" width="420" />
       <br />
       <strong>Sengoku Era — JavaScript monster RPG</strong>
       <br />
@@ -50,7 +50,7 @@ Original games and characters, assembled with Codex and the skills in earlier re
       <a href="https://sengoku-era.vercel.app/">Play build</a>
     </td>
     <td align="center" width="50%">
-      <img src="../src/pokemonlike.png" alt="Sengoku Era JavaScript RPG battle scene" width="420" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pokemonlike.png" alt="Sengoku Era JavaScript RPG battle scene" width="420" />
       <br />
       <strong>Starter selection and battle loop</strong>
       <br />
@@ -65,17 +65,17 @@ Original games and characters, assembled with Codex and the skills in earlier re
 <table>
   <tr>
     <td align="center" width="40%">
-      <img src="../src/kingdomrush-enemy-roster.png" alt="Forest Pass Defense enemy roster" width="320" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/kingdomrush-enemy-roster.png" alt="Forest Pass Defense enemy roster" width="320" />
       <br />
       <strong>Enemy roster, including flyer and boss units</strong>
     </td>
     <td align="center" width="30%">
-      <img src="../src/kingdomrush-tower-icons.png" alt="Forest Pass Defense tower icons" width="260" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/kingdomrush-tower-icons.png" alt="Forest Pass Defense tower icons" width="260" />
       <br />
       <strong>Tower lineup</strong>
     </td>
     <td align="center" width="30%">
-      <img src="../src/kingdomrush-hud-icons.png" alt="Forest Pass Defense HUD icons" width="260" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/kingdomrush-hud-icons.png" alt="Forest Pass Defense HUD icons" width="260" />
       <br />
       <strong>HUD and gameplay icons</strong>
     </td>
@@ -96,12 +96,12 @@ Original games and characters, assembled with Codex and the skills in earlier re
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="../src/summon-survivors-game-preview1.png" alt="Summon Survivors Unity WebGL gameplay with summons, enemies, pickups, HUD and objective" width="420" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/summon-survivors-game-preview1.png" alt="Summon Survivors Unity WebGL gameplay with summons, enemies, pickups, HUD and objective" width="420" />
       <br />
       <strong>Summons, enemies, pickups, HUD and objective flow</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../src/summon-survivors-game-preview2-levelup.png" alt="Summon Survivors Unity WebGL level-up menu" width="420" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/summon-survivors-game-preview2-levelup.png" alt="Summon Survivors Unity WebGL level-up menu" width="420" />
       <br />
       <strong>Level-up choices: summon unlocks, training, stats and recovery</strong>
     </td>
@@ -122,24 +122,24 @@ Original games and characters, assembled with Codex and the skills in earlier re
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="../src/godot-meadow-layered-preview.png" alt="Godot meadow layered RPG map preview" width="360" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/godot-meadow-layered-preview.png" alt="Godot meadow layered RPG map preview" width="360" />
       <br />
       <strong>Layered map preview</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../src/godot-meadow-debug-preview.png" alt="Godot meadow debug preview with collision and zones" width="360" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/godot-meadow-debug-preview.png" alt="Godot meadow debug preview with collision and zones" width="360" />
       <br />
       <strong>Collision and zone debug overlay</strong>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="../src/godot-meadow-tileset.png" alt="Image-generated Godot meadow tileset atlas" width="360" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/godot-meadow-tileset.png" alt="Image-generated Godot meadow tileset atlas" width="360" />
       <br />
       <strong>Image-generated tileset atlas</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../src/godot-meadow-prop-pack.png" alt="Image-generated 3x3 meadow prop pack" width="360" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/godot-meadow-prop-pack.png" alt="Image-generated 3x3 meadow prop pack" width="360" />
       <br />
       <strong>3x3 generated prop pack</strong>
     </td>
@@ -155,12 +155,12 @@ Sheets stay the route for FX, icons and props: casts, projectiles and impacts co
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="../src/cast.gif" alt="Fire mage cast animation" width="150" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/cast.gif" alt="Fire mage cast animation" width="150" />
       <br />
       <strong>Spell cast</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../src/projectile.gif" alt="Fire mage projectile animation" width="150" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/projectile.gif" alt="Fire mage projectile animation" width="150" />
       <br />
       <strong>Projectile</strong>
     </td>
@@ -174,10 +174,10 @@ Characters were cut from image-generated sheets before 0.4; 0.4 animates them fr
 
 <table>
   <tr>
-    <td align="center" width="25%"><img src="../src/down.gif" alt="Samurai walking down" width="132" /><br /><strong>Down</strong></td>
-    <td align="center" width="25%"><img src="../src/left.gif" alt="Samurai walking left" width="132" /><br /><strong>Left</strong></td>
-    <td align="center" width="25%"><img src="../src/right.gif" alt="Samurai walking right" width="132" /><br /><strong>Right</strong></td>
-    <td align="center" width="25%"><img src="../src/up.gif" alt="Samurai walking up" width="132" /><br /><strong>Up</strong></td>
+    <td align="center" width="25%"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/down.gif" alt="Samurai walking down" width="132" /><br /><strong>Down</strong></td>
+    <td align="center" width="25%"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/left.gif" alt="Samurai walking left" width="132" /><br /><strong>Left</strong></td>
+    <td align="center" width="25%"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/right.gif" alt="Samurai walking right" width="132" /><br /><strong>Right</strong></td>
+    <td align="center" width="25%"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/up.gif" alt="Samurai walking up" width="132" /><br /><strong>Up</strong></td>
   </tr>
 </table>
 
@@ -185,12 +185,12 @@ The 0.3 video pipeline on Ryo (base still → 6 s image-to-video → chroma key 
 
 | Base still | Motion (image-to-video) | Sprite result (16 frames) |
 | --- | --- | --- |
-| <img src="../src/video2dsprite-ryo/base.png" alt="Ryo base still on magenta" width="200" /> | <img src="../src/video2dsprite-ryo/run-6s-preview.gif" alt="Ryo 6 s run video preview" width="220" /><br />[Download MP4](../src/video2dsprite-ryo/run-6s.mp4) | <img src="../src/video2dsprite-ryo/preview-16.gif" alt="Ryo 16-frame run loop" width="150" /> |
+| <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/video2dsprite-ryo/base.png" alt="Ryo base still on magenta" width="200" /> | <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/video2dsprite-ryo/run-6s-preview.gif" alt="Ryo 6 s run video preview" width="220" /><br />[Download MP4](https://github.com/0x0funky/agent-sprite-forge/blob/media/src/video2dsprite-ryo/run-6s.mp4) | <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/video2dsprite-ryo/preview-16.gif" alt="Ryo 16-frame run loop" width="150" /> |
 
 <p align="center">
-  <img src="../src/video2dsprite-ryo/strip-16.png" alt="Ryo 16-frame run strip" width="720" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/video2dsprite-ryo/strip-16.png" alt="Ryo 16-frame run strip" width="720" />
   <br />
-  Short skill intro (MP4): <a href="../src/video2dsprite-ryo/intro.mp4">intro.mp4</a>
+  Short skill intro (MP4): <a href="https://github.com/0x0funky/agent-sprite-forge/blob/media/src/video2dsprite-ryo/intro.mp4">intro.mp4</a>
 </p>
 
 </details>
@@ -202,17 +202,17 @@ When no image route exists, or when you ask for code-drawn art, `codeart2d` draw
 <table>
   <tr>
     <td align="center" width="25%">
-      <img src="../src/codeart/hero-walk.gif" alt="Code-drawn pixel hero walk cycle" width="160" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/codeart/hero-walk.gif" alt="Code-drawn pixel hero walk cycle" width="160" />
       <br />
       <sub><code>rig_animate.py</code>: FK/IK walk with planted feet</sub>
     </td>
     <td align="center" width="45%">
-      <img src="../src/codeart/fx-set.gif" alt="Code-drawn slash, impact ring, dust and projectile FX" width="360" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/codeart/fx-set.gif" alt="Code-drawn slash, impact ring, dust and projectile FX" width="360" />
       <br />
       <sub><code>fx_build.py</code>: slash, impact, dust and projectile with hit events</sub>
     </td>
     <td align="center" width="30%">
-      <img src="../src/codeart/meadow-layout.png" alt="Code-made top-down meadow map with roads, a pond, houses and trees" width="260" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/codeart/meadow-layout.png" alt="Code-made top-down meadow map with roads, a pond, houses and trees" width="260" />
       <br />
       <sub><code>autotile_build.py</code> + <code>layout_build.py</code>: seam-proven tiles, every exit reachable</sub>
     </td>

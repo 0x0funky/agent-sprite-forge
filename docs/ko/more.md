@@ -7,9 +7,9 @@
 **Claude Code**(플러그인), **Codex**, **Grok**, **Antigravity**용 에이전트 skills입니다. 에이전트가 가장 좋은 이미지 생성 경로로 원화(master still) 한 장을 만들고, 그 원화에서 액션마다 image-to-video 영상을 하나씩 생성합니다. 결정적인 Python 도구가 각 액션을 검사, 키잉, 정렬, 루프 선택, 리타임, 마무리(finish), 패키징해 Godot, Aseprite, 웹 게임으로 넘깁니다.
 
 <p align="center">
-  <img src="../../src/v040/aria-set.gif" alt="Aria의 여섯 액션을 실제 타이밍으로 재생: idle, 걷기, 달리기 루프와 공격, 점프, 피격 원샷" width="600" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/v040/aria-set.gif" alt="Aria의 여섯 액션을 실제 타이밍으로 재생: idle, 걷기, 달리기 루프와 공격, 점프, 피격 원샷" width="600" />
   <br />
-  <img src="../../src/v040/aria-in-scene.gif" alt="생성된 초원 배경을 Aria가 달리다가 검을 찌르고 다시 달린다" width="760" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/v040/aria-in-scene.gif" alt="생성된 초원 배경을 Aria가 달리다가 검을 찌르고 다시 달린다" width="760" />
   <br />
   <em>원화 한 장(로컬 Codex CLI로 생성) → 액션마다 Grok image-to-video → 여섯 액션. 모든 프레임은 2026-10-06 실제 실행의 출력입니다.</em>
 </p>
@@ -21,14 +21,14 @@
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/motion/lion.webp" alt="이끼 낀 돌사자가 붉은 목줄과 금방울을 달고 해 질 녘 신사 마당으로 걸어 들어와 앞발을 들어 구르자 먼지가 인다" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/lion.webp" alt="이끼 낀 돌사자가 붉은 목줄과 금방울을 달고 해 질 녘 신사 마당으로 걸어 들어와 앞발을 들어 구르자 먼지가 인다" width="410" />
       <br />
       <strong>뒤바뀌지 않는 네 다리</strong>
       <br />
       <sub>걷기를 그리는 동안 다리마다 다른 표시 색을 입히고, 나중에 원래 색으로 되돌립니다. 그래서 가까운 다리와 먼 다리가 서로 바뀌지 않습니다.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/motion/fox.webp" alt="흰머리에 여우 귀를 한 여검사가 보름달 아래 대숲 나무길에서 몸을 낮췄다가 뛰어올라 칼을 내리친다. 이어서 같은 동작이 천천히 한 번 더" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/fox.webp" alt="흰머리에 여우 귀를 한 여검사가 보름달 아래 대숲 나무길에서 몸을 낮췄다가 뛰어올라 칼을 내리친다. 이어서 같은 동작이 천천히 한 번 더" width="410" />
       <br />
       <strong>그림 13장으로 뛰어 베기</strong>
       <br />
@@ -37,14 +37,14 @@
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/motion/things.webp" alt="줄무늬 차양의 음식 수레와 붉은 지붕의 우물이 돌바닥 광장에서 돌고 등불이 그 둘레를 돈다. 둘 다 조각으로 부서졌다가 다시 합쳐진다" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/things.webp" alt="줄무늬 차양의 음식 수레와 붉은 지붕의 우물이 돌바닥 광장에서 돌고 등불이 그 둘레를 돈다. 둘 다 조각으로 부서졌다가 다시 합쳐진다" width="410" />
       <br />
       <strong>돌아가고, 빛을 받고, 부서진다</strong>
       <br />
       <sub>둘에 그림은 한 장뿐입니다. 모든 방향과 빛과 조각은 형태에서 계산합니다.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/motion/ways.webp" alt="붉은 두건을 쓴 꼬마 대장장이 여덟이 둥글게 서서 동시에 여덟 방향으로 걷고, 등불 하나가 그 사이를 돈다" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/ways.webp" alt="붉은 두건을 쓴 꼬마 대장장이 여덟이 둥글게 서서 동시에 여덟 방향으로 걷고, 등불 하나가 그 사이를 돈다" width="410" />
       <br />
       <strong>한 캐릭터, 여덟 방향</strong>
       <br />
@@ -65,7 +65,7 @@
 | 맵 위의 사람 | 앞, 뒤, 옆 | 여덟 방향. v1.0의 살아 움직이는 탑다운 맵에서도 사용 |
 
 <p align="center">
-  <img src="../../src/motion/map.webp" alt="꼬마 대장장이가 석회를 바른 집들과 빛나는 물이 담긴 등불 사이로 바닷속 마을을 위아래, 옆, 비스듬히 걷는다" width="640" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/map.webp" alt="꼬마 대장장이가 석회를 바른 집들과 빛나는 물이 담긴 등불 사이로 바닷속 마을을 위아래, 옆, 비스듬히 걷는다" width="640" />
   <br />
   <em>v1.0 때 다른 에이전트가 만든 바닷속 마을을 걷는 대장장이. 맵 파일은 한 줄만 바꾸면 됩니다.</em>
 </p>
@@ -75,21 +75,21 @@
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="../../src/motion/move-1.webp" alt="초록 바탕에 그린 여섯 자세: 몸을 낮춘 때부터 착지까지의 여우 여검사. 소매는 파랑과 노랑, 장갑은 보라와 하늘색" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/move-1.webp" alt="초록 바탕에 그린 여섯 자세: 몸을 낮춘 때부터 착지까지의 여우 여검사. 소매는 파랑과 노랑, 장갑은 보라와 하늘색" width="270" />
       <br />
       <strong>1. 말에서 핵심 그림 여섯 장</strong>
       <br />
       <sub>이미지 모델은 완성된 스프라이트를 보면서 무슨 일이 일어나는지 읽습니다. 장갑과 소매에 표시 색을 입혀 두 손을 구별합니다.</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../../src/motion/move-2.webp" alt="같은 여섯 자세를 다시, 조금 더 크고 네모난 픽셀로 깨끗하게" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/move-2.webp" alt="같은 여섯 자세를 다시, 조금 더 크고 네모난 픽셀로 깨끗하게" width="270" />
       <br />
       <strong>2. 같은 여섯 장을 스프라이트의 칸에 맞춰</strong>
       <br />
       <sub>도구가 크기를 맞추고, 이미지 모델이 깨끗하게 다시 그립니다.</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../../src/motion/move-3.webp" alt="작은 창 스물네 개에 손이 하나씩, 대부분 칼자루를 쥐고 있다" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/move-3.webp" alt="작은 창 스물네 개에 손이 하나씩, 대부분 칼자루를 쥐고 있다" width="270" />
       <br />
       <strong>3. 손을 하나씩, 크게 한 번 더</strong>
       <br />
@@ -99,7 +99,7 @@
 </table>
 
 <p align="center">
-  <img src="../../src/motion/move-4.webp" alt="완성된 뛰어 베기 열세 장: 서기, 낮추기, 도약, 칼을 머리 위로 든 공중, 내리치기, 낮은 착지, 다시 서기. 옷은 다시 붉은색이다" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/move-4.webp" alt="완성된 뛰어 베기 열세 장: 서기, 낮추기, 도약, 칼을 머리 위로 든 공중, 내리치기, 낮은 착지, 다시 서기. 옷은 다시 붉은색이다" width="820" />
   <br />
   <em><strong>4. 완성: 그림 13장.</strong> 도구가 표시 색을 원래대로 돌리고, 발을 땅에 맞추고, 장마다 시간을 정했습니다.</em>
 </p>
@@ -111,7 +111,7 @@
 v1.2 새 기능입니다. 지금까지의 대기 동작은 몸 전체가 한 칸 오르내리거나, 목도리만 흔들리고 몸은 멈춰 있었습니다. 이제는 이미지 모델이 깊은 숨을 한 번 그립니다. 무릎, 허리, 가슴, 어깨, 팔이 모두 움직입니다. 도구가 완성된 머리와 발을 그 위에 다시 얹기 때문에 얼굴은 모든 그림에서 같은 픽셀입니다. 돌 거상은 돌을 하나도 다시 그리지 않고, 각각 어디로 가는지만 그림에서 읽어 냅니다.
 
 <p align="center">
-  <img src="../../src/motion/idle.webp" alt="나무 가면을 쓰고 갈기가 타오르는 회색 늑대가 밤의 눈길에 두 번 서 있다. 왼쪽은 불만 움직이고 오른쪽은 온몸으로 숨을 쉰다" width="768" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/idle.webp" alt="나무 가면을 쓰고 갈기가 타오르는 회색 늑대가 밤의 눈길에 두 번 서 있다. 왼쪽은 불만 움직이고 오른쪽은 온몸으로 숨을 쉰다" width="768" />
   <br />
   <em>왼쪽은 이전, 불만 움직입니다. 오른쪽은 지금. 그림 네 장, 모두 말로 그렸습니다.</em>
 </p>
@@ -123,21 +123,21 @@ v1.2 새 기능입니다. 지금까지의 대기 동작은 몸 전체가 한 칸
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="../../src/motion/thing-1.webp" alt="수레와 우물의 민무늬 형태: 앞, 옆, 위" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/thing-1.webp" alt="수레와 우물의 민무늬 형태: 앞, 옆, 위" width="270" />
       <br />
       <strong>1. 형태는 에이전트가 세운다</strong>
       <br />
       <sub>단순한 입체뿐입니다. 수레는 22개, 우물은 8개.</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../../src/motion/thing-2.webp" alt="같은 방향을 그린 그림: 널빤지, 쇠못, 줄무늬 차양, 지붕널, 이끼 낀 돌, 구리 주전자" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/thing-2.webp" alt="같은 방향을 그린 그림: 널빤지, 쇠못, 줄무늬 차양, 지붕널, 이끼 낀 돌, 구리 주전자" width="270" />
       <br />
       <strong>2. 그 위에 그림 한 장</strong>
       <br />
       <sub>널빤지, 줄무늬, 이끼는 모두 이미지 모델이 그립니다.</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../../src/motion/thing-3.webp" alt="완성된 수레와 우물을 각각 네 방향에서" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/thing-3.webp" alt="완성된 수레와 우물을 각각 네 방향에서" width="270" />
       <br />
       <strong>3. 어느 방향에서든</strong>
       <br />
@@ -155,21 +155,21 @@ v1.2 새 기능입니다. 지금까지의 대기 동작은 몸 전체가 한 칸
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="../../src/motion/robot-1.webp" alt="녹슨 로봇이 두 손으로 큰 망치를 들어 올려 땅을 내리친다" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/robot-1.webp" alt="녹슨 로봇이 두 손으로 큰 망치를 들어 올려 땅을 내리친다" width="270" />
       <br />
       <strong>지휘는 Claude Opus 5.6, 그림은 Codex</strong>
       <br />
       <sub>17컷, 그림 10장, 64분. 동작이 가장 크고, 시간은 대부분 수정에 들었습니다.</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../../src/motion/robot-2.webp" alt="녹슨 로봇이 두 손으로 큰 망치를 들어 올려 땅을 내리친다" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/robot-2.webp" alt="녹슨 로봇이 두 손으로 큰 망치를 들어 올려 땅을 내리친다" width="270" />
       <br />
       <strong>Codex만</strong>
       <br />
       <sub>10컷, 그림 4장, 8분. 깔끔하고, 두 발은 계속 땅에 붙어 있습니다.</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../../src/motion/robot-3.webp" alt="녹슨 로봇이 두 손으로 큰 망치를 들어 올려 땅을 내리친다" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/robot-3.webp" alt="녹슨 로봇이 두 손으로 큰 망치를 들어 올려 땅을 내리친다" width="270" />
       <br />
       <strong>Antigravity만</strong>
       <br />
@@ -185,21 +185,21 @@ v1.2 새 기능입니다. 지금까지의 대기 동작은 몸 전체가 한 칸
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="../../src/motion/codex-1.webp" alt="마녀가 빗자루를 모자 위로 치켜들었다가 크게 내디디며 오른쪽으로 휘두른다" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/codex-1.webp" alt="마녀가 빗자루를 모자 위로 치켜들었다가 크게 내디디며 오른쪽으로 휘두른다" width="270" />
       <br />
       <strong>마녀의 빗자루</strong>
       <br />
       <sub>13컷, 그림 5장, 11분. 돌아오는 동작에서 빗자루가 조금 짧아집니다.</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../../src/motion/codex-2.webp" alt="황동 띠를 두른 배의 대포가 한 바퀴 돌고, 산산조각 났다가 다시 합쳐진다" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/codex-2.webp" alt="황동 띠를 두른 배의 대포가 한 바퀴 돌고, 산산조각 났다가 다시 합쳐진다" width="270" />
       <br />
       <strong>배의 대포</strong>
       <br />
       <sub>그림 한 장으로 32방향과 조각 16개, 6분. 포신에 작은 검은 점이 남아 있습니다.</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../../src/motion/codex-3.webp" alt="주황색 바이저를 쓴 우주비행사 여덟이 두 줄로 동시에 여덟 방향으로 걷는다" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/codex-3.webp" alt="주황색 바이저를 쓴 우주비행사 여덟이 두 줄로 동시에 여덟 방향으로 걷는다" width="270" />
       <br />
       <strong>우주비행사</strong>
       <br />
@@ -225,7 +225,7 @@ v1.2 새 기능입니다. 지금까지의 대기 동작은 몸 전체가 한 칸
 ASF가 지금까지 주던 것은 부품이었습니다: 스프라이트, 맵, 루프. 이제 에이전트가 통째로 플레이할 수 있는 것 세 가지를 만들 수 있습니다: **HD-2D 보스전**, **진짜 깊이가 있는 횡스크롤 스테이지**, 그리고 **살아 움직이는 탑다운 맵**. 결과물은 HTML 파일 하나이고, 브라우저로 열면 바로 플레이할 수 있습니다. 게시할 영상도 같은 페이지에서 녹화합니다. 아래 세 게임은 저희가 직접 만든 것으로, 이 방법으로 어디까지 되는지 보여 줍니다. 도구는 여기서 정리해 냈습니다.
 
 <p align="center">
-  <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0"><img src="../../src/playable/film-poster-en.webp" alt="영상의 마지막 장면: 밤의 신사 앞 금색 1.0, 석등 거인, 나무가 자란 곰, 세 게임의 주인공과 대장장이 로봇" width="820" /></a>
+  <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0"><img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/film-poster-en.webp" alt="영상의 마지막 장면: 밤의 신사 앞 금색 1.0, 석등 거인, 나무가 자란 곰, 세 게임의 주인공과 대장장이 로봇" width="820" /></a>
   <br />
   <em>▶ <a href="https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.0.0">v1.0 영상 보기</a>(1분 43초, 영어판과 중국어판). 게임 장면은 모두 실제로 돌아가는 게임을 녹화한 것입니다.</em>
 </p>
@@ -240,36 +240,36 @@ ASF가 지금까지 주던 것은 부품이었습니다: 스프라이트, 맵, �
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/playable/nine-tails.webp" alt="여우 여검사가 불꽃에 싸인 거대한 구미호를 불러내 돌 거인을 꿰뚫고 쓰러뜨린다" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/nine-tails.webp" alt="여우 여검사가 불꽃에 싸인 거대한 구미호를 불러내 돌 거인을 꿰뚫고 쓰러뜨린다" width="410" />
       <br />
       <strong>마무리 필살기</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/playable/library.webp" alt="해 질 녘 사막의 무너진 도서관에서 여우불이 거대한 딱정벌레 등의 책장 문을 날려 버린다" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/library.webp" alt="해 질 녘 사막의 무너진 도서관에서 여우불이 거대한 딱정벌레 등의 책장 문을 날려 버린다" width="410" />
       <br />
       <strong>두 번째 전투: 사막의 도서관</strong>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/playable/rooftops.webp" alt="배달부가 우산을 펴고 보름달 앞의 어두운 물 위를 활공해 지붕에 내려앉아 등불 귀신을 벤다" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/rooftops.webp" alt="배달부가 우산을 펴고 보름달 앞의 어두운 물 위를 활공해 지붕에 내려앉아 등불 귀신을 벤다" width="410" />
       <br />
       <strong>물 위를 건너서</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/playable/boss.webp" alt="오래된 성문 앞 부두에서 배달부가 거대한 아귀와 싸운다" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/boss.webp" alt="오래된 성문 앞 부두에서 배달부가 거대한 아귀와 싸운다" width="410" />
       <br />
       <strong>거리 끝의 보스</strong>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/playable/painter-grass.webp" alt="화가가 키 큰 풀숲에서 수달을 쫓고 풀이 양옆으로 갈라진다. 건초 더미, 루피너스, 연이 걸린 나무" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/painter-grass.webp" alt="화가가 키 큰 풀숲에서 수달을 쫓고 풀이 양옆으로 갈라진다. 건초 더미, 루피너스, 연이 걸린 나무" width="410" />
       <br />
       <strong>키 큰 풀숲으로</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/playable/painter-home.webp" alt="밤의 마을: 창문과 가로등이 빛나고, 모두가 우물가에 모여 있고, 어둠 속에서 폭포가 떨어진다" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/painter-home.webp" alt="밤의 마을: 창문과 가로등이 빛나고, 모두가 우물가에 모여 있고, 어둠 속에서 폭포가 떨어진다" width="410" />
       <br />
       <strong>같은 마을의 밤</strong>
     </td>
@@ -281,12 +281,12 @@ ASF가 지금까지 주던 것은 부품이었습니다: 스프라이트, 맵, �
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/playable/yours-manner-poster.webp" alt="윤곽선 없이 부드러운 회색으로 그린 배 집과 기중기, 사프란색 외투를 입고 달리는 사람" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-manner-poster.webp" alt="윤곽선 없이 부드러운 회색으로 그린 배 집과 기중기, 사프란색 외투를 입고 달리는 사람" width="410" />
       <br />
       <strong>포스터 물감</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/playable/yours-manner-linocut.webp" alt="같은 장소를 판화로: 검은 이음매, 새긴 자국, 종이의 흰색이 눈, 색은 주황 외투 하나" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-manner-linocut.webp" alt="같은 장소를 판화로: 검은 이음매, 새긴 자국, 종이의 흰색이 눈, 색은 주황 외투 하나" width="410" />
       <br />
       <strong>세 가지 색 판화</strong>
       <br />
@@ -295,12 +295,12 @@ ASF가 지금까지 주던 것은 부품이었습니다: 스프라이트, 맵, �
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/playable/yours-manner-toy.webp" alt="같은 장소를 코발트 블루 위의 통통한 나무 장난감으로" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-manner-toy.webp" alt="같은 장소를 코발트 블루 위의 통통한 나무 장난감으로" width="410" />
       <br />
       <strong>색칠한 나무 장난감</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/playable/yours-manner-wool.webp" alt="같은 장소를 줄지은 털실 땀으로" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-manner-wool.webp" alt="같은 장소를 줄지은 털실 땀으로" width="410" />
       <br />
       <strong>털실 자수</strong>
     </td>
@@ -312,21 +312,21 @@ ASF가 지금까지 주던 것은 부품이었습니다: 스프라이트, 맵, �
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="../../src/playable/yours-desert.webp" alt="한낮의 사막 시장: 석류색 외투를 입고 머리에 흰 비둘기를 얹은 소녀가 수박이 떠 있는 수로와 낙타, 수박 좌판을 지나 걷는다" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-desert.webp" alt="한낮의 사막 시장: 석류색 외투를 입고 머리에 흰 비둘기를 얹은 소녀가 수박이 떠 있는 수로와 낙타, 수박 좌판을 지나 걷는다" width="270" />
       <br />
       <strong>“한낮의 사막 시장”</strong>
       <br />
       <sub>그림 22장, 36분</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../../src/playable/yours-snow.webp" alt="판화 같은 눈 내리는 항구: 주황 외투를 입은 소녀가 뒤집힌 배로 만든 집과 얼음 속에 언 등불, 기중기 앞을 달린다" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-snow.webp" alt="판화 같은 눈 내리는 항구: 주황 외투를 입은 소녀가 뒤집힌 배로 만든 집과 얼음 속에 언 등불, 기중기 앞을 달린다" width="270" />
       <br />
       <strong>“눈 내리는 항구”</strong>
       <br />
       <sub>그림 26장, 35분</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../../src/playable/yours-sea.webp" alt="깊은 청록빛 바다 밑 도시: 주홍 부표를 멘 작은 잠수부가 회칠한 집과 해류로 도는 풍차, 모래 위 빛 그물 사이를 걷는다" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-sea.webp" alt="깊은 청록빛 바다 밑 도시: 주홍 부표를 멘 작은 잠수부가 회칠한 집과 해류로 도는 풍차, 모래 위 빛 그물 사이를 걷는다" width="270" />
       <br />
       <strong>“바다 밑 도시”</strong>
       <br />
@@ -340,7 +340,7 @@ ASF가 지금까지 주던 것은 부품이었습니다: 스프라이트, 맵, �
 다른 문장 “브라우저에서 걸어 다닐 수 있는 작은 섬을 만들어 줘”도 새 에이전트 셋에게 주었습니다. 한 줄이 에이전트 하나입니다. 만들기 시작하기 전에 이런 그림 네 장 가운데 하나를 고르게 됩니다.
 
 <p align="center">
-  <img src="../../src/playable/yours-islands.webp" alt="세 줄로 놓인 작은 그림 열두 장. 첫째 줄: 바닷새의 섬, 두꺼운 마른 해초 지붕을 얹은 판자 오두막. 둘째 줄: 기와로만 지은 섬과 짓다 만 다리. 셋째 줄: 배의 철판으로 만든 묘지 섬. 한 줄의 네 장은 같은 곳을 네 가지 그림체로 그린 것" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/yours-islands.webp" alt="세 줄로 놓인 작은 그림 열두 장. 첫째 줄: 바닷새의 섬, 두꺼운 마른 해초 지붕을 얹은 판자 오두막. 둘째 줄: 기와로만 지은 섬과 짓다 만 다리. 셋째 줄: 배의 철판으로 만든 묘지 섬. 한 줄의 네 장은 같은 곳을 네 가지 그림체로 그린 것" width="820" />
 </p>
 
 그래도 같은 점은 있습니다. 바람, 물, 등불은 모든 프로젝트에서 같은 코드이고, 그림은 같은 이미지 모델에서 나옵니다. 무엇을 부탁받았고, 무엇을 만들었고, 도구의 어떤 결함을 찾았는지(모두 고쳤습니다)는 [여기](../worlds-2026-12-24.md)에 적었습니다.
@@ -350,24 +350,24 @@ ASF가 지금까지 주던 것은 부품이었습니다: 스프라이트, 맵, �
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/playable/map-plan.png" alt="다섯 가지 단색으로 그린 지도: 길, 광장, 절벽, 텃밭, 시냇물은 순수한 파랑" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/map-plan.png" alt="다섯 가지 단색으로 그린 지도: 길, 광장, 절벽, 텃밭, 시냇물은 순수한 파랑" width="410" />
       <br />
       <strong>1. 평면도는 에이전트가 그림</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/playable/map-ground.webp" alt="같은 지도를 땅으로 그린 것: 풀밭, 흙길, 돌바닥 광장, 절벽. 시냇물은 아직 파랑" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/map-ground.webp" alt="같은 지도를 땅으로 그린 것: 풀밭, 흙길, 돌바닥 광장, 절벽. 시냇물은 아직 파랑" width="410" />
       <br />
       <strong>2. 그 위에 땅을 그림</strong>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/playable/map-things.webp" alt="마젠타 바탕 위의 작은 물건 열여덟 개: 통, 상자, 바구니, 화분, 벌통, 새집, 허수아비" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/map-things.webp" alt="마젠타 바탕 위의 작은 물건 열여덟 개: 통, 상자, 바구니, 화분, 벌통, 새집, 허수아비" width="410" />
       <br />
       <strong>3. 그 위에 서는 것은 하나씩 그림</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/playable/map-in-the-game.webp" alt="게임 화면: 화가가 다리를 건너고, 아래로 물이 흐르고, 나무 사이로 햇빛이 길에 떨어진다" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/map-in-the-game.webp" alt="게임 화면: 화가가 다리를 건너고, 아래로 물이 흐르고, 나무 사이로 햇빛이 길에 떨어진다" width="410" />
       <br />
       <strong>4. 게임 속에서</strong>
     </td>
@@ -379,24 +379,24 @@ ASF가 지금까지 주던 것은 부품이었습니다: 스프라이트, 맵, �
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/playable/front-painting.png" alt="등불 가게의 정면. 고른 빛으로 마젠타 바탕에 그려져 있다" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/front-painting.png" alt="등불 가게의 정면. 고른 빛으로 마젠타 바탕에 그려져 있다" width="410" />
       <br />
       <strong>1. 집의 정면, 고른 빛으로</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/playable/front-depth.png" alt="같은 가게의 회색 그림: 등불과 처마 끝은 거의 흰색, 안쪽 방은 거의 검은색" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/front-depth.png" alt="같은 가게의 회색 그림: 등불과 처마 끝은 거의 흰색, 안쪽 방은 거의 검은색" width="410" />
       <br />
       <strong>2. 깊이: 밝을수록 가까움</strong>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="../../src/playable/front-light.png" alt="같은 그림에서 창살과 등불만 남기고 모두 검게 한 것" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/front-light.png" alt="같은 그림에서 창살과 등불만 남기고 모두 검게 한 것" width="410" />
       <br />
       <strong>3. 빛나는 곳만</strong>
     </td>
     <td align="center" width="50%">
-      <img src="../../src/playable/front-in-the-game.webp" alt="게임 속 밤의 등불 가게: 어두운 가게 앞에서 등불이 빛나 젖은 판자를 비추고 비가 내린다" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/front-in-the-game.webp" alt="게임 속 밤의 등불 가게: 어두운 가게 앞에서 등불이 빛나 젖은 판자를 비추고 비가 내린다" width="410" />
       <br />
       <strong>4. 게임 속에서</strong>
     </td>
@@ -406,7 +406,7 @@ ASF가 지금까지 주던 것은 부품이었습니다: 스프라이트, 맵, �
 **공격 동작의 그림이 깨지지 않습니다.** `pixel_motion.py`가 영상 모델이 망가뜨린 프레임을 스스로 표시하고, 그것만 다시 그립니다. 나머지는 영상의 프레임 그대로입니다. 보통의 픽셀 캐릭터에서는 이제 이것이 기본입니다. 공격 동작에서만 시험했고 걷기와 대기는 아직입니다.
 
 <p align="center">
-  <img src="../../src/playable/strike-torn.png" alt="우산 공격의 네 프레임을 위아래 두 줄로. 위는 얼굴이 뭉개지고 코트가 갈색 덩어리로 부서지고 흰 호가 붙어 있다. 아래는 같은 네 순간이 온전하고 깨끗하다" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/playable/strike-torn.png" alt="우산 공격의 네 프레임을 위아래 두 줄로. 위는 얼굴이 뭉개지고 코트가 갈색 덩어리로 부서지고 흰 호가 붙어 있다. 아래는 같은 네 순간이 온전하고 깨끗하다" width="820" />
   <br />
   <em>한 공격의 네 프레임. 위는 영상 모델이 만든 그대로, 아래는 다시 그린 뒤 스프라이트 자신의 픽셀 격자로 읽어 들인 것.</em>
 </p>
@@ -427,7 +427,7 @@ Google의 Antigravity CLI(`agy`)는 Codex CLI처럼 이미지 생성 모델을 �
 ## v0.7 새 기능: AI 그림을 진짜 픽셀로, v0.6보다 낫게
 
 <p align="center">
-  <img src="../../src/pixel-v07/cast.gif" alt="신사 호위 검사, 떠돌이 여검사, 망치를 든 Forge Bot, 삿갓을 쓴 너구리 요괴가 노을 진 전장에서 대기 중" width="800" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/cast.gif" alt="신사 호위 검사, 떠돌이 여검사, 망치를 든 Forge Bot, 삿갓을 쓴 너구리 요괴가 노을 진 전장에서 대기 중" width="800" />
   <br />
   <em>v0.7로 만든 네 캐릭터를 1x로 렌더링해 2배로 표시: 각각 약 80 px, 48색. 대기 동작에서 몸은 스프라이트 자신의 픽셀로 숨 쉬고, 머리카락·리본·안테나·꼬리의 흔들림은 이미지-투-비디오 클립에서 옵니다. 배경은 생성한 그림을 480x270, 64색으로 줄인 것입니다.</em>
 </p>
@@ -437,10 +437,10 @@ v0.7은 v0.6 pixel looks의 업그레이드입니다. 같은 디자인과 같은
 **더 나은 이유:** 이미지 모델은 진짜 픽셀을 찍지 못합니다. 그림을 그대로 줄이면 가장자리가 흐려지고 색은 천 개가 넘고 작은 눈은 사라집니다. "픽셀 아트"를 그려 달라고 하면 블록 크기가 제각각이고 한 칸에 여러 색이 섞입니다. v0.7은 승인한 캐릭터를 디자인으로 만든 자 옆에서 **캐릭터 자신의 픽셀 격자 위에** 다시 그리게 하고 한 칸씩 읽어 들입니다. 한 칸에 한 색, 얼굴과 디테일은 디자인 그대로, 높이는 계획한 대로입니다. 같은 궁수로 비교하면 축소는 1,419색에 눈이 사라지고, AI가 직접 그리면 75,873색에 38%의 칸이 여러 색, ASF v0.7은 48색·한 칸 한 색·온전한 픽셀의 눈.
 
 <p align="center">
-  <img src="../../src/pixel-v07/steps-design.png" alt="디자인" width="200" />
-  <img src="../../src/pixel-v07/steps-ruler.png" alt="80 px 자(3배 표시)" width="198" />
-  <img src="../../src/pixel-v07/steps-redraw.png" alt="자 옆에서 다시 그린 그림(3/8로 축소)" width="196" />
-  <img src="../../src/pixel-v07/steps-master.png" alt="읽어 들인 1x 마스터(3배 표시)" width="198" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/steps-design.png" alt="디자인" width="200" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/steps-ruler.png" alt="80 px 자(3배 표시)" width="198" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/steps-redraw.png" alt="자 옆에서 다시 그린 그림(3/8로 축소)" width="196" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-v07/steps-master.png" alt="읽어 들인 1x 마스터(3배 표시)" width="198" />
   <br />
   <em>왼쪽부터: 승인한 디자인 → 자(hibit으로 80 px, 생성 없음) → 격자에 맞춘 다시 그리기 → 읽어 들인 마스터(66x81, 48색).</em>
 </p>
@@ -453,7 +453,7 @@ v0.7은 v0.6 pixel looks의 업그레이드입니다. 같은 디자인과 같은
 ## v0.6 새 기능: pixel looks, 참고 그림을 따르는 1x 픽셀 스프라이트
 
 <p align="center">
-  <img src="../../src/pixel-looks/battle.gif" alt="384x216 배경 위의 전투: 검사가 등장해 스켈레톤 나이트에게 베이고 반격하며, 마법사의 마법에 나이트가 쓰러지고, 프로스트 드래곤이 포효하고 덮치다가 마지막 일격에 쓰러지고, 검사가 검을 들어 올린다" width="768" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-looks/battle.gif" alt="384x216 배경 위의 전투: 검사가 등장해 스켈레톤 나이트에게 베이고 반격하며, 마법사의 마법에 나이트가 쓰러지고, 프로스트 드래곤이 포효하고 덮치다가 마지막 일격에 쓰러지고, 검사가 검을 들어 올린다" width="768" />
   <br />
   <em>이 전투의 캐릭터와 동작은 pixel looks 출력입니다(1x로 렌더링, 2배 표시): 1x 캐릭터 4개(마스터는 33x55~87x86), image-to-video에서 다시 읽어 온 14세트·168장의 동작. 뒤의 배경은 생성한 그림을 384x216, 40색으로 줄인 것입니다. 흰색 피격 플래시와 스켈레톤 나이트의 페이드는 데모가 넣은 연출입니다.</em>
 </p>
@@ -461,9 +461,9 @@ v0.7은 v0.6 pixel looks의 업그레이드입니다. 같은 디자인과 같은
 이미지 모델에 "픽셀 아트"를 요청하면 "픽셀처럼 보이는 그림"이 나옵니다. 블록 크기가 제각각이고(이 그림에서는 15~30 px), 작은 캐릭터 하나에 88,410색이 들어 있으며, 가장자리는 흐립니다. 스프라이트 크기로 그대로 줄여도 1,033색이 남습니다. hibit은 애초에 픽셀 아트를 요청하지 않습니다. **pixel looks**는 그 반대로, "마음에 드는 룩을 따르는" 클래식한 작은 스프라이트를 위한 경로입니다. 룩은 말로 설명하지 않고, 마음에 드는 스프라이트 한 장을 캐스트 전체의 참고로 삼아, 모델이 그린 그림을 진짜 그리드로 다시 읽어 냅니다: 그림 자체의 그리드를 찾고, 블록마다 평평한 한 가지 색을 취하고, 캐릭터의 비율을 유지하고, 색을 팔레트로 줄이고, 규칙으로 외곽선을 닫습니다. 결과는 셀 수 있습니다: 33x55 픽셀, 48색, 알파는 0 또는 255뿐.
 
 <p align="center">
-  <img src="../../src/pixel-looks/kael-picture.png" alt="이미지 모델이 그린 은발 검사" width="340" />
-  <img src="../../src/pixel-looks/kael-plain-resize.png" alt="같은 그림을 그대로 33x55로 축소, 7배 표시" width="259" />
-  <img src="../../src/pixel-looks/kael-master.png" alt="같은 그림으로 만든 1x 스프라이트, 7배 표시" width="259" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-looks/kael-picture.png" alt="이미지 모델이 그린 은발 검사" width="340" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-looks/kael-plain-resize.png" alt="같은 그림을 그대로 33x55로 축소, 7배 표시" width="259" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/pixel-looks/kael-master.png" alt="같은 그림으로 만든 1x 스프라이트, 7배 표시" width="259" />
   <br />
   <em>왼쪽: 모델이 그린 그림(1254x1254, 캐릭터만 88,410색). 가운데: 그대로 33x55로 축소(1,033색). 오른쪽: <code>pixel_look.py master</code>(33x55, 48색, 반투명 픽셀 없음).</em>
 </p>
@@ -475,7 +475,7 @@ v0.7은 v0.6 pixel looks의 업그레이드입니다. 같은 디자인과 같은
 ## v0.5 새 기능: hibit, 플랫한 AI 그림을 진짜 픽셀 아트로
 
 <p align="center">
-  <img src="../../src/hibit/hibit-gameplay.gif" alt="Pip's Star Grove: 여우 마법사 Pip이 양쪽에서 기어오는 용암 슬라임에 별똥별을 떨어뜨리고 코인이 떨어진다" width="960" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/hibit/hibit-gameplay.gif" alt="Pip's Star Grove: 여우 마법사 Pip이 양쪽에서 기어오는 용암 슬라임에 별똥별을 떨어뜨리고 코인이 떨어진다" width="960" />
   <br />
   <em>Pip's Star Grove: hibit 결과물만으로 만든 한 화면 데모. 오토파일럿 실제 플레이(네이티브 480x270, 2배 표시). 이펙트: Patch의 <a href="https://github.com/patch-gg/pixelfx">pixelfx</a>(MIT).</em>
 </p>
@@ -483,24 +483,24 @@ v0.7은 v0.6 pixel looks의 업그레이드입니다. 같은 디자인과 같은
 이미지 모델에게 "픽셀 아트"를 그리게 하지 마세요. **hibit** 스타일은 모델에게 깔끔한 플랫·무선 그림을 그리게 하고, 픽셀은 후처리에서 만듭니다. 캐릭터마다 원본 픽셀에서 학습한 팔레트 하나, 8x8 다수결 축소(색을 섞지 않음), 깜빡임을 줄이는 히스테리시스, 눈을 남기는 정리, 이진 알파, 그리고 캐릭터 자체의 색에서 가져오는 1 px 외곽선(`--outline auto`, 고정 주황색은 쓰지 않음).
 
 <p align="center">
-  <img src="../../src/hibit/hibit-master-to-pixels.png" alt="Pip의 플랫 원화, 80 px hibit 마감(4배 표시)과 17색 팔레트" width="520" />
-  <img src="../../src/hibit/hibit-cast.gif" alt="Pip과 용암 슬라임의 각 액션, 2배·실제 타이밍" width="360" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/hibit/hibit-master-to-pixels.png" alt="Pip의 플랫 원화, 80 px hibit 마감(4배 표시)과 17색 팔레트" width="520" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/hibit/hibit-cast.gif" alt="Pip과 용암 슬라임의 각 액션, 2배·실제 타이밍" width="360" />
 </p>
 
 - **`master_still.py --finish hibit`**: 플랫·무선 원화. **`finish_frames.py hibit`** / **`sprite_set.py plan --finish hibit`**: 팔레트, 다수결 축소, 히스테리시스, 외곽선(80 px, 12 fps). **`hibit_plate.py`**: 480x270 배경, 14색, 셰이드 맵 포함.
 - **이펙트는 두 경로**(`fx_pixelfx.py check`가 선택, 지정하면 그쪽 우선): **A: Patch의 [pixelfx](https://github.com/patch-gg/pixelfx) 추천**(독립 MIT 프로젝트, 직접 `git clone`, Node 18+ 필요; 이펙트당 16-91 프레임, 무료, `render`는 `CREDITS.txt` 포함). **B: 이미지 생성 경로**(2x2 이펙트 시트 → `process --scale-strategy registered` → `hibit_fx.py pixelize`, 이펙트당 4 프레임, 게임과 같은 화풍과 배색).
 
 <p align="center">
-  <img src="../../src/hibit/hibit-fx-pixelfx.gif" alt="경로 A: pixelfx 이펙트" width="420" />
-  <img src="../../src/hibit/hibit-fx-imagegen.gif" alt="경로 B: 이미지 생성 이펙트" width="420" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/hibit/hibit-fx-pixelfx.gif" alt="경로 A: pixelfx 이펙트" width="420" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/hibit/hibit-fx-imagegen.gif" alt="경로 B: 이미지 생성 이펙트" width="420" />
   <br />
-  <em>왼쪽: A(pixelfx), 오른쪽: B(이미지 생성). 50초 전체 플레이: <a href="../../src/hibit/pip-star-grove-pixelfx.mp4">pixelfx 버전 MP4</a> · <a href="../../src/hibit/pip-star-grove-imagegen.mp4">이미지 생성 버전 MP4</a>. 자세한 내용은 <a href="../pixel-styles.md#hibit-real-pixel-art-from-flat-ai-art-v05">English README</a>.</em>
+  <em>왼쪽: A(pixelfx), 오른쪽: B(이미지 생성). 50초 전체 플레이: <a href="https://github.com/0x0funky/agent-sprite-forge/blob/media/src/hibit/pip-star-grove-pixelfx.mp4">pixelfx 버전 MP4</a> · <a href="https://github.com/0x0funky/agent-sprite-forge/blob/media/src/hibit/pip-star-grove-imagegen.mp4">이미지 생성 버전 MP4</a>. 자세한 내용은 <a href="../pixel-styles.md#hibit-real-pixel-art-from-flat-ai-art-v05">English README</a>.</em>
 </p>
 
 ## 0.4 새 기능: 대규모 업그레이드
 
 <p align="center">
-  <img src="../../src/v040/asf-v040-teaser.gif" alt="Agent Sprite Forge 0.4 teaser" width="720" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/v040/asf-v040-teaser.gif" alt="Agent Sprite Forge 0.4 teaser" width="720" />
   <br />
   <em>0.4 티저: 모든 프레임이 ASF의 실제 출력입니다.</em>
 </p>

@@ -7,14 +7,14 @@ Until now every move of a character began with a video clip. Now the image model
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="../src/motion/lion.webp" alt="A mossy stone lion with a red collar and a golden bell walks into a shrine yard at dusk, lifts a paw and stamps so that dust flies up" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/lion.webp" alt="A mossy stone lion with a red collar and a golden bell walks into a shrine yard at dusk, lifts a paw and stamps so that dust flies up" width="410" />
       <br />
       <strong>Four legs that stay four legs</strong>
       <br />
       <sub>While the walk was painted every leg had a signal colour of its own, and got its own colour back afterwards. So near and far never change places.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="../src/motion/fox.webp" alt="A white-haired swordswoman with fox ears crouches on a wooden walkway in a bamboo wood under a full moon, leaps and brings her sword down; then the same leap again, slower" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/fox.webp" alt="A white-haired swordswoman with fox ears crouches on a wooden walkway in a bamboo wood under a full moon, leaps and brings her sword down; then the same leap again, slower" width="410" />
       <br />
       <strong>A leap in 13 drawings</strong>
       <br />
@@ -23,14 +23,14 @@ Until now every move of a character began with a video clip. Now the image model
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="../src/motion/things.webp" alt="A food cart with a striped awning and a well with a red roof turn on a paved square while a lamp circles them; both burst into pieces and come together again" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/things.webp" alt="A food cart with a striped awning and a well with a red roof turn on a paved square while a lamp circles them; both burst into pieces and come together again" width="410" />
       <br />
       <strong>Things that turn, take light and break</strong>
       <br />
       <sub>One painting holds both of them. Every side, the light and the pieces come from their form.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="../src/motion/ways.webp" alt="The same young smith in a red headscarf eight times in a ring, walking in eight directions at once, while one lamp goes round among them" width="410" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/ways.webp" alt="The same young smith in a red headscarf eight times in a ring, walking in eight directions at once, while one lamp goes round among them" width="410" />
       <br />
       <strong>One figure, eight directions</strong>
       <br />
@@ -51,7 +51,7 @@ Until now every move of a character began with a video clip. Now the image model
 | Somebody on a map | front, back and side | eight directions, also on the living maps of v1.0 |
 
 <p align="center">
-  <img src="../src/motion/map.webp" alt="The young smith walks up, down, sideways and on a slant through a town on the sea floor, between lime-washed houses and lamps of glowing water" width="640" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/map.webp" alt="The young smith walks up, down, sideways and on a slant through a town on the sea floor, between lime-washed houses and lamps of glowing water" width="640" />
   <br />
   <em>The smith in the town under the sea that another agent had built for v1.0. One line in the map file is enough.</em>
 </p>
@@ -61,21 +61,21 @@ Until now every move of a character began with a video clip. Now the image model
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="../src/motion/move-1.webp" alt="The painter's sheet on green: six poses of the fox swordswoman from the crouch to the landing, with a blue and a yellow sleeve and a violet and a cyan glove" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/move-1.webp" alt="The painter's sheet on green: six poses of the fox swordswoman from the crouch to the landing, with a blue and a yellow sleeve and a violet and a cyan glove" width="270" />
       <br />
       <strong>1. Six key drawings, from words</strong>
       <br />
       <sub>The painter sees the finished sprite and reads what happens. Gloves and sleeves in signal colours tell the hands apart.</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../src/motion/move-2.webp" alt="The same six poses once more, larger and with clean square pixels" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/move-2.webp" alt="The same six poses once more, larger and with clean square pixels" width="270" />
       <br />
       <strong>2. The same six on the sprite's own dots</strong>
       <br />
       <sub>A tool brings them to the right size, the painter draws them clean.</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../src/motion/move-3.webp" alt="Twenty-four small windows, in each of them one hand, most of them closed round a sword handle" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/move-3.webp" alt="Twenty-four small windows, in each of them one hand, most of them closed round a sword handle" width="270" />
       <br />
       <strong>3. Every hand once more, large</strong>
       <br />
@@ -85,7 +85,7 @@ Until now every move of a character began with a video clip. Now the image model
 </table>
 
 <p align="center">
-  <img src="../src/motion/move-4.webp" alt="The finished leap in thirteen drawings: standing, crouching, taking off, high in the air with the sword above her head, striking, landing low, standing up again; she wears red again" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/move-4.webp" alt="The finished leap in thirteen drawings: standing, crouching, taking off, high in the air with the sword above her head, striking, landing low, standing up again; she wears red again" width="820" />
   <br />
   <em><strong>4. The finished move: 13 drawings.</strong> The tools took the signal colours back, put the feet on the ground and gave every drawing its time.</em>
 </p>
@@ -97,7 +97,7 @@ The agent looks at every drawing enlarged and has single ones painted again. The
 *New in v1.2.* A figure stands and waits longer than it does anything else. Until now its idle was one row up and down, or the cloth from a clip: the scarf waved, the body stood still. Now the painter draws one deep breath in which knees, hips, chest, shoulders and arms take part. The tools lay the finished head and the feet on it, so the face is the same dots in every drawing; what hangs loose follows half a beat later. A colossus keeps every single stone: the painter only shows where each one goes.
 
 <p align="center">
-  <img src="../src/motion/idle.webp" alt="The same grey wolf with a wooden mask and a burning mane twice on a snowy path at night: on the left only its fire moves, on the right it breathes with its whole body and now and then paws the ground" width="768" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/idle.webp" alt="The same grey wolf with a wooden mask and a burning mane twice on a snowy path at night: on the left only its fire moves, on the right it breathes with its whole body and now and then paws the ground" width="768" />
   <br />
   <em>Left: before, only the fire moves. Right: now. Four pictures, painted from words.</em>
 </p>
@@ -117,21 +117,21 @@ It is for whoever the player looks at for minutes: a hero, a partner, a boss. Sm
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="../src/motion/thing-1.webp" alt="Flat plain forms of a cart and a well, from the front, the side and above" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/thing-1.webp" alt="Flat plain forms of a cart and a well, from the front, the side and above" width="270" />
       <br />
       <strong>1. The form, built by the agent</strong>
       <br />
       <sub>Plain solids: 22 for the cart, 8 for the well.</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../src/motion/thing-2.webp" alt="The same views painted: planks, iron nails, a striped awning, shingles, mossy stones, a copper kettle" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/thing-2.webp" alt="The same views painted: planks, iron nails, a striped awning, shingles, mossy stones, a copper kettle" width="270" />
       <br />
       <strong>2. One painting over it</strong>
       <br />
       <sub>Planks, stripes and moss are the painter's.</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../src/motion/thing-3.webp" alt="The finished cart and the finished well from four sides each" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/thing-3.webp" alt="The finished cart and the finished well from four sides each" width="270" />
       <br />
       <strong>3. Any side you like</strong>
       <br />

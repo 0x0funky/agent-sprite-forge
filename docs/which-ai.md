@@ -18,13 +18,13 @@ ASF is a set of guides and tools. Somebody has to direct (plan, choose, check, r
 One finished sprite, 51 x 90 pixels, and one request: a flying side kick and a run.
 
 <p align="center">
-  <img src="../src/which-ai/fighters.webp" alt="A fighter with a long turquoise braid leaps and kicks a straw post in two, four times over: made by Codex, by Grok, by Claude with Codex, and by Claude with Codex and Grok; first at game speed, then slowly" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/which-ai/fighters.webp" alt="A fighter with a long turquoise braid leaps and kicks a straw post in two, four times over: made by Codex, by Grok, by Claude with Codex, and by Claude with Codex and Grok; first at game speed, then slowly" width="820" />
   <br />
   <sub>First at game speed, then slowly. We added the stage, the posts, the light, the blow effects and the slow motion.</sub>
 </p>
 
 <p align="center">
-  <img src="../src/which-ai/run-and-kick.webp" alt="The run and the kick of all four set-ups side by side on a plain ground" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/which-ai/run-and-kick.webp" alt="The run and the kick of all four set-ups side by side on a plain ground" width="820" />
   <br />
   <sub>The run and the kick as the agents delivered them, at game speed.</sub>
 </p>
@@ -48,7 +48,7 @@ Who did what, what the agent mended by itself, and what is still weak:
 Claude Code directs, Grok shows the movement, Codex paints. One drawing of the run, from the clip to the game:
 
 <p align="center">
-  <img src="../src/which-ai/how-best.webp" alt="The same running pose four times: a frame of the clip with ragged edges on pink, a rough on the sprite's dots with one leg violet and one pink, the clean painting of it, and the finished drawing in the figure's own colours standing on the ground" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/which-ai/how-best.webp" alt="The same running pose four times: a frame of the clip with ragged edges on pink, a rough on the sprite's dots with one leg violet and one pink, the clean painting of it, and the finished drawing in the figure's own colours standing on the ground" width="820" />
 </p>
 
 1. **Grok films the finished sprite.** The clip knows how a body moves, but quick moments come out torn.
@@ -75,7 +75,7 @@ The guide for the agent: [the movement from a clip, every drawing painted](../sk
 No sprite this time, only a sentence: *"A stout otter lumberjack in a checked shirt with a big axe, true pixel art for a side-view action game: standing and breathing, and one heavy blow with the axe."* Codex and Grok each made all of it alone.
 
 <p align="center">
-  <img src="../src/which-ai/otters.webp" alt="Two otter lumberjacks in checked shirts split a log with an axe: the one by Codex is broad and wears a yellow cap, the one by Grok is slim with a bare head" width="820" />
+  <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/which-ai/otters.webp" alt="Two otter lumberjacks in checked shirts split a log with an axe: the one by Codex is broad and wears a yellow cap, the one by Grok is slim with a bare head" width="820" />
 </p>
 
 - **Codex, 13 minutes:** the otter is 85 x 70 pixels, 2 pictures; the blow has 12 drawings, 1.08 s, 3 pictures. *Weak:* high in the wind-up the far arm looks stretched, and a mitt hides the eye.
@@ -90,14 +90,14 @@ One heavy blow with both hands, from one sprite of 71 x 68 pixels.
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="../src/motion/robot-1.webp" alt="A rusty robot lifts a heavy hammer with both hands and brings it down on the ground" width="400" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/robot-1.webp" alt="A rusty robot lifts a heavy hammer with both hands and brings it down on the ground" width="400" />
       <br />
       <strong>Claude Code directs, Codex paints</strong>
       <br />
       <sub>17 drawings, 10 pictures, 64 minutes. The largest move; most of the time went into repairs.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="../src/motion/robot-2.webp" alt="A rusty robot lifts a heavy hammer with both hands and brings it down on the ground" width="400" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/robot-2.webp" alt="A rusty robot lifts a heavy hammer with both hands and brings it down on the ground" width="400" />
       <br />
       <strong>Codex alone</strong>
       <br />
@@ -106,14 +106,14 @@ One heavy blow with both hands, from one sprite of 71 x 68 pixels.
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="../src/motion/robot-3.webp" alt="A rusty robot lifts a heavy hammer with both hands and brings it down on the ground" width="400" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/robot-3.webp" alt="A rusty robot lifts a heavy hammer with both hands and brings it down on the ground" width="400" />
       <br />
       <strong>Antigravity alone</strong>
       <br />
       <sub>8 drawings, 2 pictures, 23 minutes. Then its allowance for pictures was used up, so nothing lies between the key drawings.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="../src/which-ai/robot-grok.webp" alt="A rusty robot swings a heavy hammer back over its head and brings it down on the ground in front of its feet" width="400" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/which-ai/robot-grok.webp" alt="A rusty robot swings a heavy hammer back over its head and brings it down on the ground in front of its feet" width="400" />
       <br />
       <strong>Grok alone</strong>
       <br />
@@ -129,21 +129,21 @@ Moves, things that turn and eight directions are the [new ways of v1.1](./moves-
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="../src/motion/codex-1.webp" alt="A witch swings her broom back over her hat, lunges and strikes far to the right" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/codex-1.webp" alt="A witch swings her broom back over her hat, lunges and strikes far to the right" width="270" />
       <br />
       <strong>A witch and her broom</strong>
       <br />
       <sub>13 drawings, 5 pictures, 11 minutes. On the way back the broom gets a little shorter.</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../src/motion/codex-2.webp" alt="A ship's cannon with brass bands turns once round, bursts into pieces and comes together again" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/codex-2.webp" alt="A ship's cannon with brass bands turns once round, bursts into pieces and comes together again" width="270" />
       <br />
       <strong>A ship's cannon</strong>
       <br />
       <sub>32 sides and 16 pieces from one picture, 6 minutes. A few black dots stay on the barrel.</sub>
     </td>
     <td align="center" width="33%">
-      <img src="../src/motion/codex-3.webp" alt="An astronaut with an orange visor, eight times in two rows, walks in eight directions at once" width="270" />
+      <img src="https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/media/src/motion/codex-3.webp" alt="An astronaut with an orange visor, eight times in two rows, walks in eight directions at once" width="270" />
       <br />
       <strong>An astronaut</strong>
       <br />
