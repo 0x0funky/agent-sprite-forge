@@ -28,5 +28,6 @@
     "basis": "ticks at 60 Hz",
     "relative_durations": [6.0, 6.0, 6.0, 6.0, 6.0, 6.0]
   },
-  "sprite3d": {"action": "idle", "contract": "action-idle.json", "speed": 60.0, "basis": "ticks at 60 Hz"}
+  "sprite3d": {"action": "idle", "contract": "action-idle.json", "speed": 60.0, "basis": "ticks at 60 Hz"},
+  "unity": {"file": "hero.json", "frames": ["hero-00", "hero-01", "hero-02", "hero-03", "hero-02", "hero-01"]}
 }

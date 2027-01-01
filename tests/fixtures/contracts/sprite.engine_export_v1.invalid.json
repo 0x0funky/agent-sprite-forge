@@ -1,10 +1,10 @@
 {
   "cases": [
     {
-      "why": "targets are the three engine exports",
+      "why": "targets are the named engine exports",
       "set": "/targets/0",
-      "value": "unity",
-      "error": "'unity' is not one of"
+      "value": "unreal",
+      "error": "'unreal' is not one of"
     },
     {
       "why": "the export names its source clips",

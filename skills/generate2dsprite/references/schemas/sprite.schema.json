@@ -1043,7 +1043,7 @@
       "then": {"required": ["loop_seam", "key", "slicing", "spill_check", "qa"]}
     },
     "exportedClip": {
-      "description": "A clip in engine-export.json (export_engine.py): source frame indices, integer durations, events and the per-target placement (Aseprite tag range, Godot speed and relative durations, Sprite3D contract). Per D12, events_ms[].at_ms is authoritative, position is the index into frames (the played frame shown at at_ms; an event at the end edge names the last frame) and at is the authored position the built clip gives. page is the clip's atlas page; it is absent when no atlas target was exported (atlas.pages is then empty, a godot-sprite3d-only export). transition_hints holds the transition hints (per D13); a transitions list of hint items {to, entry_frame, dissolve_ms, mode} is what export_engine wrote before D13, and readers still accept it.",
+      "description": "A clip in engine-export.json (export_engine.py): source frame indices, integer durations, events and the per-target placement (Aseprite tag range, Godot speed and relative durations, Sprite3D contract, Unity sprite names). Per D12, events_ms[].at_ms is authoritative, position is the index into frames (the played frame shown at at_ms; an event at the end edge names the last frame) and at is the authored position the built clip gives. page is the clip's atlas page; it is absent when no atlas target was exported (atlas.pages is then empty, a godot-sprite3d-only export). transition_hints holds the transition hints (per D13); a transitions list of hint items {to, entry_frame, dissolve_ms, mode} is what export_engine wrote before D13, and readers still accept it.",
       "type": "object",
       "required": ["frames", "duration_ms", "total_duration_ms", "loop", "loop_policy", "events_ms"],
       "properties": {
@@ -1094,6 +1094,14 @@
             "action": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$"},
             "contract": {"$ref": "common.schema.json#/$defs/relPath"}
           }
+        },
+        "unity": {
+          "type": "object",
+          "required": ["file", "frames"],
+          "properties": {
+            "file": {"$ref": "common.schema.json#/$defs/relPath"},
+            "frames": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+          }
         }
       }
     },
@@ -1111,7 +1119,7 @@
             "schema": {"enum": ["generate2dsprite.animation_clips.v1", "generate2dsprite.animation_clips.v2"]}
           }
         },
-        "targets": {"type": "array", "minItems": 1, "items": {"enum": ["aseprite-json", "godot-spriteframes", "godot-sprite3d"]}},
+        "targets": {"type": "array", "minItems": 1, "items": {"enum": ["aseprite-json", "godot-spriteframes", "godot-sprite3d", "unity"]}},
         "frame_size": {"$ref": "common.schema.json#/$defs/size2"},
         "anchor_px": {"$ref": "common.schema.json#/$defs/point2"},
         "sampling": {"$ref": "common.schema.json#/$defs/sampling"},
@@ -1180,6 +1188,69 @@
         "loop": {"type": "boolean"},
         "loop_policy": {"$ref": "common.schema.json#/$defs/loopPolicy"},
         "events_ms": {"type": "array"}
+      }
+    },
+    "unity_sprites_v1": {
+      "description": "Unity sprite-sheet metadata (export_engine.py --target unity): one atlas PNG plus this JSON. sprites[].rect is the pixel rectangle on the atlas with origin at the bottom-left (Unity Sprite.rect). pivot is normalized with origin bottom-left, (ax/w, 1-ay/h), matching engine-export.json mapping.unity. clips list sprite names in played order with integer duration_ms and loop. The Unity editor import is not verified; this file is proven by a parse-level round trip.",
+      "type": "object",
+      "required": ["schema", "name", "image", "atlas_size", "frame_size", "pixels_per_unit", "pivot", "sprites", "clips"],
+      "properties": {
+        "schema": {"const": "generate2dsprite.unity_sprites.v1"},
+        "name": {"type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
+        "image": {"$ref": "common.schema.json#/$defs/relPath"},
+        "atlas_size": {"$ref": "common.schema.json#/$defs/size2"},
+        "frame_size": {"$ref": "common.schema.json#/$defs/size2"},
+        "pixels_per_unit": {"type": "number", "exclusiveMinimum": 0},
+        "filter_mode": {"enum": ["Point", "Bilinear"]},
+        "pivot": {"$ref": "common.schema.json#/$defs/point2"},
+        "sprites": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["name", "rect", "pivot", "pixels_per_unit"],
+            "properties": {
+              "name": {"type": "string", "minLength": 1},
+              "rect": {
+                "type": "object",
+                "required": ["x", "y", "w", "h"],
+                "properties": {
+                  "x": {"type": "integer", "minimum": 0},
+                  "y": {"type": "integer", "minimum": 0},
+                  "w": {"type": "integer", "minimum": 1},
+                  "h": {"type": "integer", "minimum": 1}
+                }
+              },
+              "pivot": {"$ref": "common.schema.json#/$defs/point2"},
+              "pixels_per_unit": {"type": "number", "exclusiveMinimum": 0}
+            }
+          }
+        },
+        "clips": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["name", "loop", "frames"],
+            "properties": {
+              "name": {"type": "string", "minLength": 1},
+              "loop": {"type": "boolean"},
+              "loop_policy": {"$ref": "common.schema.json#/$defs/loopPolicy"},
+              "frames": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": ["sprite", "duration_ms"],
+                  "properties": {
+                    "sprite": {"type": "string", "minLength": 1},
+                    "duration_ms": {"type": "integer", "minimum": 1}
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "godot_sprite3d_bundle_v1": {

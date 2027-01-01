@@ -51,5 +51,6 @@
     "contract": "action-attack.json",
     "speed": 16.666666666666668,
     "basis": "shortest frame = 1.0"
-  }
+  },
+  "unity": {"file": "hero.json", "frames": ["hero-02", "hero-03", "hero-04", "hero-05"]}
 }

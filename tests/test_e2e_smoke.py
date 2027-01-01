@@ -245,7 +245,8 @@ class PipelineTests(unittest.TestCase):
                          ("generate2dsprite.animation_clips.v2", 1, 8))
         exported = p.run("generate2dsprite", "export_engine", "--clips", "work/fox-clips/animation-clips.json",
                          "--target", "all", "--name", "fox", "--output-dir", "game/fox")
-        self.assertEqual(exported["targets"], ["aseprite-json", "godot-spriteframes", "godot-sprite3d"])
+        self.assertEqual(exported["targets"],
+                         ["aseprite-json", "godot-spriteframes", "godot-sprite3d", "unity"])
 
         # The pixel-art facts travel from scale_frames through the builder into every engine file.
         clips = p.load("work/fox-clips/animation-clips.json")

@@ -78,7 +78,7 @@ Codex 會自動選用 sprite、video 與 map skills，再由它們轉給只能�
 | | `build_animation_clips.py` | Clips v2：60 Hz tick、事件、轉場、hit-stop、review sheet 與 lint |
 | | `assemble_frames.py` | 無損打包整幀；ownership 切格、循環接縫、環境淡入淡出 |
 | | `palette_tool.py`、`pixel_reduce.py` | OKLab 調色盤、鎖色、變體、不閃爍的 clip 量化；整數像素網格縮減 |
-| | `export_engine.py` | Aseprite JSON、Godot SpriteFrames 與 AnimatedSprite3D（尚未在編輯器驗證匯入） |
+| | `export_engine.py` | Aseprite JSON、Godot SpriteFrames、AnimatedSprite3D 與 Unity sprite 中繼資料（尚未在編輯器驗證匯入） |
 | | `fx_pixelfx.py`、`hibit_fx.py` | hibit 特效：`check` 選 A 路徑（有裝 pixelfx）或 B 路徑；`render` 產生 pixelfx 特效並附出處；`pixelize` 把生圖特效 sheet 轉成 hibit 像素 |
 | | `pixel_look.py` | pixel looks（需指定）：`ask-master`/`master`、`ask-cast`/`cast`、`ask-pose`/`pose`、`ask-view`/`view`、`lineup`：照著參考圖的 1x 像素小人，照圖裡自己的格線讀出來；整組角色、姿勢與視角都從一張母圖出發 |
 | | `key_poses.py` | 動作的每個姿勢都在核准的設計圖旁邊重畫，再讀到同一組格線上：`design`、`sheet`、`ask`、`read`；`sway` 讓定格姿勢的頭髮、尾巴、布料從不動的根部彎曲 |

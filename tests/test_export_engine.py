@@ -1,4 +1,4 @@
-"""export_engine.py (B09-T1): Aseprite JSON, Godot 4 SpriteFrames and Sprite3D exports of built clips.
+"""export_engine.py (B09-T1): Aseprite JSON, Godot 4 SpriteFrames and Sprite3D, and Unity sprite metadata.
 
 Fixtures are synthetic: frames are drawn with numpy and built manifests are
 written the way build_animation_clips.py writes them (one test runs the real
@@ -295,7 +295,8 @@ def test_engine_export_document_and_contracts(tmp_path):
     # D29: the QA envelope and the document name the package version.
     assert record["tool"]["version"] == record["qa"]["tool"]["version"] == E.forge_core.FORGE_PACKAGE_VERSION == "1.2.2"
     assert {c["id"] for c in record["qa"]["checks"]} >= {"aseprite_roundtrip", "godot_spriteframes_roundtrip",
-                                                         "godot_sprite3d_frames_roundtrip", "sprite3d_paths_relative"}
+                                                         "godot_sprite3d_frames_roundtrip", "sprite3d_paths_relative",
+                                                         "unity_roundtrip"}
     assert any("not run" in text for text in record["qa"]["notProven"])
     written = {item["path"] for item in record["files"]}
     assert written == {p.relative_to(output).as_posix() for p in output.rglob("*")
@@ -668,3 +669,177 @@ def test_error_conventions(tmp_path, monkeypatch, capsys):
     clips_path.write_bytes(clips_path.read_bytes().replace(b'"loop": true', b'"loop": NaN', 1))
     result = run_cli([TOOL, "--clips", clips_path, "--output-dir", tmp_path / "nan"])
     assert result.returncode == 1 and "not usable JSON" in result.stderr
+
+
+# --------------------------------------------------------------------------- Unity sprite metadata
+
+def test_unity_rect_converts_top_left_packing_to_bottom_left():
+    """Unity Sprite.rect origin is bottom-left; packing stores top-left cell origins."""
+    assert E.unity_rect(3, 5, 40, 48, 100) == {"x": 3, "y": 47, "w": 40, "h": 48}
+    assert E.packing_origin({"x": 3, "y": 47, "w": 40, "h": 48}, 100) == (3, 5)
+    assert E.unity_pivot((20, 44), (40, 48)) == [0.5, 1 - 44 / 48]
+    # Invertibility for a cell that is not sitting on the atlas bottom.
+    rect = E.unity_rect(8, 12, 16, 24, 80)
+    assert E.packing_origin(rect, 80) == (8, 12) and rect["y"] == 44
+
+
+def test_unity_rects_pivot_clip_order_durations_and_loop(tmp_path):
+    clips_path = hero(tmp_path)
+    output, summary = export(tmp_path, clips_path, "--target", "unity", "--name", "hero",
+                             "--sampling", "nearest", "--ppu", "16")
+    assert summary["targets"] == ["unity"] and summary["status"] == "pass"
+    document = json.loads((output / "unity" / "hero.json").read_text(encoding="utf-8"))
+    assert_valid_sprite(document, "unity_sprites_v1")
+    atlas = np.asarray(Image.open(output / "unity" / document["image"]).convert("RGBA"))
+    assert document["atlas_size"] == [atlas.shape[1], atlas.shape[0]]
+    width, height = 40, 48
+    atlas_h = atlas.shape[0]
+    expected_pivot = [20 / width, 1 - 44 / height]
+    assert document["pivot"] == pytest.approx(expected_pivot)
+    assert document["pixels_per_unit"] == 16.0 and document["filter_mode"] == "Point"
+    assert all(sprite["pivot"] == pytest.approx(expected_pivot) and sprite["pixels_per_unit"] == 16.0
+               for sprite in document["sprites"])
+
+    # Independent of the writer: crop each Unity bottom-left rect after converting to top-left.
+    manifest = json.loads(clips_path.read_text(encoding="utf-8"))
+    sources = [canonical(np.asarray(Image.open(clips_path.parent / r["file"]))) for r in manifest["frames"]]
+    by_name = {sprite["name"]: sprite for sprite in document["sprites"]}
+    clips = {clip["name"]: clip for clip in document["clips"]}
+    assert list(clips) == ["idle", "attack"]
+    assert clips["idle"]["loop"] is True and clips["attack"]["loop"] is False
+    assert [frame["duration_ms"] for frame in clips["idle"]["frames"]] == [100, 100, 100, 100]
+    assert [frame["duration_ms"] for frame in clips["attack"]["frames"]] == [80, 60, 200]
+    idle_names = [frame["sprite"] for frame in clips["idle"]["frames"]]
+    assert idle_names[1] == idle_names[3] and idle_names[0] != idle_names[1]  # pingpong reuses frame 1
+    for name, clip in manifest["clips"].items():
+        assert len(clips[name]["frames"]) == len(clip["frames"])
+        for frame, index in zip(clips[name]["frames"], clip["frames"]):
+            rect = by_name[frame["sprite"]]["rect"]
+            x, y_top = rect["x"], atlas_h - rect["y"] - rect["h"]
+            assert rect["y"] == atlas_h - y_top - height
+            crop = atlas[y_top:y_top + height, x:x + width]
+            assert np.array_equal(crop, sources[index])
+            assert (rect["w"], rect["h"]) == (width, height)
+
+    aseprite_out, _ = export(tmp_path, clips_path, "--target", "aseprite-json", "--name", "hero",
+                             "--sampling", "nearest", out="aseprite")
+    aseprite = json.loads((aseprite_out / "aseprite" / "hero.json").read_text(encoding="utf-8"))
+    ase_cells = {(entry["frame"]["x"], entry["frame"]["y"]) for entry in aseprite["frames"]}
+    unity_cells = {(sprite["rect"]["x"], atlas_h - sprite["rect"]["y"] - sprite["rect"]["h"])
+                   for sprite in document["sprites"]}
+    assert ase_cells == unity_cells
+    assert [aseprite["meta"]["size"]["w"], aseprite["meta"]["size"]["h"]] == document["atlas_size"]
+
+    record = json.loads((output / "engine-export.json").read_text(encoding="utf-8"))
+    assert_valid_sprite(record, "engine_export_v1")
+    assert record["mapping"]["unity"]["pivot"] == pytest.approx(expected_pivot)
+    assert record["mapping"]["unity"]["pixels_per_unit"] == 16.0
+    assert record["clips"]["idle"]["unity"]["frames"] == idle_names
+    assert next(c for c in record["qa"]["checks"] if c["id"] == "unity_roundtrip")["status"] == "pass"
+    assert not (output / "aseprite").exists() and not (output / "godot").exists()
+
+
+def _tree_bytes(folder: Path) -> dict[str, bytes]:
+    return {path.relative_to(folder).as_posix(): path.read_bytes()
+            for path in sorted(folder.rglob("*")) if path.is_file()}
+
+
+def test_unity_does_not_change_existing_target_bytes(tmp_path):
+    """Adding --target unity must not alter aseprite/, godot/ or godot-sprite3d/ when they are also exported."""
+    clips_path = hero(tmp_path)
+    shared = ("--name", "hero", "--sampling", "nearest", "--ppu", "16", "--world-height", "1.6")
+    aseprite, _ = export(tmp_path, clips_path, "--target", "aseprite-json", *shared, out="aseprite")
+    godot, _ = export(tmp_path, clips_path, "--target", "godot-spriteframes", *shared, out="godot")
+    sprite3d, _ = export(tmp_path, clips_path, "--target", "godot-sprite3d", *shared, out="s3d")
+    unity, _ = export(tmp_path, clips_path, "--target", "unity", *shared, out="unity")
+    combined, summary = export(tmp_path, clips_path, "--target", "all", *shared, out="all")
+    assert summary["targets"] == ["aseprite-json", "godot-spriteframes", "godot-sprite3d", "unity"]
+    assert _tree_bytes(combined / "aseprite") == _tree_bytes(aseprite / "aseprite")
+    assert _tree_bytes(combined / "godot") == _tree_bytes(godot / "godot")
+    assert _tree_bytes(combined / "godot-sprite3d") == _tree_bytes(sprite3d / "godot-sprite3d")
+    assert _tree_bytes(combined / "unity") == _tree_bytes(unity / "unity")
+    assert not (aseprite / "unity").exists() and not (godot / "unity").exists()
+    assert not (sprite3d / "unity").exists()
+
+
+def test_unity_faint_fx_needs_no_subject_height(tmp_path):
+    faint = []
+    for i in range(3):
+        pixels = np.zeros((32, 32, 4), np.uint8)
+        pixels[8 + i:30, 8:24] = (200, 60 + 20 * i, 90, 30)
+        faint.append(pixels)
+    clips_path = write_built(tmp_path / "built", faint,
+                             {"puff": {"frames": [0, 1, 2], "duration_ms": [50, 50, 50], "loop": False}},
+                             anchor=(16, 30))
+    output, summary = export(tmp_path, clips_path, "--target", "unity", "--name", "puff")
+    record = json.loads((output / "engine-export.json").read_text(encoding="utf-8"))
+    document = json.loads((output / "unity" / "puff.json").read_text(encoding="utf-8"))
+    assert summary["status"] == "pass" and "scale" not in record
+    assert document["pixels_per_unit"] == 100.0
+    assert document["pivot"] == pytest.approx([16 / 32, 1 - 30 / 32])
+    assert document["clips"][0]["loop"] is False
+    assert_valid_sprite(document, "unity_sprites_v1")
+    assert_valid_sprite(record, "engine_export_v1")
+
+
+UNITY_IMPORTER = (script_path("generate2dsprite", "export_engine").parents[1]
+                  / "assets" / "unity" / "AgentSpriteForgeUnityImporter.cs")
+
+
+def _parse_csharp_serializable_classes(source: str) -> dict[str, dict[str, str]]:
+    """Extract {class_name: {field_name: type_name}} for [Serializable] JsonUtility DTOs."""
+    classes: dict[str, dict[str, str]] = {}
+    pattern = re.compile(
+        r"\[(?:System\.)?Serializable\]\s*(?:public|internal|private)?\s*(?:sealed\s+)?class\s+(\w+)\s*\{([^}]*)\}",
+        re.S,
+    )
+    field_pattern = re.compile(r"\bpublic\s+([A-Za-z_][A-Za-z0-9_]*(?:\[\])?)\s+([A-Za-z_][A-Za-z0-9_]*)\s*;")
+    for match in pattern.finditer(source):
+        class_name, body = match.group(1), match.group(2)
+        classes[class_name] = {name: field_type for field_type, name in field_pattern.findall(body)}
+    return classes
+
+
+def test_unity_importer_schema_matches_export_engine():
+    """The C# Unity editor importer checks the exact schema string write_unity emits."""
+    assert UNITY_IMPORTER.is_file()
+    source = UNITY_IMPORTER.read_text(encoding="utf-8")
+    match = re.search(r'ExpectedSchema\s*=\s*"([^"]+)"', source)
+    assert match is not None, "ExpectedSchema constant not found in AgentSpriteForgeUnityImporter.cs"
+    assert match.group(1) == E.UNITY_SCHEMA
+
+
+def test_unity_importer_fields_match_write_unity(tmp_path):
+    """Every [Serializable] JsonUtility field in the C# importer matches the exact keys write_unity emits."""
+    source = UNITY_IMPORTER.read_text(encoding="utf-8")
+    classes = _parse_csharp_serializable_classes(source)
+    root_match = re.search(r"JsonUtility\.FromJson<(\w+)>", source)
+    assert root_match is not None, "JsonUtility.FromJson<...> call not found in AgentSpriteForgeUnityImporter.cs"
+    root_class = root_match.group(1)
+    assert root_class in classes
+
+    clips_path = hero(tmp_path)
+    output, _ = export(tmp_path, clips_path, "--target", "unity", "--name", "hero", "--sampling", "nearest",
+                       "--ppu", "16")
+    document = json.loads((output / "unity" / "hero.json").read_text(encoding="utf-8"))
+
+    visited: set[str] = set()
+
+    def check_object(class_name: str, obj: dict, trail: str) -> None:
+        visited.add(class_name)
+        fields = classes[class_name]
+        assert set(fields) == set(obj), f"{trail}: C# {class_name} fields {sorted(fields)} != JSON keys {sorted(obj)}"
+        for key, value in obj.items():
+            base_type = fields[key].removesuffix("[]")
+            if isinstance(value, dict):
+                assert base_type in classes, f"{trail}.{key}: expected [Serializable] class, got {fields[key]}"
+                check_object(base_type, value, f"{trail}.{key}")
+            elif isinstance(value, list) and value and isinstance(value[0], dict):
+                assert fields[key].endswith("[]") and base_type in classes, (
+                    f"{trail}.{key}: expected array of [Serializable] class, got {fields[key]}"
+                )
+                for index, item in enumerate(value):
+                    check_object(base_type, item, f"{trail}.{key}[{index}]")
+
+    check_object(root_class, document, "$")
+    assert visited == set(classes), f"Unvisited [Serializable] classes in C# importer: {sorted(set(classes) - visited)}"
