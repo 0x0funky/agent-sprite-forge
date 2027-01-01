@@ -26,7 +26,9 @@ the latest apply; "skillSources" records each skill's own source.
 locally" when the installed file no longer matches the manifest, "outdated" when the
 checkout moved on) and extra files. What an install never ships is never drift either:
 __pycache__ and bytecode that running an installed skill writes, dot files and OS junk
-are skipped on both sides (D24). forge_doctor.py reads the same manifest to report local
+are skipped on both sides (D24). Without --skills it covers the skills that are installed
+(recorded in the manifest, or with a folder there) and only notes the others; with none
+installed, every skill is missing. forge_doctor.py reads the same manifest to report local
 drift with the same rule. Stdlib only.
 """
 from __future__ import annotations
@@ -122,6 +124,16 @@ def read_manifest(dest: Path) -> dict | None:
     except (OSError, ValueError):
         return None
     return data if isinstance(data, dict) and isinstance(data.get("files"), list) else None
+
+
+def installed_skills(dest: Path, available: list[str]) -> list[str]:
+    """The skills --check covers when none are named: those the manifest records or that have a
+    folder in dest. With none of them there, all of them: nothing installed yet is drift too."""
+    manifest = read_manifest(dest)
+    recorded = manifest.get("skills") if manifest else None
+    if not isinstance(recorded, list):
+        recorded = []
+    return [name for name in available if name in recorded or (dest / name).is_dir()] or available
 
 
 def _preserved_manifest(dest: Path, skills: list[str], *, complete: bool) -> tuple[list[str], list[dict], dict]:
@@ -318,7 +330,8 @@ def build_parser() -> argparse.ArgumentParser:
     where = parser.add_mutually_exclusive_group(required=True)
     where.add_argument("--host", choices=("claude", "codex", "grok", "agents"), help="install into that host's skills folder")
     where.add_argument("--dest", help="any other skills folder (for example a project's .claude/skills)")
-    parser.add_argument("--skills", help="comma list of skill names (default: every skill of the checkout)")
+    parser.add_argument("--skills", help="comma list of skill names (default: every skill of the "
+                        "checkout; with --check, the installed ones)")
     parser.add_argument("--backup-dir", type=Path, help="new folder for the replaced copies "
                         "(default: <skills folder>.asf-backup-<UTC time> beside it)")
     parser.add_argument("--source", type=Path, default=REPO / "skills", help=argparse.SUPPRESS)
@@ -339,11 +352,18 @@ def main(argv: list[str] | None = None) -> int:
                 raise InstallError(f"the backup folder {args.backup_dir} already exists; choose another --backup-dir")
             summary = apply(source, dest, skills, args.backup_dir)
         else:
+            available = source_skills(source, None)
+            if not args.skills:
+                skills = installed_skills(dest, available)
+                absent = [name for name in available if name not in skills]
+                if absent:
+                    print(f"note: not installed: {', '.join(absent)}", file=sys.stderr)
             problems = drift(source, dest, skills)
             for kind, path in problems:
                 print(_ascii(f"{kind}: {path}"), file=sys.stderr)
             if problems:
-                print(f"error: {len(problems)} file(s) differ from this checkout; run with --apply to reinstall "
+                again = "--apply" if skills == available else f"--apply --skills {','.join(skills)}"
+                print(f"error: {len(problems)} file(s) differ from this checkout; run with {again} to reinstall "
                       "(the old copies are backed up first)", file=sys.stderr)
                 return 1
             summary = {"status": "in-sync", "dest": str(dest), "skills": skills,

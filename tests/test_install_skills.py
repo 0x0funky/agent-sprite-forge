@@ -9,6 +9,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import shutil
 import sys
 
 import pytest
@@ -300,3 +301,44 @@ def test_partial_apply_warns_about_an_unrecorded_skill(source, home, capsys):
     assert code == 0, err
     assert "warning: beta is installed but has no manifest record" in err
     assert summary["warnings"] and "beta" in summary["warnings"][0]
+
+
+def test_check_covers_only_the_installed_skills(source, home, capsys):
+    """Issue #103: after a first install of a subset, --check without --skills called every file of the
+    skills that were never asked for missing and exited 1, while the doctor said OK."""
+    dest = home / ".claude" / "skills"
+    where = ("--host", "claude", "--source", source)
+    assert run(capsys, "--apply", *where, "--skills", "alpha")[0] == 0
+    code, summary, err = run(capsys, "--check", *where)
+    assert code == 0 and summary["status"] == "in-sync" and summary["skills"] == ["alpha"], err
+    assert "note: not installed: beta" in err and "missing" not in err
+    report = forge_doctor.diagnose(skills_root=dest, project_dir=home, run_versions=False, console_encoding="utf-8")
+    assert next(c for c in report["checks"] if c["id"] == "skills.install")["status"] == "OK"
+    # Asking for a skill by name still checks it.
+    code, _, err = run(capsys, "--check", *where, "--skills", "beta")
+    assert code == 1 and "missing: beta/SKILL.md" in err
+    # Drift in the installed skill is still found, and the advice does not install the others.
+    (dest / "alpha" / "references" / "notes.md").unlink()
+    code, _, err = run(capsys, "--check", *where)
+    assert code == 1 and "error: 1 file(s) differ" in err and "--apply --skills alpha " in err
+    # A recorded skill whose whole folder is gone is missing, not "not installed".
+    shutil.rmtree(dest / "alpha")
+    code, _, err = run(capsys, "--check", *where)
+    assert code == 1 and "missing: alpha/SKILL.md" in err
+
+
+def test_check_covers_a_skill_folder_without_a_record(source, home, capsys):
+    """A skill that is there but not in the manifest is checked too; without a readable manifest
+    and without any skill folder, every skill is missing as before."""
+    dest = home / ".claude" / "skills"
+    where = ("--host", "claude", "--source", source)
+    assert run(capsys, "--apply", *where, "--skills", "alpha")[0] == 0
+    (dest / "beta").mkdir()
+    (dest / "beta" / "SKILL.md").write_text("old\n", encoding="utf-8")
+    code, _, err = run(capsys, "--check", *where)
+    assert code == 1 and "changed: beta/SKILL.md" in err
+    shutil.rmtree(dest / "alpha")
+    shutil.rmtree(dest / "beta")
+    (dest / install.MANIFEST).write_text("{broken", encoding="utf-8")
+    code, _, err = run(capsys, "--check", *where)
+    assert code == 1 and "missing: alpha/SKILL.md" in err and "missing: beta/SKILL.md" in err
