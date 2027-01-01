@@ -20,7 +20,7 @@ namespace AgentSpriteForge.Editor
     /// <c>Assets/Editor/AgentSpriteForgeUnityImporter.cs</c>). Requires Unity's 2D Sprite package
     /// (<c>com.unity.2d.sprite</c>).
     ///
-    /// Note: This script has not been run in a Unity editor; no Unity version is listed as tested.
+    /// Tried in Unity 6000.4.4f1 on Windows (2027-01-02). Other versions were not tried.
     /// </summary>
     public static class AgentSpriteForgeUnityImporter
     {
