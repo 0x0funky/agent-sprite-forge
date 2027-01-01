@@ -1,0 +1,507 @@
+{
+  "schemaVersion": "3.0",
+  "name": "hurt",
+  "sourceSize": [
+    96,
+    64
+  ],
+  "sourceAnchor": [
+    48.0,
+    58.0
+  ],
+  "inputFrameSize": [
+    96,
+    64
+  ],
+  "sourceRect": [
+    0.0,
+    0.0,
+    96.0,
+    64.0
+  ],
+  "sourceRectFormat": "x,y,width,height",
+  "encodedSize": [
+    96,
+    64
+  ],
+  "contentSize": [
+    96,
+    64
+  ],
+  "encodedAnchor": [
+    48.0,
+    58.0
+  ],
+  "registration": {
+    "mode": "preserved",
+    "legacyMode": "preserved-source-canvas"
+  },
+  "fps": 50.0,
+  "fpsRational": "50/1",
+  "frameCount": 31,
+  "durationSeconds": 0.62,
+  "loop": false,
+  "reviewStatus": "needs-visual-review",
+  "hitEvents": [],
+  "poster": {
+    "file": "hurt-poster.png",
+    "bytes": 2866,
+    "sha256": "aee3e0b108a6aecbe997d65aa9ab92afc5aa8f34a77b7b251b8fa48481c0e06e"
+  },
+  "fallback": {
+    "type": "png-atlas",
+    "cellSize": [
+      96,
+      64
+    ],
+    "pages": [
+      {
+        "file": "hurt-atlas-00.png",
+        "bytes": 18415,
+        "sha256": "303ee5af69293883014bac3a7c759d9596b2ecf42121498397b21d0f552dc7cf",
+        "firstFrame": 0,
+        "frameCount": 31,
+        "columns": 8
+      }
+    ]
+  },
+  "webm": {
+    "file": "hurt.webm",
+    "bytes": 8193,
+    "sha256": "057e4d87c6938033e0dbda7279b1e366954fae460eb617ff7e8ef60accfd726e",
+    "mimeType": "video/webm",
+    "codec": "vp9",
+    "alpha": "native-vp9",
+    "pixFmt": "yuva420p",
+    "width": 96,
+    "height": 64,
+    "crf": 28,
+    "keyint": null,
+    "keyframes": [
+      0
+    ],
+    "frameCount": 31,
+    "fps": "50/1",
+    "durationMs": 620.0,
+    "requiresAlphaPlaybackVerification": true,
+    "fullDecodePassed": true
+  },
+  "packedAlpha": {
+    "file": "hurt-packed.mp4",
+    "bytes": 8435,
+    "sha256": "fbb7dcb96353b8dc74e4e92025d29c2bfb5b16c3efd41eeaefad07c48eaa8913",
+    "mimeType": "video/mp4",
+    "codec": "h264",
+    "profile": "main",
+    "layout": "rgb-left-alpha-right",
+    "width": 96,
+    "height": 64,
+    "halfWidth": 96,
+    "halfHeight": 64,
+    "encodedSize": [
+      192,
+      64
+    ],
+    "requiresCompositor": true,
+    "crf": 18,
+    "keyint": null,
+    "keyframes": [
+      0,
+      26
+    ],
+    "frameCount": 31,
+    "fps": "50/1",
+    "durationMs": 620.0,
+    "closedGop": true,
+    "fullDecodePassed": true
+  },
+  "qa": {
+    "status": "needs-visual-review",
+    "method": "engine_export package: forge_matte.matte_qa key-residue gate on every packaged source frame (alpha <= 16 cleared, D18; key from default, D17); body-bounds and premultiplied seam diagnostics; selection, registration and review bound by sha256; forge_av encoders verify packet counts and keyframes; every encoded file is decoded completely",
+    "notProven": [
+      "Visual identity, contact and gait quality: a low seam ratio or stable bounds do not prove a seamless cycle or a planted foot.",
+      "Playback of the encoded files: run engine_export.py verify to decode them and compare them with the atlas, then validate_animation.py.",
+      "Browser, Safari, WebGL or iPhone playback, decoder throughput and memory on target devices.",
+      "Key-residue thresholds were set on one clip (report v2); unusual keys or costumes need a look."
+    ],
+    "checks": [
+      {
+        "id": "opaque_key_px",
+        "value": 0,
+        "threshold": 0,
+        "status": "pass"
+      },
+      {
+        "id": "outer_ring_spill_fraction",
+        "value": 0.0,
+        "threshold": 0.01,
+        "status": "pass"
+      },
+      {
+        "id": "semitransparent_fraction",
+        "status": "pass",
+        "value": 0.0,
+        "threshold": null
+      },
+      {
+        "id": "enclosed_key_pockets",
+        "value": 0,
+        "threshold": 0,
+        "status": "pass"
+      },
+      {
+        "id": "blank_frames",
+        "status": "pass",
+        "value": [],
+        "threshold": []
+      },
+      {
+        "id": "edge_touch_frames",
+        "status": "pass",
+        "value": [],
+        "threshold": []
+      },
+      {
+        "id": "selection_hashes",
+        "status": "pass",
+        "value": "777a43fe060078165184958d364f88e97c6e849ba39befd475f2ff7d4dfd132b",
+        "threshold": null
+      },
+      {
+        "id": "registration",
+        "status": "skipped",
+        "value": null,
+        "threshold": null
+      },
+      {
+        "id": "fps_cap",
+        "status": "pass",
+        "value": "50/1",
+        "threshold": "60/1"
+      },
+      {
+        "id": "tick_expansion",
+        "status": "pass",
+        "value": {
+          "rate": "50/1",
+          "authoredFrames": 4,
+          "frames": 31
+        },
+        "threshold": {
+          "edgeToleranceMs": 1,
+          "maxFps": "60/1"
+        }
+      },
+      {
+        "id": "review_verdict",
+        "status": "needs-visual-review",
+        "value": null,
+        "threshold": "accepted"
+      },
+      {
+        "id": "full_decode_hurt.webm",
+        "status": "pass",
+        "value": 31,
+        "threshold": 31
+      },
+      {
+        "id": "full_decode_hurt-packed.mp4",
+        "status": "pass",
+        "value": 31,
+        "threshold": 31
+      },
+      {
+        "id": "full_decode_hurt-packed-actor.mp4",
+        "status": "pass",
+        "value": 14,
+        "threshold": 14
+      }
+    ],
+    "inputs": [
+      {
+        "path": "frame_000.png",
+        "sha256": "aee3e0b108a6aecbe997d65aa9ab92afc5aa8f34a77b7b251b8fa48481c0e06e",
+        "bytes": 2866
+      },
+      {
+        "path": "frame_001.png",
+        "sha256": "6374babfcc67087917317114c383cc58ca800afaff136ddf55cc8686e47a096b",
+        "bytes": 2338
+      },
+      {
+        "path": "frame_002.png",
+        "sha256": "9308b9ae17d755aa6abd63293f3590b35f888f49aeb3094590dafcdf9e46ae8a",
+        "bytes": 2470
+      },
+      {
+        "path": "frame_003.png",
+        "sha256": "898f5e30ffa176ccc8599e170ef6bfb80852a2c0c8872d4b1387f62c052ccef0",
+        "bytes": 2399
+      },
+      {
+        "path": "selection.json",
+        "sha256": "777a43fe060078165184958d364f88e97c6e849ba39befd475f2ff7d4dfd132b",
+        "bytes": 589
+      }
+    ],
+    "outputs": [
+      {
+        "path": "hurt-poster.png",
+        "sha256": "aee3e0b108a6aecbe997d65aa9ab92afc5aa8f34a77b7b251b8fa48481c0e06e",
+        "bytes": 2866
+      },
+      {
+        "path": "hurt-atlas-00.png",
+        "sha256": "303ee5af69293883014bac3a7c759d9596b2ecf42121498397b21d0f552dc7cf",
+        "bytes": 18415
+      },
+      {
+        "path": "hurt.webm",
+        "sha256": "057e4d87c6938033e0dbda7279b1e366954fae460eb617ff7e8ef60accfd726e",
+        "bytes": 8193
+      },
+      {
+        "path": "hurt-packed.mp4",
+        "sha256": "fbb7dcb96353b8dc74e4e92025d29c2bfb5b16c3efd41eeaefad07c48eaa8913",
+        "bytes": 8435
+      },
+      {
+        "path": "hurt-packed-actor.mp4",
+        "sha256": "77e43e8f8a6e644e4bbf6f2ec47d0aff681b25a1af134f4ae7de1b53f6d81100",
+        "bytes": 7980
+      }
+    ],
+    "tool": {
+      "name": "engine_export.py",
+      "version": "1.2.2"
+    },
+    "loopRequested": false,
+    "frameCount": 31,
+    "durationSeconds": 0.62,
+    "blankFrames": [],
+    "edgeTouchFrames": [],
+    "boundsBottomSpanPx": 0,
+    "boundsCenterXSpanPx": 4.5,
+    "seamPremultipliedMAE": 0.05676,
+    "adjacentMedianMAE": 0.0,
+    "seamToMedianRatio": null,
+    "adjacentMaxMAE": 0.072221,
+    "notes": [
+      "Bounds bottom is a contact-drift proxy, not a tracked foot/root.",
+      "A similar first/last frame does not prove a seamless cycle or stable identity.",
+      "Airborne poses may legitimately change bottom position; review at runtime scale."
+    ],
+    "keyResidue": {
+      "key": [
+        255,
+        0,
+        255
+      ],
+      "framesMeasured": 4,
+      "opaqueKeyPx": 0,
+      "framesWithOpaqueKey": [],
+      "maxOuterRingSpillFraction": 0.0,
+      "framesOverRingSpill": [],
+      "maxSemitransparentFraction": 0.0,
+      "minSemitransparentFraction": 0.0,
+      "enclosedKeyPockets": 0,
+      "keyHuedPx": 0,
+      "limits": {
+        "opaqueKeyPx": 0,
+        "outerRingSpillFraction": 0.01
+      },
+      "thresholds": {
+        "key_tolerance": 48.0,
+        "spill_threshold": 20.0,
+        "min_pocket_area": 16,
+        "opaque_alpha": 128,
+        "spill_hue_balance": 0.5,
+        "alpha_floor": 16
+      },
+      "method": "forge_matte.matte_qa v1: straight-colour key distance and dominance on the keyed image; two-channel keys count spill only where the key channels are balanced; each frame measured on a copy with alpha <= 16 cleared, so invisible resampling halo is not counted (D18)"
+    },
+    "allowKeyResidue": false,
+    "keySource": "default"
+  },
+  "inputFrames": [
+    {
+      "file": "frame_000.png",
+      "bytes": 2866,
+      "sha256": "aee3e0b108a6aecbe997d65aa9ab92afc5aa8f34a77b7b251b8fa48481c0e06e"
+    },
+    {
+      "file": "frame_001.png",
+      "bytes": 2338,
+      "sha256": "6374babfcc67087917317114c383cc58ca800afaff136ddf55cc8686e47a096b"
+    },
+    {
+      "file": "frame_002.png",
+      "bytes": 2470,
+      "sha256": "9308b9ae17d755aa6abd63293f3590b35f888f49aeb3094590dafcdf9e46ae8a"
+    },
+    {
+      "file": "frame_003.png",
+      "bytes": 2399,
+      "sha256": "898f5e30ffa176ccc8599e170ef6bfb80852a2c0c8872d4b1387f62c052ccef0"
+    }
+  ],
+  "runtimeNotes": [
+    "Game logic owns hit timings, damage and root motion.",
+    "Packed MP4 has no native alpha; reconstruct RGB and alpha before displaying.",
+    "Keep sourceSize/sourceAnchor for world geometry when selecting smaller media.",
+    "Use the PNG poster until a decoded first frame exists; preload only current scene actions.",
+    "Packed halves are padded to even sizes: crop RGB at (0, 0, width, height) and alpha (red) at (halfWidth, 0, width, height).",
+    "durationsMs is the timeline; fps/fpsRational is the constant rate of the video transports."
+  ],
+  "sourceIndices": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    3,
+    3
+  ],
+  "durationsMs": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20
+  ],
+  "loopPolicy": "oneshot",
+  "events": [],
+  "sampling": "nearest",
+  "pixelArt": true,
+  "budgetClass": "actor",
+  "mobilePackedAlpha": [
+    {
+      "tier": "actor",
+      "sourceWidth": 96,
+      "sourceHeight": 64,
+      "width": 96,
+      "height": 64,
+      "halfWidth": 96,
+      "halfHeight": 64,
+      "encodedSize": [
+        192,
+        64
+      ],
+      "layout": "rgb-left-alpha-right",
+      "encodedAnchor": [
+        48.0,
+        58.0
+      ],
+      "maxLongEdge": 320,
+      "maxFps": "24/1",
+      "inputIndices": [
+        0,
+        2,
+        4,
+        7,
+        9,
+        11,
+        13,
+        16,
+        18,
+        20,
+        22,
+        24,
+        27,
+        29
+      ],
+      "resampler": "nearest",
+      "file": "hurt-packed-actor.mp4",
+      "bytes": 7980,
+      "sha256": "77e43e8f8a6e644e4bbf6f2ec47d0aff681b25a1af134f4ae7de1b53f6d81100",
+      "mimeType": "video/mp4",
+      "codec": "h264",
+      "profile": "main",
+      "requiresCompositor": true,
+      "crf": 18,
+      "keyint": null,
+      "keyframes": [
+        0
+      ],
+      "frameCount": 14,
+      "fps": "700/31",
+      "durationMs": 620.0,
+      "closedGop": true,
+      "fullDecodePassed": true
+    }
+  ],
+  "tickExpansion": {
+    "rate": "50/1",
+    "ticks": [
+      8,
+      13,
+      5,
+      5
+    ],
+    "authoredSourceIndices": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "authoredDurationsMs": [
+      160,
+      260,
+      100,
+      100
+    ]
+  },
+  "provenanceFile": "provenance.json",
+  "artSource": "host_image",
+  "placeholder": false
+}

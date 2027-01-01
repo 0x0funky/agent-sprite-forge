@@ -1,0 +1,74 @@
+{
+  "schema": "video2dsprite.provenance.v1",
+  "tool": "engine_export.py",
+  "version": "1.2.2",
+  "params": {
+    "name": "idle",
+    "formats": [
+      "png"
+    ],
+    "maxSide": 384,
+    "cropUnion": false,
+    "fps": null,
+    "loopPolicy": "cycle",
+    "tiers": [],
+    "resampler": "nearest",
+    "pixelArt": true,
+    "key": [
+      255,
+      0,
+      255
+    ],
+    "keySource": "default",
+    "allowKeyResidue": false,
+    "crfWebm": 28,
+    "crfPacked": 18,
+    "sourceSize": [
+      49,
+      55
+    ],
+    "sourceAnchor": [
+      29.0,
+      54.0
+    ],
+    "actionPadding": null,
+    "tickExpansion": null,
+    "engineExport": "3.0.0"
+  },
+  "inputs": [
+    {
+      "path": "frame_000.png",
+      "sha256": "caf92361090a59f8f1dfd13fae77d0ff77b09731c0fa57e316905b3249a3a964",
+      "bytes": 2244,
+      "role": "frame"
+    },
+    {
+      "path": "frame_001.png",
+      "sha256": "31a93759d992fcb7fcffa296a0a6b0e7611e473783cb0548108bc2119cf2e80a",
+      "bytes": 2227,
+      "role": "frame"
+    },
+    {
+      "path": "selection.json",
+      "sha256": "246967b2d534324cd7828b0f377fffdaf7050d9843a72a84812390aef2b895e9",
+      "bytes": 448,
+      "role": "selection"
+    }
+  ],
+  "inputDigest": "3a647d29a91c02df03f6d2791eb04b4272c179cb1e72ee0f143add476040fd17",
+  "libraries": {
+    "forge_core": "1.2",
+    "forge_matte": "1.2",
+    "forge_av": "1"
+  },
+  "inputDirectory": "../clean",
+  "selection": {
+    "schema": "forge-frame-selection/v2",
+    "start": 0,
+    "endExclusive": 2,
+    "status": "selected",
+    "method": "pixel_motion breath: row 46 taken out",
+    "loopPolicy": "cycle",
+    "sha256": "246967b2d534324cd7828b0f377fffdaf7050d9843a72a84812390aef2b895e9"
+  }
+}

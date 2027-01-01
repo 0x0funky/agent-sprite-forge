@@ -1,0 +1,255 @@
+{
+  "schemaVersion": "3.0",
+  "name": "defeat",
+  "sourceSize": [
+    128,
+    96
+  ],
+  "sourceAnchor": [
+    64.0,
+    84.0
+  ],
+  "inputFrameSize": [
+    128,
+    96
+  ],
+  "sourceRect": [
+    0.0,
+    0.0,
+    128.0,
+    96.0
+  ],
+  "sourceRectFormat": "x,y,width,height",
+  "encodedSize": [
+    128,
+    96
+  ],
+  "contentSize": [
+    128,
+    96
+  ],
+  "encodedAnchor": [
+    64.0,
+    84.0
+  ],
+  "registration": {
+    "mode": "preserved",
+    "legacyMode": "preserved-source-canvas"
+  },
+  "fps": 2.2222222222222223,
+  "fpsRational": "20/9",
+  "frameCount": 2,
+  "durationSeconds": 0.9,
+  "loop": false,
+  "reviewStatus": "needs-visual-review",
+  "hitEvents": [],
+  "poster": {
+    "file": "defeat-poster.png",
+    "bytes": 3583,
+    "sha256": "71171280526012eed6b7f03b8d2acdab008308138c687de222b782d0359969b4"
+  },
+  "fallback": {
+    "type": "png-atlas",
+    "cellSize": [
+      128,
+      96
+    ],
+    "pages": [
+      {
+        "file": "defeat-atlas-00.png",
+        "bytes": 5645,
+        "sha256": "0937029cf7ad2186ebaadd33530f61273f931b28e9ea2d5b9d6c5121006fecab",
+        "firstFrame": 0,
+        "frameCount": 2,
+        "columns": 2
+      }
+    ]
+  },
+  "qa": {
+    "status": "needs-visual-review",
+    "method": "engine_export package: forge_matte.matte_qa key-residue gate on every packaged source frame (alpha <= 16 cleared, D18; key from flag, D17); body-bounds and premultiplied seam diagnostics; selection, registration and review bound by sha256; forge_av encoders verify packet counts and keyframes; every encoded file is decoded completely",
+    "notProven": [
+      "Visual identity, contact and gait quality: a low seam ratio or stable bounds do not prove a seamless cycle or a planted foot.",
+      "Playback of the encoded files: run engine_export.py verify to decode them and compare them with the atlas, then validate_animation.py.",
+      "Browser, Safari, WebGL or iPhone playback, decoder throughput and memory on target devices.",
+      "Key-residue thresholds were set on one clip (report v2); unusual keys or costumes need a look."
+    ],
+    "checks": [
+      {
+        "id": "opaque_key_px",
+        "value": 0,
+        "threshold": 0,
+        "status": "pass"
+      },
+      {
+        "id": "outer_ring_spill_fraction",
+        "value": 0.0,
+        "threshold": 0.01,
+        "status": "pass"
+      },
+      {
+        "id": "semitransparent_fraction",
+        "status": "pass",
+        "value": 0.0,
+        "threshold": null
+      },
+      {
+        "id": "enclosed_key_pockets",
+        "value": 0,
+        "threshold": 0,
+        "status": "pass"
+      },
+      {
+        "id": "blank_frames",
+        "status": "pass",
+        "value": [],
+        "threshold": []
+      },
+      {
+        "id": "edge_touch_frames",
+        "status": "pass",
+        "value": [],
+        "threshold": []
+      },
+      {
+        "id": "selection_hashes",
+        "status": "pass",
+        "value": "1e02c42ee5e4faa5d28a461dd1f11bedb1d42602daa03456253d8f580c18d4ae",
+        "threshold": null
+      },
+      {
+        "id": "registration",
+        "status": "skipped",
+        "value": null,
+        "threshold": null
+      },
+      {
+        "id": "fps_cap",
+        "status": "pass",
+        "value": "20/9",
+        "threshold": "60/1"
+      },
+      {
+        "id": "review_verdict",
+        "status": "needs-visual-review",
+        "value": null,
+        "threshold": "accepted"
+      }
+    ],
+    "inputs": [
+      {
+        "path": "frame_000.png",
+        "sha256": "06c1f2ccdecbbb2177f727deef546baf0004a0388c398a9fe084f3f9a6f33578",
+        "bytes": 3696
+      },
+      {
+        "path": "frame_001.png",
+        "sha256": "2cdeb18a33208ac9643a079225a500068acea060182e72dba01182414a591687",
+        "bytes": 2463
+      },
+      {
+        "path": "selection.json",
+        "sha256": "1e02c42ee5e4faa5d28a461dd1f11bedb1d42602daa03456253d8f580c18d4ae",
+        "bytes": 421
+      }
+    ],
+    "outputs": [
+      {
+        "path": "defeat-poster.png",
+        "sha256": "71171280526012eed6b7f03b8d2acdab008308138c687de222b782d0359969b4",
+        "bytes": 3583
+      },
+      {
+        "path": "defeat-atlas-00.png",
+        "sha256": "0937029cf7ad2186ebaadd33530f61273f931b28e9ea2d5b9d6c5121006fecab",
+        "bytes": 5645
+      }
+    ],
+    "tool": {
+      "name": "engine_export.py",
+      "version": "1.2.2"
+    },
+    "loopRequested": false,
+    "frameCount": 2,
+    "durationSeconds": 0.8999999999999999,
+    "blankFrames": [],
+    "edgeTouchFrames": [],
+    "boundsBottomSpanPx": 1,
+    "boundsCenterXSpanPx": 0.0,
+    "seamPremultipliedMAE": 0.029796,
+    "adjacentMedianMAE": 0.029796,
+    "seamToMedianRatio": 1.0,
+    "adjacentMaxMAE": 0.029796,
+    "notes": [
+      "Bounds bottom is a contact-drift proxy, not a tracked foot/root.",
+      "A similar first/last frame does not prove a seamless cycle or stable identity.",
+      "Airborne poses may legitimately change bottom position; review at runtime scale."
+    ],
+    "keyResidue": {
+      "key": [
+        0,
+        0,
+        255
+      ],
+      "framesMeasured": 2,
+      "opaqueKeyPx": 0,
+      "framesWithOpaqueKey": [],
+      "maxOuterRingSpillFraction": 0.0,
+      "framesOverRingSpill": [],
+      "maxSemitransparentFraction": 0.0,
+      "minSemitransparentFraction": 0.0,
+      "enclosedKeyPockets": 0,
+      "keyHuedPx": 0,
+      "limits": {
+        "opaqueKeyPx": 0,
+        "outerRingSpillFraction": 0.01
+      },
+      "thresholds": {
+        "key_tolerance": 48.0,
+        "spill_threshold": 20.0,
+        "min_pocket_area": 16,
+        "opaque_alpha": 128,
+        "spill_hue_balance": 0.5,
+        "alpha_floor": 16
+      },
+      "method": "forge_matte.matte_qa v1: straight-colour key distance and dominance on the keyed image; two-channel keys count spill only where the key channels are balanced; each frame measured on a copy with alpha <= 16 cleared, so invisible resampling halo is not counted (D18)"
+    },
+    "allowKeyResidue": false,
+    "keySource": "flag"
+  },
+  "inputFrames": [
+    {
+      "file": "frame_000.png",
+      "bytes": 3696,
+      "sha256": "06c1f2ccdecbbb2177f727deef546baf0004a0388c398a9fe084f3f9a6f33578"
+    },
+    {
+      "file": "frame_001.png",
+      "bytes": 2463,
+      "sha256": "2cdeb18a33208ac9643a079225a500068acea060182e72dba01182414a591687"
+    }
+  ],
+  "runtimeNotes": [
+    "Game logic owns hit timings, damage and root motion.",
+    "Packed MP4 has no native alpha; reconstruct RGB and alpha before displaying.",
+    "Keep sourceSize/sourceAnchor for world geometry when selecting smaller media.",
+    "Use the PNG poster until a decoded first frame exists; preload only current scene actions.",
+    "Packed halves are padded to even sizes: crop RGB at (0, 0, width, height) and alpha (red) at (halfWidth, 0, width, height).",
+    "durationsMs is the timeline; fps/fpsRational is the constant rate of the video transports."
+  ],
+  "sourceIndices": [
+    0,
+    1
+  ],
+  "durationsMs": [
+    180,
+    720
+  ],
+  "loopPolicy": "oneshot",
+  "events": [],
+  "sampling": "nearest",
+  "pixelArt": true,
+  "provenanceFile": "provenance.json",
+  "artSource": "host_image",
+  "placeholder": false
+}

@@ -1,0 +1,213 @@
+{
+  "status": "needs-visual-review",
+  "method": "engine_export package: forge_matte.matte_qa key-residue gate on every packaged source frame (alpha <= 16 cleared, D18; key from default, D17); body-bounds and premultiplied seam diagnostics; selection, registration and review bound by sha256; forge_av encoders verify packet counts and keyframes; every encoded file is decoded completely",
+  "notProven": [
+    "Visual identity, contact and gait quality: a low seam ratio or stable bounds do not prove a seamless cycle or a planted foot.",
+    "Playback of the encoded files: run engine_export.py verify to decode them and compare them with the atlas, then validate_animation.py.",
+    "Browser, Safari, WebGL or iPhone playback, decoder throughput and memory on target devices.",
+    "Key-residue thresholds were set on one clip (report v2); unusual keys or costumes need a look."
+  ],
+  "checks": [
+    {
+      "id": "opaque_key_px",
+      "value": 0,
+      "threshold": 0,
+      "status": "pass"
+    },
+    {
+      "id": "outer_ring_spill_fraction",
+      "value": 0.0,
+      "threshold": 0.01,
+      "status": "pass"
+    },
+    {
+      "id": "semitransparent_fraction",
+      "status": "pass",
+      "value": 0.0,
+      "threshold": null
+    },
+    {
+      "id": "enclosed_key_pockets",
+      "value": 0,
+      "threshold": 0,
+      "status": "pass"
+    },
+    {
+      "id": "blank_frames",
+      "status": "pass",
+      "value": [],
+      "threshold": []
+    },
+    {
+      "id": "edge_touch_frames",
+      "status": "pass",
+      "value": [],
+      "threshold": []
+    },
+    {
+      "id": "selection_hashes",
+      "status": "pass",
+      "value": "16a72b57b69cf533b21eaa86703b542640167397cc2579de3c9d6aa1603ea6ff",
+      "threshold": null
+    },
+    {
+      "id": "registration",
+      "status": "skipped",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "fps_cap",
+      "status": "pass",
+      "value": "50/1",
+      "threshold": "60/1"
+    },
+    {
+      "id": "tick_expansion",
+      "status": "pass",
+      "value": {
+        "rate": "50/1",
+        "authoredFrames": 5,
+        "frames": 49
+      },
+      "threshold": {
+        "edgeToleranceMs": 1,
+        "maxFps": "60/1"
+      }
+    },
+    {
+      "id": "review_verdict",
+      "status": "needs-visual-review",
+      "value": null,
+      "threshold": "accepted"
+    },
+    {
+      "id": "full_decode_hurt.webm",
+      "status": "pass",
+      "value": 49,
+      "threshold": 49
+    },
+    {
+      "id": "full_decode_hurt-packed.mp4",
+      "status": "pass",
+      "value": 49,
+      "threshold": 49
+    },
+    {
+      "id": "full_decode_hurt-packed-actor.mp4",
+      "status": "pass",
+      "value": 23,
+      "threshold": 23
+    }
+  ],
+  "inputs": [
+    {
+      "path": "frame_000.png",
+      "sha256": "aee3e0b108a6aecbe997d65aa9ab92afc5aa8f34a77b7b251b8fa48481c0e06e",
+      "bytes": 2866
+    },
+    {
+      "path": "frame_001.png",
+      "sha256": "6374babfcc67087917317114c383cc58ca800afaff136ddf55cc8686e47a096b",
+      "bytes": 2338
+    },
+    {
+      "path": "frame_002.png",
+      "sha256": "65aa3dece52f470ca106efee039efe31953c29655de5df54a7a085e28d5f2ca0",
+      "bytes": 1525
+    },
+    {
+      "path": "frame_003.png",
+      "sha256": "9308b9ae17d755aa6abd63293f3590b35f888f49aeb3094590dafcdf9e46ae8a",
+      "bytes": 2470
+    },
+    {
+      "path": "frame_004.png",
+      "sha256": "898f5e30ffa176ccc8599e170ef6bfb80852a2c0c8872d4b1387f62c052ccef0",
+      "bytes": 2399
+    },
+    {
+      "path": "selection.json",
+      "sha256": "16a72b57b69cf533b21eaa86703b542640167397cc2579de3c9d6aa1603ea6ff",
+      "bytes": 669
+    }
+  ],
+  "outputs": [
+    {
+      "path": "hurt-poster.png",
+      "sha256": "aee3e0b108a6aecbe997d65aa9ab92afc5aa8f34a77b7b251b8fa48481c0e06e",
+      "bytes": 2866
+    },
+    {
+      "path": "hurt-atlas-00.png",
+      "sha256": "f5617f0f3161460a3de8b1833e87796c60b743c60e7757510881b2a15a9f9206",
+      "bytes": 26948
+    },
+    {
+      "path": "hurt.webm",
+      "sha256": "2418f86302de1c06c5881f2099d11ece83059251ea239cf6a25f532164b94695",
+      "bytes": 9817
+    },
+    {
+      "path": "hurt-packed.mp4",
+      "sha256": "2fa950b8d916a8d4b09a1c882bdd60c9b1f3578a263d82300d4f021294c822ea",
+      "bytes": 10364
+    },
+    {
+      "path": "hurt-packed-actor.mp4",
+      "sha256": "70a46f53d98bfd118812a0966dc22412c5e2394f940f008a7198487fa05be9a2",
+      "bytes": 9841
+    }
+  ],
+  "tool": {
+    "name": "engine_export.py",
+    "version": "1.2.2"
+  },
+  "loopRequested": false,
+  "frameCount": 49,
+  "durationSeconds": 0.98,
+  "blankFrames": [],
+  "edgeTouchFrames": [],
+  "boundsBottomSpanPx": 0,
+  "boundsCenterXSpanPx": 6.0,
+  "seamPremultipliedMAE": 0.05676,
+  "adjacentMedianMAE": 0.0,
+  "seamToMedianRatio": null,
+  "adjacentMaxMAE": 0.097629,
+  "notes": [
+    "Bounds bottom is a contact-drift proxy, not a tracked foot/root.",
+    "A similar first/last frame does not prove a seamless cycle or stable identity.",
+    "Airborne poses may legitimately change bottom position; review at runtime scale."
+  ],
+  "keyResidue": {
+    "key": [
+      255,
+      0,
+      255
+    ],
+    "framesMeasured": 5,
+    "opaqueKeyPx": 0,
+    "framesWithOpaqueKey": [],
+    "maxOuterRingSpillFraction": 0.0,
+    "framesOverRingSpill": [],
+    "maxSemitransparentFraction": 0.0,
+    "minSemitransparentFraction": 0.0,
+    "enclosedKeyPockets": 0,
+    "keyHuedPx": 0,
+    "limits": {
+      "opaqueKeyPx": 0,
+      "outerRingSpillFraction": 0.01
+    },
+    "thresholds": {
+      "key_tolerance": 48.0,
+      "spill_threshold": 20.0,
+      "min_pocket_area": 16,
+      "opaque_alpha": 128,
+      "spill_hue_balance": 0.5,
+      "alpha_floor": 16
+    },
+    "method": "forge_matte.matte_qa v1: straight-colour key distance and dominance on the keyed image; two-channel keys count spill only where the key channels are balanced; each frame measured on a copy with alpha <= 16 cleared, so invisible resampling halo is not counted (D18)"
+  },
+  "allowKeyResidue": false,
+  "keySource": "default"
+}

@@ -1,0 +1,92 @@
+{
+  "schema": "video2dsprite.provenance.v1",
+  "tool": "engine_export.py",
+  "version": "1.2.2",
+  "params": {
+    "name": "cast",
+    "formats": [
+      "png"
+    ],
+    "maxSide": 384,
+    "cropUnion": false,
+    "fps": null,
+    "loopPolicy": "oneshot",
+    "tiers": [],
+    "resampler": "nearest",
+    "pixelArt": true,
+    "key": [
+      0,
+      0,
+      255
+    ],
+    "keySource": "flag",
+    "allowKeyResidue": false,
+    "crfWebm": 28,
+    "crfPacked": 18,
+    "sourceSize": [
+      128,
+      96
+    ],
+    "sourceAnchor": [
+      64.0,
+      84.0
+    ],
+    "actionPadding": null,
+    "tickExpansion": null,
+    "engineExport": "3.0.0"
+  },
+  "inputs": [
+    {
+      "path": "frame_000.png",
+      "sha256": "f6ebc2de3e3697d6eb3681a508792afc16359f434909a79c25a9586059fb7d23",
+      "bytes": 6464,
+      "role": "frame"
+    },
+    {
+      "path": "frame_001.png",
+      "sha256": "6b2ba2e58dd7408d67aba30e70aa2fc5d9014d6e41384526bacd02aeea3c59aa",
+      "bytes": 6682,
+      "role": "frame"
+    },
+    {
+      "path": "frame_002.png",
+      "sha256": "59b6cda126154be58bfb42b8227546e5099644d59c75253cc271a86eac533b53",
+      "bytes": 6622,
+      "role": "frame"
+    },
+    {
+      "path": "frame_003.png",
+      "sha256": "f4bb0a6ec1d3c8691604a4e56cd028ab12ee731e2c278acd3d4256057f0e176a",
+      "bytes": 7160,
+      "role": "frame"
+    },
+    {
+      "path": "frame_004.png",
+      "sha256": "7f01b02e368cdd135d9d7c292380f04f3ff40dc672209322baa2847ae1cd857b",
+      "bytes": 6034,
+      "role": "frame"
+    },
+    {
+      "path": "selection.json",
+      "sha256": "dc2f93d8e47fe2a05a876d772350604c22d3944a3a14c4205bb6f6ad26eccc6f",
+      "bytes": 658,
+      "role": "selection"
+    }
+  ],
+  "inputDigest": "216a05991f7047431ac74c2229801f38cdb722024b5dbeb155de2d0d107e8512",
+  "libraries": {
+    "forge_core": "1.2",
+    "forge_matte": "1.2",
+    "forge_av": "1"
+  },
+  "inputDirectory": "../clean",
+  "selection": {
+    "schema": "forge-frame-selection/v2",
+    "start": 0,
+    "endExclusive": 5,
+    "status": "selected",
+    "method": "host_image",
+    "loopPolicy": "oneshot",
+    "sha256": "dc2f93d8e47fe2a05a876d772350604c22d3944a3a14c4205bb6f6ad26eccc6f"
+  }
+}

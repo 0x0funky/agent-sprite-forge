@@ -1,0 +1,853 @@
+{
+  "schema": "video2dsprite.validation.v1",
+  "status": "pass",
+  "method": "validate_animation.py: animation_v3 schema, cross-field timing, geometry and event rules, ffprobe container facts and sha256-bound QA of every package",
+  "notProven": [
+    "Visual quality, identity and motion of the art.",
+    "Playback in a browser, Safari, WebGL or on a device."
+  ],
+  "checks": [
+    {
+      "id": "attack.schema",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "attack.paths",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "attack.files",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "attack.timing",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "attack.anchor",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "attack.impact-hold",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "attack.events",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "attack.loop-flag",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "attack.states",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "attack.poster",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "attack.padding-embed",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "attack.packed-geometry",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "attack.tiers",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "attack.static-sprite",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "attack.ffprobe-dimensions",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "attack.ffprobe-timestamps",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "attack.ffprobe-duration",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "attack.ffprobe-packets",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "attack.vp9-alpha",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "attack.qa-incomplete",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "attack.qa-inconsistent",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "attack.qa-failed",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "attack.qa-stale",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "attack.qa-partial",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "attack.qa-foreign",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "attack.verify",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "attack.review",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "defeat.schema",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "defeat.paths",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "defeat.files",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "defeat.timing",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "defeat.anchor",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "defeat.impact-hold",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "defeat.events",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "defeat.loop-flag",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "defeat.states",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "defeat.poster",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "defeat.padding-embed",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "defeat.packed-geometry",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "defeat.tiers",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "defeat.static-sprite",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "defeat.ffprobe-dimensions",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "defeat.ffprobe-timestamps",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "defeat.ffprobe-duration",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "defeat.ffprobe-packets",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "defeat.vp9-alpha",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "defeat.qa-incomplete",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "defeat.qa-inconsistent",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "defeat.qa-failed",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "defeat.qa-stale",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "defeat.qa-partial",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "defeat.qa-foreign",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "defeat.verify",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "defeat.review",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "hurt.schema",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "hurt.paths",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "hurt.files",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "hurt.timing",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "hurt.anchor",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "hurt.impact-hold",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "hurt.events",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "hurt.loop-flag",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "hurt.states",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "hurt.poster",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "hurt.padding-embed",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "hurt.packed-geometry",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "hurt.tiers",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "hurt.static-sprite",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "hurt.ffprobe-dimensions",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "hurt.ffprobe-timestamps",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "hurt.ffprobe-duration",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "hurt.ffprobe-packets",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "hurt.vp9-alpha",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "hurt.qa-incomplete",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "hurt.qa-inconsistent",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "hurt.qa-failed",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "hurt.qa-stale",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "hurt.qa-partial",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "hurt.qa-foreign",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "hurt.verify",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "hurt.review",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "idle.schema",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "idle.paths",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "idle.files",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "idle.timing",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "idle.anchor",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "idle.impact-hold",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "idle.events",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "idle.loop-flag",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "idle.states",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "idle.poster",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "idle.padding-embed",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "idle.packed-geometry",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "idle.tiers",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "idle.static-sprite",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "idle.ffprobe-dimensions",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "idle.ffprobe-timestamps",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "idle.ffprobe-duration",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "idle.ffprobe-packets",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "idle.vp9-alpha",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "idle.qa-incomplete",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "idle.qa-inconsistent",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "idle.qa-failed",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "idle.qa-stale",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "idle.qa-partial",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "idle.qa-foreign",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "idle.verify",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "idle.review",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "walk.schema",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "walk.paths",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "walk.files",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "walk.timing",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "walk.anchor",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "walk.impact-hold",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "walk.events",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "walk.loop-flag",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "walk.states",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "walk.poster",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "walk.padding-embed",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "walk.packed-geometry",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "walk.tiers",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "walk.static-sprite",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "walk.ffprobe-dimensions",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "walk.ffprobe-timestamps",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "walk.ffprobe-duration",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "walk.ffprobe-packets",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "walk.vp9-alpha",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "walk.qa-incomplete",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "walk.qa-inconsistent",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "walk.qa-failed",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "walk.qa-stale",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "walk.qa-partial",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "walk.qa-foreign",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "walk.verify",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "walk.review",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    }
+  ],
+  "inputs": [
+    {
+      "path": "attack/game/animation.json",
+      "sha256": "aa99ccc153ba877fd51b2ec2fe074a94917072e3ce759cf2a114022186591d1c",
+      "bytes": 8110
+    },
+    {
+      "path": "defeat/game/animation.json",
+      "sha256": "2a5705e975da30d1ac1a2901ffb16010220115949ce6cc2271ec78ff1086fc12",
+      "bytes": 7151
+    },
+    {
+      "path": "hurt/game/animation.json",
+      "sha256": "5f3e0f1cff400c44717819bf667cac90af506818ffa63d065e14a61db67728b0",
+      "bytes": 7468
+    },
+    {
+      "path": "idle/game/animation.json",
+      "sha256": "695d4ab06b10fff9d6016a81462160687c14070b62b322fd542bf6acf94bf285",
+      "bytes": 8214
+    },
+    {
+      "path": "walk/game/animation.json",
+      "sha256": "13a8ad05340531a5bf85b46a4c3718a2071c6e625f9d105e682a6c712ed3e227",
+      "bytes": 8235
+    }
+  ],
+  "outputs": [],
+  "tool": {
+    "name": "validate_animation.py",
+    "version": "1.2.2"
+  }
+}

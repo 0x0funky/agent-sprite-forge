@@ -1,0 +1,17 @@
+{
+  "art_source": "host_image",
+  "route": "image_gen",
+  "model": null,
+  "estimateUsd": null,
+  "alpha": [
+    0,
+    255
+  ],
+  "bbox": [
+    8,
+    5,
+    55,
+    58
+  ],
+  "reference": "image-1798685498930-bo6puupgnbn.png"
+}

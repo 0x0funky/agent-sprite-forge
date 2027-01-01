@@ -1,0 +1,94 @@
+{
+  "schema": "video2dsprite.provenance.v1",
+  "tool": "engine_export.py",
+  "version": "1.2.2",
+  "params": {
+    "name": "hurt",
+    "formats": [
+      "packed",
+      "png",
+      "webm"
+    ],
+    "maxSide": 384,
+    "cropUnion": false,
+    "fps": null,
+    "loopPolicy": "oneshot",
+    "tiers": [
+      "actor:320@24"
+    ],
+    "resampler": "nearest",
+    "pixelArt": true,
+    "key": [
+      255,
+      0,
+      255
+    ],
+    "keySource": "default",
+    "allowKeyResidue": false,
+    "crfWebm": 28,
+    "crfPacked": 18,
+    "sourceSize": [
+      96,
+      64
+    ],
+    "sourceAnchor": [
+      48.0,
+      58.0
+    ],
+    "actionPadding": null,
+    "tickExpansion": "50/1",
+    "engineExport": "3.0.0"
+  },
+  "inputs": [
+    {
+      "path": "frame_000.png",
+      "sha256": "aee3e0b108a6aecbe997d65aa9ab92afc5aa8f34a77b7b251b8fa48481c0e06e",
+      "bytes": 2866,
+      "role": "frame"
+    },
+    {
+      "path": "frame_001.png",
+      "sha256": "6374babfcc67087917317114c383cc58ca800afaff136ddf55cc8686e47a096b",
+      "bytes": 2338,
+      "role": "frame"
+    },
+    {
+      "path": "frame_002.png",
+      "sha256": "9308b9ae17d755aa6abd63293f3590b35f888f49aeb3094590dafcdf9e46ae8a",
+      "bytes": 2470,
+      "role": "frame"
+    },
+    {
+      "path": "frame_003.png",
+      "sha256": "898f5e30ffa176ccc8599e170ef6bfb80852a2c0c8872d4b1387f62c052ccef0",
+      "bytes": 2399,
+      "role": "frame"
+    },
+    {
+      "path": "selection.json",
+      "sha256": "777a43fe060078165184958d364f88e97c6e849ba39befd475f2ff7d4dfd132b",
+      "bytes": 589,
+      "role": "selection"
+    }
+  ],
+  "inputDigest": "9f1081db38241324f27a0af2a1636be3f575e819108e5069cc12d15e656a2aaa",
+  "libraries": {
+    "forge_core": "1.2",
+    "forge_matte": "1.2",
+    "forge_av": "1"
+  },
+  "inputDirectory": "../../hurt/clean",
+  "renderer": {
+    "name": "ffmpeg",
+    "version": "8.0.1-3ubuntu2"
+  },
+  "selection": {
+    "schema": "forge-frame-selection/v2",
+    "start": 0,
+    "endExclusive": 4,
+    "status": "selected",
+    "method": "host_image keyframes",
+    "loopPolicy": "oneshot",
+    "sha256": "777a43fe060078165184958d364f88e97c6e849ba39befd475f2ff7d4dfd132b"
+  }
+}

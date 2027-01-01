@@ -1,0 +1,92 @@
+{
+  "schema": "video2dsprite.provenance.v1",
+  "tool": "engine_export.py",
+  "version": "1.2.2",
+  "params": {
+    "name": "attack",
+    "formats": [
+      "png"
+    ],
+    "maxSide": 384,
+    "cropUnion": false,
+    "fps": null,
+    "loopPolicy": "oneshot",
+    "tiers": [],
+    "resampler": "nearest",
+    "pixelArt": true,
+    "key": [
+      0,
+      0,
+      255
+    ],
+    "keySource": "flag",
+    "allowKeyResidue": false,
+    "crfWebm": 28,
+    "crfPacked": 18,
+    "sourceSize": [
+      128,
+      96
+    ],
+    "sourceAnchor": [
+      64.0,
+      84.0
+    ],
+    "actionPadding": null,
+    "tickExpansion": null,
+    "engineExport": "3.0.0"
+  },
+  "inputs": [
+    {
+      "path": "frame_000.png",
+      "sha256": "b942733c9cba11a310722d55fdebec609892706975f20adb4ab606844defc8b2",
+      "bytes": 4183,
+      "role": "frame"
+    },
+    {
+      "path": "frame_001.png",
+      "sha256": "c94ac2fdb432b53c9949228c487bfe775f3b8fd0a54acebd8c75af016e22d278",
+      "bytes": 3984,
+      "role": "frame"
+    },
+    {
+      "path": "frame_002.png",
+      "sha256": "a871155609b984a797d3a94eddb796cf7a9d03cbc584e93977cddcd754d13578",
+      "bytes": 4419,
+      "role": "frame"
+    },
+    {
+      "path": "frame_003.png",
+      "sha256": "2bc82a5f100ead4e75f9793cf42c75412ae10d5d9323c66efb6fcb4b450b5e16",
+      "bytes": 4171,
+      "role": "frame"
+    },
+    {
+      "path": "frame_004.png",
+      "sha256": "36ec685acbbe6a96bed16f1c9de3dac61180c4209a1d14bee36475602d0aa44e",
+      "bytes": 4880,
+      "role": "frame"
+    },
+    {
+      "path": "selection.json",
+      "sha256": "c44999b172b70cce65ad75fa41ca2fa2b4933941a84f8c7e123bc2b32cee9354",
+      "bytes": 658,
+      "role": "selection"
+    }
+  ],
+  "inputDigest": "c059a9f8ed823397fa1eba6178fa7f36c8109cab9295b1d6b4a69e43c535cc8e",
+  "libraries": {
+    "forge_core": "1.2",
+    "forge_matte": "1.2",
+    "forge_av": "1"
+  },
+  "inputDirectory": "../clean",
+  "selection": {
+    "schema": "forge-frame-selection/v2",
+    "start": 0,
+    "endExclusive": 5,
+    "status": "selected",
+    "method": "host_image",
+    "loopPolicy": "oneshot",
+    "sha256": "c44999b172b70cce65ad75fa41ca2fa2b4933941a84f8c7e123bc2b32cee9354"
+  }
+}

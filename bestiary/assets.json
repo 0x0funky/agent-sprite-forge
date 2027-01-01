@@ -1,0 +1,83 @@
+{
+  "art_source": "host_image",
+  "route": "image_gen",
+  "model": null,
+  "estimateUsd": null,
+  "sprites": {
+    "锈蚀刀骸": {
+      "size": [
+        108,
+        88
+      ],
+      "gameSize": [
+        68,
+        55
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "colors": 48
+    },
+    "灯芯僧": {
+      "size": [
+        111,
+        106
+      ],
+      "gameSize": [
+        70,
+        67
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "colors": 48
+    },
+    "髓蛛织者": {
+      "size": [
+        97,
+        110
+      ],
+      "gameSize": [
+        61,
+        69
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "colors": 48
+    },
+    "苔甲狱卒": {
+      "size": [
+        135,
+        77
+      ],
+      "gameSize": [
+        86,
+        49
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "colors": 48
+    },
+    "无面替身": {
+      "size": [
+        141,
+        76
+      ],
+      "gameSize": [
+        89,
+        48
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "colors": 48
+    }
+  }
+}

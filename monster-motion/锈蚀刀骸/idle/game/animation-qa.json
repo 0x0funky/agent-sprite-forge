@@ -1,0 +1,178 @@
+{
+  "status": "needs-visual-review",
+  "method": "engine_export package: forge_matte.matte_qa key-residue gate on every packaged source frame (alpha <= 16 cleared, D18; key from flag, D17); body-bounds and premultiplied seam diagnostics; selection, registration and review bound by sha256; forge_av encoders verify packet counts and keyframes; every encoded file is decoded completely",
+  "notProven": [
+    "Visual identity, contact and gait quality: a low seam ratio or stable bounds do not prove a seamless cycle or a planted foot.",
+    "Playback of the encoded files: run engine_export.py verify to decode them and compare them with the atlas, then validate_animation.py.",
+    "Browser, Safari, WebGL or iPhone playback, decoder throughput and memory on target devices.",
+    "Key-residue thresholds were set on one clip (report v2); unusual keys or costumes need a look."
+  ],
+  "checks": [
+    {
+      "id": "opaque_key_px",
+      "value": 0,
+      "threshold": 0,
+      "status": "pass"
+    },
+    {
+      "id": "outer_ring_spill_fraction",
+      "value": 0.0,
+      "threshold": 0.01,
+      "status": "pass"
+    },
+    {
+      "id": "semitransparent_fraction",
+      "status": "pass",
+      "value": 0.0,
+      "threshold": null
+    },
+    {
+      "id": "enclosed_key_pockets",
+      "value": 0,
+      "threshold": 0,
+      "status": "pass"
+    },
+    {
+      "id": "blank_frames",
+      "status": "pass",
+      "value": [],
+      "threshold": []
+    },
+    {
+      "id": "edge_touch_frames",
+      "status": "pass",
+      "value": [],
+      "threshold": []
+    },
+    {
+      "id": "loop_seam_over_p95",
+      "value": 0.752629,
+      "threshold": 1.1,
+      "status": "pass"
+    },
+    {
+      "id": "selection_hashes",
+      "status": "pass",
+      "value": "63689a0a76dfa988563ab9cd5549824488a12f4f633eb3425d479bc65c8a3464",
+      "threshold": null
+    },
+    {
+      "id": "registration",
+      "status": "skipped",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "fps_cap",
+      "status": "pass",
+      "value": "4/1",
+      "threshold": "60/1"
+    },
+    {
+      "id": "review_verdict",
+      "status": "needs-visual-review",
+      "value": null,
+      "threshold": "accepted"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "frame_000.png",
+      "sha256": "36ec685acbbe6a96bed16f1c9de3dac61180c4209a1d14bee36475602d0aa44e",
+      "bytes": 4880
+    },
+    {
+      "path": "frame_001.png",
+      "sha256": "26fab2483e37456686a314b9671d8a789dacb0d07a23fa90818da0576ce45997",
+      "bytes": 5048
+    },
+    {
+      "path": "frame_002.png",
+      "sha256": "1db24823f2dc3abd3ed83de7de7d0f74446db9277b2849b6525ae9391bf0949d",
+      "bytes": 4808
+    },
+    {
+      "path": "frame_003.png",
+      "sha256": "65ee31edcfb0038e3867337b520dea2cdf4a5ee566e5f575cdd870094926acf9",
+      "bytes": 4939
+    },
+    {
+      "path": "selection.json",
+      "sha256": "63689a0a76dfa988563ab9cd5549824488a12f4f633eb3425d479bc65c8a3464",
+      "bytes": 580
+    }
+  ],
+  "outputs": [
+    {
+      "path": "idle-poster.png",
+      "sha256": "2488fc9ac1afec4b9dd0628c45f69986d03f2a1f45216f02d1619086543903a0",
+      "bytes": 4786
+    },
+    {
+      "path": "idle-atlas-00.png",
+      "sha256": "d902a123bfaa4b824dd5de76555a71b4ce103944df5705082a10defa03dcbcd5",
+      "bytes": 17674
+    }
+  ],
+  "tool": {
+    "name": "engine_export.py",
+    "version": "1.2.2"
+  },
+  "loopRequested": true,
+  "frameCount": 4,
+  "durationSeconds": 1.0,
+  "blankFrames": [],
+  "edgeTouchFrames": [],
+  "boundsBottomSpanPx": 0,
+  "boundsCenterXSpanPx": 1.0,
+  "seamPremultipliedMAE": 0.023032,
+  "adjacentMedianMAE": 0.025858,
+  "seamToMedianRatio": 0.891,
+  "adjacentMaxMAE": 0.031128,
+  "notes": [
+    "Bounds bottom is a contact-drift proxy, not a tracked foot/root.",
+    "A similar first/last frame does not prove a seamless cycle or stable identity.",
+    "Airborne poses may legitimately change bottom position; review at runtime scale."
+  ],
+  "keyResidue": {
+    "key": [
+      0,
+      0,
+      255
+    ],
+    "framesMeasured": 4,
+    "opaqueKeyPx": 0,
+    "framesWithOpaqueKey": [],
+    "maxOuterRingSpillFraction": 0.0,
+    "framesOverRingSpill": [],
+    "maxSemitransparentFraction": 0.0,
+    "minSemitransparentFraction": 0.0,
+    "enclosedKeyPockets": 0,
+    "keyHuedPx": 0,
+    "limits": {
+      "opaqueKeyPx": 0,
+      "outerRingSpillFraction": 0.01
+    },
+    "thresholds": {
+      "key_tolerance": 48.0,
+      "spill_threshold": 20.0,
+      "min_pocket_area": 16,
+      "opaque_alpha": 128,
+      "spill_hue_balance": 0.5,
+      "alpha_floor": 16
+    },
+    "method": "forge_matte.matte_qa v1: straight-colour key distance and dominance on the keyed image; two-channel keys count spill only where the key channels are balanced; each frame measured on a copy with alpha <= 16 cleared, so invisible resampling halo is not counted (D18)"
+  },
+  "allowKeyResidue": false,
+  "keySource": "flag",
+  "seamReport": {
+    "frames": 4,
+    "seam": 5.873047,
+    "adjacent_median": 6.593913,
+    "adjacent_p95": 7.803379,
+    "adjacent_max": 7.937764,
+    "seam_over_median": 0.890677,
+    "seam_over_p95": 0.752629,
+    "method": "premultiplied RGBA mean absolute difference (0-255); seam = last -> first"
+  }
+}

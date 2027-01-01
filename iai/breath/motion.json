@@ -1,0 +1,48 @@
+{
+ "schema": "video2dsprite.pixel_motion.v1",
+ "tool": {
+  "name": "pixel_motion",
+  "version": "1.2.2"
+ },
+ "name": "idle",
+ "frames": null,
+ "picked": {
+  "mode": "breath",
+  "rowTakenOut": 46,
+  "cost": 4,
+  "cellsThatChange": 864
+ },
+ "videoFrames": [],
+ "flipped": false,
+ "trimmedTo": null,
+ "madeFrom": {
+  "sprite": "ranger/ranger.png",
+  "sha256": "8dbacd9d52c7163b13f08995372e8fa4e367491880945d46f990b6d3b8339631"
+ },
+ "durationsMs": [
+  620,
+  520
+ ],
+ "totalMs": 1140,
+ "loopPolicy": "cycle",
+ "events": [],
+ "frameSize": [
+  49,
+  55
+ ],
+ "anchor": [
+  29.0,
+  54.0
+ ],
+ "strip": "strip.png",
+ "differenceToNext": [
+  864,
+  864
+ ],
+ "package": {
+  "path": "package",
+  "manifest": "package/animation.json",
+  "qa": "needs-visual-review",
+  "residueOverridden": false
+ }
+}

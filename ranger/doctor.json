@@ -1,0 +1,324 @@
+{
+  "schema": "generate2dmedia.doctor.v1",
+  "tool": {
+    "name": "forge_doctor",
+    "version": "1.2.2"
+  },
+  "createdAt": "2027-01-01T11:06:53.523Z",
+  "overall": "FAIL",
+  "host": {
+    "declared": true,
+    "tools": [
+      "image_gen",
+      "image_edit"
+    ],
+    "unrecognised": []
+  },
+  "checks": [
+    {
+      "id": "python.version",
+      "status": "OK",
+      "detail": "Python 3.14.4 at /usr/bin/python3"
+    },
+    {
+      "id": "deps.numpy",
+      "status": "FAIL",
+      "detail": "not installed; needed for every image tool",
+      "remedy": "\"/usr/bin/python3\" -m pip install \"numpy>=1.26\""
+    },
+    {
+      "id": "deps.Pillow",
+      "status": "FAIL",
+      "detail": "not installed; needed for every image tool",
+      "remedy": "\"/usr/bin/python3\" -m pip install \"Pillow>=10.1\""
+    },
+    {
+      "id": "deps.scipy",
+      "status": "WARN",
+      "detail": "not installed; needed for faster labelling and keying (forge_core falls back to numpy)",
+      "remedy": "\"/usr/bin/python3\" -m pip install \"scipy>=1.11\""
+    },
+    {
+      "id": "deps.resvg-py",
+      "status": "MISSING",
+      "detail": "not installed; needed for codeart2d SVG rendering (PixelSpec needs only numpy and Pillow)",
+      "remedy": "\"/usr/bin/python3\" -m pip install \"resvg-py>=0.5,<0.6\""
+    },
+    {
+      "id": "encoding.stdout",
+      "status": "OK",
+      "detail": "stdout=utf-8"
+    },
+    {
+      "id": "skills.present",
+      "status": "OK",
+      "detail": "~/.codex/skills: all 5 skills"
+    },
+    {
+      "id": "skills.vendored",
+      "status": "OK",
+      "detail": "vendored shared files agree across skills"
+    },
+    {
+      "id": "skills.install",
+      "status": "OK",
+      "detail": "242 files match the install manifest (source e751e86cf5df)"
+    },
+    {
+      "id": "ffmpeg",
+      "status": "OK",
+      "detail": "8.0.1-3ubuntu2 at /usr/bin/ffmpeg"
+    },
+    {
+      "id": "media.host-tools",
+      "status": "OK",
+      "detail": "declared: image_gen, image_edit"
+    },
+    {
+      "id": "media.config",
+      "status": "OK",
+      "detail": "no user config file at ~/.config/agent-sprite-forge/config.json (optional: API keys may also come from the environment)"
+    },
+    {
+      "id": "media.api.openai",
+      "status": "MISSING",
+      "detail": "OPENAI_API_KEY is not configured",
+      "remedy": "optional: set OPENAI_API_KEY in the environment or in the user config file to make the OpenAI API an image route (GPT Image)"
+    },
+    {
+      "id": "media.api.gemini",
+      "status": "MISSING",
+      "detail": "GOOGLE_API_KEY or GEMINI_API_KEY is not configured",
+      "remedy": "optional: set GOOGLE_API_KEY or GEMINI_API_KEY in the environment or in the user config file to make the Google Gemini API an image route (Gemini image models; Omni video only with --route gemini)"
+    },
+    {
+      "id": "media.api.xai",
+      "status": "MISSING",
+      "detail": "XAI_API_KEY is not configured",
+      "remedy": "optional: set XAI_API_KEY in the environment or in the user config file to make the xAI API an image and video route (Grok Imagine)"
+    },
+    {
+      "id": "media.api.byteplus",
+      "status": "MISSING",
+      "detail": "ARK_API_KEY is not configured",
+      "remedy": "optional: set ARK_API_KEY in the environment or in the user config file to make the BytePlus ModelArk API an image and video route (Seedream, Seedance)"
+    },
+    {
+      "id": "media.api.fal",
+      "status": "MISSING",
+      "detail": "FAL_KEY is not configured",
+      "remedy": "optional: set FAL_KEY in the environment or in the user config file to make the fal.ai API a reference-edit and video route (Kling, Veo, Luma, MiniMax, Wan, Vidu, LTX)"
+    },
+    {
+      "id": "cli.codex",
+      "status": "OK",
+      "detail": "codex-cli 0.177.1 at ~/.nvm/versions/node/v26.15.0/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex (behind the launcher ~/.nvm/versions/node/v26.15.0/bin/codex)"
+    },
+    {
+      "id": "cli.agy",
+      "status": "MISSING",
+      "detail": "Antigravity CLI not found on PATH",
+      "remedy": "optional: install the Antigravity CLI and open agy once in your own terminal to sign in, then verify a route"
+    },
+    {
+      "id": "cli.grok",
+      "status": "MISSING",
+      "detail": "Grok Build CLI not found on PATH or in $GROK_HOME/bin",
+      "remedy": "optional: install the Grok Build CLI and sign in, then verify a route"
+    },
+    {
+      "id": "route.codex-cli:image_gen",
+      "status": "UNKNOWN",
+      "detail": "PRESENT: no proof for this version",
+      "remedy": "nothing to do: the route's first successful route_media.py run records the proof; to verify ahead of time (one quota call; repeat after a CLI update): python \"<skill-dir>/scripts/forge_doctor.py\" --verify-route codex-cli --execute"
+    }
+  ],
+  "cli": {
+    "codex-cli:image_gen": {
+      "route": "codex-cli",
+      "tool": "image_gen",
+      "recipe": "codex-exec-imagegen/1",
+      "level": "PRESENT",
+      "blocked": false,
+      "version": "0.177.1",
+      "versionText": "codex-cli 0.177.1",
+      "steps": [
+        {
+          "step": "PRESENT",
+          "status": "OK",
+          "detail": "codex-cli 0.177.1 (native binary behind the npm launcher: ~/.nvm/versions/node/v26.15.0/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex)"
+        },
+        {
+          "step": "AUTH_MODE",
+          "status": "UNKNOWN",
+          "detail": "sign-in mode not checked (--probe-auth reads it)"
+        },
+        {
+          "step": "TOOL_EXPOSED",
+          "status": "UNKNOWN",
+          "detail": "image_gen not seen yet"
+        },
+        {
+          "step": "VERIFIED",
+          "status": "UNKNOWN",
+          "detail": "no proof for this version",
+          "remedy": "nothing to do: the route's first successful route_media.py run records the proof; to verify ahead of time (one quota call; repeat after a CLI update): python \"<skill-dir>/scripts/forge_doctor.py\" --verify-route codex-cli --execute"
+        }
+      ]
+    }
+  },
+  "apiKeys": {
+    "openai": false,
+    "gemini": false,
+    "xai": false,
+    "byteplus": false,
+    "fal": false
+  },
+  "providers": {
+    "openai": {
+      "label": "OpenAI API",
+      "configured": false,
+      "keyEnv": [
+        "OPENAI_API_KEY"
+      ],
+      "source": null,
+      "variable": null,
+      "kinds": [
+        "image"
+      ]
+    },
+    "gemini": {
+      "label": "Google Gemini API",
+      "configured": false,
+      "keyEnv": [
+        "GOOGLE_API_KEY",
+        "GEMINI_API_KEY"
+      ],
+      "source": null,
+      "variable": null,
+      "kinds": [
+        "image",
+        "video"
+      ]
+    },
+    "xai": {
+      "label": "xAI API",
+      "configured": false,
+      "keyEnv": [
+        "XAI_API_KEY"
+      ],
+      "source": null,
+      "variable": null,
+      "kinds": [
+        "image",
+        "video"
+      ]
+    },
+    "byteplus": {
+      "label": "BytePlus ModelArk API",
+      "configured": false,
+      "keyEnv": [
+        "ARK_API_KEY"
+      ],
+      "source": null,
+      "variable": null,
+      "kinds": [
+        "image",
+        "video"
+      ]
+    },
+    "fal": {
+      "label": "fal.ai API",
+      "configured": false,
+      "keyEnv": [
+        "FAL_KEY"
+      ],
+      "source": null,
+      "variable": null,
+      "kinds": [
+        "image",
+        "video"
+      ]
+    }
+  },
+  "providerPreference": {},
+  "routes": {
+    "image": {
+      "route": "host_image",
+      "status": "ready",
+      "detail": "the calling agent's own media tool",
+      "options": [
+        {
+          "route": "host_image",
+          "status": "ready",
+          "detail": "the calling agent's own media tool",
+          "consent": "host"
+        },
+        {
+          "route": "local:codex-cli",
+          "status": "ready",
+          "detail": "Codex (local CLI), at PRESENT: its first successful run records the VERIFIED proof; route_media.py runs it on the user's own sign-in (subscription quota, not API credit)",
+          "consent": "quota",
+          "level": "PRESENT",
+          "label": "Codex (local CLI)",
+          "verified": false
+        }
+      ]
+    },
+    "image_edit": {
+      "route": "host_image_edit",
+      "status": "ready",
+      "detail": "the calling agent's own media tool",
+      "options": [
+        {
+          "route": "host_image_edit",
+          "status": "ready",
+          "detail": "the calling agent's own media tool",
+          "consent": "host"
+        },
+        {
+          "route": "local:codex-cli",
+          "status": "ready",
+          "detail": "Codex (local CLI), at PRESENT: its first successful run records the VERIFIED proof; route_media.py runs it on the user's own sign-in (subscription quota, not API credit)",
+          "consent": "quota",
+          "level": "PRESENT",
+          "label": "Codex (local CLI)",
+          "verified": false
+        }
+      ]
+    },
+    "video": {
+      "route": "none",
+      "status": "none",
+      "detail": "no video generation route: write a motion brief and report the missing capability (supplied clips can still be processed)",
+      "options": []
+    },
+    "clip": {
+      "route": "ffmpeg",
+      "status": "ready",
+      "detail": "supplied clips decode and encode with ffmpeg 8.0.1-3ubuntu2"
+    },
+    "code_art": {
+      "route": "none",
+      "status": "none",
+      "detail": "numpy and Pillow are required"
+    }
+  },
+  "routeOrder": {
+    "image": [
+      "host_image",
+      "local:codex-cli",
+      "codeart2d"
+    ],
+    "image_edit": [
+      "host_image_edit",
+      "local:codex-cli",
+      "codeart2d"
+    ],
+    "video": [
+      "codeart2d"
+    ]
+  },
+  "proofs": {},
+  "elapsedMs": 971
+}

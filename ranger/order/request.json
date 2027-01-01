@@ -1,0 +1,13 @@
+{
+ "schema": "generate2dsprite.pixel_look_request.v1",
+ "tool": "pixel_look",
+ "kind": "master",
+ "subject": "The very same right-facing green hooded ranger in the same wide stance, bronze layered shoulder armor, face shaded except for warm lower face, green cape sweeping left, dark leather boots, both hands on a sheathed short sword diagonally across waist pointing down left, small golden guard and silver band, preserve the exact silhouette and proportions, sharpen the clusters",
+ "key": "blue",
+ "outline": "rule",
+ "references": [
+  "ranger/zoom.png"
+ ],
+ "size": "1024x1024",
+ "next": "route_media.py image --prompt-file prompt.txt --reference ranger/zoom.png --size 1024x1024 --out-dir <take>; then pixel_look.py master --image <take>/generated.png"
+}

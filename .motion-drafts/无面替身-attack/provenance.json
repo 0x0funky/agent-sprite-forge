@@ -1,0 +1,98 @@
+{
+  "schema": "video2dsprite.provenance.v1",
+  "tool": "engine_export.py",
+  "version": "1.2.2",
+  "params": {
+    "name": "attack",
+    "formats": [
+      "png"
+    ],
+    "maxSide": 384,
+    "cropUnion": false,
+    "fps": null,
+    "loopPolicy": "oneshot",
+    "tiers": [],
+    "resampler": "nearest",
+    "pixelArt": true,
+    "key": [
+      0,
+      0,
+      255
+    ],
+    "keySource": "flag",
+    "allowKeyResidue": false,
+    "crfWebm": 28,
+    "crfPacked": 18,
+    "sourceSize": [
+      128,
+      96
+    ],
+    "sourceAnchor": [
+      64.0,
+      84.0
+    ],
+    "actionPadding": null,
+    "tickExpansion": null,
+    "engineExport": "3.0.0"
+  },
+  "inputs": [
+    {
+      "path": "frame_000.png",
+      "sha256": "2c0d0937f814b8daffdfbc74e283ce9380191d45ace3fbb1558186db70f0eb75",
+      "bytes": 6324,
+      "role": "frame"
+    },
+    {
+      "path": "frame_001.png",
+      "sha256": "171a3b47baf55b6a61ba883daddc58db2990995ccffc6162a119f3fb9e997fda",
+      "bytes": 6081,
+      "role": "frame"
+    },
+    {
+      "path": "frame_002.png",
+      "sha256": "1f9e01a5de35f9b29dab9c6885feb7515f0436088df6ccadbd1ed7235d135759",
+      "bytes": 6185,
+      "role": "frame"
+    },
+    {
+      "path": "frame_003.png",
+      "sha256": "8099616d4aa0cfa723c0604948aa43be2f53656e5135c70d8437a7ab33ed935f",
+      "bytes": 5918,
+      "role": "frame"
+    },
+    {
+      "path": "frame_004.png",
+      "sha256": "168b8bc51b8d55bfa2ddbb17b6b3cc1eb392869b272699ef0a9d936ab9be5d4a",
+      "bytes": 6200,
+      "role": "frame"
+    },
+    {
+      "path": "frame_005.png",
+      "sha256": "f1e44707f163acac49e70b5d0181584f8e98b947ea9f465f898d3e319b510b6a",
+      "bytes": 6447,
+      "role": "frame"
+    },
+    {
+      "path": "selection.json",
+      "sha256": "4a3d0e7e0e4a7e313b33fbc0ccf2f1a856ab4b6afe37d04d074c9fbecd6b9d82",
+      "bytes": 737,
+      "role": "selection"
+    }
+  ],
+  "inputDigest": "7dde29f331d5e04850ca7b1c3ba5940194fff9745974af5a844705f1dde263c7",
+  "libraries": {
+    "forge_core": "1.2",
+    "forge_matte": "1.2",
+    "forge_av": "1"
+  },
+  "inputDirectory": "../clean",
+  "selection": {
+    "schema": "forge-frame-selection/v2",
+    "start": 0,
+    "endExclusive": 6,
+    "status": "selected",
+    "method": "host_image",
+    "loopPolicy": "oneshot",
+    "sha256": "4a3d0e7e0e4a7e313b33fbc0ccf2f1a856ab4b6afe37d04d074c9fbecd6b9d82"
+  }
+}

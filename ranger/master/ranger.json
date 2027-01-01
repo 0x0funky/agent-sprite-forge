@@ -1,0 +1,124 @@
+{
+ "schema": "generate2dsprite.pixel_look.v2",
+ "tool": "pixel_look",
+ "kind": "master",
+ "name": "ranger",
+ "size": [
+  47,
+  53
+ ],
+ "cells": 1439,
+ "colours": 32,
+ "palette": [
+  "#0e120d",
+  "#0f0c0b",
+  "#1b2a1c",
+  "#273b27",
+  "#2e231e",
+  "#375033",
+  "#3a2e24",
+  "#3f5a3a",
+  "#4d3e30",
+  "#524534",
+  "#5b503d",
+  "#71482c",
+  "#796b53",
+  "#825031",
+  "#868d96",
+  "#8c7c61",
+  "#968568",
+  "#9e6c22",
+  "#a45d3a",
+  "#a79574",
+  "#b47d25",
+  "#b66a42",
+  "#bdc0c2",
+  "#c06f46",
+  "#c1892e",
+  "#cc7b4c",
+  "#db8c56",
+  "#dba23c",
+  "#dee0e0",
+  "#e89c66",
+  "#f7c754",
+  "#fbb97c"
+ ],
+ "feet": {
+  "middle": 27.5,
+  "row": 52
+ },
+ "anchor": [
+  28.0,
+  53
+ ],
+ "key": "blue",
+ "howZoom": 18,
+ "read": {
+  "method": "walk",
+  "finder": "fft",
+  "cellPx": [
+   19.583,
+   19.587
+  ],
+  "purity": {
+   "walk": 1.0
+  },
+  "key": [
+   0,
+   2,
+   252
+  ],
+  "edge": {
+   "keyMixed": {
+    "removed": 0,
+    "darkened": 0
+   },
+   "keyTinted": 0,
+   "keyNear": 0,
+   "keyHoles": 0,
+   "keyInked": 0,
+   "keySpill": {
+    "removed": 0,
+    "recoloured": 0
+   },
+   "islandCells": 0
+  },
+  "outline": {
+   "mode": "drawn",
+   "line": null,
+   "specks": 0,
+   "bareCells": 0,
+   "lineCellsAdded": 0,
+   "closed": false,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  "proportions": {
+   "mode": "picture",
+   "blockPx": [
+    19.57,
+    19.59
+   ],
+   "blocksTallerBy": 1.0006,
+   "sizeInBlocks": [
+    47,
+    53
+   ],
+   "rowsDoubled": [],
+   "columnsDoubled": []
+  }
+ },
+ "source": {
+  "image": "ranger/source.png",
+  "sha256": "4587593a35efc1ad20c6b3402ca549139ecab5ff5eaa5aa8306ce9837bb65a26"
+ },
+ "files": {
+  "sprite": "ranger.png",
+  "how": "ranger-how.png",
+  "review": "ranger-review.png",
+  "grounds": "ranger-grounds.png"
+ },
+ "note": "The sprite's size comes from the picture: one pixel a block, and where the picture's blocks are not square, rows or columns doubled so that the figure keeps its proportions (read.proportions). Look at the review picture, and at the sprite's edge on every ground, before anything is made from it."
+}

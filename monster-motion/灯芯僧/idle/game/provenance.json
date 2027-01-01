@@ -1,0 +1,86 @@
+{
+  "schema": "video2dsprite.provenance.v1",
+  "tool": "engine_export.py",
+  "version": "1.2.2",
+  "params": {
+    "name": "idle",
+    "formats": [
+      "png"
+    ],
+    "maxSide": 384,
+    "cropUnion": false,
+    "fps": null,
+    "loopPolicy": "cycle",
+    "tiers": [],
+    "resampler": "nearest",
+    "pixelArt": true,
+    "key": [
+      0,
+      0,
+      255
+    ],
+    "keySource": "flag",
+    "allowKeyResidue": false,
+    "crfWebm": 28,
+    "crfPacked": 18,
+    "sourceSize": [
+      128,
+      96
+    ],
+    "sourceAnchor": [
+      64.0,
+      84.0
+    ],
+    "actionPadding": null,
+    "tickExpansion": null,
+    "engineExport": "3.0.0"
+  },
+  "inputs": [
+    {
+      "path": "frame_000.png",
+      "sha256": "7f01b02e368cdd135d9d7c292380f04f3ff40dc672209322baa2847ae1cd857b",
+      "bytes": 6034,
+      "role": "frame"
+    },
+    {
+      "path": "frame_001.png",
+      "sha256": "7dd863e061ee359f083a932ea4b95a70bde70ab416ae8926321c43ffc4b12c1e",
+      "bytes": 5948,
+      "role": "frame"
+    },
+    {
+      "path": "frame_002.png",
+      "sha256": "778b9ad3d80506da868507f74968303152b850c7fe07d716bff9e824d742d51b",
+      "bytes": 6498,
+      "role": "frame"
+    },
+    {
+      "path": "frame_003.png",
+      "sha256": "4b3663d9dc5a64e14902773e8d70bd495f06c974fbfc129001d68f2fdc9a1be6",
+      "bytes": 6188,
+      "role": "frame"
+    },
+    {
+      "path": "selection.json",
+      "sha256": "7f0ff022b674e8bf2bf144bc6e5a7e37480672aec3f5df3b21bc952969d0dadd",
+      "bytes": 580,
+      "role": "selection"
+    }
+  ],
+  "inputDigest": "aad960ba81910c835dbf1e408ab3893fdca83bfe1888ef944517d99c15b0a9d9",
+  "libraries": {
+    "forge_core": "1.2",
+    "forge_matte": "1.2",
+    "forge_av": "1"
+  },
+  "inputDirectory": "../clean",
+  "selection": {
+    "schema": "forge-frame-selection/v2",
+    "start": 0,
+    "endExclusive": 4,
+    "status": "selected",
+    "method": "host_image",
+    "loopPolicy": "cycle",
+    "sha256": "7f0ff022b674e8bf2bf144bc6e5a7e37480672aec3f5df3b21bc952969d0dadd"
+  }
+}

@@ -1,0 +1,400 @@
+{
+  "schema": "video2dsprite.verify.v1",
+  "status": "pass",
+  "method": "engine_export verify: full ffmpeg decode of every encoded file (WebM alpha through libvpx-vp9, packed halves recombined from the red channel) compared frame by frame with the lossless PNG atlas; ffprobe codec, dimensions, packets, decode timestamps, duration, faststart and VP9 alpha tag",
+  "notProven": [
+    "Playback in a browser, Safari, a WebGL compositor or on an iPhone: only offline ffmpeg decoding was checked.",
+    "Perceptual quality, identity and motion correctness of the art itself.",
+    "Decoder throughput, memory and power on target devices.",
+    "Thresholds come from one shipped game's iOS transport (Dusk) and synthetic clips."
+  ],
+  "checks": [
+    {
+      "id": "files_match_manifest",
+      "status": "pass",
+      "value": [],
+      "threshold": []
+    },
+    {
+      "id": "webm.codec",
+      "status": "pass",
+      "value": "vp9",
+      "threshold": "vp9"
+    },
+    {
+      "id": "webm.dimensions",
+      "value": [
+        96,
+        64
+      ],
+      "threshold": [
+        96,
+        64
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "webm.packets",
+      "status": "pass",
+      "value": 31,
+      "threshold": 31
+    },
+    {
+      "id": "webm.timestamps_increasing",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "webm.duration_ms",
+      "value": 620.0,
+      "threshold": 620.0,
+      "status": "pass"
+    },
+    {
+      "id": "webm.vp9_alpha_mode",
+      "status": "pass",
+      "value": true,
+      "threshold": true
+    },
+    {
+      "id": "webm.frame_count",
+      "status": "pass",
+      "value": 31,
+      "threshold": 31
+    },
+    {
+      "id": "webm.alpha_mae",
+      "status": "pass",
+      "value": 0.166504,
+      "threshold": 3.5
+    },
+    {
+      "id": "webm.alpha_p99",
+      "status": "pass",
+      "value": 4.0,
+      "threshold": null
+    },
+    {
+      "id": "webm.alpha_max",
+      "status": "pass",
+      "value": 13,
+      "threshold": null
+    },
+    {
+      "id": "webm.transparent_median",
+      "status": "pass",
+      "value": 0.0,
+      "threshold": 1.0
+    },
+    {
+      "id": "webm.opaque_median",
+      "status": "pass",
+      "value": 255.0,
+      "threshold": 253.0
+    },
+    {
+      "id": "webm.rgb_mae",
+      "status": "pass",
+      "value": 7.234415,
+      "threshold": 12.0
+    },
+    {
+      "id": "webm.dynamic_alpha",
+      "status": "pass",
+      "value": {
+        "source": 37.353516,
+        "decoded": 37.368978
+      },
+      "threshold": {
+        "source": 0.1,
+        "decoded": 0.05
+      }
+    },
+    {
+      "id": "packedAlpha.codec",
+      "status": "pass",
+      "value": "h264",
+      "threshold": "h264"
+    },
+    {
+      "id": "packedAlpha.dimensions",
+      "value": [
+        192,
+        64
+      ],
+      "threshold": [
+        192,
+        64
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "packedAlpha.packets",
+      "status": "pass",
+      "value": 31,
+      "threshold": 31
+    },
+    {
+      "id": "packedAlpha.timestamps_increasing",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "packedAlpha.duration_ms",
+      "value": 620.0,
+      "threshold": 620.0,
+      "status": "pass"
+    },
+    {
+      "id": "packedAlpha.moov_before_mdat",
+      "status": "pass",
+      "value": true,
+      "threshold": true
+    },
+    {
+      "id": "packedAlpha.frame_count",
+      "status": "pass",
+      "value": 31,
+      "threshold": 31
+    },
+    {
+      "id": "packedAlpha.alpha_mae",
+      "status": "pass",
+      "value": 0.527832,
+      "threshold": 3.5
+    },
+    {
+      "id": "packedAlpha.alpha_p99",
+      "status": "pass",
+      "value": 10.0,
+      "threshold": null
+    },
+    {
+      "id": "packedAlpha.alpha_max",
+      "status": "pass",
+      "value": 67,
+      "threshold": null
+    },
+    {
+      "id": "packedAlpha.transparent_median",
+      "status": "pass",
+      "value": 0.0,
+      "threshold": 1.0
+    },
+    {
+      "id": "packedAlpha.opaque_median",
+      "status": "pass",
+      "value": 255.0,
+      "threshold": 253.0
+    },
+    {
+      "id": "packedAlpha.rgb_mae",
+      "status": "pass",
+      "value": 7.012622,
+      "threshold": 12.0
+    },
+    {
+      "id": "packedAlpha.dynamic_alpha",
+      "status": "pass",
+      "value": {
+        "source": 37.353516,
+        "decoded": 37.439128
+      },
+      "threshold": {
+        "source": 0.1,
+        "decoded": 0.05
+      }
+    },
+    {
+      "id": "tier:actor.codec",
+      "status": "pass",
+      "value": "h264",
+      "threshold": "h264"
+    },
+    {
+      "id": "tier:actor.dimensions",
+      "value": [
+        192,
+        64
+      ],
+      "threshold": [
+        192,
+        64
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "tier:actor.packets",
+      "status": "pass",
+      "value": 14,
+      "threshold": 14
+    },
+    {
+      "id": "tier:actor.timestamps_increasing",
+      "status": "pass",
+      "value": null,
+      "threshold": null
+    },
+    {
+      "id": "tier:actor.duration_ms",
+      "value": 620.0,
+      "threshold": 620.0,
+      "status": "pass"
+    },
+    {
+      "id": "tier:actor.moov_before_mdat",
+      "status": "pass",
+      "value": true,
+      "threshold": true
+    },
+    {
+      "id": "tier:actor.frame_count",
+      "status": "pass",
+      "value": 14,
+      "threshold": 14
+    },
+    {
+      "id": "tier:actor.alpha_mae",
+      "status": "pass",
+      "value": 0.50651,
+      "threshold": 3.5
+    },
+    {
+      "id": "tier:actor.alpha_p99",
+      "status": "pass",
+      "value": 8.0,
+      "threshold": null
+    },
+    {
+      "id": "tier:actor.alpha_max",
+      "status": "pass",
+      "value": 68,
+      "threshold": null
+    },
+    {
+      "id": "tier:actor.transparent_median",
+      "status": "pass",
+      "value": 0.0,
+      "threshold": 1.0
+    },
+    {
+      "id": "tier:actor.opaque_median",
+      "status": "pass",
+      "value": 255.0,
+      "threshold": 253.0
+    },
+    {
+      "id": "tier:actor.rgb_mae",
+      "status": "pass",
+      "value": 6.30577,
+      "threshold": 12.0
+    },
+    {
+      "id": "tier:actor.dynamic_alpha",
+      "status": "pass",
+      "value": {
+        "source": 37.353516,
+        "decoded": 37.395345
+      },
+      "threshold": {
+        "source": 0.1,
+        "decoded": 0.05
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "path": "animation.json",
+      "sha256": "8ecac77b52d1f4cb07390a2d0562bc98164392372cfb9023903b78853671e7d5",
+      "bytes": 11812
+    },
+    {
+      "path": "hurt-poster.png",
+      "sha256": "aee3e0b108a6aecbe997d65aa9ab92afc5aa8f34a77b7b251b8fa48481c0e06e",
+      "bytes": 2866
+    },
+    {
+      "path": "hurt-atlas-00.png",
+      "sha256": "303ee5af69293883014bac3a7c759d9596b2ecf42121498397b21d0f552dc7cf",
+      "bytes": 18415
+    }
+  ],
+  "outputs": [
+    {
+      "path": "hurt.webm",
+      "sha256": "057e4d87c6938033e0dbda7279b1e366954fae460eb617ff7e8ef60accfd726e",
+      "bytes": 8193
+    },
+    {
+      "path": "hurt-packed.mp4",
+      "sha256": "fbb7dcb96353b8dc74e4e92025d29c2bfb5b16c3efd41eeaefad07c48eaa8913",
+      "bytes": 8435
+    },
+    {
+      "path": "hurt-packed-actor.mp4",
+      "sha256": "77e43e8f8a6e644e4bbf6f2ec47d0aff681b25a1af134f4ae7de1b53f6d81100",
+      "bytes": 7980
+    }
+  ],
+  "tool": {
+    "name": "engine_export.py",
+    "version": "1.2.2"
+  },
+  "manifestSha256": "8ecac77b52d1f4cb07390a2d0562bc98164392372cfb9023903b78853671e7d5",
+  "transports": {
+    "webm": {
+      "file": "hurt.webm",
+      "frames": 31,
+      "alphaMAE": 0.166504,
+      "alphaMAEMean": 0.104104,
+      "alphaP99": 4.0,
+      "alphaMax": 13,
+      "transparentMedianMax": 0.0,
+      "opaqueMedianMin": 255.0,
+      "rgbMAE": 7.234415,
+      "edgeRgbMAE": null,
+      "sourceAlphaMotionMax": 37.353516,
+      "decodedAlphaMotionMax": 37.368978
+    },
+    "packedAlpha": {
+      "file": "hurt-packed.mp4",
+      "frames": 31,
+      "alphaMAE": 0.527832,
+      "alphaMAEMean": 0.300776,
+      "alphaP99": 10.0,
+      "alphaMax": 67,
+      "transparentMedianMax": 0.0,
+      "opaqueMedianMin": 255.0,
+      "rgbMAE": 7.012622,
+      "edgeRgbMAE": null,
+      "sourceAlphaMotionMax": 37.353516,
+      "decodedAlphaMotionMax": 37.439128
+    },
+    "tier:actor": {
+      "file": "hurt-packed-actor.mp4",
+      "frames": 14,
+      "alphaMAE": 0.50651,
+      "alphaMAEMean": 0.306559,
+      "alphaP99": 8.0,
+      "alphaMax": 68,
+      "transparentMedianMax": 0.0,
+      "opaqueMedianMin": 255.0,
+      "rgbMAE": 6.30577,
+      "edgeRgbMAE": null,
+      "sourceAlphaMotionMax": 37.353516,
+      "decodedAlphaMotionMax": 37.395345
+    }
+  },
+  "thresholds": {
+    "alphaMAE": 3.5,
+    "transparentMedian": 1.0,
+    "opaqueMedian": 253.0,
+    "rgbMAE": 12.0,
+    "durationToleranceMs": 2.0,
+    "seamTolerance": 1.1,
+    "sourceAlphaMotion": 0.1,
+    "decodedAlphaMotion": 0.05
+  }
+}
