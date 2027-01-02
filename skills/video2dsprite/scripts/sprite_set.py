@@ -82,6 +82,10 @@ SCRIPTS = {name: HERE / f"{name}.py" for name in
            ("prepare_i2v_input", "video2dsprite", "register_clip", "gait_loop", "retime", "engine_export")}
 FINISH_SCRIPT = HERE / "finish_frames.py"
 ROUTE_MEDIA = HERE.parents[1] / "generate2dmedia" / "scripts" / "route_media.py"
+# ComfyUI 视频适配器（comfyui_adapter.py，与 route_media.py 同一参数和 JSON 行）：用户配置了 comfyui 段时，
+# run 在没有 --media-cli 的情况下默认使用它，否则仍用 route_media.py。
+COMFYUI_ADAPTER = HERE.parents[1] / "generate2dmedia" / "scripts" / "comfyui_adapter.py"
+COMFYUI_CONFIG_ENV = "FORGE_COMFYUI_CONFIG"   # 独立的 ComfyUI 配置文件；否则读用户配置文件的 comfyui 段
 MEDIA_FAKE_ENV = "FORGE_ROUTE_MEDIA_FAKE"     # tests: path of a fake media CLI (same argv and JSON line)
 FINISH_ENV = "FORGE_FINISH_FRAMES"           # 'standin' forces the private stand-in; a path names a finisher
 EXIT_NO_ROUTE = 3
@@ -1762,6 +1766,37 @@ def _find_clip(media: Path) -> Path | None:
     return clips[0] if clips else None
 
 
+def _user_config_file() -> Path:
+    """The user-level config file (the same path media_config.config_path() resolves to; not imported here because
+    skills never import across skill folders)."""
+    if os.name == "nt":
+        base = (os.environ.get("APPDATA") or "").strip()
+        root = Path(base) if base else Path.home() / "AppData" / "Roaming"
+    else:
+        base = (os.environ.get("XDG_CONFIG_HOME") or "").strip()
+        root = Path(base) if base and os.path.isabs(base) else Path.home() / ".config"
+    return root / "agent-sprite-forge" / "config.json"
+
+
+def comfyui_default() -> Path | None:
+    """The ComfyUI adapter when ComfyUI is configured and installed beside this skill, else None.
+
+    Configured means: FORGE_COMFYUI_CONFIG names a file, or the user config file holds a "comfyui" object.
+    A missing adapter, a missing or malformed config file: None, so route_media.py is used as before."""
+    if not COMFYUI_ADAPTER.is_file():
+        return None
+    named = os.environ.get(COMFYUI_CONFIG_ENV, "").strip()
+    if named:
+        return COMFYUI_ADAPTER if Path(named).is_file() else None
+    try:
+        data = json.loads(_user_config_file().read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return None
+    if isinstance(data, dict) and isinstance(data.get("comfyui"), dict):
+        return COMFYUI_ADAPTER
+    return None
+
+
 class SetRunner:
     """set_plan.json + set_state.json: every verb after plan works through this."""
 
@@ -2015,6 +2050,11 @@ class SetRunner:
         fake = os.environ.get(MEDIA_FAKE_ENV, "").strip()
         if fake and Path(fake).is_file():
             self.media_argv, self.media_name = [sys.executable, str(Path(fake).resolve())], f"{MEDIA_FAKE_ENV}"
+            return
+        comfyui = comfyui_default()
+        if comfyui is not None:   # configured ComfyUI server: used before route_media.py (no per-call billing)
+            self.media_argv, self.media_name = [sys.executable, str(comfyui)], "generate2dmedia/comfyui_adapter.py"
+            self.notes.append("clips come from ComfyUI (comfyui configured); pass --media-cli to choose another media CLI")
             return
         if ROUTE_MEDIA.is_file():
             self.media_argv, self.media_name = [sys.executable, str(ROUTE_MEDIA)], "generate2dmedia/route_media.py"

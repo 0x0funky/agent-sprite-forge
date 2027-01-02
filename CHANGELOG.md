@@ -16,6 +16,7 @@
 
 - `media_ledger.py` and `media.schema.json` accept the `comfyui` route (local or self-hosted servers: not counted as paid or quota calls).
 - `generate2dmedia/SKILL.md` and its reference list name the ComfyUI adapter.
+- **`sprite_set.py run` uses the ComfyUI adapter by default when ComfyUI is configured**: without `--media-cli`, a `comfyui` section in the user config file (or `FORGE_COMFYUI_CONFIG`) makes a run generate its clips through `comfyui_adapter.py` before `route_media.py`, even when paid API keys are configured too; pass `--media-cli <route_media.py>` to use the route order instead. With nothing configured, nothing changes. `--media-cli` still wins over the default, as before.
 
 
 ## 1.2.2 — 2027-01-01 — ten improvements, sent in by nine people

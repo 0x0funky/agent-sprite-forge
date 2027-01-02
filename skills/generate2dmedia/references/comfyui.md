@@ -2,8 +2,19 @@
 
 `comfyui_adapter.py` 是 generate2dmedia 的独立视频生成适配器：它把 ComfyUI 的 **API Format 工作流**
 包装成与 `route_media.py video` / `cli_media.py video` 相同的 media CLI 协议（参数、单行 ASCII JSON 输出、
-退出码 0/1/2/3/130），因此 `sprite_set.py run --media-cli <path>`、`master_still.py --media-cli` 等现有
-`--media-cli` 扩展点无需任何修改即可直接调用它。
+退出码 0/1/2/3/130）。
+
+`sprite_set.py run` 会在下面任一情况下使用它：
+
+- 用户配置文件的 `comfyui` 段已配置（或 `FORGE_COMFYUI_CONFIG` 指向一个配置文件）：不带 `--media-cli`
+  的 `run` 默认就走 ComfyUI 适配器，排在 `route_media.py` 之前，即使同时配置了付费接口的密钥；
+  摘要的 `media` 字段为 `generate2dmedia/comfyui_adapter.py`。想临时换回 `route_media.py`，用
+  `--media-cli <skill-dir>/scripts/route_media.py`。
+- 显式传入 `--media-cli <skill-dir>/scripts/comfyui_adapter.py`（`master_still.py --media-cli` 只支持这一种方式，
+  它只生成图片，用不到视频适配器）。
+
+没有配置 `comfyui` 时，`sprite_set.py run` 的行为与以前完全相同。ComfyUI 服务不可达时适配器退出 1，
+该动作记为 `error`（下次 `run` 重试），不会转去使用其他生成路线。
 
 模块划分（单一职责）：
 
@@ -98,10 +109,16 @@ python "<skill-dir>/scripts/comfyui_adapter.py" resume --job out/idle/job.json -
 # 批量动作：jobs.json 是 [{id, prompt_file, reference, last_frame, duration, resolution, seed, out_dir, ...}]
 python "<skill-dir>/scripts/comfyui_adapter.py" run-jobs jobs.json [--execute]
 
-# 与 sprite_set.py 结合（原有 --media-cli 扩展点）
+# 与 sprite_set.py 结合：comfyui 段写在用户配置文件里时不需要任何额外参数
+python "<skill-dir>/../video2dsprite/scripts/sprite_set.py" run --plan sets/hero/set_plan.json --timeout 1200
+
+# 配置放在独立文件里：用环境变量指过去（同样不需要 --media-cli）
 FORGE_COMFYUI_CONFIG=/path/comfyui-config.json \
-  python "<skill-dir>/../video2dsprite/scripts/sprite_set.py" run --plan sets/hero/set_plan.json \
-  --media-cli "<skill-dir>/scripts/comfyui_adapter.py" --timeout 1200
+  python "<skill-dir>/../video2dsprite/scripts/sprite_set.py" run --plan sets/hero/set_plan.json
+
+# 显式指定（任何时候都有效，优先于默认选择）
+python "<skill-dir>/../video2dsprite/scripts/sprite_set.py" run --plan sets/hero/set_plan.json \
+  --media-cli "<skill-dir>/scripts/comfyui_adapter.py"
 ```
 
 ### 与 route_media 兼容的参数与退出码

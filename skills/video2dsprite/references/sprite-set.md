@@ -102,7 +102,11 @@ agent can read and edit `motion`, `negatives` and `gates` in `set_plan.json` bef
 3. **Generate.** `python "<skills>/generate2dmedia/scripts/route_media.py" video --prompt-file P
    --reference input.png [--last-frame input.png] --duration 6 --resolution 720p --out-dir
    takes/tNN/media`, up to `--jobs` clips at once. `--media-cli` replaces the script;
-   `FORGE_ROUTE_MEDIA_FAKE` (a script path) replaces it in tests. Exit 3 means no route: the action
+   `FORGE_ROUTE_MEDIA_FAKE` (a script path) replaces it in tests. Without `--media-cli`, a configured ComfyUI
+   server comes first: when the user config file holds a `comfyui` section (or `FORGE_COMFYUI_CONFIG` names a
+   config file) and `generate2dmedia/scripts/comfyui_adapter.py` is installed, clips come from that adapter
+   ([comfyui.md](../../generate2dmedia/references/comfyui.md)); with nothing configured, `route_media.py` is used
+   as before. The summary's `media` names the CLI that ran. Exit 3 means no route: the action
    waits, and a clip saved into `takes/tNN/media/` (any .mp4, .webm, .mov) is adopted on the next
    run, so a host with its own image-to-video tool can feed the set by hand. A clip already in
    that folder is never generated again.

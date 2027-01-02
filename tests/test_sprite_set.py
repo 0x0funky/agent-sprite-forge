@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import re
 import subprocess
 import sys
@@ -1097,3 +1098,48 @@ def test_a_host_indexing_in_a_loop_never_breaks_a_runs_saves(ss, fake, tmp_path)
     state = json.loads((tmp_path / "set" / "set_state.json").read_text(encoding="utf-8"))
     assert state["actions"]["idle"]["message"] == "save 149" and state["actions"]["walk"]["takes"][0]["n"] == 149
     assert not list((tmp_path / "set").glob(".set_state.json.*.tmp"))
+
+
+# --------------------------------------------------------------------------- media CLI choice
+
+def test_comfyui_adapter_is_the_default_media_cli_when_it_is_configured(ss, fake, tmp_path, monkeypatch):
+    """Without --media-cli: a configured comfyui section (or FORGE_COMFYUI_CONFIG) makes run use
+    generate2dmedia/comfyui_adapter.py; otherwise route_media.py as before. An explicit --media-cli still wins."""
+    master = write_master(tmp_path / "art", fake, ss)
+    result, _ = cli("plan", "--master", master, "--output-dir", tmp_path / "set", "--target-height", 48)
+    assert result.returncode == 0, result.stderr
+    monkeypatch.delenv("FORGE_ROUTE_MEDIA_FAKE", raising=False)
+    monkeypatch.delenv(ss.COMFYUI_CONFIG_ENV, raising=False)
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
+    monkeypatch.setenv("APPDATA", str(tmp_path / "appdata"))
+    if os.name == "nt":
+        config = tmp_path / "appdata" / "agent-sprite-forge" / "config.json"
+    else:
+        config = tmp_path / "xdg" / "agent-sprite-forge" / "config.json"
+    runner = ss.SetRunner(tmp_path / "set" / "set_plan.json")
+    runner.resolve_media(None)   # nothing configured: the owner's route order through route_media.py
+    assert runner.media_name == "generate2dmedia/route_media.py" and runner.media_argv[1].endswith("route_media.py")
+    assert not any("ComfyUI" in note for note in runner.notes)
+    config.parent.mkdir(parents=True)
+    config.write_text(json.dumps({"OPENAI_API_KEY": "sk-x", "comfyui": {"url": "http://127.0.0.1:8188"}}), encoding="utf-8")
+    runner = ss.SetRunner(tmp_path / "set" / "set_plan.json")
+    runner.resolve_media(None)
+    assert runner.media_name == "generate2dmedia/comfyui_adapter.py"
+    assert runner.media_argv[1] == str(ss.COMFYUI_ADAPTER) and runner.media_argv[0] == sys.executable
+    assert any("ComfyUI" in note for note in runner.notes)
+    # an explicit --media-cli wins over the configured default
+    runner = ss.SetRunner(tmp_path / "set" / "set_plan.json")
+    runner.resolve_media(str(fake["media"]))
+    assert runner.media_name == fake["media"].name
+    # a malformed config file or one without the section: route_media.py
+    config.write_text("{not json", encoding="utf-8")
+    assert ss.comfyui_default() is None
+    config.write_text(json.dumps({"comfyui": "not an object"}), encoding="utf-8")
+    assert ss.comfyui_default() is None
+    # FORGE_COMFYUI_CONFIG naming a missing file is not a configuration
+    config.unlink()
+    monkeypatch.setenv(ss.COMFYUI_CONFIG_ENV, str(tmp_path / "missing.json"))
+    assert ss.comfyui_default() is None
+    (tmp_path / "comfyui.json").write_text("{}", encoding="utf-8")
+    monkeypatch.setenv(ss.COMFYUI_CONFIG_ENV, str(tmp_path / "comfyui.json"))
+    assert ss.comfyui_default() == ss.COMFYUI_ADAPTER
