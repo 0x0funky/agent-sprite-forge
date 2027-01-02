@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>像素实验室 · Sprite Forge</title>
+<link rel="stylesheet" href="lab.css">
+<header><strong><i></i> 像素实验室</strong><small>SPRITE FORGE</small>
+<span id="filename"></span><button id="demo">示例</button><button id="upload">上传图片 ↑</button>
+<input id="file" hidden type="file" accept="image/png,image/jpeg,image/webp">
+<button id="all" class="primary">▶ 执行全部</button></header>
+<main>
+<aside><h3>处理流程 <small>STAGES</small></h3><nav></nav><p id="engine"></p></aside>
+<section>
+<div class="bar"><b id="title">原图</b><span></span>
+<button id="minus">−</button><button id="fit">适应</button><button id="plus">＋</button>
+<button id="save">导出 PNG</button></div>
+<div id="viewport"><img id="preview" alt="当前阶段预览"></div>
+<div class="bar"><code id="size"></code><span></span><button id="pin">固定为 A</button>
+<button id="report">导出记录</button></div>
+<div id="strip">
+<button id="before">上一步<img></button><button id="now">当前 B<img></button>
+<button id="ref">基准 A<img></button><button id="diff">差异图<img></button>
+</div>
+<p id="status" role="status"></p>
+</section>
+<aside><h3>实验参数 <button id="reset">重置</button></h3>
+<div id="fields"></div>
+<button id="run" class="primary">执行到当前阶段</button>
+<p id="hint"></p>
+<h3>阶段数据</h3><pre></pre></aside>
+</main>
+<script type="module" src="lab.js"></script>
+</html>
