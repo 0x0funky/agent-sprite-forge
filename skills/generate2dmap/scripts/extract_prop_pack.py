@@ -434,7 +434,8 @@ def parse_world_scale(text: str) -> Fraction:
     if scale <= 0:
         raise argparse.ArgumentTypeError("world scale must be positive")
     if scale.denominator > MAX_WORLD_SCALE_DENOMINATOR:
-        hint = scale.limit_denominator(MAX_WORLD_SCALE_DENOMINATOR)
+        hint = max(Fraction(1, MAX_WORLD_SCALE_DENOMINATOR),
+                   scale.limit_denominator(MAX_WORLD_SCALE_DENOMINATOR))
         raise argparse.ArgumentTypeError(
             f"{text} needs a {scale.denominator} px padding step; write an exact fraction such as {hint}")
     return scale
