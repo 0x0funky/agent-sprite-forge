@@ -870,6 +870,10 @@ def cmd_video(args: argparse.Namespace, *, emit: bool = True) -> int:
                       + config.format_install_hint())
     job, meta, ref_data, last_data = prepare_job(args, cfg, out_dir, project)
     job["comfyMode"] = "remote" if _is_remote(cfg["url"]) else "local"
+    if getattr(args, "keyframe", None):
+        note = "the ComfyUI workflow has no keyframe binding; the keyframes were not sent"
+        job.setdefault("notes", []).append(note)
+        meta["report"].setdefault("notes", []).append(note)
     timeout = getattr(args, "timeout", None) or cfg["timeout"]
     poll_interval = getattr(args, "poll_interval", None) or cfg["pollInterval"]
     poll_mode = getattr(args, "poll_mode", "auto") or "auto"
@@ -883,6 +887,9 @@ def cmd_video(args: argparse.Namespace, *, emit: bool = True) -> int:
         prior = None if args.allow_duplicate else _project_prior(project, job["fingerprint"])
         if prior is not None:
             warnings.append(_prior_note(prior))
+        if getattr(args, "keyframe", None):
+            job.setdefault("notes", []).append("the ComfyUI workflow has no keyframe binding; the keyframes were not "
+                                               "sent")
         result = {"status": "dry-run", "route": ROUTE, "estimateUsd": 0.0, "estimate": job["estimate"]["basis"],
                   "kind": "video", "label": cfg["label"], "model": job["requestedModel"],
                   "endpoint": job["endpoint"], "apiBase": job.get("comfyServer"),
@@ -1355,6 +1362,19 @@ def _validate_ranges(parser: argparse.ArgumentParser, args: argparse.Namespace) 
         parser.error("--poll-interval must be within 0.05..120 seconds")
     if args.purpose is not None and len(args.purpose) > 200:
         parser.error("--purpose must be at most 200 characters")
+    if args.route not in ("comfyui", "auto"):
+        parser.error("--route: the ComfyUI adapter only serves the comfyui route")
+    if args.upload_url:
+        parser.error("--upload-url is not supported by the ComfyUI adapter")
+    if args.budget_usd is not None and (not (args.budget_usd >= 0)):
+        parser.error("--budget-usd must be a finite amount >= 0")
+    if args.max_calls is not None and args.max_calls < 0:
+        parser.error("--max-calls must be >= 0")
+    import re as _re
+    for item in args.keyframe or []:
+        path, sep, seconds = str(item).rpartition("@")
+        if not sep or not path or not _re.fullmatch(r"[0-9.]+", seconds):
+            parser.error("--keyframe needs PATH@SECONDS, for example still.png@2.5")
 
 
 def _load_cfg(args: argparse.Namespace, *, allow_missing: bool = False) -> dict:
@@ -1400,6 +1420,19 @@ def _parser() -> argparse.ArgumentParser:
     video.add_argument("--poll-mode", choices=("auto", "ws", "poll"), default="auto",
                        help="auto (default): short WebSocket listen when websocket-client is installed, then poll; "
                             "poll: HTTP polling only; ws: WebSocket first, then poll")
+    video.add_argument("--route", default="comfyui",
+                       help="accepted for route_media.py compatibility; the ComfyUI adapter only runs the comfyui "
+                            "route (any other value is an error)")
+    video.add_argument("--tier", choices=("draft", "standard", "hero"),
+                       help="accepted for route_media.py compatibility; selects no profile in this adapter (use "
+                            "--model PROFILE)")
+    video.add_argument("--budget-usd", type=float,
+                       help="accepted for compatibility: local ComfyUI calls cost 0 USD, so the budget is never hit")
+    video.add_argument("--max-calls", type=int, default=None,
+                       help="refuse to start when the project's ledger already holds this many calls")
+    video.add_argument("--keyframe", action="append", default=[], metavar="PATH@SECONDS",
+                       help="accepted for compatibility; intermediate keyframes are not sent (noted in the result)")
+    video.add_argument("--upload-url", help="not supported: this adapter talks to ComfyUI directly")
     video.add_argument("--allow-duplicate", action="store_true",
                        help="submit a new generation even if an identical request is already recorded")
     video.add_argument("--dry-run", action="store_true", help="print the mapped plan; nothing is sent or written")

@@ -60,6 +60,7 @@ Every call, paid or local, is a line in `<project>/.forge/ledger.jsonl` with its
 | A local run timed out or was interrupted | `cli_media.py resume --run <id>`, then `--adopt` (never reruns the CLI) |
 | Codex made an image that is not in the project | `cli_media.py adopt --codex-thread <thread-id> --output-dir <new>` |
 | Many jobs | `generate_media.py batch` or `cli_media.py batch` |
+| Video from a local or remote ComfyUI server (API-format workflow) | `comfyui_adapter.py video --config <json> --prompt-file <txt> --reference <png> --duration 6 --resolution 720p --out-dir <new>` (same JSON line as route_media.py; `resume --job`, `doctor`, `run-jobs`; [comfyui.md](references/comfyui.md)); usable as `sprite_set.py run --media-cli <path>` |
 | Verify a local route ahead of time (optional) | `forge_doctor.py --verify-route <route> --execute` (one quota call) |
 | List everything the Forge made under a folder (for a host) | `forge_index.py scan <dir>`: one `forge.asset_index.v1` JSON line (`references/schemas/host.schema.json`); an action's package is the chosen take's, an earlier one is `previousPackage` |
 

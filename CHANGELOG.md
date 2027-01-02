@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — ComfyUI video adapter
+
+### Added
+
+- **`comfyui_adapter.py`**: an independent video generation adapter for local and remote ComfyUI servers, speaking the same media CLI protocol as `route_media.py video` (arguments, one ASCII JSON line, exit codes 0/1/2/3/130). It loads an API-format workflow JSON and maps node ids and input fields from a `bindings` configuration (prompt, negative prompt, seed, duration in seconds or frames with optional grid snapping, resolution in width/height or aspect/megapixels mode, first frame and optional last frame, constants); no node id is hardcoded. It uploads the first/last frames with `/upload/image`, submits with `/prompt`, follows execution over `/history` polling or a stdlib WebSocket `/ws`, downloads with `/view`, strips audio and publishes `generated.mp4` with a `job_v2` record and ledger lines. Requests are de-duplicated by fingerprint, time out as `pending_timeout`, and resume with `resume --job` or the same command without resubmitting. `doctor` checks the config, bindings and server reachability; `run-jobs` runs a batch list. Works with `sprite_set.py run --media-cli` and `master_still.py --media-cli`; the existing frame extraction, background removal, QC gates, anchor registration, colour lock, retiming and asset export are unchanged. Docs: [comfyui.md](skills/generate2dmedia/references/comfyui.md); examples: [config.example.json](skills/generate2dmedia/examples/comfyui/config.example.json) and [config.minimax_h3.json](skills/generate2dmedia/examples/comfyui/config.minimax_h3.json). Tests: `tests/test_comfyui_client.py`, `tests/test_comfyui_workflow.py`, `tests/test_comfyui_adapter.py`, and `tests/test_comfyui_live.py` (runs against a live ComfyUI on 127.0.0.1:8188 when reachable).
+
+### Changed
+
+- `media_ledger.py` and `media.schema.json` accept the `comfyui` route (local or self-hosted servers: not counted as paid or quota calls).
+- `generate2dmedia/SKILL.md` and its reference list name the ComfyUI adapter.
+
+
 ## 1.2.2 — 2027-01-01 — ten improvements, sent in by nine people
 
 Thank you! Four repairs, ASF as a plugin for Codex, clips with Gemini Omni for those who name it, and the README in Turkish. What came out right before comes out the same.
