@@ -27,7 +27,9 @@ locally" when the installed file no longer matches the manifest, "outdated" when
 checkout moved on) and extra files. What an install never ships is never drift either:
 __pycache__ and bytecode that running an installed skill writes, dot files and OS junk
 are skipped on both sides (D24). forge_doctor.py reads the same manifest to report local
-drift with the same rule. Stdlib only.
+drift with the same rule. Without --skills the check covers what is installed: the skills the
+manifest records and those with a folder there; a note names the others. Without a readable
+manifest it covers every skill of the checkout. Stdlib only.
 """
 from __future__ import annotations
 
@@ -226,6 +228,17 @@ def drift(source: Path, dest: Path, skills: list[str]) -> list[tuple[str, str]]:
     return problems
 
 
+def installed_skills(source: Path, dest: Path) -> list[str]:
+    """The skills a check without --skills covers: those of this checkout that the manifest
+    records or that have a folder in the destination. Every skill when there is no readable
+    record of an install, so an empty destination still fails the check."""
+    available = source_skills(source, None)
+    recorded = (read_manifest(dest) or {}).get("skills")
+    if not isinstance(recorded, list):
+        return available
+    return [name for name in available if name in recorded or (dest / name).is_dir()] or available
+
+
 def _copy_verified(source: Path, target: Path, digest: str) -> None:
     """Exclusive copy with fsync; the copy must hash to the source's sha256."""
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -318,7 +331,8 @@ def build_parser() -> argparse.ArgumentParser:
     where = parser.add_mutually_exclusive_group(required=True)
     where.add_argument("--host", choices=("claude", "codex", "grok", "agents"), help="install into that host's skills folder")
     where.add_argument("--dest", help="any other skills folder (for example a project's .claude/skills)")
-    parser.add_argument("--skills", help="comma list of skill names (default: every skill of the checkout)")
+    parser.add_argument("--skills", help="comma list of skill names (default: --apply takes every "
+                        "skill of the checkout, --check the installed ones)")
     parser.add_argument("--backup-dir", type=Path, help="new folder for the replaced copies "
                         "(default: <skills folder>.asf-backup-<UTC time> beside it)")
     parser.add_argument("--source", type=Path, default=REPO / "skills", help=argparse.SUPPRESS)
@@ -339,12 +353,20 @@ def main(argv: list[str] | None = None) -> int:
                 raise InstallError(f"the backup folder {args.backup_dir} already exists; choose another --backup-dir")
             summary = apply(source, dest, skills, args.backup_dir)
         else:
+            available = source_skills(source, None)
+            if not args.skills:
+                skills = installed_skills(source, dest)
             problems = drift(source, dest, skills)
             for kind, path in problems:
                 print(_ascii(f"{kind}: {path}"), file=sys.stderr)
+            if not args.skills and skills != available:
+                absent = ", ".join(name for name in available if name not in skills)
+                print(_ascii(f"note: not installed: {absent}"), file=sys.stderr)
             if problems:
-                print(f"error: {len(problems)} file(s) differ from this checkout; run with --apply to reinstall "
-                      "(the old copies are backed up first)", file=sys.stderr)
+                # Name the skills when they are not all of them: a bare --apply would install the rest too.
+                only = "" if skills == available else f" --skills {','.join(skills)}"
+                print(_ascii(f"error: {len(problems)} file(s) differ from this checkout; run with --apply{only} to "
+                             "reinstall (the old copies are backed up first)"), file=sys.stderr)
                 return 1
             summary = {"status": "in-sync", "dest": str(dest), "skills": skills,
                        "files": sum(len(skill_files(source / s)) for s in skills)}

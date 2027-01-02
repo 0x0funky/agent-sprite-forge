@@ -44,7 +44,7 @@ python tools/install_skills.py --apply --host codex
 
 **Antigravity CLI** (1.5.16 or later): from the same clone, `python tools/install_skills.py --apply --host agents` (`~/.agents/skills`). For one project only: `--dest <your project>/.agents/skills`.
 
-For manual installs, `--apply` backs up an installed copy and writes a sha256 manifest. Run `python tools/install_skills.py --check --host codex` to check for drift. Use `--dest <folder>` in place of `--host codex` to choose another skills folder.
+For manual installs, `--apply` backs up an installed copy and writes a sha256 manifest. Run `python tools/install_skills.py --check --host codex` to check for drift; if you installed only some of the skills, it checks those and names the others in a note. Use `--dest <folder>` in place of `--host codex` to choose another skills folder.
 
 Start a new agent session after installing so the skills load. Video needs ffmpeg 5.1+ on `PATH`.
 

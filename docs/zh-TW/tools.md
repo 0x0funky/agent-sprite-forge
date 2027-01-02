@@ -44,7 +44,7 @@ python tools/install_skills.py --apply --host codex
 
 **Antigravity CLI**（1.5.16 以上）：在同一個 clone 裡執行 `python tools/install_skills.py --apply --host agents`（裝到 `~/.agents/skills`）。只給一個專案用：`--dest <你的專案>/.agents/skills`。
 
-手動安裝時，`--apply` 會先備份已安裝的版本，再寫入 sha256 manifest；之後用 `python tools/install_skills.py --check --host codex` 檢查 drift。用 `--dest <資料夾>` 取代 `--host codex` 可裝到任何其他的 skills 資料夾。
+手動安裝時，`--apply` 會先備份已安裝的版本，再寫入 sha256 manifest；之後用 `python tools/install_skills.py --check --host codex` 檢查 drift；只裝了其中幾個 skill 時，它只檢查那幾個，其他的用一行提示列出來。用 `--dest <資料夾>` 取代 `--host codex` 可裝到任何其他的 skills 資料夾。
 
 安裝後開一個新的 agent session，skills 才會載入。影片功能需要 `PATH` 上有 ffmpeg 5.1+。
 

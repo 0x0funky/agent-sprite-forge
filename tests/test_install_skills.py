@@ -185,6 +185,51 @@ def test_a_failed_apply_restores_everything(source, home, capsys, monkeypatch):
     assert {p.relative_to(dest).as_posix(): p.read_bytes() for p in dest.rglob("*") if p.is_file()} == before
 
 
+def test_check_after_installing_some_skills_covers_those(source, home, capsys):
+    """Issue 103: after --apply --skills alpha into an empty folder, a bare --check called every file of
+    beta missing and advised an --apply that would have installed it, while the doctor said OK."""
+    dest = home / ".claude" / "skills"
+    here = ("--host", "claude", "--source", source)
+    assert run(capsys, "--apply", *here, "--skills", "alpha")[0] == 0
+    code, summary, err = run(capsys, "--check", *here)
+    assert code == 0 and summary["status"] == "in-sync" and summary["skills"] == ["alpha"] and summary["files"] == 3, err
+    assert err.splitlines() == ["note: not installed: beta"]
+    report = forge_doctor.diagnose(skills_root=dest, project_dir=home, run_versions=False, console_encoding="utf-8")
+    assert next(c for c in report["checks"] if c["id"] == "skills.install")["status"] == "OK"
+    assert run(capsys, "--check", *here, "--skills", "alpha,beta")[0] == 1  # asked for by name: beta is missing
+    # Real drift is still found, and the advice does not install beta.
+    (dest / "alpha" / "scripts" / "tool.py").write_text("print('edited')\n", encoding="utf-8")
+    for named in ((), ("--skills", "alpha")):
+        code, _, err = run(capsys, "--check", *here, *named)
+        assert code == 1 and "changed (edited locally): alpha/scripts/tool.py" in err and "missing" not in err
+        assert "error: 1 file(s) differ from this checkout; run with --apply --skills alpha to reinstall" in err
+    # A recorded skill whose folder is gone is missing, not "not installed".
+    install.shutil.rmtree(dest / "alpha")
+    code, _, err = run(capsys, "--check", *here)
+    assert code == 1 and "missing: alpha/SKILL.md" in err and "missing: beta" not in err
+
+
+def test_check_covers_a_skill_folder_without_a_record(source, home, capsys):
+    dest = home / ".claude" / "skills"
+    here = ("--host", "claude", "--source", source)
+    assert run(capsys, "--apply", *here, "--skills", "alpha")[0] == 0
+    install.shutil.copytree(source / "beta", dest / "beta")
+    code, summary, err = run(capsys, "--check", *here)
+    assert code == 0 and summary["skills"] == ["alpha", "beta"] and err == ""
+    (dest / "beta" / "SKILL.md").write_text("other text\n", encoding="utf-8")
+    code, _, err = run(capsys, "--check", *here)
+    assert code == 1 and "changed: beta/SKILL.md" in err and "run with --apply to reinstall" in err
+
+
+@pytest.mark.parametrize("record", ["{broken", '{"files": []}', '{"files": [], "skills": []}'])
+def test_check_without_a_usable_record_covers_every_skill(source, home, capsys, record):
+    dest = home / ".claude" / "skills"
+    dest.mkdir(parents=True)
+    (dest / install.MANIFEST).write_text(record, encoding="utf-8")
+    code, _, err = run(capsys, "--check", "--host", "claude", "--source", source)
+    assert code == 1 and "missing: alpha/SKILL.md" in err and "missing: beta/SKILL.md" in err and "note:" not in err
+
+
 def test_requests_that_are_refused(source, home, capsys):
     code, _, err = run(capsys, "--check", "--host", "claude", "--source", source, "--skills", "alpha,nope")
     assert code == 1 and "not a skill of this checkout: nope" in err
