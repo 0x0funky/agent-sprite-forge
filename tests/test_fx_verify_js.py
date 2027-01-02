@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -55,7 +56,8 @@ def slash_runtime(tmp_path_factory) -> Path:
 def test_node_test_suite_passes():
     result = node("--test", JS_SUITE, timeout=600)
     assert result.returncode == 0, result.stdout[-3000:] + result.stderr[-2000:]
-    assert "# fail 0" in result.stdout
+    # node 22's TAP reporter prints "# fail 0"; node 26's spec reporter prints U+2139, then " fail 0".
+    assert re.search(r"(?:#|\u2139) fail 0", result.stdout), result.stdout[-2000:]
 
 
 @pytest.mark.resvg

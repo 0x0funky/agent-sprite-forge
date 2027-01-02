@@ -314,7 +314,8 @@ class NodeSuiteTests(unittest.TestCase):
         completed = subprocess.run([node, "--test", str(NODE_SUITE)], capture_output=True, encoding="utf-8",
                                    errors="replace", timeout=300, check=False, cwd=REPO_ROOT)
         self.assertEqual(completed.returncode, 0, completed.stdout[-4000:] + completed.stderr[-2000:])
-        self.assertIn("# fail 0", completed.stdout)
+        # node 22's TAP reporter prints "# fail 0"; node 26's spec reporter prints U+2139, then " fail 0".
+        self.assertRegex(completed.stdout, r"(?:#|\u2139) fail 0")
 
 
 @pytest.mark.node
