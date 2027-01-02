@@ -35,8 +35,9 @@ FORGE_PACKAGE_VERSION = "1.2.2"
 LEDGER_API_VERSION = "1"
 STATUSES = ("reserved", "done", "failed", "unknown", "not_sent")
 FINAL_STATUSES = STATUSES[1:]
-ROUTES = ("rest", "codex-cli", "antigravity-cli", "grok-cli", "grok-acp")
-QUOTA_ROUTES = ROUTES[1:]
+ROUTES = ("rest", "codex-cli", "antigravity-cli", "grok-cli", "grok-acp", "comfyui")
+# 本地 CLI 路由计入订阅配额；comfyui 是本地/自建 ComfyUI 服务，不计配额也不算付费调用
+QUOTA_ROUTES = ("codex-cli", "antigravity-cli", "grok-cli", "grok-acp")
 MAX_PAID_ENV = "FORGE_MAX_PAID_REQUESTS"
 # Opt-in session cap of the local CLI routes: quota calls per kind within a window of hours.
 # None means no cap (the default since 2026-10-06); the window only matters once a cap is set.

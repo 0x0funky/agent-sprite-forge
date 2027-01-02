@@ -1,0 +1,38 @@
+{
+  "comfyui": {
+    "url": "http://127.0.0.1:8188",
+    "workflow": "workflows/my_i2v.api.json",
+    "label": "ComfyUI (local)",
+    "negativePrompt": "blurry, extra limbs, watermark",
+    "timeout": 1800,
+    "pollInterval": 2.0,
+    "httpTimeout": 30,
+    "bindings": {
+      "prompt": [{"node": "6", "input": "text"}],
+      "negative": [{"node": "7", "input": "text"}],
+      "seed": [{"node": "3", "input": "seed"}],
+      "duration": [{"node": "10", "input": "seconds", "unit": "seconds", "fps": 16}],
+      "first_frame": [{"node": "1", "input": "image"}],
+      "last_frame": {
+        "create": {"class_type": "LoadImage", "inputs": {"image": ""}},
+        "targets": [{"node": "11", "input": "end_image"}]
+      },
+      "resolution": {
+        "mode": "width_height",
+        "multiple": 16,
+        "width": {"node": "12", "input": "width"},
+        "height": {"node": "12", "input": "height"}
+      },
+      "constants": [
+        {"node": "4", "input": "steps", "value": 20}
+      ],
+      "output": {"node": "9"}
+    },
+    "profiles": {
+      "draft": {
+        "workflow": "workflows/my_i2v_draft.api.json",
+        "constants": [{"node": "4", "input": "steps", "value": 8}]
+      }
+    }
+  }
+}

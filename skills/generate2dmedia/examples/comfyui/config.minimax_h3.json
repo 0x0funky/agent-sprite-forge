@@ -1,0 +1,59 @@
+{
+  "comfyui": {
+    "url": "http://127.0.0.1:8188",
+    "workflow": "/root/data/minimax-h3/workflows/api/minimax_h3_i2v.test.api.json",
+    "label": "ComfyUI (MiniMax H3)",
+    "negativePrompt": "",
+    "timeout": 1800,
+    "pollInterval": 2.0,
+    "httpTimeout": 30,
+    "bindings": {
+      "prompt": [
+        {"node": "105:104", "input": "prompt"},
+        {"node": "105:156", "input": "prompt"}
+      ],
+      "negative": [],
+      "seed": [
+        {"node": "105:15", "input": "noise_seed"}
+      ],
+      "duration": [
+        {"node": "105:111", "input": "value", "unit": "seconds", "fps": 24, "grid": {"step": 17, "offset": 5}, "type": "float"}
+      ],
+      "first_frame": [
+        {"node": "114", "input": "image"}
+      ],
+      "last_frame": {
+        "create": {"class_type": "LoadImage", "inputs": {"image": ""}},
+        "targets": [
+          {"node": "105:104", "input": "last_frame"},
+          {"node": "105:156", "input": "last_frame"}
+        ]
+      },
+      "resolution": {
+        "mode": "aspect_megapixels",
+        "multiple": 32,
+        "options": {
+          "1:1": "1:1 (Square)",
+          "2:3": "2:3 (Portrait Photo)",
+          "3:2": "3:2 (Photo)",
+          "3:4": "3:4 (Portrait Standard)",
+          "4:3": "4:3 (Standard)",
+          "9:16": "9:16 (Portrait Widescreen)",
+          "16:9": "16:9 (Widescreen)",
+          "21:9": "21:9 (Ultrawide)"
+        },
+        "aspect_ratio": {"node": "115", "input": "aspect_ratio"},
+        "megapixels": {"node": "115", "input": "megapixels", "table": {"480p": 0.4, "720p": 0.9, "1080p": 2.0}}
+      },
+      "output": {"node": "92"}
+    },
+    "profiles": {
+      "h3-turbo": {
+        "workflow": "/root/data/minimax-h3/workflows/api/minimax_h3_i2v.test.api.json"
+      },
+      "h3-20step": {
+        "workflow": "/root/data/minimax-h3/workflows/api/minimax_h3_i2v.api.json"
+      }
+    }
+  }
+}
