@@ -1033,6 +1033,35 @@ def test_prop_pack_accessibility_warns_on_object_art(tmp_path):
     assert "neither alt_text nor decorative=true" in warned["$.objects[0].alt_text"]
 
 
+def test_prop_pack_accessibility_warns_once_per_prop(tmp_path):
+    """Placing the same prop-pack item many times warns once for that prop, not once per placement."""
+    pack_dir = tmp_path / "pack"
+    save(prop_image(10, 20, (90, 60, 40), 7), pack_dir / "prop.png")
+    item = {"label": "tree", "display_name": "Tree", "image": "prop.png",
+            "sha256": sha(pack_dir / "prop.png"), "source_rect": [0, 0, 10, 20], "cell_box": [0, 0, 10, 20],
+            "padding": [0, 0, 0, 0], "anchor_px": [5, 19], "dropped_components": 0, "dropped_area": 0,
+            "status": "accepted"}
+    pack = {"schema": "generate2dmap.prop_pack.v2", "accepted": [item], "rejected": []}
+    (pack_dir / "prop-pack.json").write_text(json.dumps(pack), encoding="utf-8")
+    base_doc = {"schema": "generate2dmap.map_bundle.v2",
+                "world": {"width": 100, "height": 100, "unit": "px"},
+                "layers": [{"name": "props", "kind": "objects"}], "collision": {"actorRadius": 4}}
+    by_props = {**base_doc,
+                "props": {f"tree-{i}": {"pack": "pack/prop-pack.json", "label": "tree"} for i in range(3)}}
+    bundle = mb.bundle_from_document(by_props, tmp_path / "by-props.json")
+    assert bundle.errors == [], errors_of(bundle)
+    warned = [p for p in bundle.warnings if "neither alt_text nor decorative=true" in p.message]
+    assert len(warned) == 1
+
+    by_objects = {**base_doc, "prop_packs": [{"manifest": "pack/prop-pack.json"}],
+                  "objects": [{"id": f"tree-{i}", "prop": "tree", "x": 10 + i * 10, "y": 50,
+                               "anchor_px": [5, 19]} for i in range(3)]}
+    bundle = mb.bundle_from_document(by_objects, tmp_path / "by-objects.json")
+    assert bundle.errors == [], errors_of(bundle)
+    warned = [p for p in bundle.warnings if "neither alt_text nor decorative=true" in p.message]
+    assert len(warned) == 1
+
+
 # --------------------------------------------------------------------------- geometry and rendering
 
 def test_world_solids_scale_footprints_once(tmp_path):

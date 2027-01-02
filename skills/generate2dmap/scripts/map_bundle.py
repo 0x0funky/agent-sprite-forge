@@ -559,6 +559,7 @@ class _Loader:
         self._inline_tilesets: dict[str, tuple[dict, str]] = {}
         self._pack_labels: dict[str, tuple[int, Path, dict]] | None = None
         self._pack_art: dict[tuple[int, str], tuple[Path | None, tuple[int, int] | None]] = {}
+        self._accessibility_warned: set[tuple[str, Any]] = set()
 
     def error(self, path: str, message: str, code: str = "") -> None:
         self.b.problems.append(Problem("error", path, message, code))
@@ -981,6 +982,10 @@ class _Loader:
 
     def accessibility_warning(self, where: str, pack: str, item: dict) -> None:
         label = item.get("label")
+        key = (pack, label)
+        if key in self._accessibility_warned:
+            return
+        self._accessibility_warned.add(key)
         alt = item.get("alt_text")
         if item.get("decorative") is True:
             if isinstance(alt, str) and alt.strip():
