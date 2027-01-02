@@ -194,7 +194,7 @@ def env(tmp_path, monkeypatch):
     return project
 
 
-def write_config(path: Path, server_url: str, workflow: Path = DEMO, *, auth: bool = True, **extra) -> Path:
+def write_config(path: Path, server_url: str, workflow: Path = DEMO_LAST, *, auth: bool = True, **extra) -> Path:
     comfy = {
         "url": server_url,
         "workflow": str(workflow),
@@ -568,7 +568,7 @@ def test_remote_server_configuration_and_profile(env, server, tmp_path):
     config = write_config(tmp_path / "config.json", "https://gpu.example.com/comfy", workflow=DEMO_LAST)
     data = json.loads(config.read_text(encoding="utf-8"))
     # 配置 localhost 基础段 + 一个指向模拟服务的 profile，验证 --model 选择 profile
-    data["comfyui"]["profiles"] = {"local-test": {"url": server.url, "workflow": str(DEMO)}}
+    data["comfyui"]["profiles"] = {"local-test": {"url": server.url, "workflow": str(DEMO_LAST)}}
     config.write_text(json.dumps(data), encoding="utf-8")
     result, payload = run_adapter("video", "--config", str(config), "--model", "local-test",
                                   "--prompt-file", "prompt.txt", "--reference", "first.png",
@@ -599,3 +599,34 @@ def test_doctor_checks_config_workflow_and_server(env, server, tmp_path):
     assert result.returncode == 1
     report = json.loads(result.stdout)
     assert report["ok"] is False and report["checks"][0]["status"] == "missing"
+
+
+def test_orphan_media_folder_from_sprite_set_is_resumed_not_resubmitted(env, server, tmp_path):
+    """sprite_set 重跑前会把上一次未记录的 media 目录改名为 media.orphan-N；再次运行时适配器应从中恢复
+    （任务若已完成直接取回视频，若仍在运行则等待原 prompt_id），而不是重复提交。"""
+    config = write_config(tmp_path / "config.json", server.url)
+    args = ["video", "--config", str(config), "--prompt-file", "prompt.txt", "--reference", "first.png",
+            "--duration", "4", "--resolution", "480p", "--seed", "31", "--out-dir", "out/media"]
+    # 第一次：超时留下 pending_timeout 的 media 目录
+    server.pending_forever = True
+    r1, _ = run_adapter(*args, "--timeout", "1")
+    assert r1.returncode == 1 and len(server.prompts) == 1
+    media = env / "out" / "media"
+    assert (media / "job.json").is_file()
+    # 模拟 sprite_set：把未记录的 media 改名为 media.orphan-1，然后以新的 out-dir（同名 media）重跑
+    orphan = env / "out" / "media.orphan-1"
+    media.rename(orphan)
+    server.pending_forever = False
+    r2, payload = run_adapter(*args, "--timeout", "10")
+    assert r2.returncode == 0, r2.stderr
+    assert payload["status"] == "ok" and payload["reused"] is True
+    assert payload["promptId"] == server.prompt_ids[0] and len(server.prompts) == 1
+    assert (env / "out" / "media" / "generated.mp4").is_file()
+    assert not orphan.exists()  # 旧 orphan 已标记为 used-1
+    # 再次执行同一请求：out-dir 已有同指纹完成记录，直接复用
+    r3, payload3 = run_adapter(*args, "--timeout", "10")
+    assert r3.returncode == 0 and payload3["sha256"] == payload["sha256"] and len(server.prompts) == 1
+    # 失败状态的 orphan 目录不会被当作可恢复任务（重新提交需要 --allow-duplicate 或新参数）
+    job = json.loads((env / "out" / "media" / "job.json").read_text(encoding="utf-8"))
+    assert job["status"] == "done"
+

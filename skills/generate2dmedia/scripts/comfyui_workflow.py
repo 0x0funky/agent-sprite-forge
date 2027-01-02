@@ -376,8 +376,10 @@ def _check_bindings_exist(workflow: dict, bindings: dict) -> None:
                 for target in item["targets"]:
                     if not isinstance(target, dict) or not isinstance(target.get("node"), str):
                         raise WorkflowError(f"binding {role}.targets: each target needs a node id string")
-                    node = workflow.get(target["node"])
-                    if node is not None and (not isinstance(node, dict) or not isinstance(node.get("inputs"), dict)):
+                    if target["node"] not in workflow:
+                        raise WorkflowError(f"binding {role}.targets: workflow has no node {target['node']!r}")
+                    node = workflow[target["node"]]
+                    if not isinstance(node, dict) or not isinstance(node.get("inputs"), dict):
                         raise WorkflowError(f"binding {role}.targets: node {target['node']!r} is malformed")
                 continue
             node = workflow.get(item["node"])

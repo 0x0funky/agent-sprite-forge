@@ -854,6 +854,92 @@ def _build_job_context(args: argparse.Namespace, cfg: dict) -> tuple[Path, Path]
     return out_dir, project
 
 
+ORPHAN_PATTERN = re.compile(r"^(?P<base>.+)\.orphan-(?P<number>\d+)$")
+
+
+def _orphan_again(directory: Path) -> Path:
+    """把已取回结果的 orphan 目录再改名为 <base>.orphan-<n>.used（保留原记录，不占名称）。"""
+    for number in range(1, 1000):
+        target = directory.with_name(f"{directory.name}.used-{number}")
+        if not os.path.lexists(target):
+            os.replace(directory, target)
+            return target
+    return directory
+
+
+def _find_orphan_job(out_dir: Path, fingerprint: str) -> Path | None:
+    """在 out_dir 同级目录中找同指纹、未完成的 orphan 任务目录（中断恢复：sprite_set 重跑前会把上一次
+    未记录的 media 目录改名为 media.orphan-N）。取编号最大的一个。"""
+    parent = out_dir.parent
+    if not parent.is_dir():
+        return None
+    matches = []
+    for entry in parent.iterdir():
+        match = ORPHAN_PATTERN.match(entry.name)
+        if not match or match.group("base") != out_dir.name or not entry.is_dir():
+            continue
+        job_file = entry / "job.json"
+        if not job_file.is_file():
+            continue
+        try:
+            record = json.loads(job_file.read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(record, dict) or record.get("fingerprint") != fingerprint:
+            continue
+        if record.get("status") in ("done", "pending", "pending_timeout", "downloading", "interrupted"):
+            matches.append((int(match.group("number")), entry))
+    return max(matches)[1] if matches else None
+
+
+def _resume_orphan(out_dir: Path, orphan: Path, args: argparse.Namespace, cfg: dict, timeout: float,
+                   poll_interval: float, poll_mode: str, *, emit: bool = True) -> int:
+    """从中断前的 orphan 目录恢复：若 ComfyUI 已完成则下载到新的 out_dir；仍在运行则等待原 prompt_id。"""
+    secrets = list(cfg.get("knownSecrets") or [])
+    project = Path(getattr(args, "project_dir", ".") or ".")
+    record = _read_json(orphan / "job.json")
+    status = record.get("status")
+    if status == "done":
+        artifact = record.get("artifact") or {}
+        source = orphan / (artifact.get("path") or CLIP_NAME)
+        if not source.is_file() or _sha256(source.read_bytes()) != artifact.get("sha256"):
+            raise AdapterError("an identical completed ComfyUI job is recorded in an orphan folder but its artifact "
+                               "is missing or changed; pass --allow-duplicate to generate it again",
+                               code="duplicate", sent=False)
+        os.makedirs(out_dir, exist_ok=True)
+        target = out_dir / CLIP_NAME
+        if not target.exists():
+            shutil.copyfile(source, target)
+        for extra in ("provider-download.mp4", "workflow.json", "prompt.txt", "negative.txt"):
+            extra_src = orphan / extra
+            if extra_src.is_file() and not (out_dir / extra).exists():
+                shutil.copyfile(extra_src, out_dir / extra)
+        result_job = {**record, "artifact": {**artifact, "path": CLIP_NAME}, "reusedFrom": record.get("requestId")}
+        _write_json(out_dir / "job.json", result_job, secrets)
+        _orphan_again(orphan)
+        _emit_ok(result_job, cfg, args, {"report": record.get("bindingReport") or {}}, out_dir=out_dir, emit=emit)
+        return 0
+    # 未完成：在原 orphan 目录内继续等待（job.json 的 relative artifact 路径不变），完成后复制到新的 out_dir
+    run = ComfyRun(orphan, record, secrets, project)
+    cli = build_client(cfg, timeout=cfg.get("httpTimeout"))
+    wait_for_job(run, cli, timeout=timeout, poll_interval=poll_interval, cfg=cfg, poll_mode=poll_mode)
+    os.makedirs(out_dir, exist_ok=True)
+    artifact = run.job.get("artifact") or {}
+    source = orphan / (artifact.get("path") or CLIP_NAME)
+    target = out_dir / CLIP_NAME
+    if source.is_file() and not target.exists():
+        shutil.copyfile(source, target)
+    for extra in ("provider-download.mp4", "workflow.json", "prompt.txt", "negative.txt"):
+        extra_src = orphan / extra
+        if extra_src.is_file() and not (out_dir / extra).exists():
+            shutil.copyfile(extra_src, out_dir / extra)
+    result_job = {**run.job, "artifact": {**artifact, "path": CLIP_NAME}, "reusedFrom": run.job.get("requestId")}
+    _write_json(out_dir / "job.json", result_job, secrets)
+    _orphan_again(orphan)
+    _emit_ok(result_job, cfg, args, {"report": run.job.get("bindingReport") or {}}, out_dir=out_dir, emit=emit)
+    return 0
+
+
 def _out_dir_exists_error(out_dir: Path) -> AdapterError:
     return AdapterError(f"{out_dir.name} already exists; choose a new --out-dir", code="output_exists", sent=False)
 
@@ -907,6 +993,11 @@ def cmd_video(args: argparse.Namespace, *, emit: bool = True) -> int:
         if record is None:
             raise _out_dir_exists_error(out_dir)
         return _resume_same_dir(out_dir, record, args, cfg, timeout, poll_interval, poll_mode, emit=emit)
+    # out-dir 不存在但上一次中断的 media 目录被 sprite_set 改名为 <name>.orphan-N：不重复提交，从中恢复
+    if not args.allow_duplicate:
+        orphan = _find_orphan_job(out_dir, job["fingerprint"])
+        if orphan is not None:
+            return _resume_orphan(out_dir, orphan, args, cfg, timeout, poll_interval, poll_mode, emit=emit)
     cli = build_client(cfg, timeout=cfg.get("httpTimeout"))
     existing = None if args.allow_duplicate else _existing_job(project, job["fingerprint"])
     if existing is not None:
@@ -955,6 +1046,10 @@ def _resume_same_dir(out_dir: Path, record: dict, args: argparse.Namespace, cfg:
                            "pass --allow-duplicate or choose a new --out-dir", code="duplicate", sent=False)
     cli = build_client(cfg, timeout=cfg.get("httpTimeout"))
     wait_for_job(run, cli, timeout=timeout, poll_interval=poll_interval, cfg=cfg, poll_mode=poll_mode)
+    # 若同级目录存在同指纹的旧 orphan 任务，取回结果后把它标记为 used，避免下次误用旧记录
+    orphan = _find_orphan_job(out_dir, record.get("fingerprint") or "")
+    if orphan is not None:
+        _orphan_again(orphan)
     _emit_ok(run.job, cfg, args, {"report": run.job.get("bindingReport") or {}}, out_dir=out_dir, emit=emit)
     return 0
 

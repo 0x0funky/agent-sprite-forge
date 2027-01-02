@@ -130,6 +130,10 @@ FORGE_COMFYUI_CONFIG=/path/comfyui-config.json \
   只有 `--allow-duplicate` 才提交新的生成任务。终态失败的同指纹任务需要 `--allow-duplicate` 或新的请求参数。
 - **任务超时**：等待超过 `--timeout` 后 `job.json` 记为 `pending_timeout`（ComfyUI 端任务继续运行），
   之后用 `resume --job` 或原命令原 `--out-dir` 继续等待下载，不会重复提交。
+- **与 sprite_set 配合的中断恢复**：`sprite_set.py run` 重跑前会把未记录的 `media` 目录改名为
+  `media.orphan-N` 再调用媒体 CLI。适配器发现同级目录中存在同指纹的 `*.orphan-N`（状态为
+  `done`/`pending`/`pending_timeout`/`interrupted`）时，不重新提交：任务已完成则把视频取回到新的
+  `media`，仍在运行则继续等待原 `prompt_id`，随后把旧目录改名为 `*.orphan-N.used`。
 - **提交前持久化**：上传并生成 `prompt_id` 后先写入 `job.json` 与账本 `reserved` 行，再发 `POST /prompt`，
   因此进程中断后仅凭 `job.json` 即可恢复。账本行状态流转 `reserved` → `done`/`failed`/`not_sent`，
   `done` 行带 ComfyUI 的 `prompt_id`（`jobId`）与产物 `sha256`。
@@ -143,3 +147,15 @@ FORGE_COMFYUI_CONFIG=/path/comfyui-config.json \
 `video2dsprite.py process` 解帧与背景移除（chroma soft matte）、`sprite_set.py` 数值质量门、`register_clip.py`
 锚点对齐、`gait_loop.py` / `retime.py` 动作重定时、`finish_frames.py` 颜色锁定与 HD/pixel/hibit 成品、
 `engine_export.py` 资产导出与校验。
+
+
+## 已知限制（实测记录）
+
+- 适配器只负责生成与取回视频；`sprite_set.py` 的数值质量门原样运行。用仓库自带的 `ranger/ref.png`
+  与 MiniMax H3（8 步 turbo、5 s、1:1 0.4 MP）实测：工作流映射、上传首/尾帧、WebSocket/轮询、去音轨、
+  `job.json`/ledger 记录与中断恢复均正常，但一次 warm 运行生成的片段在 `area`、`feet`、`zoom`、`edge`、
+  `background`、`colour` 门上未通过（H3 输出不是严格锁定相机的平色品红底，且画面里带上了输入画布的品红边）。
+  这属于生成模型与提示词/工作流选择的问题而非适配器错误；要让 `sprite_set` 全套通过，需要配合更合适的
+  视频模型/工作流与提示词（例如在 ComfyUI 工作流里锁定背景色与构图），或按 `sprite_set` 既有流程
+  （`review`/`accept`/`retake` 或手工提供片段）处理。图像与视频处理链路（`video2dsprite.py process`、
+  `register_clip.py`、`gait_loop.py`/`retime.py`、`finish_frames.py`、`engine_export.py`）未改动。
