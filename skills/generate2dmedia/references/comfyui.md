@@ -149,13 +149,18 @@ FORGE_COMFYUI_CONFIG=/path/comfyui-config.json \
 `engine_export.py` 资产导出与校验。
 
 
-## 已知限制（实测记录）
+## 实测记录（MiniMax H3，2027-01-02）
 
-- 适配器只负责生成与取回视频；`sprite_set.py` 的数值质量门原样运行。用仓库自带的 `ranger/ref.png`
-  与 MiniMax H3（8 步 turbo、5 s、1:1 0.4 MP）实测：工作流映射、上传首/尾帧、WebSocket/轮询、去音轨、
-  `job.json`/ledger 记录与中断恢复均正常，但一次 warm 运行生成的片段在 `area`、`feet`、`zoom`、`edge`、
-  `background`、`colour` 门上未通过（H3 输出不是严格锁定相机的平色品红底，且画面里带上了输入画布的品红边）。
-  这属于生成模型与提示词/工作流选择的问题而非适配器错误；要让 `sprite_set` 全套通过，需要配合更合适的
-  视频模型/工作流与提示词（例如在 ComfyUI 工作流里锁定背景色与构图），或按 `sprite_set` 既有流程
-  （`review`/`accept`/`retake` 或手工提供片段）处理。图像与视频处理链路（`video2dsprite.py process`、
-  `register_clip.py`、`gait_loop.py`/`retime.py`、`finish_frames.py`、`engine_export.py`）未改动。
+同一张角色图（仓库自带的 `ranger/ref.png`）、同一个 idle 动作、同样的提示词与参数（5 s、480p、钉尾帧），
+只换工作流，各跑了一次：
+
+| 工作流 | 生成耗时 | 片段表现 | `sprite_set.py run` 结果 |
+|---|---|---|---|
+| 20 步正式工作流（`minimax_h3_i2v.api.json`） | 约 2.5 分钟 | 背景全程保持纯品红，角色大小与位置稳定 | 一次通过全部质量门，完成抠像、对齐、颜色锁定、重定时与导出（`verify: pass`） |
+| 8 步 turbo 测试工作流（`minimax_h3_i2v.test.api.json`） | 约 2 分钟 | 模型在第 2–10 帧把品红背景改画成青绿色，结尾附近出现红绿色块 | 未通过 `background`、`area`、`edge`、`colour`，并连带判失败 `zoom`、`feet` |
+
+因此示例配置默认使用 20 步工作流，8 步 turbo 仅保留为 `h3-turbo` profile（适合快速测通链路，不适合出片）。
+`MiniMaxH3ImageToVideo` 节点没有负向提示词输入，配置里的负向提示词对它不生效。
+
+以上每种工作流只跑了一次，不能据此断定 8 步工作流一定失败或 20 步一定成功；换角色或动作后仍需看评审图，
+并按 `sprite_set.py` 的流程执行 `review`、`accept` 或 `retake`。
