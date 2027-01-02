@@ -888,6 +888,15 @@ def test_world_scale_parsing():
             PROPS.parse_world_scale(text)
 
 
+@pytest.mark.parametrize("text, expected", [("0.005", "1/64"), ("1/128", "1/64"), ("0.333", "1/3")])
+def test_world_scale_hint_is_accepted(text, expected):
+    with pytest.raises(argparse.ArgumentTypeError) as exc:
+        PROPS.parse_world_scale(text)
+    hint = str(exc.value).split()[-1]
+    assert hint == expected
+    assert PROPS.parse_world_scale(hint) == Fraction(expected)
+
+
 def test_suggested_footprint_follows_the_support_band(tmp_path):
     """B10-T4 (Dusk world-data footprints): the suggestion spans the trunk, not the canopy; front edge on the ground."""
     sheet = np.zeros((64, 128, 4), np.uint8)
