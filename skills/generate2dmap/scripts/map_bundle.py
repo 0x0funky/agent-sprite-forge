@@ -64,6 +64,7 @@ ART_SOURCES = ("object", "props", "prop_packs", "occluder")  # the D6 lookup ord
 # A blob diagonal counts only when both adjacent edges are set (plan Appendix B, tile).
 _BLOB_DIAGONALS = ((1, 0, 2), (3, 4, 2), (5, 4, 6), (7, 0, 6))
 _REL_PATH = re.compile(r"^(?!/)(?![A-Za-z][A-Za-z0-9+.-]*:)[^\\]+$")
+_IMAGE_FILE = re.compile(r"\.(?:png|jpe?g|gif|webp|bmp|svg|avif)$", re.IGNORECASE)
 _KNOWN_TOP_LEVEL = frozenset({
     "schema", "id", "name", "tile_size", "world", "terrain", "tilesets", "layers", "props", "prop_packs", "objects",
     "collision", "material_map", "nav", "portals", "spawns", "anchors", "interactions", "roads", "camera", "stage",
@@ -93,6 +94,17 @@ def _is_number(value: Any) -> bool:
 def _brief(value: Any, limit: int = 60) -> str:
     text = json.dumps(value, ensure_ascii=False)
     return text if len(text) <= limit else text[:limit - 3] + "..."
+
+
+def _looks_like_filename(text: str, image: Any = None) -> bool:
+    value = text.strip()
+    if "/" in value or "\\" in value or _IMAGE_FILE.search(value):
+        return True
+    if isinstance(image, str):
+        name = image.rsplit("/", 1)[-1]
+        if value.casefold() in (name.casefold(), name.rsplit(".", 1)[0].casefold()):
+            return True
+    return False
 
 
 json_path = forge_schema.json_path  # jsonschema's JSONPath form, shared with the schema errors
@@ -957,6 +969,7 @@ class _Loader:
         for item in manifest.get("accepted", []):
             if item.get("label") == label:
                 self.placeholder_warning(f"{where}.label", entry["pack"], item)
+                self.accessibility_warning(f"{where}.alt_text", entry["pack"], item)
                 return dict(item), pack.parent
         self.error(f"{where}.label", f"prop pack {entry['pack']} has no accepted item {label!r}")
         return None, self.b.base_dir
@@ -965,6 +978,18 @@ class _Loader:
         if item.get("status") == "placeholder":
             self.warn(where, f"{pack} item {item.get('label')!r} is a placeholder (status placeholder, an "
                              "--keep-empty stand-in), not extracted art")
+
+    def accessibility_warning(self, where: str, pack: str, item: dict) -> None:
+        label = item.get("label")
+        alt = item.get("alt_text")
+        if item.get("decorative") is True:
+            if isinstance(alt, str) and alt.strip():
+                self.warn(where, f"{pack} item {label!r} sets both alt_text and decorative=true")
+            return
+        if not isinstance(alt, str) or not alt.strip():
+            self.warn(where, f"{pack} item {label!r} has neither alt_text nor decorative=true")
+        elif _looks_like_filename(alt, item.get("image")):
+            self.warn(where, f"{pack} item {label!r} alt_text {alt!r} looks like a file name")
 
     def image_size(self, where: str, path: Path, rel: str) -> tuple[int, int] | None:
         try:
@@ -1015,6 +1040,7 @@ class _Loader:
         if found is not None:
             index, manifest, item = found
             self.placeholder_warning(f"{where}.prop", b.doc["prop_packs"][index]["manifest"], item)
+            self.accessibility_warning(f"{where}.alt_text", b.doc["prop_packs"][index]["manifest"], item)
             key = (index, entry["prop"])
             if key not in self._pack_art:
                 at = f"$.prop_packs[{index}] {entry['prop']!r}.image"

@@ -42,7 +42,7 @@
       "then": {"required": ["width", "depth"]}
     },
     "propItem": {
-      "description": "One extracted prop. source_rect and cell_box are half-open boxes in sheet pixels (source_box is the v1 alias of cell_box); padding is what was actually applied; anchor_px is in the prop image and anchor_source says where it came from (measured on the art, authored in a boxes file, a placeholder, or derived-v1 when read_manifest upgrades a v1 pack); trim_offset is the crop's offset in the cell; kept_area the subject pixels kept; world_size and world_anchor the integer size and anchor at --world-scale; edge_fringe_px the chroma fringe pixels left on the edge. size is the prop image size (layout_build). Producers may add index, grid, output_size, trim_applied, component_mode, component_count, min_component_area, crop_bbox, padded_crop_bbox, selected_component_area, selected_component_bbox and edge_touch.",
+      "description": "One extracted prop. source_rect and cell_box are half-open boxes in sheet pixels (source_box is the v1 alias of cell_box); padding is what was actually applied; anchor_px is in the prop image and anchor_source says where it came from (measured on the art, authored in a boxes file, a placeholder, or derived-v1 when read_manifest upgrades a v1 pack); trim_offset is the crop's offset in the cell; kept_area the subject pixels kept; world_size and world_anchor the integer size and anchor at --world-scale; edge_fringe_px the chroma fringe pixels left on the edge. alt_text is the screen-reader description of the prop's art and decorative true marks art a screen reader should skip. size is the prop image size (layout_build). Producers may add index, grid, output_size, trim_applied, component_mode, component_count, min_component_area, crop_bbox, padded_crop_bbox, selected_component_area, selected_component_bbox and edge_touch.",
       "type": "object",
       "properties": {
         "label": {"type": "string", "minLength": 1},
@@ -67,7 +67,9 @@
         "world_size": {"$ref": "common.schema.json#/$defs/size2"},
         "world_anchor": {"$ref": "common.schema.json#/$defs/point2"},
         "edge_fringe_px": {"type": "integer", "minimum": 0},
-        "size": {"$ref": "common.schema.json#/$defs/size2"}
+        "size": {"$ref": "common.schema.json#/$defs/size2"},
+        "alt_text": {"type": "string", "minLength": 1},
+        "decorative": {"type": "boolean"}
       }
     },
     "prop_pack_v2": {

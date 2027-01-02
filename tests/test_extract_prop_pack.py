@@ -690,6 +690,22 @@ def test_keep_canvas_preserves_box_and_authored_anchor(tmp_path):
     assert house["output_size"] == [48, 50] and house["anchor_px"] == [24, 50]
 
 
+def test_boxes_file_carries_alt_text_and_decorative(tmp_path):
+    sheet = np.zeros((24, 24, 4), np.uint8)
+    sheet[0:12, 0:12] = (40, 120, 50, 255)
+    sheet[0:12, 12:24] = (150, 100, 60, 255)
+    Image.fromarray(sheet).save(tmp_path / "sheet.png")
+    (tmp_path / "boxes.json").write_text(json.dumps({"items": [
+        {"id": "tree", "box": [0, 0, 12, 12], "alt_text": "a small round tree"},
+        {"id": "bush", "box": [12, 0, 24, 12], "decorative": True},
+    ]}), encoding="utf-8")
+    manifest = run(tmp_path, "--input", str(tmp_path / "sheet.png"), "--boxes-file", str(tmp_path / "boxes.json"),
+                   "--output-dir", str(tmp_path / "out"), "--component-padding", "0")
+    assert manifest["accepted"][0]["alt_text"] == "a small round tree"
+    assert manifest["accepted"][1]["decorative"] is True
+    assert "alt_text" not in manifest["accepted"][1] and "decorative" not in manifest["accepted"][0]
+
+
 @pytest.mark.parametrize("document", [
     {"items": [{"id": "tree", "box": [0, 0, 12, 20]}, {"id": "rock", "box": [14, 14, 28, 24]}]},
     {"props": [{"label": "tree", "source_box": [0, 0, 12, 20]}, {"label": "rock", "source_box": [14, 14, 28, 24]}]},
@@ -715,6 +731,8 @@ def test_unified_and_legacy_box_files_agree(tmp_path, document):
     ({"items": [{"id": "a", "box": [0, 0, 8, 8], "anchor_px": [9, 2]}]}, "anchor_px"),
     ({"items": [{"id": "a", "box": [0, 0, 8, 8], "footprint": {"shape": "ellipse"}}]}, "footprint width"),
     ({"items": [{"id": "a", "box": [0, 0, 8, 8], "occlusion_class": "canopy"}]}, "occlusion_class"),
+    ({"items": [{"id": "a", "box": [0, 0, 8, 8], "alt_text": " "}]}, "alt_text"),
+    ({"items": [{"id": "a", "box": [0, 0, 8, 8], "decorative": "yes"}]}, "decorative"),
     ({"props": [{"label": "-", "source_box": [0, 0, 8, 8]}]}, "must name props"),
     ({"items": []}, "nonempty"),
 ])

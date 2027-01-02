@@ -74,7 +74,7 @@ python "<skill-dir>/scripts/extract_prop_pack.py" --input raw/forest-props.png -
 ]}
 ```
 
-Boxes are `[left, top, right, bottom]` in sheet pixels with exclusive right and bottom, integer, nonoverlapping and inside the sheet; they are measured examples for one 1254 px sheet, not a layout. Optional per-item fields: `display_name`, `anchor_px` (box pixels), `footprint`, `solid`, `contact`, `occlusion_class`, `occupant_policy`. The legacy `{"props": [{"label", "source_box"}]}` form is still read. If objects overlap or are clipped, regenerate them; recovered static boxes are not a successful animation grid.
+Boxes are `[left, top, right, bottom]` in sheet pixels with exclusive right and bottom, integer, nonoverlapping and inside the sheet; they are measured examples for one 1254 px sheet, not a layout. Optional per-item fields: `display_name`, `anchor_px` (box pixels), `footprint`, `solid`, `contact`, `occlusion_class`, `occupant_policy`, `alt_text`, `decorative`. The legacy `{"props": [{"label", "source_box"}]}` form is still read. If objects overlap or are clipped, regenerate them; recovered static boxes are not a successful animation grid.
 
 ## Manifest (generate2dmap.prop_pack.v2)
 
@@ -84,7 +84,7 @@ Every accepted item records:
 - `cell_box`: the grid cell or box in sheet pixels; `source_rect`: the sheet rectangle the image covers (it may extend past the cell where padding is transparent); `trim_offset`: image origin relative to the cell; `padding`: `[left, top, right, bottom]` pixels actually applied around the art.
 - `anchor_px`: the ground contact in image pixels, `anchor_source` `measured` or `authored`.
 - `component_count`, `kept_area`, `dropped_components`, `dropped_area`, `edge_touch`, and for chroma sheets `edge_fringe_px` (tinted pixels within 2 px of transparency).
-- Optional `footprint`, `solid`, `contact`, `occlusion_class`, `occupant_policy`, and `world_size`/`world_anchor` with `--world-scale`.
+- Optional `footprint`, `solid`, `contact`, `occlusion_class`, `occupant_policy`, `alt_text`, `decorative`, and `world_size`/`world_anchor` with `--world-scale`. `alt_text` is the screen-reader description of the art; `decorative: true` marks art a screen reader should skip. `map_bundle.py` warns when a used item has neither `alt_text` nor `decorative: true`, sets both, or gives an `alt_text` that looks like a file name.
 
 The manifest also keeps the settings (despill, hygiene report, geometry, grid rounding) and a QA envelope: `accepted`, `edge_touch`, `dropped_area`, `strategy_aspect`, `edge_fringe` (warn above 2% of edge pixels) and, with auto boxes, `auto_box_unowned`, plus what the checks do not prove and the sha256 of every input and output. Same inputs give the same bytes. The cfed170 v1 keys (`source_box`, `crop_bbox`, `padded_crop_bbox`, `output_size`, ...) are still written, in cell coordinates. `extract_prop_pack.read_manifest()` reads v1 manifests as v2-shaped documents with a bottom-centre anchor (`anchor_source` `derived-v1`); `compose_layered_preview.py` reads v1 packs through it, so their props stand on the art's bottom edge. Compose finds a pack's manifest beside a prop image or one folder up (`<pack>/<label>/prop.png` with `<pack>/prop-pack.json`; `--prop-pack` names others), places the prop by its `anchor_px` and audits it with its `footprint` and `solid`; it refuses a manifest anchor whose image sha256 no longer matches.
 
